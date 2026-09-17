@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject var env: AppEnvironment
     @EnvironmentObject var config: AppConfig
+    @ObservedObject private var speech = Speech.shared
 
     @State private var urlField: String = ""
     @State private var tokenField: String = ""
@@ -112,6 +113,41 @@ struct SettingsView: View {
                 Text("A reading lens over the scaled amounts. The recipe, the shopping list and the printed cards keep the units they were written in.")
             }
 
+            Section {
+                Toggle("Read steps aloud", isOn: $speech.isEnabled).tint(Theme.primary)
+                if speech.isEnabled {
+                    HStack(spacing: Theme.Space.m) {
+                        Text("Speed").font(Typography.body(15))
+                        Slider(value: $speech.rate, in: 0.5...1.5, step: 0.1)
+                            .tint(Theme.primary)
+                            .accessibilityLabel("Reading speed")
+                            .accessibilityValue(rateLabel)
+                        Text(rateLabel)
+                            .font(Typography.mono(13, weight: .semibold))
+                            .foregroundStyle(Theme.inkAccent)
+                            .monospacedDigit()
+                            .frame(minWidth: 44, alignment: .trailing)
+                    }
+                    .frame(minHeight: Theme.minTouch)
+                    Button {
+                        if speech.isSpeaking {
+                            speech.stop()
+                        } else {
+                            speech.speak("Bring to a simmer, then cook gently for ten minutes.",
+                                         lang: config.captureLanguage.rawValue)
+                        }
+                    } label: {
+                        Label(speech.isSpeaking ? "Stop" : "Hear a sample",
+                              systemImage: speech.isSpeaking ? "stop.fill" : "speaker.wave.2")
+                    }
+                    .frame(minHeight: Theme.minTouch)
+                }
+            } header: {
+                Text("Read aloud")
+            } footer: {
+                Text("Cook mode reads the step you are on when you tap the speaker. Voices are the iPad's own; nothing is sent anywhere.")
+            }
+
             Section("Recipes") {
                 if config.mode == .local {
                     if let doc = notebookDoc, !doc.recipes.isEmpty {
@@ -175,6 +211,10 @@ struct SettingsView: View {
                  ? "This iPad will show its own notebook, which starts empty. Nothing is copied from the server, and nothing you add here syncs back. Your server recipes are untouched — switch back any time."
                  : "This iPad will show recipes from your server. The notebook on this device stays exactly as it is, and is still here if you switch back. Nothing is copied either way.")
         }
+    }
+
+    private var rateLabel: String {
+        speech.rate == 1 ? "1×" : String(format: "%.1f×", speech.rate)
     }
 
     @ViewBuilder

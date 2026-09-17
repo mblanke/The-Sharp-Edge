@@ -9,15 +9,16 @@ struct CookModeView: View {
     let target: Int
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var timers: TimerCenter
+    @EnvironmentObject private var config: AppConfig
 
     @State private var index: Int = 0
     @State private var showIngredients = false
     @State private var resumedFrom: Int? = nil
 
-    @StateObject private var speech = SpeechRecognizerService()
+    @StateObject private var recognizer = SpeechRecognizerService()
     @State private var voiceOn = false
     @State private var voiceStream = CookVoiceStream()
-    @State private var synth = AVSpeechSynthesizer()
+    @ObservedObject private var speech = Speech.shared
 
     private var steps: [Step] { recipe.currentVersion.steps }
     private var scaledRows: [ScaledRow] {
@@ -58,13 +59,14 @@ struct CookModeView: View {
             UserDefaults.standard.set(newValue, forKey: posKey)
             resumedFrom = nil
         }
-        .onChange(of: speech.transcript) { _, transcript in
+        .onChange(of: recognizer.transcript) { _, transcript in
             guard voiceOn, let command = voiceStream.commands(in: transcript) else { return }
             perform(command)
         }
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = false
-            if voiceOn { speech.stop() }
+            if voiceOn { recognizer.stop() }
+            speech.stop()
         }
         .sheet(isPresented: $showIngredients) { ingredientSheet }
     }
@@ -91,6 +93,18 @@ struct CookModeView: View {
                     .background(voiceOn ? Theme.accent : Color.clear, in: Circle())
             }
             .accessibilityLabel(voiceOn ? "Stop voice control" : "Start voice control")
+            if speech.isEnabled {
+                Button {
+                    if speech.isSpeaking { speech.stop() } else { speakStep() }
+                } label: {
+                    Image(systemName: speech.isSpeaking ? "speaker.wave.2.fill" : "speaker.wave.2")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundStyle(speech.isSpeaking ? Theme.offWhite : Theme.ink)
+                        .frame(width: 44, height: 44)
+                        .background(speech.isSpeaking ? Theme.accent : Color.clear, in: Circle())
+                }
+                .accessibilityLabel(speech.isSpeaking ? "Stop reading" : "Read this step")
+            }
             Button { showIngredients = true } label: {
                 Image(systemName: "list.bullet").font(.system(size: 18, weight: .bold))
                     .foregroundStyle(Theme.ink).frame(width: 44, height: 44)
@@ -125,7 +139,7 @@ struct CookModeView: View {
     }
 
     private var voiceStatusText: String {
-        switch speech.status {
+        switch recognizer.status {
         case .listening:
             return "listening — say \"next\", \"back\", \"repeat\", \"start timer\""
         case let .denied(message), let .unavailable(message):
@@ -262,23 +276,25 @@ struct CookModeView: View {
     private func toggleVoice() {
         if voiceOn {
             voiceOn = false
-            speech.stop()
+            recognizer.stop()
             return
         }
         voiceOn = true
         voiceStream = CookVoiceStream()
         Task {
-            await speech.start(language: .en)
+            await recognizer.start(language: .en)
             // dictation opens the session record-only; we also need to talk back
             try? AVAudioSession.sharedInstance()
                 .setCategory(.playAndRecord, mode: .default, options: [.duckOthers, .defaultToSpeaker])
         }
     }
 
+    /// Read the step you are on, in the language the household dictates in — the
+    /// recipe itself does not record its language (the lens only ever translates *to*
+    /// English), so the capture language is the best signal there is.
     private func speakStep() {
         let text = steps[index].text.replacingOccurrences(of: "**", with: "")
-        synth.stopSpeaking(at: .immediate)
-        synth.speak(AVSpeechUtterance(string: text))
+        speech.speak(text, lang: config.captureLanguage.rawValue)
     }
 }
 

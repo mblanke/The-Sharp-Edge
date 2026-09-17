@@ -6,6 +6,7 @@
   import { convertDisplay, UNIT_SYSTEMS, type UnitSystem } from '$lib/scaling';
   import { isDone, isRunning, remaining, requestNotifyPermission, timerId, timerStore } from '$lib/timers';
   import { listen, parseCommand, speak, type VoiceListener } from '$lib/voice-control';
+  import { speech, spoken } from '$lib/speech';
   import { readSse } from '$lib/sse';
   import { keepAwake, type WakeLockHandle } from '$lib/wakelock';
 
@@ -124,6 +125,7 @@
   onDestroy(() => {
     wake?.release();
     voice?.stop();
+    speech.stop();
     clearTimeout(undoTimer);
     if (themeWasForced) document.documentElement.dataset.theme = '';
   });
@@ -155,6 +157,14 @@
   }
   function exit() {
     goto(`/r/${recipe.slug}`);
+  }
+
+  // --- read aloud: the current step, synthesised on this device ---
+  const speaking = speech.speaking;
+  const speechPrefs = speech.prefs;
+  function readStep() {
+    if (finished) return;
+    speech.speak(spoken(steps[stepIndex].text), { lang: 'en' });
   }
 
   // --- voice control (F1): on-device recognition, nothing leaves the browser ---
@@ -226,7 +236,7 @@
     if (intent.type === 'ask') askShelf(intent.question);
     else if (intent.type === 'next') go(1);
     else if (intent.type === 'back') go(-1);
-    else if (intent.type === 'repeat' && !finished) speak(steps[stepIndex].text.replace(/\*\*/g, ''));
+    else if (intent.type === 'repeat') readStep();
     else if (intent.type === 'how-much') {
       const ing = scaled[intent.ingredient];
       speak(`${ing.display === '—' ? 'to taste' : ing.display} ${ing.name.split(',')[0]}`);
@@ -383,6 +393,21 @@
         onclick={toggleVoice}
       >
         🎙
+      </button>
+    {/if}
+    {#if speech.supported && $speechPrefs.enabled}
+      <button
+        aria-label={$speaking ? 'Stop reading' : 'Read this step'}
+        aria-pressed={$speaking}
+        class="font-mono-label min-h-[44px] rounded-full border px-3 text-[13px] disabled:opacity-40"
+        style={$speaking
+          ? 'background: var(--copper); border-color: var(--copper); color: #FFF'
+          : 'border-color: var(--line); color: var(--faint)'}
+        disabled={finished}
+        onclick={() => ($speaking ? speech.stop() : readStep())}
+        data-testid="read-step"
+      >
+        🔊
       </button>
     {/if}
     <button
