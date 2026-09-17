@@ -1,7 +1,8 @@
 import io
+from typing import Literal
 
 import qrcode
-from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFile
 from pydantic import BaseModel, Field
 from qrcode.constants import ERROR_CORRECT_H
 from sqlalchemy import Text, cast, func, select
@@ -11,7 +12,16 @@ from sqlalchemy.orm import selectinload
 from app.auth import require_token
 from app.config import settings
 from app.db import get_session
-from app.models import CookSession, NotebookPage, Recipe, RecipeTag, RecipeVersion, Redirect, Tag
+from app.models import (
+    CookSession,
+    NotebookPage,
+    PantryItem,
+    Recipe,
+    RecipeTag,
+    RecipeVersion,
+    Redirect,
+    Tag,
+)
 from app.schemas.recipe import (
     CookSessionCreate,
     CookSessionOut,
@@ -24,6 +34,7 @@ from app.schemas.recipe import (
     ScaleResponse,
     VersionOut,
 )
+from app.services.pantry import rank_recipes
 from app.services.scaling import scale_ingredients
 from app.services.versions import (
     NoCurrentVersion,
@@ -122,6 +133,32 @@ async def _resolve_tags(session: AsyncSession, names: list[str]) -> list[Tag]:
     return out
 
 
+async def _ranked_by_pantry(
+    session: AsyncSession, recipes: list[Recipe], max_missing: int | None
+) -> list[RecipeCard]:
+    """Cards in "what can I make" order (services/pantry.py). The pantry is passed
+    as the cook's own names so the service derives the same keys the pantry was
+    stored under; reference cards are not meals and drop out, as the service decides."""
+    have = (await session.execute(select(PantryItem.name))).scalars().all()
+    candidates = []
+    for r in recipes:
+        current = next((v for v in r.versions if v.is_current), None)
+        if current is None:
+            continue
+        candidates.append(
+            {"slug": r.slug, "title": r.title, "noscale": r.noscale,
+             "ingredients": current.ingredients}
+        )
+    by_slug = {r.slug: r for r in recipes}
+    out: list[RecipeCard] = []
+    for row in rank_recipes(candidates, have, max_missing):
+        card = RecipeCard.model_validate(by_slug[row["slug"]])
+        card.missing = row["missing"]
+        card.missing_names = row["missing_names"]
+        out.append(card)
+    return out
+
+
 @router.get("", response_model=list[RecipeCard])
 async def list_recipes(
     category: str | None = None,
@@ -130,9 +167,13 @@ async def list_recipes(
     gf: bool | None = None,
     tag: str | None = None,
     status: str = "active",
+    rank: Literal["pantry"] | None = None,
+    max_missing: int | None = Query(default=None, ge=0),
     session: AsyncSession = Depends(get_session),
 ):
     query = select(Recipe).order_by(Recipe.category, Recipe.title)
+    if rank is not None:
+        query = query.options(selectinload(Recipe.versions))
     if status != "all":
         query = query.where(Recipe.status == status)
     if category:
@@ -174,6 +215,8 @@ async def list_recipes(
             .where(func.lower(Tag.name) == tag.lower())
         )
     recipes = (await session.execute(query)).scalars().all()
+    if rank == "pantry":
+        return await _ranked_by_pantry(session, recipes, max_missing)
     return [RecipeCard.model_validate(r) for r in recipes]
 
 

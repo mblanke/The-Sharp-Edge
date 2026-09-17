@@ -49,6 +49,10 @@ class RecipeCard(BaseModel):
     tags: list[str] = []
     #: Cover photo on the uploads volume; null until one is set.
     cover_url: str | None = None
+    #: How many measured ingredients the pantry lacks, and which — only on a
+    #: `?rank=pantry` list (services/pantry.py); null otherwise.
+    missing: int | None = None
+    missing_names: list[str] | None = None
 
 
 class VersionOut(BaseModel):
