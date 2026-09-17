@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "function": "pan_factor",
+  "note": "Area ratio between tins, two decimals, half-up.",
+  "tolerance": 0.005,
+  "cases": [
+    {
+      "id": "round-20-to-round-23",
+      "args": {
+        "from": {
+          "shape": "round",
+          "diameter_cm": 20
+        },
+        "to": {
+          "shape": "round",
+          "diameter_cm": 23
+        }
+      },
+      "expect": 1.32
+    },
+    {
+      "id": "round-23-to-round-20",
+      "args": {
+        "from": {
+          "shape": "round",
+          "diameter_cm": 23
+        },
+        "to": {
+          "shape": "round",
+          "diameter_cm": 20
+        }
+      },
+      "expect": 0.76
+    },
+    {
+      "id": "square-20-to-round-23",
+      "args": {
+        "from": {
+          "shape": "square",
+          "side_cm": 20
+        },
+        "to": {
+          "shape": "round",
+          "diameter_cm": 23
+        }
+      },
+      "expect": 1.04
+    },
+    {
+      "id": "rectangle-to-square",
+      "args": {
+        "from": {
+          "shape": "rectangle",
+          "width_cm": 23,
+          "length_cm": 33
+        },
+        "to": {
+          "shape": "square",
+          "side_cm": 20
+        }
+      },
+      "expect": 0.53
+    },
+    {
+      "id": "same-pan-is-one",
+      "args": {
+        "from": {
+          "shape": "round",
+          "diameter_cm": 20
+        },
+        "to": {
+          "shape": "round",
+          "diameter_cm": 20
+        }
+      },
+      "expect": 1.0
+    }
+  ]
+}

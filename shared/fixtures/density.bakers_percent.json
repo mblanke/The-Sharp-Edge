@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "function": "bakers_percent",
+  "note": "Flour is 100%; hydration counts water, milk, buttermilk, beer, juice, stock, broth. Half-up rounding to one decimal.",
+  "tolerance": 0.05,
+  "cases": [
+    {
+      "id": "a-lean-dough-at-seventy-percent",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 500,
+            "unit": "g",
+            "name": "bread flour"
+          },
+          {
+            "amount": 350,
+            "unit": "g",
+            "name": "water"
+          },
+          {
+            "amount": 10,
+            "unit": "g",
+            "name": "salt"
+          },
+          {
+            "amount": 5,
+            "unit": "g",
+            "name": "instant yeast"
+          }
+        ]
+      },
+      "expect": {
+        "flour_g": 500.0,
+        "hydration": 70.0,
+        "rows": [
+          {
+            "name": "bread flour",
+            "grams": 500.0,
+            "percent": 100.0
+          },
+          {
+            "name": "water",
+            "grams": 350.0,
+            "percent": 70.0
+          },
+          {
+            "name": "salt",
+            "grams": 10.0,
+            "percent": 2.0
+          },
+          {
+            "name": "instant yeast",
+            "grams": 5.0,
+            "percent": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "cups-and-eggs-become-grams-first",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 3,
+            "unit": "cup",
+            "name": "all-purpose flour"
+          },
+          {
+            "amount": 1,
+            "unit": "cup",
+            "name": "milk"
+          },
+          {
+            "amount": 2,
+            "unit": "",
+            "name": "eggs"
+          },
+          {
+            "amount": 4,
+            "unit": "tbsp",
+            "name": "butter, melted"
+          },
+          {
+            "amount": 2,
+            "unit": "tbsp",
+            "name": "sugar"
+          },
+          {
+            "amount": 0,
+            "unit": "",
+            "name": "salt"
+          }
+        ]
+      },
+      "expect": {
+        "flour_g": 381.6,
+        "hydration": 64.8,
+        "rows": [
+          {
+            "name": "all-purpose flour",
+            "grams": 381.6,
+            "percent": 100.0
+          },
+          {
+            "name": "milk",
+            "grams": 247.2,
+            "percent": 64.8
+          },
+          {
+            "name": "eggs",
+            "grams": 100.0,
+            "percent": 26.2
+          },
+          {
+            "name": "butter, melted",
+            "grams": 57.6,
+            "percent": 15.1
+          },
+          {
+            "name": "sugar",
+            "grams": 25.5,
+            "percent": 6.7
+          },
+          {
+            "name": "salt",
+            "grams": 0.0,
+            "percent": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "two-flours-sum-and-an-unknown-row-is-null",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 400,
+            "unit": "g",
+            "name": "bread flour"
+          },
+          {
+            "amount": 100,
+            "unit": "g",
+            "name": "whole wheat flour"
+          },
+          {
+            "amount": 375,
+            "unit": "g",
+            "name": "water"
+          },
+          {
+            "amount": 1,
+            "unit": "cup",
+            "name": "elderflower cordial"
+          }
+        ]
+      },
+      "expect": {
+        "flour_g": 500.0,
+        "hydration": 75.0,
+        "rows": [
+          {
+            "name": "bread flour",
+            "grams": 400.0,
+            "percent": 80.0
+          },
+          {
+            "name": "whole wheat flour",
+            "grams": 100.0,
+            "percent": 20.0
+          },
+          {
+            "name": "water",
+            "grams": 375.0,
+            "percent": 75.0
+          },
+          {
+            "name": "elderflower cordial",
+            "grams": null,
+            "percent": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "no-flour-is-not-a-formula",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 2,
+            "unit": "",
+            "name": "eggs"
+          },
+          {
+            "amount": 100,
+            "unit": "ml",
+            "name": "milk"
+          }
+        ]
+      },
+      "expect": null
+    },
+    {
+      "id": "flour-in-an-unknown-unit-is-not-a-formula",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 3,
+            "unit": "handful",
+            "name": "flour"
+          },
+          {
+            "amount": 200,
+            "unit": "g",
+            "name": "water"
+          }
+        ]
+      },
+      "expect": null
+    }
+  ]
+}

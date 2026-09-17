@@ -45,6 +45,7 @@ from app.services.menu_structure import (  # noqa: E402
     slots_from,
     validate,
 )
+from app.services.density import bakers_percent, grams_display, pan_factor, to_grams  # noqa: E402
 from app.services.pantry import missing_ingredients, rank_recipes  # noqa: E402
 from app.services.scaling import convert_amount, convert_display, format_amount  # noqa: E402
 from app.services.shopping import ShoppingLine, as_text, merge_lines, normalise_name  # noqa: E402
@@ -553,6 +554,73 @@ RANK_INPUTS = [
 ]
 
 
+# Weight from volume, baker's percentages, pan scaling (density.py).
+TO_GRAMS_INPUTS = [
+    ("grams-pass-through", 250, "g", "beef chuck"),
+    ("to-taste-is-zero", 0, "tsp", "salt"),
+    ("pounds-use-the-household-factor", 2, "lb", "beef chuck, cubed"),
+    ("ounces-use-the-household-factor", 4, "oz", "cheddar"),
+    ("a-cup-of-flour", 1, "cup", "all-purpose flour, sifted"),
+    ("bread-flour-is-denser-than-flour", 1, "cup", "bread flour"),
+    ("a-tablespoon-of-olive-oil-is-not-just-oil", 1, "tbsp", "olive oil"),
+    ("a-teaspoon-of-kosher-salt-is-lighter-than-salt", 1, "tsp", "kosher salt"),
+    ("millilitres-of-milk", 250, "ml", "whole milk"),
+    ("honey-is-heavy", 0.5, "cup", "honey"),
+    ("brown-sugar-before-sugar", 1, "cup", "packed brown sugar"),
+    ("peanut-butter-is-not-butter", 2, "tbsp", "peanut butter"),
+    ("an-egg-weighs-fifty-grams", 3, "", "eggs"),
+    ("egg-white-before-egg", 2, "", "egg whites"),
+    ("a-garlic-clove", 4, "", "garlic cloves, minced"),
+    ("cloves-of-garlic", 2, "", "cloves of garlic"),
+    ("an-onion", 1, "", "yellow onion, diced"),
+    ("mangoes-survive-the-depluraliser", 2, "", "mangoes"),
+    ("an-unknown-countable-is-unknown", 1, "", "rutabaga"),
+    ("an-unknown-liquid-volume-is-unknown", 1, "cup", "elderflower cordial"),
+    ("an-unknown-unit-is-unknown", 1, "pinch", "saffron"),
+    ("accents-fold", 100, "ml", "crème fraîche"),
+    ("water-by-the-cup", 1.5, "cup", "water"),
+]
+
+_DOUGH = [
+    {"amount": 500, "unit": "g", "name": "bread flour"},
+    {"amount": 350, "unit": "g", "name": "water"},
+    {"amount": 10, "unit": "g", "name": "salt"},
+    {"amount": 5, "unit": "g", "name": "instant yeast"},
+]
+_CUP_DOUGH = [
+    {"amount": 3, "unit": "cup", "name": "all-purpose flour"},
+    {"amount": 1, "unit": "cup", "name": "milk"},
+    {"amount": 2, "unit": "", "name": "eggs"},
+    {"amount": 4, "unit": "tbsp", "name": "butter, melted"},
+    {"amount": 2, "unit": "tbsp", "name": "sugar"},
+    {"amount": 0, "unit": "", "name": "salt"},
+]
+_TWO_FLOURS = [
+    {"amount": 400, "unit": "g", "name": "bread flour"},
+    {"amount": 100, "unit": "g", "name": "whole wheat flour"},
+    {"amount": 375, "unit": "g", "name": "water"},
+    {"amount": 1, "unit": "cup", "name": "elderflower cordial"},
+]
+_NO_FLOUR = [{"amount": 2, "unit": "", "name": "eggs"}, {"amount": 100, "unit": "ml", "name": "milk"}]
+_FLOUR_UNKNOWN = [{"amount": 3, "unit": "handful", "name": "flour"}, {"amount": 200, "unit": "g", "name": "water"}]
+
+BAKERS_INPUTS = [
+    ("a-lean-dough-at-seventy-percent", _DOUGH),
+    ("cups-and-eggs-become-grams-first", _CUP_DOUGH),
+    ("two-flours-sum-and-an-unknown-row-is-null", _TWO_FLOURS),
+    ("no-flour-is-not-a-formula", _NO_FLOUR),
+    ("flour-in-an-unknown-unit-is-not-a-formula", _FLOUR_UNKNOWN),
+]
+
+PAN_INPUTS = [
+    ("round-20-to-round-23", {"shape": "round", "diameter_cm": 20}, {"shape": "round", "diameter_cm": 23}),
+    ("round-23-to-round-20", {"shape": "round", "diameter_cm": 23}, {"shape": "round", "diameter_cm": 20}),
+    ("square-20-to-round-23", {"shape": "square", "side_cm": 20}, {"shape": "round", "diameter_cm": 23}),
+    ("rectangle-to-square", {"shape": "rectangle", "width_cm": 23, "length_cm": 33}, {"shape": "square", "side_cm": 20}),
+    ("same-pan-is-one", {"shape": "round", "diameter_cm": 20}, {"shape": "round", "diameter_cm": 20}),
+]
+
+
 def _issue_out(issue) -> dict:
     out = {"code": issue.code, "severity": issue.severity}
     if issue.index is not None:
@@ -759,6 +827,37 @@ def build() -> dict[str, dict]:
         "version": 1, "function": "as_text",
         "note": "List apps split pasted text on newlines, so one item per line is the contract.",
         "cases": text_cases,
+    }
+
+    out["density.to_grams"] = {
+        "version": 1, "function": "to_grams",
+        "note": "Weight from volume or count via the density and piece tables; null when unknown. Display goes through format_amount.",
+        "tolerance": 0.01,
+        "cases": [
+            {"id": i, "args": {"amount": a, "unit": u, "name": n},
+             "expect": {"grams": to_grams(a, u, n), "display": grams_display(a, u, n)}}
+            for i, a, u, n in TO_GRAMS_INPUTS
+        ],
+    }
+
+    out["density.bakers_percent"] = {
+        "version": 1, "function": "bakers_percent",
+        "note": "Flour is 100%; hydration counts water, milk, buttermilk, beer, juice, stock, broth. Half-up rounding to one decimal.",
+        "tolerance": 0.05,
+        "cases": [
+            {"id": i, "args": {"ingredients": ings}, "expect": bakers_percent(ings)}
+            for i, ings in BAKERS_INPUTS
+        ],
+    }
+
+    out["density.pan_factor"] = {
+        "version": 1, "function": "pan_factor",
+        "note": "Area ratio between tins, two decimals, half-up.",
+        "tolerance": 0.005,
+        "cases": [
+            {"id": i, "args": {"from": a, "to": b}, "expect": pan_factor(a, b)}
+            for i, a, b in PAN_INPUTS
+        ],
     }
 
     out["pantry.missing_ingredients"] = {

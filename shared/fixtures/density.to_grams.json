@@ -1,0 +1,284 @@
+{
+  "version": 1,
+  "function": "to_grams",
+  "note": "Weight from volume or count via the density and piece tables; null when unknown. Display goes through format_amount.",
+  "tolerance": 0.01,
+  "cases": [
+    {
+      "id": "grams-pass-through",
+      "args": {
+        "amount": 250,
+        "unit": "g",
+        "name": "beef chuck"
+      },
+      "expect": {
+        "grams": 250.0,
+        "display": "250 g"
+      }
+    },
+    {
+      "id": "to-taste-is-zero",
+      "args": {
+        "amount": 0,
+        "unit": "tsp",
+        "name": "salt"
+      },
+      "expect": {
+        "grams": 0.0,
+        "display": "—"
+      }
+    },
+    {
+      "id": "pounds-use-the-household-factor",
+      "args": {
+        "amount": 2,
+        "unit": "lb",
+        "name": "beef chuck, cubed"
+      },
+      "expect": {
+        "grams": 900.0,
+        "display": "900 g"
+      }
+    },
+    {
+      "id": "ounces-use-the-household-factor",
+      "args": {
+        "amount": 4,
+        "unit": "oz",
+        "name": "cheddar"
+      },
+      "expect": {
+        "grams": 112.0,
+        "display": "112 g"
+      }
+    },
+    {
+      "id": "a-cup-of-flour",
+      "args": {
+        "amount": 1,
+        "unit": "cup",
+        "name": "all-purpose flour, sifted"
+      },
+      "expect": {
+        "grams": 127.2,
+        "display": "127 g"
+      }
+    },
+    {
+      "id": "bread-flour-is-denser-than-flour",
+      "args": {
+        "amount": 1,
+        "unit": "cup",
+        "name": "bread flour"
+      },
+      "expect": {
+        "grams": 132.0,
+        "display": "132 g"
+      }
+    },
+    {
+      "id": "a-tablespoon-of-olive-oil-is-not-just-oil",
+      "args": {
+        "amount": 1,
+        "unit": "tbsp",
+        "name": "olive oil"
+      },
+      "expect": {
+        "grams": 13.8,
+        "display": "14 g"
+      }
+    },
+    {
+      "id": "a-teaspoon-of-kosher-salt-is-lighter-than-salt",
+      "args": {
+        "amount": 1,
+        "unit": "tsp",
+        "name": "kosher salt"
+      },
+      "expect": {
+        "grams": 3.5,
+        "display": "4 g"
+      }
+    },
+    {
+      "id": "millilitres-of-milk",
+      "args": {
+        "amount": 250,
+        "unit": "ml",
+        "name": "whole milk"
+      },
+      "expect": {
+        "grams": 257.5,
+        "display": "260 g"
+      }
+    },
+    {
+      "id": "honey-is-heavy",
+      "args": {
+        "amount": 0.5,
+        "unit": "cup",
+        "name": "honey"
+      },
+      "expect": {
+        "grams": 170.39999999999998,
+        "display": "170 g"
+      }
+    },
+    {
+      "id": "brown-sugar-before-sugar",
+      "args": {
+        "amount": 1,
+        "unit": "cup",
+        "name": "packed brown sugar"
+      },
+      "expect": {
+        "grams": 204.0,
+        "display": "205 g"
+      }
+    },
+    {
+      "id": "peanut-butter-is-not-butter",
+      "args": {
+        "amount": 2,
+        "unit": "tbsp",
+        "name": "peanut butter"
+      },
+      "expect": {
+        "grams": 31.5,
+        "display": "32 g"
+      }
+    },
+    {
+      "id": "an-egg-weighs-fifty-grams",
+      "args": {
+        "amount": 3,
+        "unit": "",
+        "name": "eggs"
+      },
+      "expect": {
+        "grams": 150,
+        "display": "150 g"
+      }
+    },
+    {
+      "id": "egg-white-before-egg",
+      "args": {
+        "amount": 2,
+        "unit": "",
+        "name": "egg whites"
+      },
+      "expect": {
+        "grams": 60,
+        "display": "60 g"
+      }
+    },
+    {
+      "id": "a-garlic-clove",
+      "args": {
+        "amount": 4,
+        "unit": "",
+        "name": "garlic cloves, minced"
+      },
+      "expect": {
+        "grams": 20,
+        "display": "20 g"
+      }
+    },
+    {
+      "id": "cloves-of-garlic",
+      "args": {
+        "amount": 2,
+        "unit": "",
+        "name": "cloves of garlic"
+      },
+      "expect": {
+        "grams": 10,
+        "display": "10 g"
+      }
+    },
+    {
+      "id": "an-onion",
+      "args": {
+        "amount": 1,
+        "unit": "",
+        "name": "yellow onion, diced"
+      },
+      "expect": {
+        "grams": 150,
+        "display": "150 g"
+      }
+    },
+    {
+      "id": "mangoes-survive-the-depluraliser",
+      "args": {
+        "amount": 2,
+        "unit": "",
+        "name": "mangoes"
+      },
+      "expect": {
+        "grams": 600,
+        "display": "600 g"
+      }
+    },
+    {
+      "id": "an-unknown-countable-is-unknown",
+      "args": {
+        "amount": 1,
+        "unit": "",
+        "name": "rutabaga"
+      },
+      "expect": {
+        "grams": null,
+        "display": null
+      }
+    },
+    {
+      "id": "an-unknown-liquid-volume-is-unknown",
+      "args": {
+        "amount": 1,
+        "unit": "cup",
+        "name": "elderflower cordial"
+      },
+      "expect": {
+        "grams": null,
+        "display": null
+      }
+    },
+    {
+      "id": "an-unknown-unit-is-unknown",
+      "args": {
+        "amount": 1,
+        "unit": "pinch",
+        "name": "saffron"
+      },
+      "expect": {
+        "grams": null,
+        "display": null
+      }
+    },
+    {
+      "id": "accents-fold",
+      "args": {
+        "amount": 100,
+        "unit": "ml",
+        "name": "crème fraîche"
+      },
+      "expect": {
+        "grams": 100.0,
+        "display": "100 g"
+      }
+    },
+    {
+      "id": "water-by-the-cup",
+      "args": {
+        "amount": 1.5,
+        "unit": "cup",
+        "name": "water"
+      },
+      "expect": {
+        "grams": 360.0,
+        "display": "360 g"
+      }
+    }
+  ]
+}

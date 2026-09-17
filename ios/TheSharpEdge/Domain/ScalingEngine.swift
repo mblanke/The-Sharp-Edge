@@ -107,8 +107,9 @@ enum UnitSystem: String, CaseIterable, Identifiable, Codable {
 }
 
 extension ScalingEngine {
-    private static let toMl: [String: Double] = ["cup": 240, "tbsp": 15, "tsp": 5]
-    private static let toG: [String: Double] = ["lb": 450, "oz": 28]
+    /// Household unit factors, shared with `Density`.
+    static let toMl: [String: Double] = ["cup": 240, "tbsp": 15, "tsp": 5]
+    static let toG: [String: Double] = ["lb": 450, "oz": 28]
 
     /// Counts, to-taste rows and same-system units pass through unchanged.
     static func convertAmount(_ amount: Double, unit: String, system: UnitSystem) -> (amount: Double, unit: String) {

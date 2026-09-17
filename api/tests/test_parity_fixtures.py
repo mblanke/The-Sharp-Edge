@@ -34,6 +34,7 @@ from app.services.menu_structure import (
     slots_from,
     validate,
 )
+from app.services.density import bakers_percent, grams_display, pan_factor, to_grams
 from app.services.pantry import missing_ingredients, rank_recipes
 from app.services.scaling import convert_amount, convert_display, format_amount
 from app.services.shopping import ShoppingLine, as_text, merge_lines, normalise_name
@@ -63,7 +64,33 @@ CONSUMED = {
     "menu_structure.validate",
     "pantry.missing_ingredients",
     "pantry.rank_recipes",
+    "density.to_grams",
+    "density.bakers_percent",
+    "density.pan_factor",
 }
+
+
+# ----------------------------------------------------------------- density
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("density.to_grams"))
+def test_to_grams_matches_fixture(case_id, args, expect):
+    got = to_grams(args["amount"], args["unit"], args["name"])
+    if expect["grams"] is None:
+        assert got is None, case_id
+    else:
+        assert got == pytest.approx(expect["grams"], abs=0.01), case_id
+    assert grams_display(args["amount"], args["unit"], args["name"]) == expect["display"]
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("density.bakers_percent"))
+def test_bakers_percent_matches_fixture(case_id, args, expect):
+    assert bakers_percent(args["ingredients"]) == expect
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("density.pan_factor"))
+def test_pan_factor_matches_fixture(case_id, args, expect):
+    assert pan_factor(args["from"], args["to"]) == pytest.approx(expect, abs=0.005)
 
 
 # ------------------------------------------------------------------ pantry

@@ -63,6 +63,9 @@ final class FixtureHygieneTests: XCTestCase {
         "menu_structure.validate",
         "pantry.missing_ingredients",
         "pantry.rank_recipes",
+        "density.to_grams",
+        "density.bakers_percent",
+        "density.pan_factor",
     ]
 
     func testFixtureDirectoryIsReachable() throws {

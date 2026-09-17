@@ -68,8 +68,9 @@ export function scaledDisplay(amount: number, unit: string, factor: number): str
 export type UnitSystem = 'recipe' | 'metric' | 'imperial';
 export const UNIT_SYSTEMS: UnitSystem[] = ['recipe', 'metric', 'imperial'];
 
-const TO_ML: Record<string, number> = { cup: 240, tbsp: 15, tsp: 5 };
-const TO_G: Record<string, number> = { lb: 450, oz: 28 };
+/** Household unit factors, shared with `density.ts`. */
+export const TO_ML: Record<string, number> = { cup: 240, tbsp: 15, tsp: 5 };
+export const TO_G: Record<string, number> = { lb: 450, oz: 28 };
 
 /** Express an amount in `system`. Counts, to-taste rows and same-system units pass through. */
 export function convertAmount(amount: number, unit: string, system: UnitSystem): [number, string] {
