@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "function": "score",
+  "note": "In / out / unknown counts over a recipe, with the out-of-season names in recipe order.",
+  "cases": [
+    {
+      "id": "spring-plate-in-may",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "lb",
+            "name": "asparagus"
+          },
+          {
+            "amount": 2,
+            "unit": "",
+            "name": "leeks"
+          },
+          {
+            "amount": 1,
+            "unit": "lb",
+            "name": "beef chuck"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "lemon"
+          }
+        ],
+        "month": 5,
+        "region": "northern-temperate"
+      },
+      "expect": {
+        "in": 1,
+        "out": 1,
+        "unknown": 2,
+        "out_names": [
+          "leeks"
+        ]
+      }
+    },
+    {
+      "id": "spring-plate-in-october",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "lb",
+            "name": "asparagus"
+          },
+          {
+            "amount": 2,
+            "unit": "",
+            "name": "leeks"
+          },
+          {
+            "amount": 1,
+            "unit": "lb",
+            "name": "beef chuck"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "lemon"
+          }
+        ],
+        "month": 10,
+        "region": "northern-temperate"
+      },
+      "expect": {
+        "in": 1,
+        "out": 1,
+        "unknown": 2,
+        "out_names": [
+          "asparagus"
+        ]
+      }
+    },
+    {
+      "id": "autumn-plate-in-october",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "butternut squash"
+          },
+          {
+            "amount": 2,
+            "unit": "",
+            "name": "apples"
+          },
+          {
+            "amount": 1,
+            "unit": "bunch",
+            "name": "kale"
+          },
+          {
+            "amount": 1,
+            "unit": "pint",
+            "name": "strawberries"
+          }
+        ],
+        "month": 10,
+        "region": "northern-temperate"
+      },
+      "expect": {
+        "in": 3,
+        "out": 1,
+        "unknown": 0,
+        "out_names": [
+          "strawberries"
+        ]
+      }
+    },
+    {
+      "id": "autumn-plate-in-april-down-under",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "butternut squash"
+          },
+          {
+            "amount": 2,
+            "unit": "",
+            "name": "apples"
+          },
+          {
+            "amount": 1,
+            "unit": "bunch",
+            "name": "kale"
+          },
+          {
+            "amount": 1,
+            "unit": "pint",
+            "name": "strawberries"
+          }
+        ],
+        "month": 4,
+        "region": "southern-temperate"
+      },
+      "expect": {
+        "in": 3,
+        "out": 1,
+        "unknown": 0,
+        "out_names": [
+          "strawberries"
+        ]
+      }
+    },
+    {
+      "id": "empty",
+      "args": {
+        "ingredients": [],
+        "month": 5,
+        "region": "northern-temperate"
+      },
+      "expect": {
+        "in": 0,
+        "out": 0,
+        "unknown": 0,
+        "out_names": []
+      }
+    }
+  ]
+}

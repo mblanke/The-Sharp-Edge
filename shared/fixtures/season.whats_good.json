@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "function": "whats_good",
+  "note": "Table terms in season this month, in table order.",
+  "cases": [
+    {
+      "id": "may",
+      "args": {
+        "month": 5,
+        "region": "northern-temperate"
+      },
+      "expect": [
+        "wild leek",
+        "ramp",
+        "fiddlehead",
+        "nettle",
+        "morel",
+        "fava bean",
+        "asparagus",
+        "rhubarb",
+        "pea",
+        "sorrel",
+        "radish",
+        "spinach",
+        "lettuce",
+        "artichoke",
+        "strawberry",
+        "mackerel",
+        "halibut",
+        "lamb"
+      ]
+    },
+    {
+      "id": "october",
+      "args": {
+        "month": 10,
+        "region": "northern-temperate"
+      },
+      "expect": [
+        "chanterelle",
+        "sweet potato",
+        "winter squash",
+        "brussels sprout",
+        "cherry tomato",
+        "radish",
+        "spinach",
+        "lettuce",
+        "artichoke",
+        "tomato",
+        "pepper",
+        "beet",
+        "carrot",
+        "potato",
+        "cauliflower",
+        "broccoli",
+        "fennel",
+        "fig",
+        "grape",
+        "apple",
+        "pear",
+        "quince",
+        "cranberry",
+        "pumpkin",
+        "butternut",
+        "squash",
+        "kale",
+        "cabbage",
+        "leek",
+        "parsnip",
+        "celeriac",
+        "turnip",
+        "persimmon",
+        "pomegranate",
+        "chestnut",
+        "hazelnut",
+        "oyster",
+        "mussel",
+        "halibut",
+        "game",
+        "venison"
+      ]
+    },
+    {
+      "id": "may-down-under",
+      "args": {
+        "month": 5,
+        "region": "southern-temperate"
+      },
+      "expect": [
+        "sweet potato",
+        "winter squash",
+        "brussels sprout",
+        "beet",
+        "carrot",
+        "potato",
+        "cauliflower",
+        "broccoli",
+        "fennel",
+        "apple",
+        "pear",
+        "quince",
+        "cranberry",
+        "pumpkin",
+        "butternut",
+        "squash",
+        "kale",
+        "cabbage",
+        "leek",
+        "parsnip",
+        "celeriac",
+        "turnip",
+        "persimmon",
+        "pomegranate",
+        "chestnut",
+        "oyster",
+        "mussel",
+        "halibut",
+        "game",
+        "venison"
+      ]
+    },
+    {
+      "id": "month-thirteen",
+      "args": {
+        "month": 13,
+        "region": "northern-temperate"
+      },
+      "expect": []
+    }
+  ]
+}

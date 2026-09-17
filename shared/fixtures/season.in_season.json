@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "function": "in_season",
+  "note": "Northern temperate calendar; southern is six months out; tropical is always in; unknown produce is null.",
+  "cases": [
+    {
+      "id": "asparagus-in-may",
+      "args": {
+        "name": "asparagus",
+        "month": 5,
+        "region": "northern-temperate"
+      },
+      "expect": true
+    },
+    {
+      "id": "asparagus-in-november",
+      "args": {
+        "name": "asparagus, trimmed",
+        "month": 11,
+        "region": "northern-temperate"
+      },
+      "expect": false
+    },
+    {
+      "id": "asparagus-in-november-down-under",
+      "args": {
+        "name": "asparagus",
+        "month": 11,
+        "region": "southern-temperate"
+      },
+      "expect": true
+    },
+    {
+      "id": "anything-in-the-tropics",
+      "args": {
+        "name": "asparagus",
+        "month": 11,
+        "region": "tropical"
+      },
+      "expect": true
+    },
+    {
+      "id": "cherry-tomatoes-in-august",
+      "args": {
+        "name": "cherry tomatoes",
+        "month": 8,
+        "region": "northern-temperate"
+      },
+      "expect": true
+    },
+    {
+      "id": "sweet-potato-before-potato",
+      "args": {
+        "name": "sweet potatoes",
+        "month": 8,
+        "region": "northern-temperate"
+      },
+      "expect": false
+    },
+    {
+      "id": "new-potatoes-in-june",
+      "args": {
+        "name": "new potatoes",
+        "month": 6,
+        "region": "northern-temperate"
+      },
+      "expect": true
+    },
+    {
+      "id": "wild-leek-before-leek",
+      "args": {
+        "name": "wild leeks",
+        "month": 4,
+        "region": "northern-temperate"
+      },
+      "expect": true
+    },
+    {
+      "id": "leeks-in-january",
+      "args": {
+        "name": "leeks, sliced",
+        "month": 1,
+        "region": "northern-temperate"
+      },
+      "expect": true
+    },
+    {
+      "id": "oysters-in-a-month-without-an-r",
+      "args": {
+        "name": "oysters",
+        "month": 7,
+        "region": "northern-temperate"
+      },
+      "expect": false
+    },
+    {
+      "id": "beef-is-unknown",
+      "args": {
+        "name": "beef chuck",
+        "month": 7,
+        "region": "northern-temperate"
+      },
+      "expect": null
+    },
+    {
+      "id": "month-zero-is-unknown",
+      "args": {
+        "name": "asparagus",
+        "month": 0,
+        "region": "northern-temperate"
+      },
+      "expect": null
+    },
+    {
+      "id": "plural-and-preparation-fold",
+      "args": {
+        "name": "Strawberries, hulled",
+        "month": 6,
+        "region": "northern-temperate"
+      },
+      "expect": true
+    }
+  ]
+}

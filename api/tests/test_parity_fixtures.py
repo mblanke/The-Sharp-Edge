@@ -47,6 +47,8 @@ from app.services.menu_grammar import check as check_menu
 from app.services.menu_grammar import classify, servings_for
 from app.services.pantry import missing_ingredients, rank_recipes
 from app.services.scaling import convert_amount, convert_display, format_amount
+from app.services.season import in_season, whats_good
+from app.services.season import score as season_score
 from app.services.shopping import ShoppingLine, as_text, merge_lines, normalise_name
 from app.services.substitutions import equipment_lookup, for_constraints
 from app.services.substitutions import lookup as sub_lookup
@@ -93,7 +95,28 @@ CONSUMED = {
     "substitutions.lookup",
     "substitutions.for_constraints",
     "substitutions.equipment",
+    "season.in_season",
+    "season.score",
+    "season.whats_good",
 }
+
+
+# ------------------------------------------------------------------ season
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("season.in_season"))
+def test_in_season_matches_fixture(case_id, args, expect):
+    assert in_season(args["name"], args["month"], args["region"]) == expect
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("season.score"))
+def test_season_score_matches_fixture(case_id, args, expect):
+    assert season_score(args["ingredients"], args["month"], args["region"]) == expect
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("season.whats_good"))
+def test_whats_good_matches_fixture(case_id, args, expect):
+    assert whats_good(args["month"], args["region"]) == expect
 
 
 # ----------------------------------------------------------- substitutions

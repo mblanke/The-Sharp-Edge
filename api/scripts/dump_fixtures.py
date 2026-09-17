@@ -58,6 +58,7 @@ from app.services.menu_grammar import check as check_menu  # noqa: E402
 from app.services.menu_grammar import classify, servings_for  # noqa: E402
 from app.services.pantry import missing_ingredients, rank_recipes  # noqa: E402
 from app.services.scaling import convert_amount, convert_display, format_amount  # noqa: E402
+from app.services.season import in_season, score as season_score, whats_good  # noqa: E402
 from app.services.shopping import ShoppingLine, as_text, merge_lines, normalise_name  # noqa: E402
 from app.services.substitutions import equipment_lookup, for_constraints, lookup as sub_lookup  # noqa: E402
 
@@ -625,6 +626,38 @@ CONSTRAINT_INPUTS = [
 ]
 
 
+# Season (season.py): a produce calendar for the planner and the composer.
+IN_SEASON_INPUTS = [
+    ("asparagus-in-may", "asparagus", 5, "northern-temperate"),
+    ("asparagus-in-november", "asparagus, trimmed", 11, "northern-temperate"),
+    ("asparagus-in-november-down-under", "asparagus", 11, "southern-temperate"),
+    ("anything-in-the-tropics", "asparagus", 11, "tropical"),
+    ("cherry-tomatoes-in-august", "cherry tomatoes", 8, "northern-temperate"),
+    ("sweet-potato-before-potato", "sweet potatoes", 8, "northern-temperate"),
+    ("new-potatoes-in-june", "new potatoes", 6, "northern-temperate"),
+    ("wild-leek-before-leek", "wild leeks", 4, "northern-temperate"),
+    ("leeks-in-january", "leeks, sliced", 1, "northern-temperate"),
+    ("oysters-in-a-month-without-an-r", "oysters", 7, "northern-temperate"),
+    ("beef-is-unknown", "beef chuck", 7, "northern-temperate"),
+    ("month-zero-is-unknown", "asparagus", 0, "northern-temperate"),
+    ("plural-and-preparation-fold", "Strawberries, hulled", 6, "northern-temperate"),
+]
+
+_SPRING = [_ing(1, "lb", "asparagus"), _ing(2, "", "leeks"), _ing(1, "lb", "beef chuck"), _ing(1, "", "lemon")]
+_AUTUMN = [_ing(1, "", "butternut squash"), _ing(2, "", "apples"), _ing(1, "bunch", "kale"), _ing(1, "pint", "strawberries")]
+
+SEASON_SCORE_INPUTS = [
+    ("spring-plate-in-may", _SPRING, 5, "northern-temperate"),
+    ("spring-plate-in-october", _SPRING, 10, "northern-temperate"),
+    ("autumn-plate-in-october", _AUTUMN, 10, "northern-temperate"),
+    ("autumn-plate-in-april-down-under", _AUTUMN, 4, "southern-temperate"),
+    ("empty", [], 5, "northern-temperate"),
+]
+
+WHATS_GOOD_INPUTS = [("may", 5, "northern-temperate"), ("october", 10, "northern-temperate"),
+                     ("may-down-under", 5, "southern-temperate"), ("month-thirteen", 13, "northern-temperate")]
+
+
 # Substitutions (substitutions.py): what to use instead, and for whom.
 SUB_LOOKUP_INPUTS = [
     ("buttermilk-before-milk", "buttermilk"),
@@ -1113,6 +1146,33 @@ def build() -> dict[str, dict]:
         "version": 1, "function": "as_text",
         "note": "List apps split pasted text on newlines, so one item per line is the contract.",
         "cases": text_cases,
+    }
+
+    out["season.in_season"] = {
+        "version": 1, "function": "in_season",
+        "note": "Northern temperate calendar; southern is six months out; tropical is always in; unknown produce is null.",
+        "cases": [
+            {"id": i, "args": {"name": n, "month": m, "region": r}, "expect": in_season(n, m, r)}
+            for i, n, m, r in IN_SEASON_INPUTS
+        ],
+    }
+
+    out["season.score"] = {
+        "version": 1, "function": "score",
+        "note": "In / out / unknown counts over a recipe, with the out-of-season names in recipe order.",
+        "cases": [
+            {"id": i, "args": {"ingredients": rows, "month": m, "region": r}, "expect": season_score(rows, m, r)}
+            for i, rows, m, r in SEASON_SCORE_INPUTS
+        ],
+    }
+
+    out["season.whats_good"] = {
+        "version": 1, "function": "whats_good",
+        "note": "Table terms in season this month, in table order.",
+        "cases": [
+            {"id": i, "args": {"month": m, "region": r}, "expect": whats_good(m, r)}
+            for i, m, r in WHATS_GOOD_INPUTS
+        ],
     }
 
     out["substitutions.lookup"] = {
