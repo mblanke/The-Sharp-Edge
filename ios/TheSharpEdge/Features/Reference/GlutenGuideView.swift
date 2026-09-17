@@ -20,7 +20,7 @@ struct GlutenGuideView: View {
                                 HStack(alignment: .top, spacing: 10) {
                                     Image(systemName: "checkmark.shield")
                                         .foregroundStyle(Theme.primary)
-                                        .font(.system(size: 15))
+                                        .font(Typography.symbol(15))
                                     Text(item).font(Typography.body(15)).foregroundStyle(Theme.ink)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }

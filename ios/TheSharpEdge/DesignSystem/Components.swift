@@ -56,6 +56,8 @@ struct MonoQuantity: View {
             .foregroundStyle(flashing ? Theme.accent : Theme.primaryDeep)
             .animation(.easeOut(duration: 0.45), value: flashing)
             .monospacedDigit()
+            .contentTransition(.numericText())
+            .animation(.snappy, value: text)
     }
 }
 
@@ -72,11 +74,14 @@ struct Chip: View {
             .padding(.vertical, 8)
             .background(selected ? Theme.primaryDeep : Theme.card, in: Capsule())
             .overlay(Capsule().stroke(Theme.line, lineWidth: selected ? 0 : 1))
+            .contentShape(Capsule())
+            .hoverEffect(.highlight)
     }
 }
 
-// MARK: - Primary / secondary buttons
+// MARK: - Primary / secondary / ghost buttons
 
+/// The one action on a screen: filled tile blue.
 struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -86,9 +91,12 @@ struct PrimaryButtonStyle: ButtonStyle {
             .frame(minHeight: Theme.minTouch)
             .frame(maxWidth: .infinity)
             .background(configuration.isPressed ? Theme.primary : Theme.primaryDeep, in: Capsule())
+            .contentShape(Capsule())
+            .hoverEffect(.highlight)
     }
 }
 
+/// Beside a primary, or the only action on a card: outlined on card.
 struct SecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -100,6 +108,23 @@ struct SecondaryButtonStyle: ButtonStyle {
             .background(Theme.card, in: Capsule())
             .overlay(Capsule().stroke(Theme.line, lineWidth: 1))
             .opacity(configuration.isPressed ? 0.7 : 1)
+            .contentShape(Capsule())
+            .hoverEffect(.highlight)
+    }
+}
+
+/// Text only, for the small verbs inside a row or a banner — "Try again", "Undo",
+/// "Change". Sized to its label, never full width.
+struct GhostButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Typography.body(15, weight: .semibold))
+            .foregroundStyle(Theme.inkAccent)
+            .padding(.horizontal, Theme.Space.m)
+            .frame(minHeight: Theme.minTouch)
+            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.sm, style: .continuous))
+            .opacity(configuration.isPressed ? 0.5 : 1)
+            .hoverEffect(.highlight)
     }
 }
 
@@ -116,6 +141,26 @@ struct CardSurface<Content: View>: View {
                     .stroke(Theme.line, lineWidth: 1)
             )
     }
+}
+
+// MARK: - Lists and Forms on paper
+
+/// SwiftUI's grouped grey is not the app's paper. `.paperList()` on a `List`,
+/// `.paperForm()` on a `Form` (the same modifier; named so a grep finds each), and
+/// `.paperRow()` on a `Section` or a row — `listRowBackground` only takes effect on
+/// row content, so it cannot live in the container modifier.
+struct PaperListModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .scrollContentBackground(.hidden)
+            .background(Theme.paper.ignoresSafeArea())
+    }
+}
+
+extension View {
+    func paperList() -> some View { modifier(PaperListModifier()) }
+    func paperForm() -> some View { modifier(PaperListModifier()) }
+    func paperRow() -> some View { listRowBackground(Theme.card) }
 }
 
 // MARK: - Scale stepper
@@ -139,6 +184,8 @@ struct ScaleStepper: View {
                     .font(Typography.mono(20, weight: .semibold))
                     .foregroundStyle(Theme.ink)
                     .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .animation(.snappy, value: value)
                 if value != baseValue {
                     Button {
                         value = baseValue; onChange()
@@ -147,6 +194,7 @@ struct ScaleStepper: View {
                             .font(Typography.mono(12))
                             .foregroundStyle(Theme.accent)
                     }
+                    .hoverEffect(.highlight)
                 }
             }
             .frame(minWidth: 120)
@@ -155,24 +203,27 @@ struct ScaleStepper: View {
                 value = min(maxValue, value + 1); onChange()
             }
         }
-        .sensoryFeedback(.selection, trigger: value)
+        .haptic(.select, trigger: value)
     }
 
     private func stepButton(system: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: system)
-                .font(.system(size: 18, weight: .bold))
+                .font(Typography.symbol(18, weight: .bold))
                 .foregroundStyle(Theme.offWhite)
                 .frame(width: Theme.minTouch, height: Theme.minTouch)
                 .background(enabled ? Theme.primaryDeep : Theme.faint.opacity(0.4), in: Circle())
+                .contentShape(Circle())
         }
         .disabled(!enabled)
+        .hoverEffect(.highlight)
         .accessibilityLabel(system == "plus" ? "More \(unitWord)" : "Fewer \(unitWord)")
     }
 }
 
 // MARK: - Async content states
 
+/// For loads with no shape. A list or a recipe uses its skeleton instead.
 struct LoadingView: View {
     var body: some View {
         VStack(spacing: 12) {
@@ -189,7 +240,7 @@ struct ErrorStateView: View {
     var body: some View {
         VStack(spacing: 12) {
             Image(systemName: "exclamationmark.triangle")
-                .font(.system(size: 28))
+                .font(Typography.symbol(28))
                 .foregroundStyle(Theme.accent)
             Text(message)
                 .font(Typography.body(15))

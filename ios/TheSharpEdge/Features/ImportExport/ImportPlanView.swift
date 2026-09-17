@@ -68,7 +68,9 @@ struct ImportPlanView: View {
                         .font(Typography.mono(12, weight: .semibold))
                         .foregroundStyle(Theme.accent)
                 }
+                .paperRow()
             }
+            .paperList()
             .navigationTitle("Import recipes")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -96,6 +98,7 @@ struct ImportPlanView: View {
         edited.rows = rows
         let written = await ImportService.apply(edited, to: env.localStore)
         env.rebuildDataSource()      // the list has changed underneath every screen
+        Haptics.success()
         working = false
         onDone(written)
         dismiss()

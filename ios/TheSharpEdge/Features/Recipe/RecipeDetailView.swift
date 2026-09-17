@@ -16,7 +16,13 @@ struct RecipeDetailView: View {
     @EnvironmentObject var env: AppEnvironment
     @EnvironmentObject var config: AppConfig
     @EnvironmentObject var listStore: RecipeListStore
+    @Environment(\.horizontalSizeClass) private var hSize
+    @Environment(\.dynamicTypeSize) private var typeSize
     @StateObject private var store = RecipeDetailStore()
+
+    /// Ingredients beside the method on an iPad; one column on a phone or at
+    /// accessibility text sizes, where two columns would be two narrow ones.
+    private var twoColumn: Bool { hSize == .regular && !typeSize.isAccessibilitySize }
 
     @State private var showCook = false
     @State private var cookStep: Int?
@@ -29,11 +35,14 @@ struct RecipeDetailView: View {
     var body: some View {
         Group {
             if store.isLoading && store.recipe == nil {
-                LoadingView()
+                RecipeSkeleton()
+                    .transition(.opacity)
             } else if let error = store.error, store.recipe == nil {
                 ErrorStateView(message: error) { Task { await store.load(env.dataSource, slug: slug) } }
             } else if let recipe = store.recipe {
+                // Crossfades in: the store assigns the recipe inside withAnimation.
                 content(recipe)
+                    .transition(.opacity)
             } else {
                 Color.clear
             }
@@ -154,14 +163,23 @@ struct RecipeDetailView: View {
                     }
                 }
 
-                ingredients
-                steps(recipe)
+                if twoColumn {
+                    HStack(alignment: .top, spacing: Theme.Space.xxl) {
+                        ingredients
+                            .frame(maxWidth: 400, alignment: .leading)
+                        steps(recipe)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                } else {
+                    ingredients
+                    steps(recipe)
+                }
                 if !recipe.currentVersion.notes.isEmpty { notes(recipe) }
                 if store.versions.count > 1 { VersionSwitcher(versions: store.versions) { showHistory = true } }
                 actions(recipe)
             }
             .padding(Theme.Space.xl)
-            .frame(maxWidth: 760, alignment: .leading)
+            .frame(maxWidth: twoColumn ? 1100 : 760, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
     }
@@ -220,6 +238,7 @@ struct RecipeDetailView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .hoverEffect(.highlight)
     }
 
     /// Read a recipe kept in another language. Nothing here edits the recipe —
@@ -353,7 +372,7 @@ struct VersionSwitcher: View {
             HStack {
                 Text("Versions").font(Typography.display(20)).foregroundStyle(Theme.ink)
                 Spacer()
-                Button("History", action: onOpen).font(Typography.body(14, weight: .semibold))
+                Button("History", action: onOpen).buttonStyle(GhostButtonStyle())
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {

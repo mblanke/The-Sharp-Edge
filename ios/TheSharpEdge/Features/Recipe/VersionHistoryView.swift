@@ -23,10 +23,12 @@ struct VersionHistoryView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if versions.isEmpty {
-                    Text("No earlier versions yet.")
-                        .font(Typography.body(15)).foregroundStyle(Theme.faint)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                if versions.count <= 1 {
+                    ContentUnavailableView {
+                        Label("No earlier versions", systemImage: "clock.arrow.circlepath")
+                    } description: {
+                        Text("Every save adds a version here, and any of them can be restored. So far there is only the recipe as it is now.")
+                    }
                 } else {
                     content
                 }

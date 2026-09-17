@@ -82,8 +82,7 @@ struct AskView: View {
                             Text(error).font(Typography.body(14)).foregroundStyle(Theme.accent)
                             if !store.isStreaming, store.turns.contains(where: { $0.role == "user" }) {
                                 Button("Try again") { store.retry(env.dataSource, scopeSlug: scopeSlug) }
-                                    .font(Typography.body(14, weight: .semibold))
-                                    .foregroundStyle(Theme.inkAccent)
+                                    .buttonStyle(GhostButtonStyle())
                             }
                         }
                     }
@@ -106,12 +105,20 @@ struct AskView: View {
         }
     }
 
+    @ViewBuilder
     private var emptyState: some View {
-        VStack(alignment: .leading, spacing: Theme.Space.m) {
-            Text("Ask the library").font(Typography.display(26)).foregroundStyle(Theme.ink)
-            Text("Answers cite the cookbooks on the shelf. Local models only — corpus never leaves your network.")
-                .font(Typography.body(15)).foregroundStyle(Theme.faint)
-            if !store.recent.isEmpty {
+        if store.recent.isEmpty {
+            ContentUnavailableView {
+                Label("Ask the library", systemImage: "books.vertical")
+            } description: {
+                Text("Answers cite the cookbooks on the shelf. Local models only — corpus never leaves your network.")
+            }
+            .padding(.top, 20)
+        } else {
+            VStack(alignment: .leading, spacing: Theme.Space.m) {
+                Text("Ask the library").font(Typography.display(26)).foregroundStyle(Theme.ink)
+                Text("Answers cite the cookbooks on the shelf. Local models only — corpus never leaves your network.")
+                    .font(Typography.body(15)).foregroundStyle(Theme.faint)
                 Text("Recent").font(Typography.mono(12, weight: .semibold)).foregroundStyle(Theme.accent).padding(.top, 8)
                 ForEach(store.recent) { conv in
                     Button {
@@ -124,12 +131,15 @@ struct AskView: View {
                             Spacer()
                         }
                         .padding(.vertical, 6)
+                        .frame(minHeight: Theme.minTouch)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .hoverEffect(.highlight)
                 }
             }
+            .padding(.top, 20)
         }
-        .padding(.top, 20)
     }
 
     private func turnView(_ turn: ChatTurn) -> some View {
@@ -239,10 +249,12 @@ struct AskView: View {
                 }
             } else {
                 Button { store.send(env.dataSource, scopeSlug: scopeSlug) } label: {
-                    Image(systemName: "arrow.up").foregroundStyle(Theme.offWhite).font(.system(size: 18, weight: .bold))
+                    Image(systemName: "arrow.up").foregroundStyle(Theme.offWhite).font(Typography.symbol(18, weight: .bold))
                         .frame(width: Theme.minTouch, height: Theme.minTouch)
                         .background(store.input.isEmpty ? Theme.faint.opacity(0.4) : Theme.primaryDeep, in: Circle())
+                        .contentShape(Circle())
                 }
+                .hoverEffect(.highlight)
                 .disabled(store.input.isEmpty)
             }
         }

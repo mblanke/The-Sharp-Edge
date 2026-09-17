@@ -39,7 +39,8 @@ struct PhotoCaptureView: View {
                 } else {
                     Spacer()
                     Image(systemName: "text.viewfinder")
-                        .font(.system(size: 44))
+                        .font(Typography.symbol(44))
+                        .imageScale(.large)
                         .foregroundStyle(Theme.primary)
                     Text("Photograph a recipe page")
                         .font(Typography.body(18, weight: .semibold))

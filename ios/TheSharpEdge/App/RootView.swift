@@ -83,6 +83,7 @@ struct RootView: View {
             .environmentObject(store)
         }
         .navigationSplitViewStyle(.balanced)
+        .background(keyboardShortcuts)
         // Scale all the way up to the largest accessibility size that still leaves a
         // two-column iPad usable; beyond it the step text is one word per line.
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
@@ -115,6 +116,19 @@ struct RootView: View {
         // Every arrival route for a .sharpedge file funnels through one confirmation
         // sheet — an import that happens on tap is how people lose recipes.
         .importingRecipes(showPicker: $showImportPicker)
+    }
+
+    /// Magic Keyboard: the standard ⌘, for Settings, ⌘⇧P for the plan, ⌘⇧L for the
+    /// list. Hidden buttons so they work from any focus.
+    private var keyboardShortcuts: some View {
+        Group {
+            Button("Settings") { selection = .settings }.keyboardShortcut(",", modifiers: .command)
+            Button("Meal plan") { selection = .plan }.keyboardShortcut("p", modifiers: [.command, .shift])
+            Button("Shopping list") { selection = .shopping }.keyboardShortcut("l", modifiers: [.command, .shift])
+        }
+        .opacity(0)
+        .frame(width: 0, height: 0)
+        .accessibilityHidden(true)
     }
 
     /// Where a window opens: the DEBUG screenshot hook, then the recipe a second

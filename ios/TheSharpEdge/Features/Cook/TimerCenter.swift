@@ -200,7 +200,7 @@ final class TimerCenter: ObservableObject {
     /// In the foreground the scheduled notification still presents (see the delegate),
     /// which is the sound; this is the buzz.
     private func announce() {
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.done()
     }
 }
 

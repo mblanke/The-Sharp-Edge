@@ -16,11 +16,13 @@ struct TimerTrayView: View {
             VStack(spacing: Theme.Space.xs) {
                 ForEach(rows) { timer in
                     row(timer)
+                        .transition(.move(edge: .leading).combined(with: .opacity))
                 }
             }
             .padding(.horizontal, Theme.Space.l)
             .padding(.vertical, Theme.Space.s)
             .background(Theme.paper)
+            .animation(.default, value: rows.map(\.id))
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Running timers")
         }
@@ -28,7 +30,11 @@ struct TimerTrayView: View {
 
     private func row(_ timer: CookTimer) -> some View {
         let done = timer.isDone(at: center.now)
+        let remaining = timer.remaining(at: center.now)
         return HStack(spacing: Theme.Space.m) {
+            TimerRing(remaining: remaining, total: timer.total, done: done, lineWidth: 2)
+                .frame(width: 20, height: 20)
+
             Button {
                 onOpen?(timer)
             } label: {
@@ -37,25 +43,31 @@ struct TimerTrayView: View {
                     .foregroundStyle(done ? Theme.accent : Theme.faint)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
             }
             .disabled(onOpen == nil)
+            .hoverEffect(.highlight)
 
-            Text(done ? "done" : CookTimerView.timeString(timer.remaining(at: center.now)))
+            Text(done ? "done" : CookTimerView.timeString(remaining))
                 .font(Typography.mono(17, weight: .semibold))
                 .foregroundStyle(done ? Theme.accent : Theme.inkAccent)
                 .monospacedDigit()
+                .contentTransition(.numericText(countsDown: true))
+                .animation(.snappy, value: remaining)
 
             if !done {
                 Button {
                     timer.isRunning ? center.pause(id: timer.id) : center.start(id: timer.id)
                 } label: {
                     Image(systemName: timer.isRunning ? "pause.fill" : "play.fill")
-                        .font(.system(size: 13, weight: .bold))
+                        .font(Typography.symbol(13, weight: .bold))
                         .foregroundStyle(Theme.inkAccent)
                         .frame(width: 36, height: 36)
                         .background(Theme.card, in: Circle())
                         .overlay(Circle().stroke(Theme.line, lineWidth: 1))
+                        .contentShape(Circle())
                 }
+                .hoverEffect(.highlight)
                 .accessibilityLabel(timer.isRunning ? "Pause \(timer.label)" : "Resume \(timer.label)")
             }
 
@@ -63,12 +75,14 @@ struct TimerTrayView: View {
                 center.remove(id: timer.id)
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(Typography.symbol(13, weight: .bold))
                     .foregroundStyle(Theme.faint)
                     .frame(width: 36, height: 36)
                     .background(Theme.card, in: Circle())
                     .overlay(Circle().stroke(Theme.line, lineWidth: 1))
+                    .contentShape(Circle())
             }
+            .hoverEffect(.highlight)
             .accessibilityLabel("Dismiss \(timer.label)")
         }
         .frame(minHeight: Theme.minTouch)

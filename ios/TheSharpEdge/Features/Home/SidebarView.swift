@@ -12,6 +12,22 @@ struct SidebarView: View {
     @State private var showCapture = false
     @State private var showPhotoCapture = false
     @State private var draft: RecipeCreate?
+    @State private var query = ""
+    @State private var searchPresented = false
+
+    /// The sections, narrowed by the search field: title, category or meta line.
+    private var visibleSections: [Grouping.CategorySection] {
+        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !q.isEmpty else { return store.sections }
+        return store.sections.compactMap { section in
+            let hits = section.recipes.filter {
+                $0.title.lowercased().contains(q)
+                    || section.name.lowercased().contains(q)
+                    || ($0.meta ?? "").lowercased().contains(q)
+            }
+            return hits.isEmpty ? nil : Grouping.CategorySection(name: section.name, recipes: hits)
+        }
+    }
 
     var body: some View {
         List(selection: $selection) {
@@ -27,38 +43,41 @@ struct SidebarView: View {
             }
 
             if store.isLoading && store.sections.isEmpty {
-                HStack { ProgressView().tint(Theme.primary); Text("Loading recipes…").font(Typography.mono(13)).foregroundStyle(Theme.faint) }
+                Section {
+                    ForEach(0..<6, id: \.self) { _ in SkeletonRow() }
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Loading recipes")
             } else if let error = store.error, store.sections.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(error).font(Typography.body(14)).foregroundStyle(Theme.faint)
                     Button("Retry") { Task { await store.load(env.dataSource, gfOnly: config.gfOnly) } }
-                        .font(Typography.body(14, weight: .semibold))
+                        .buttonStyle(GhostButtonStyle())
                 }
             } else if store.sections.isEmpty {
                 // A device-hosted notebook starts empty, and an empty sidebar with no
                 // explanation is exactly the poor greeting the setup screen exists to
                 // avoid. Say where recipes come from rather than showing nothing.
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(config.mode == .local ? "No recipes yet" : "No recipes here yet")
-                        .font(Typography.body(16, weight: .semibold))
-                        .foregroundStyle(Theme.ink)
+                ContentUnavailableView {
+                    Label(config.mode == .local ? "No recipes yet" : "No recipes here yet",
+                          systemImage: "book.closed")
+                } description: {
                     Text(config.mode == .local
                          ? "This iPad keeps its own notebook. Add your first recipe with ＋ above — type it in, or dictate it in English, French, German or Romanian."
                          : "The server has no active recipes to show.")
-                        .font(Typography.body(13))
-                        .foregroundStyle(Theme.faint)
-                        .fixedSize(horizontal: false, vertical: true)
+                } actions: {
                     if config.mode == .local {
                         Button { draft = RecipeCreate() } label: {
                             Label("Add a recipe", systemImage: "square.and.pencil")
-                                .font(Typography.body(14, weight: .semibold))
                         }
+                        .buttonStyle(SecondaryButtonStyle())
                     }
                 }
-                .padding(.vertical, 6)
+            } else if visibleSections.isEmpty {
+                ContentUnavailableView.search(text: query)
             }
 
-            ForEach(store.sections) { section in
+            ForEach(visibleSections) { section in
                 Section {
                     ForEach(section.recipes) { recipe in
                         recipeRow(recipe)
@@ -97,6 +116,10 @@ struct SidebarView: View {
             }
         }
         .listStyle(.sidebar)
+        .paperList()
+        .animation(.default, value: visibleSections.map(\.id))
+        .searchable(text: $query, isPresented: $searchPresented, placement: .sidebar, prompt: "Find a recipe")
+        .background(keyboardShortcuts)
         .navigationTitle("The Sharp Edge")
         .refreshable { await store.load(env.dataSource, gfOnly: config.gfOnly) }
         .toolbar {
@@ -166,6 +189,18 @@ struct SidebarView: View {
                 }
             }
         }
+    }
+
+    /// Magic Keyboard: ⌘N types a new recipe, ⌘F finds one. Hidden buttons, the
+    /// same device cook mode uses, so the shortcuts work from any focus.
+    private var keyboardShortcuts: some View {
+        Group {
+            Button("New recipe") { draft = RecipeCreate() }.keyboardShortcut("n", modifiers: .command)
+            Button("Find") { searchPresented = true }.keyboardShortcut("f", modifiers: .command)
+        }
+        .opacity(0)
+        .frame(width: 0, height: 0)
+        .accessibilityHidden(true)
     }
 
     private func recipeRow(_ recipe: RecipeCard) -> some View {

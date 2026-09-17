@@ -75,14 +75,14 @@ struct SetupView: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
                     Image(systemName: mode == .local ? "ipad" : "server.rack")
-                        .font(.system(size: 20))
+                        .font(Typography.symbol(20))
                         .foregroundStyle(Theme.primary)
                     Text(mode.title)
                         .font(Typography.body(18, weight: .semibold))
                         .foregroundStyle(Theme.ink)
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(Typography.symbol(13, weight: .semibold))
                         .foregroundStyle(Theme.faint)
                 }
                 Text(mode.blurb)
@@ -98,6 +98,7 @@ struct SetupView: View {
             .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.line, lineWidth: 1))
         }
         .buttonStyle(.plain)
+        .hoverEffect(.lift)
     }
 
     // MARK: - Server
@@ -111,6 +112,7 @@ struct SetupView: View {
                     .keyboardType(.URL)
                     .font(Typography.mono(15))
             }
+            .paperRow()
 
             Section("API token") {
                 SecureField("Bearer token", text: $tokenField)
@@ -118,6 +120,7 @@ struct SetupView: View {
                 Text("Optional. Reading, scaling and the shopping list work without one; saving edits needs it.")
                     .font(Typography.body(12)).foregroundStyle(Theme.faint)
             }
+            .paperRow()
 
             Section {
                 Button {
@@ -133,6 +136,7 @@ struct SetupView: View {
 
                 if let result { resultRow(result) }
             }
+            .paperRow()
 
             Section {
                 Button("Use this iPad's own notebook instead") {
@@ -140,9 +144,11 @@ struct SetupView: View {
                     config.setupComplete = true
                     env.rebuildDataSource()
                 }
-                .font(Typography.body(14))
+                .buttonStyle(GhostButtonStyle())
             }
+            .paperRow()
         }
+        .paperForm()
         .navigationTitle("Connect to a server")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -198,7 +204,8 @@ struct SetupView: View {
         let outcome = await ServerProbe.check(url: url, token: token)
         result = outcome
 
-        guard case .ok = outcome else { return }
+        guard case .ok = outcome else { Haptics.warning(); return }
+        Haptics.success()
         config.baseURLString = url.absoluteString
         config.token = token
         config.mode = .server
