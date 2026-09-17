@@ -34,3 +34,6 @@ xcuserdata/
 ios/build-device/
 ios/build-release/
 *.xcarchive
+
+# claude code agent worktrees
+.claude/worktrees/

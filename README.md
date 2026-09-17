@@ -8,7 +8,7 @@ Paper is the permanent record; the app is the calculator and the library.
 
 ## Stack
 
-- **web/** — SvelteKit + TypeScript PWA (Tailwind, "washi & bottle green" tokens), port 3010
+- **web/** — SvelteKit + TypeScript PWA (Tailwind, "Faïence" blue-and-white tokens, see `docs/design-language.md`), port 3010
 - **api/** — FastAPI (Python 3.12, Pydantic v2, async SQLAlchemy), port 8010
 - **db** — Postgres 16, port 5442
 - **RAG** — delegated to the Atlas home-lab stack (Qdrant + GB10 nodes via rag-api

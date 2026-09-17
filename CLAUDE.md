@@ -28,10 +28,13 @@ docker-compose services:
   ollama    → existing service (external or in-compose) :11434
   ingest    → same image as api; runs the folder watcher
 volumes:
-  pgdata, library (book drop folder), covers/uploads
+  pgdata, uploads (recipe/cook/step photos, served read-only at /api/v1/uploads)
+  library is a read-only bind mount of the NAS shelf, not a volume (§9)
 ```
 
-If Ollama already runs on the host, reference it via `host.docker.internal:11434` (or the Tailscale IP) instead of adding the service.
+Ports above are container ports; `docker-compose.yml` publishes them on the host as web **3010**, api **8010**, db **5442**. If Ollama already runs on the host, reference it via `host.docker.internal:11434` (or the Tailscale IP) instead of adding the service.
+
+The iPad is the primary surface on both clients (PWA on the counter, native app). Regular-width layouts, pointer hover states, keyboard shortcuts and Stage Manager multi-window are requirements, not extras; see `docs/design-language.md`.
 
 ## 3. Stack
 
@@ -62,14 +65,22 @@ sharp-edge/
 │   │   ├── db.py              # async SQLAlchemy engine/session
 │   │   ├── models/            # SQLAlchemy models (below)
 │   │   ├── schemas/           # Pydantic request/response models
-│   │   ├── routers/           # recipes, search, ask, library, admin, qr
+│   │   ├── routers/           # recipes, search, ask, library, admin, qr, live (event hub)
 │   │   └── services/
 │   │       ├── scaling.py     # quantity math (port rules in §8)
+│   │       ├── versions.py    # the only place a recipe_version is appended
+│   │       ├── events.py      # kitchen_event log + LISTEN/NOTIFY fan-out behind /live
+│   │       ├── images.py      # photo storage (orientation, downscale, thumbs) on the uploads volume
 │   │       ├── atlas_rag.py   # client for Atlas rag-api (§9 — retrieval delegated)
 │   │       ├── llm.py         # provider abstraction + tier firewall
 │   │       └── citations.py
 │   ├── alembic/
 │   └── tests/
+├── shared/
+│   ├── fixtures/              # kitchen arithmetic expectations, read by pytest, vitest, XCTest (§14)
+│   └── design/                # motion.json, type.json, tile.svg — the design language, machine-readable
+├── ios/                       # SwiftUI app (TheSharpEdge), widgets extension, shared module
+├── docs/                      # design-language.md, roadmap.md, atlas-runbook.md, decisions history
 ├── web/
 │   ├── package.json
 │   ├── src/
@@ -175,7 +186,7 @@ Conventions: Pydantic schemas for every request/response; errors as RFC-7807 pro
 --off-white #F7F8FA  --btn-ghost rgba(255,255,255,.14)
 --btn-outline rgba(255,255,255,.4)  --accent-wash #F4EFE6
 ```
-Both schemes ship and follow the OS; there is no in-app toggle. `--primary-deep` is a *fill* carrying `--off-white` text, `--ink-accent` is that same blue used *as* text — they are identical in light and diverge in dark, so a `color:` must never use `--primary-deep`. Dark: `--paper #101319 --card #171B22 --line #2A2F39 --ink #E6E9EE --faint #98A0AD --primary #7BA6E2 --primary-deep #2F5F9E --ink-accent #8FB6EE --accent #D9A441 --accent-wash #2A2113`. The light ground is a cool porcelain, not a warm off-white — a warm ground reads yellow next to the iPad's own grey sidebar, and ochre should be the only warm thing on screen. The accent is darker than a decorative ochre because the lighter version fails WCAG AA at the 10–11px label sizes this app uses. `Theme.swift` mirrors these names exactly.
+Both schemes ship. The web app follows the OS by default and additionally offers system / daylight / evening kitchen in Settings plus a header toggle (evening mode is a real kitchen feature and is e2e-tested); iOS follows the OS only. The full design language (type scale, the six motion verbs, iPad breakpoints, haptics, icon grid) lives in `docs/design-language.md`, with `shared/design/*.json` as the machine-readable source checked in CI. `--primary-deep` is a *fill* carrying `--off-white` text, `--ink-accent` is that same blue used *as* text — they are identical in light and diverge in dark, so a `color:` must never use `--primary-deep`. Dark: `--paper #101319 --card #171B22 --line #2A2F39 --ink #E6E9EE --faint #98A0AD --primary #7BA6E2 --primary-deep #2F5F9E --ink-accent #8FB6EE --accent #D9A441 --accent-wash #2A2113`. The light ground is a cool porcelain, not a warm off-white — a warm ground reads yellow next to the iPad's own grey sidebar, and ochre should be the only warm thing on screen. The accent is darker than a decorative ochre because the lighter version fails WCAG AA at the 10–11px label sizes this app uses. `Theme.swift` mirrors these names exactly.
 
 Type: **Fraunces** (display 650), **Work Sans** (body), **Spline Sans Mono** (all quantities + labels). Quantities are always mono — the app's signature. Scale changes flash quantities accent (~450 ms).
 
