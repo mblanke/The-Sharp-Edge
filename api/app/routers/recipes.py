@@ -27,7 +27,10 @@ from app.schemas.diner import ConstraintIssueOut, VerdictOut, known_constraints
 from app.schemas.recipe import (
     CookSessionCreate,
     CookSessionOut,
+    FormulaOut,
     PageRef,
+    PanScaleRequest,
+    PanScaleResponse,
     RecipeCard,
     RecipeCreate,
     RecipeFull,
@@ -37,8 +40,9 @@ from app.schemas.recipe import (
     VersionOut,
 )
 from app.services.constraints import evaluate_for_diners
+from app.services.density import bakers_percent, grams_display, pan_factor, to_grams
 from app.services.pantry import rank_recipes
-from app.services.scaling import scale_ingredients
+from app.services.scaling import format_amount, scale_ingredients
 from app.services.versions import (
     NoCurrentVersion,
     append_version,
@@ -414,8 +418,67 @@ async def scale_recipe(slug: str, payload: ScaleRequest, session: AsyncSession =
         base_yield=recipe.base_yield,
         target_yield=payload.target_yield,
         yield_word=recipe.yield_word,
-        ingredients=scaled,
+        ingredients=_with_grams(scaled),
     )
+
+
+def _with_grams(rows: list[dict]) -> list[dict]:
+    """Each scaled row with its weight (services/density.py); None where the table
+    does not know the ingredient, so a client shows the volume it already has."""
+    out: list[dict] = []
+    for row in rows:
+        amount = float(row["scaled_amount"])
+        unit = str(row.get("unit") or "")
+        name = str(row.get("name") or "")
+        out.append(
+            {
+                **row,
+                "grams": to_grams(amount, unit, name),
+                "grams_display": grams_display(amount, unit, name),
+            }
+        )
+    return out
+
+
+@router.get("/{slug}/formula", response_model=FormulaOut)
+async def recipe_formula(slug: str, session: AsyncSession = Depends(get_session)):
+    """The current version as a baker's formula — every ingredient as a percentage
+    of the flour, plus hydration. Null when the recipe is not one; a reference card
+    is never one, whatever its ingredient list says."""
+    recipe = await _resolve(session, slug, with_versions=True)
+    if recipe.noscale:
+        return FormulaOut(formula=None)
+    version = _current_version(recipe)
+    return FormulaOut(formula=bakers_percent(version.ingredients))
+
+
+@router.post("/{slug}/pan-scale", response_model=PanScaleResponse)
+async def pan_scale_recipe(
+    slug: str, payload: PanScaleRequest, session: AsyncSession = Depends(get_session)
+):
+    """Move the current version between tins: every amount × the ratio of the pan
+    areas. A thin loop in the router — the arithmetic is services/density.pan_factor
+    and services/scaling.format_amount, both fixture-pinned."""
+    recipe = await _resolve(session, slug, with_versions=True)
+    if recipe.noscale:
+        raise HTTPException(400, f"'{recipe.slug}' is a reference card and does not scale")
+    version = _current_version(recipe)
+    try:
+        factor = pan_factor(
+            payload.from_pan.model_dump(exclude_none=True),
+            payload.to_pan.model_dump(exclude_none=True),
+        )
+    except KeyError as exc:
+        raise HTTPException(422, f"A pan of that shape needs {exc.args[0]}") from None
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
+    rows: list[dict] = []
+    for ing in version.ingredients:
+        amount = float(ing.get("amount") or 0)
+        unit = str(ing.get("unit") or "")
+        scaled = amount * factor if amount else 0
+        rows.append({**ing, "amount": scaled, "display": format_amount(scaled, unit)})
+    return PanScaleResponse(factor=factor, ingredients=rows)
 
 
 @router.post("/parse-photo", dependencies=[Depends(require_token)])
