@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "note": "The six motion verbs of docs/design-language.md. Nothing else animates. Durations in ms; `reduced` is the prefers-reduced-motion form. tokens.css carries `/* verb:NAME */` markers on the durations it implements and shared/design/check.py holds them to this file.",
+  "verbs": {
+    "settle": {
+      "use": "a page, sheet or card's content arriving",
+      "duration_ms": 160,
+      "easing": "ease-out",
+      "distance_px": 6,
+      "opacity_from": 0,
+      "reduced": { "duration_ms": 0, "distance_px": 0, "note": "appears in place" }
+    },
+    "ripple": {
+      "use": "quantities after a yield change: an ochre flash sweeps the list top to bottom and the digits roll to the new value",
+      "duration_ms": 450,
+      "easing": "ease",
+      "stagger_ms": 20,
+      "digits_roll": true,
+      "reduced": { "duration_ms": 450, "stagger_ms": 0, "digits_roll": false, "note": "the colour flash stays (it is information, not motion); no sweep, no roll" }
+    },
+    "advance": {
+      "use": "next or previous step in cook mode; slides in the swipe direction",
+      "duration_ms": 220,
+      "easing": "ease-out",
+      "distance_px": 24,
+      "reduced": { "duration_ms": 120, "distance_px": 0, "note": "crossfade only" }
+    },
+    "ring": {
+      "use": "a running timer's arc drains on the wall clock; ochre in the last 60 s; one pulse when done",
+      "duration_ms": 600,
+      "easing": "ease-in-out",
+      "warn_last_s": 60,
+      "pulses": 1,
+      "reduced": { "duration_ms": 0, "note": "arc updates once a second; done is a colour change and the chime" }
+    },
+    "slide": {
+      "use": "a sheet or drawer opening and closing",
+      "duration_ms": 260,
+      "easing": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      "reduced": { "duration_ms": 0, "note": "appears in place behind the scrim" }
+    },
+    "lift": {
+      "use": "press or hover on any pressable surface",
+      "duration_ms": 120,
+      "easing": "ease",
+      "distance_px": 2,
+      "shadow": "0 3px 10px rgba(20, 22, 28, 0.08)",
+      "reduced": { "duration_ms": 0, "distance_px": 0, "note": "the border darkens instead" }
+    }
+  }
+}

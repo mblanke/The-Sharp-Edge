@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "function": "tileSeed",
+  "note": "FNV-1a 32-bit over the UTF-8 bytes of the slug; picks a stable Faïence tile variant for a recipe without a photo. Reference: web/src/lib/tile.ts (regenerate with web/scripts/dump_tile_fixture.mjs). Swift and Python ports owed.",
+  "cases": [
+    {
+      "id": "empty-slug-is-the-fnv-offset-basis",
+      "args": {
+        "slug": ""
+      },
+      "expect": 2166136261
+    },
+    {
+      "id": "goulash",
+      "args": {
+        "slug": "goulash"
+      },
+      "expect": 771651202
+    },
+    {
+      "id": "mango-salsa",
+      "args": {
+        "slug": "mango-salsa"
+      },
+      "expect": 2438769916
+    },
+    {
+      "id": "gf-reference",
+      "args": {
+        "slug": "gf-reference"
+      },
+      "expect": 2344511812
+    },
+    {
+      "id": "cucumber-salad-thai",
+      "args": {
+        "slug": "cucumber-salad-thai"
+      },
+      "expect": 3520600730
+    },
+    {
+      "id": "flank-quick-shares-a-prefix-with-overnight",
+      "args": {
+        "slug": "flank-quick"
+      },
+      "expect": 924753039
+    },
+    {
+      "id": "flank-overnight-shares-a-prefix-with-quick",
+      "args": {
+        "slug": "flank-overnight"
+      },
+      "expect": 458732516
+    },
+    {
+      "id": "diacritics-hash-as-utf-8-bytes-not-utf-16-units",
+      "args": {
+        "slug": "vișinată"
+      },
+      "expect": 1187037936
+    }
+  ]
+}

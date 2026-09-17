@@ -69,8 +69,17 @@ final class FixtureHygieneTests: XCTestCase {
             """)
     }
 
+    /// Mirrors `PENDING_PORTS` in the Python test: fixtures whose reference lives in
+    /// another language and whose Swift port is still owed. Writing the port moves the
+    /// name into `consumed`.
+    static let pendingPorts: Set<String> = [
+        "tile.tileSeed",  // reference: web/src/lib/tile.ts (see shared/design/README.md)
+    ]
+
     func testEveryFixtureOnDiskIsConsumedBySomeTest() throws {
-        let orphans = try SharedFixtures.allNames().subtracting(Self.consumed)
+        let orphans = try SharedFixtures.allNames()
+            .subtracting(Self.consumed)
+            .subtracting(Self.pendingPorts)
         XCTAssertTrue(orphans.isEmpty, """
             Fixture files with no Swift test reading them: \(orphans.sorted()).
             Add a test, or delete the file. Silent orphans are how the gluten list drifted.

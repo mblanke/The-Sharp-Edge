@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <!-- The Sharp Edge · Faïence tile motif. Two colours: a porcelain ground and blue
+       drawn in currentColor, so the tile retints with the text colour it sits in
+       (--primary in light, --ink-accent in dark). Four-fold symmetric: one quadrant
+       (#q) rotated about the centre. Tiles edge to edge — the corner quarter discs
+       meet as full rosettes. web/src/lib/tile.ts picks a stable rotation and scale
+       per recipe slug for a card without a photo. -->
+  <rect width="120" height="120" style="fill:var(--card,#FBFCFD)"/>
+  <defs>
+    <g id="q" fill="currentColor">
+      <!-- corner fleuron: quarter disc and a thin arc -->
+      <path d="M0 0H14A14 14 0 0 1 0 14Z"/>
+      <path d="M0 21A21 21 0 0 0 21 0" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <!-- mid-edge bud -->
+      <path d="M60 5L64.5 12L60 19L55.5 12Z"/>
+      <!-- centre rosette: one axis petal and one diagonal petal per quadrant -->
+      <path d="M60 60C54 52 53 40 60 30C67 40 66 52 60 60Z"/>
+      <path d="M60 60C50 56 44 50 40 40C50 44 56 50 60 60Z"/>
+    </g>
+  </defs>
+  <use href="#q"/>
+  <use href="#q" transform="rotate(90 60 60)"/>
+  <use href="#q" transform="rotate(180 60 60)"/>
+  <use href="#q" transform="rotate(270 60 60)"/>
+  <circle cx="60" cy="60" r="5" style="fill:var(--card,#FBFCFD)"/>
+  <circle cx="60" cy="60" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  <rect x="2.5" y="2.5" width="115" height="115" fill="none" stroke="currentColor" stroke-width="1" opacity=".5"/>
+</svg>
