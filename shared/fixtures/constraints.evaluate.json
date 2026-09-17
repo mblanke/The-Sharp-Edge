@@ -1,0 +1,791 @@
+{
+  "version": 1,
+  "function": "evaluate",
+  "note": "Who is eating. Issues in constraint order then ingredient order; celiac reuses the audit; clearing terms first.",
+  "cases": [
+    {
+      "id": "goulash-is-fine-for-a-celiac",
+      "args": {
+        "recipe": {
+          "gf": true,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "beef chuck, cubed"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "onions"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "sweet paprika"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "beef stock"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "sour cream"
+            }
+          ]
+        },
+        "constraints": [
+          "celiac"
+        ]
+      },
+      "expect": {
+        "verdict": "ok",
+        "issues": []
+      }
+    },
+    {
+      "id": "worcestershire-warns-on-a-gf-recipe",
+      "args": {
+        "recipe": {
+          "gf": true,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "beef chuck"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "Worcestershire sauce"
+            }
+          ]
+        },
+        "constraints": [
+          "celiac"
+        ]
+      },
+      "expect": {
+        "verdict": "warn",
+        "issues": [
+          {
+            "constraint": "celiac",
+            "ingredient": "Worcestershire sauce",
+            "term": "worcestershire",
+            "reason": "often contains malt vinegar (US); Lea & Perrins Canada is GF",
+            "severity": "warn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pancakes-fail-a-celiac",
+      "args": {
+        "recipe": {
+          "gf": false,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "all-purpose flour"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "milk"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "eggs"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "butter"
+            }
+          ]
+        },
+        "constraints": [
+          "celiac"
+        ]
+      },
+      "expect": {
+        "verdict": "fail",
+        "issues": [
+          {
+            "constraint": "celiac",
+            "ingredient": "all-purpose flour",
+            "term": "\\bflour\\b",
+            "reason": "wheat unless explicitly GF",
+            "severity": "fail"
+          }
+        ]
+      }
+    },
+    {
+      "id": "salsa-not-marked-gf-warns",
+      "args": {
+        "recipe": {
+          "gf": false,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "mangoes"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "jalapeño"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "red onion"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "lime juice"
+            }
+          ]
+        },
+        "constraints": [
+          "celiac"
+        ]
+      },
+      "expect": {
+        "verdict": "warn",
+        "issues": [
+          {
+            "constraint": "celiac",
+            "ingredient": null,
+            "term": null,
+            "reason": "not marked gluten-free",
+            "severity": "warn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "goulash-fails-a-vegetarian",
+      "args": {
+        "recipe": {
+          "gf": true,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "beef chuck, cubed"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "onions"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "sweet paprika"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "beef stock"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "sour cream"
+            }
+          ]
+        },
+        "constraints": [
+          "vegetarian"
+        ]
+      },
+      "expect": {
+        "verdict": "fail",
+        "issues": [
+          {
+            "constraint": "vegetarian",
+            "ingredient": "beef chuck, cubed",
+            "term": "beef",
+            "reason": "meat or fish",
+            "severity": "fail"
+          },
+          {
+            "constraint": "vegetarian",
+            "ingredient": "beef stock",
+            "term": "beef",
+            "reason": "meat or fish",
+            "severity": "fail"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fish-sauce-fails-a-vegetarian",
+      "args": {
+        "recipe": {
+          "gf": true,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "coconut milk"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "chickpeas"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "peanut butter"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "fish sauce"
+            }
+          ]
+        },
+        "constraints": [
+          "vegetarian",
+          "vegan"
+        ]
+      },
+      "expect": {
+        "verdict": "fail",
+        "issues": [
+          {
+            "constraint": "vegetarian",
+            "ingredient": "fish sauce",
+            "term": "fish sauce",
+            "reason": "meat or fish",
+            "severity": "fail"
+          },
+          {
+            "constraint": "vegan",
+            "ingredient": "fish sauce",
+            "term": "fish sauce",
+            "reason": "animal product",
+            "severity": "fail"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vegan-sausage-and-oyster-mushrooms-are-cleared",
+      "args": {
+        "recipe": {
+          "gf": true,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "coconut milk"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "chickpeas"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "vegan sausage"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "oyster mushrooms"
+            }
+          ]
+        },
+        "constraints": [
+          "vegetarian",
+          "vegan",
+          "pork_free",
+          "shellfish_free"
+        ]
+      },
+      "expect": {
+        "verdict": "ok",
+        "issues": []
+      }
+    },
+    {
+      "id": "coconut-milk-is-not-dairy-but-peanut-butter-is-a-nut",
+      "args": {
+        "recipe": {
+          "gf": true,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "coconut milk"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "chickpeas"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "peanut butter"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "fish sauce"
+            }
+          ]
+        },
+        "constraints": [
+          "dairy_free",
+          "nut_free"
+        ]
+      },
+      "expect": {
+        "verdict": "fail",
+        "issues": [
+          {
+            "constraint": "nut_free",
+            "ingredient": "peanut butter",
+            "term": "peanut",
+            "reason": "tree nut or peanut",
+            "severity": "fail"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wine-fails-but-wine-vinegar-does-not",
+      "args": {
+        "recipe": {
+          "gf": true,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "beef"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "red wine"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "bacon lardons"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "red wine vinegar"
+            }
+          ]
+        },
+        "constraints": [
+          "alcohol_free"
+        ]
+      },
+      "expect": {
+        "verdict": "fail",
+        "issues": [
+          {
+            "constraint": "alcohol_free",
+            "ingredient": "red wine",
+            "term": "wine",
+            "reason": "alcohol",
+            "severity": "fail"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lardons-are-pork",
+      "args": {
+        "recipe": {
+          "gf": true,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "beef"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "red wine"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "bacon lardons"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "red wine vinegar"
+            }
+          ]
+        },
+        "constraints": [
+          "pork_free"
+        ]
+      },
+      "expect": {
+        "verdict": "fail",
+        "issues": [
+          {
+            "constraint": "pork_free",
+            "ingredient": "bacon lardons",
+            "term": "bacon",
+            "reason": "pork",
+            "severity": "fail"
+          }
+        ]
+      }
+    },
+    {
+      "id": "honey-and-egg-fail-a-vegan-almond-flour-is-nuts",
+      "args": {
+        "recipe": {
+          "gf": false,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "almond flour"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "honey"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "egg whites"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "nutmeg"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "butternut squash"
+            }
+          ]
+        },
+        "constraints": [
+          "vegan",
+          "nut_free",
+          "egg_free"
+        ]
+      },
+      "expect": {
+        "verdict": "fail",
+        "issues": [
+          {
+            "constraint": "vegan",
+            "ingredient": "honey",
+            "term": "honey",
+            "reason": "animal product",
+            "severity": "fail"
+          },
+          {
+            "constraint": "vegan",
+            "ingredient": "egg whites",
+            "term": "egg",
+            "reason": "animal product",
+            "severity": "fail"
+          },
+          {
+            "constraint": "nut_free",
+            "ingredient": "almond flour",
+            "term": "almond",
+            "reason": "tree nut or peanut",
+            "severity": "fail"
+          },
+          {
+            "constraint": "egg_free",
+            "ingredient": "egg whites",
+            "term": "egg",
+            "reason": "egg",
+            "severity": "fail"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nutmeg-and-butternut-are-not-nuts",
+      "args": {
+        "recipe": {
+          "gf": false,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "almond flour"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "honey"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "egg whites"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "nutmeg"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "butternut squash"
+            }
+          ]
+        },
+        "constraints": [
+          "nut_free"
+        ]
+      },
+      "expect": {
+        "verdict": "fail",
+        "issues": [
+          {
+            "constraint": "nut_free",
+            "ingredient": "almond flour",
+            "term": "almond",
+            "reason": "tree nut or peanut",
+            "severity": "fail"
+          }
+        ]
+      }
+    },
+    {
+      "id": "paella-across-five-diners",
+      "args": {
+        "recipe": {
+          "gf": true,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "shrimp"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "chicken thighs"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "chorizo"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "rice"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "ginger ale"
+            }
+          ]
+        },
+        "constraints": [
+          "shellfish_free",
+          "pork_free",
+          "vegetarian",
+          "alcohol_free",
+          "celiac"
+        ]
+      },
+      "expect": {
+        "verdict": "fail",
+        "issues": [
+          {
+            "constraint": "shellfish_free",
+            "ingredient": "shrimp",
+            "term": "shrimp",
+            "reason": "shellfish",
+            "severity": "fail"
+          },
+          {
+            "constraint": "pork_free",
+            "ingredient": "chorizo",
+            "term": "chorizo",
+            "reason": "pork",
+            "severity": "fail"
+          },
+          {
+            "constraint": "vegetarian",
+            "ingredient": "shrimp",
+            "term": "shrimp",
+            "reason": "meat or fish",
+            "severity": "fail"
+          },
+          {
+            "constraint": "vegetarian",
+            "ingredient": "chicken thighs",
+            "term": "chicken",
+            "reason": "meat or fish",
+            "severity": "fail"
+          },
+          {
+            "constraint": "vegetarian",
+            "ingredient": "chorizo",
+            "term": "chorizo",
+            "reason": "meat or fish",
+            "severity": "fail"
+          },
+          {
+            "constraint": "celiac",
+            "ingredient": "ginger ale",
+            "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b",
+            "reason": "barley malt",
+            "severity": "warn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown-constraints-are-ignored",
+      "args": {
+        "recipe": {
+          "gf": false,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "mangoes"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "jalapeño"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "red onion"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "lime juice"
+            }
+          ]
+        },
+        "constraints": [
+          "keto",
+          "vegan"
+        ]
+      },
+      "expect": {
+        "verdict": "ok",
+        "issues": []
+      }
+    },
+    {
+      "id": "repeated-constraints-count-once",
+      "args": {
+        "recipe": {
+          "gf": false,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "all-purpose flour"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "milk"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "eggs"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "butter"
+            }
+          ]
+        },
+        "constraints": [
+          "egg_free",
+          "egg_free"
+        ]
+      },
+      "expect": {
+        "verdict": "fail",
+        "issues": [
+          {
+            "constraint": "egg_free",
+            "ingredient": "eggs",
+            "term": "egg",
+            "reason": "egg",
+            "severity": "fail"
+          }
+        ]
+      }
+    },
+    {
+      "id": "no-constraints-is-ok",
+      "args": {
+        "recipe": {
+          "gf": false,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "all-purpose flour"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "milk"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "eggs"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "butter"
+            }
+          ]
+        },
+        "constraints": []
+      },
+      "expect": {
+        "verdict": "ok",
+        "issues": []
+      }
+    }
+  ]
+}

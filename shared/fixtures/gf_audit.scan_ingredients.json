@@ -1,0 +1,428 @@
+{
+  "version": 1,
+  "function": "scan_ingredients",
+  "note": "GF is load-bearing (CLAUDE.md §1). Rule regexes are the contract; a cleared phrasing passes; first rule wins.",
+  "cases": [
+    {
+      "id": "soy-sauce-is-risky",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "soy sauce"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "soy sauce",
+          "term": "soy sauce",
+          "why": "usually wheat-brewed — use GF tamari"
+        }
+      ]
+    },
+    {
+      "id": "tamari-clears-it",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "GF tamari"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "gluten-free-in-the-note-clears-it",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "soy sauce",
+            "note": "gluten-free"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "flour-is-wheat-unless-said-otherwise",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "all-purpose flour"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "all-purpose flour",
+          "term": "\\bflour\\b",
+          "why": "wheat unless explicitly GF"
+        }
+      ]
+    },
+    {
+      "id": "rice-flour-is-cleared",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "rice flour"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "panko-and-breadcrumbs",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "panko"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "bread crumbs"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "panko",
+          "term": "\\bpanko\\b|breadcrumbs?|bread crumbs?",
+          "why": "wheat bread"
+        },
+        {
+          "ingredient": "bread crumbs",
+          "term": "\\bpanko\\b|breadcrumbs?|bread crumbs?",
+          "why": "wheat bread"
+        }
+      ]
+    },
+    {
+      "id": "wheat-products",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "couscous"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "farro"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "orzo"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "couscous",
+          "term": "\\bcouscous\\b|\\bsemolina\\b|\\bfarro\\b|\\bspelt\\b|\\borzo\\b",
+          "why": "wheat product"
+        },
+        {
+          "ingredient": "farro",
+          "term": "\\bcouscous\\b|\\bsemolina\\b|\\bfarro\\b|\\bspelt\\b|\\borzo\\b",
+          "why": "wheat product"
+        },
+        {
+          "ingredient": "orzo",
+          "term": "\\bcouscous\\b|\\bsemolina\\b|\\bfarro\\b|\\bspelt\\b|\\borzo\\b",
+          "why": "wheat product"
+        }
+      ]
+    },
+    {
+      "id": "beer-in-all-its-forms",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "lager"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "stout"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "pale ale"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "beer"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "lager",
+          "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b",
+          "why": "barley malt"
+        },
+        {
+          "ingredient": "stout",
+          "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b",
+          "why": "barley malt"
+        },
+        {
+          "ingredient": "pale ale",
+          "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b",
+          "why": "barley malt"
+        },
+        {
+          "ingredient": "beer",
+          "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b",
+          "why": "barley malt"
+        }
+      ]
+    },
+    {
+      "id": "malt-and-malted",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "malt vinegar"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "malted milk powder"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "malt vinegar",
+          "term": "\\bmalt(ed)?\\b|malt vinegar|malt extract",
+          "why": "malt is barley"
+        },
+        {
+          "ingredient": "malted milk powder",
+          "term": "\\bmalt(ed)?\\b|malt vinegar|malt extract",
+          "why": "malt is barley"
+        }
+      ]
+    },
+    {
+      "id": "bouillon-and-stock-cubes",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "chicken bouillon"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "stock cube"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "chicken bouillon",
+          "term": "bouillon|broth base|stock cube",
+          "why": "cheap bases can hide wheat"
+        },
+        {
+          "ingredient": "stock cube",
+          "term": "bouillon|broth base|stock cube",
+          "why": "cheap bases can hide wheat"
+        }
+      ]
+    },
+    {
+      "id": "spice-mixes",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "cajun spice mix"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "paprika blend"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "cajun spice mix",
+          "term": "\\bpaprika blend\\b|spice mix|seasoning mix",
+          "why": "anti-caking agents can be wheat"
+        },
+        {
+          "ingredient": "paprika blend",
+          "term": "\\bpaprika blend\\b|spice mix|seasoning mix",
+          "why": "anti-caking agents can be wheat"
+        }
+      ]
+    },
+    {
+      "id": "wasabi-paste",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "wasabi paste"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "fresh wasabi"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "wasabi paste",
+          "term": "wasabi (oil|paste|powder)",
+          "why": "often contains wheat — check the label"
+        }
+      ]
+    },
+    {
+      "id": "word-boundaries-matter",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "ryegrass honey"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "aleppo pepper"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "miso soup base"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "miso soup base",
+          "term": "\\bmiso\\b",
+          "why": "some miso is barley-based"
+        }
+      ]
+    },
+    {
+      "id": "first-rule-wins",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "wheat flour"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "wheat flour",
+          "term": "\\bwheat\\b",
+          "why": "gluten grain"
+        }
+      ]
+    },
+    {
+      "id": "clean-recipe",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "beef chuck"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "onions"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "sweet paprika"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "tomato paste"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "worcestershire-and-oyster-sauce",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Worcestershire sauce"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "oyster sauce"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "hoisin"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "Worcestershire sauce",
+          "term": "worcestershire",
+          "why": "often contains malt vinegar (US); Lea & Perrins Canada is GF"
+        },
+        {
+          "ingredient": "oyster sauce",
+          "term": "oyster sauce",
+          "why": "often contains wheat"
+        },
+        {
+          "ingredient": "hoisin",
+          "term": "hoisin",
+          "why": "commonly thickened with wheat"
+        }
+      ]
+    }
+  ]
+}

@@ -45,7 +45,9 @@ from app.services.menu_structure import (  # noqa: E402
     slots_from,
     validate,
 )
+from app.services.constraints import evaluate as evaluate_constraints  # noqa: E402
 from app.services.density import bakers_percent, grams_display, pan_factor, to_grams  # noqa: E402
+from app.services.gf_audit import scan_ingredients  # noqa: E402
 from app.services.pantry import missing_ingredients, rank_recipes  # noqa: E402
 from app.services.scaling import convert_amount, convert_display, format_amount  # noqa: E402
 from app.services.shopping import ShoppingLine, as_text, merge_lines, normalise_name  # noqa: E402
@@ -554,6 +556,66 @@ RANK_INPUTS = [
 ]
 
 
+# The hidden-gluten audit (gf_audit.py) and diner constraints (constraints.py). GF is
+# load-bearing (CLAUDE.md §1): the web mirror of these rules had already drifted to a
+# subset before this fixture existed.
+def _n(name, note=None):
+    d = {"amount": 1, "unit": "", "name": name}
+    if note:
+        d["note"] = note
+    return d
+
+
+GF_SCAN_INPUTS = [
+    ("soy-sauce-is-risky", [_n("soy sauce")]),
+    ("tamari-clears-it", [_n("GF tamari")]),
+    ("gluten-free-in-the-note-clears-it", [_n("soy sauce", "gluten-free")]),
+    ("flour-is-wheat-unless-said-otherwise", [_n("all-purpose flour")]),
+    ("rice-flour-is-cleared", [_n("rice flour")]),
+    ("panko-and-breadcrumbs", [_n("panko"), _n("bread crumbs")]),
+    ("wheat-products", [_n("couscous"), _n("farro"), _n("orzo")]),
+    ("beer-in-all-its-forms", [_n("lager"), _n("stout"), _n("pale ale"), _n("beer")]),
+    ("malt-and-malted", [_n("malt vinegar"), _n("malted milk powder")]),
+    ("bouillon-and-stock-cubes", [_n("chicken bouillon"), _n("stock cube")]),
+    ("spice-mixes", [_n("cajun spice mix"), _n("paprika blend")]),
+    ("wasabi-paste", [_n("wasabi paste"), _n("fresh wasabi")]),
+    ("word-boundaries-matter", [_n("ryegrass honey"), _n("aleppo pepper"), _n("miso soup base")]),
+    ("first-rule-wins", [_n("wheat flour")]),
+    ("clean-recipe", [_n("beef chuck"), _n("onions"), _n("sweet paprika"), _n("tomato paste")]),
+    ("worcestershire-and-oyster-sauce", [_n("Worcestershire sauce"), _n("oyster sauce"), _n("hoisin")]),
+]
+
+_GOULASH_GF = {"gf": True, "ingredients": [
+    _n("beef chuck, cubed"), _n("onions"), _n("sweet paprika"), _n("beef stock"), _n("sour cream")]}
+_GOULASH_WORC = {"gf": True, "ingredients": [_n("beef chuck"), _n("Worcestershire sauce")]}
+_PANCAKES = {"gf": False, "ingredients": [_n("all-purpose flour"), _n("milk"), _n("eggs"), _n("butter")]}
+_SALSA = {"gf": False, "ingredients": [_n("mangoes"), _n("jalapeño"), _n("red onion"), _n("lime juice")]}
+_CURRY = {"gf": True, "ingredients": [_n("coconut milk"), _n("chickpeas"), _n("peanut butter"), _n("fish sauce")]}
+_VEG_CURRY = {"gf": True, "ingredients": [_n("coconut milk"), _n("chickpeas"), _n("vegan sausage"), _n("oyster mushrooms")]}
+_BOEUF = {"gf": True, "ingredients": [_n("beef"), _n("red wine"), _n("bacon lardons"), _n("red wine vinegar")]}
+_TART = {"gf": False, "ingredients": [_n("almond flour"), _n("honey"), _n("egg whites"), _n("nutmeg"), _n("butternut squash")]}
+_PAELLA = {"gf": True, "ingredients": [_n("shrimp"), _n("chicken thighs"), _n("chorizo"), _n("rice"), _n("ginger ale")]}
+
+CONSTRAINT_INPUTS = [
+    ("goulash-is-fine-for-a-celiac", _GOULASH_GF, ["celiac"]),
+    ("worcestershire-warns-on-a-gf-recipe", _GOULASH_WORC, ["celiac"]),
+    ("pancakes-fail-a-celiac", _PANCAKES, ["celiac"]),
+    ("salsa-not-marked-gf-warns", _SALSA, ["celiac"]),
+    ("goulash-fails-a-vegetarian", _GOULASH_GF, ["vegetarian"]),
+    ("fish-sauce-fails-a-vegetarian", _CURRY, ["vegetarian", "vegan"]),
+    ("vegan-sausage-and-oyster-mushrooms-are-cleared", _VEG_CURRY, ["vegetarian", "vegan", "pork_free", "shellfish_free"]),
+    ("coconut-milk-is-not-dairy-but-peanut-butter-is-a-nut", _CURRY, ["dairy_free", "nut_free"]),
+    ("wine-fails-but-wine-vinegar-does-not", _BOEUF, ["alcohol_free"]),
+    ("lardons-are-pork", _BOEUF, ["pork_free"]),
+    ("honey-and-egg-fail-a-vegan-almond-flour-is-nuts", _TART, ["vegan", "nut_free", "egg_free"]),
+    ("nutmeg-and-butternut-are-not-nuts", _TART, ["nut_free"]),
+    ("paella-across-five-diners", _PAELLA, ["shellfish_free", "pork_free", "vegetarian", "alcohol_free", "celiac"]),
+    ("unknown-constraints-are-ignored", _SALSA, ["keto", "vegan"]),
+    ("repeated-constraints-count-once", _PANCAKES, ["egg_free", "egg_free"]),
+    ("no-constraints-is-ok", _PANCAKES, []),
+]
+
+
 # Weight from volume, baker's percentages, pan scaling (density.py).
 TO_GRAMS_INPUTS = [
     ("grams-pass-through", 250, "g", "beef chuck"),
@@ -827,6 +889,25 @@ def build() -> dict[str, dict]:
         "version": 1, "function": "as_text",
         "note": "List apps split pasted text on newlines, so one item per line is the contract.",
         "cases": text_cases,
+    }
+
+    out["gf_audit.scan_ingredients"] = {
+        "version": 1, "function": "scan_ingredients",
+        "note": "GF is load-bearing (CLAUDE.md §1). Rule regexes are the contract; a cleared phrasing passes; first rule wins.",
+        "cases": [
+            {"id": i, "args": {"ingredients": ings}, "expect": scan_ingredients(ings)}
+            for i, ings in GF_SCAN_INPUTS
+        ],
+    }
+
+    out["constraints.evaluate"] = {
+        "version": 1, "function": "evaluate",
+        "note": "Who is eating. Issues in constraint order then ingredient order; celiac reuses the audit; clearing terms first.",
+        "cases": [
+            {"id": i, "args": {"recipe": recipe, "constraints": cs},
+             "expect": evaluate_constraints(recipe, cs)}
+            for i, recipe, cs in CONSTRAINT_INPUTS
+        ],
     }
 
     out["density.to_grams"] = {

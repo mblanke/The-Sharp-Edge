@@ -82,7 +82,7 @@ function roundHalfUp(x: number, places: number): number {
   return Math.floor(x * f + 0.5) / f;
 }
 
-function hasTerm(key: string, term: string): boolean {
+export function hasTerm(key: string, term: string): boolean {
   const words = key.split(' ').filter(Boolean);
   const tw = term.split(' ').filter(Boolean);
   if (tw.length === 0 || tw.length > words.length) return false;

@@ -66,6 +66,9 @@ final class FixtureHygieneTests: XCTestCase {
         "density.to_grams",
         "density.bakers_percent",
         "density.pan_factor",
+        "gf_audit.scan_ingredients",
+        "constraints.evaluate",
+        "tile.tileSeed",
     ]
 
     func testFixtureDirectoryIsReachable() throws {
@@ -81,9 +84,7 @@ final class FixtureHygieneTests: XCTestCase {
     /// Mirrors `PENDING_PORTS` in the Python test: fixtures whose reference lives in
     /// another language and whose Swift port is still owed. Writing the port moves the
     /// name into `consumed`.
-    static let pendingPorts: Set<String> = [
-        "tile.tileSeed",  // reference: web/src/lib/tile.ts (see shared/design/README.md)
-    ]
+    static let pendingPorts: Set<String> = []
 
     func testEveryFixtureOnDiskIsConsumedBySomeTest() throws {
         let orphans = try SharedFixtures.allNames()

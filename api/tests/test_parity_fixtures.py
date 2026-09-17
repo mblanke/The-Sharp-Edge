@@ -34,10 +34,13 @@ from app.services.menu_structure import (
     slots_from,
     validate,
 )
+from app.services.constraints import evaluate as evaluate_constraints
 from app.services.density import bakers_percent, grams_display, pan_factor, to_grams
+from app.services.gf_audit import scan_ingredients
 from app.services.pantry import missing_ingredients, rank_recipes
 from app.services.scaling import convert_amount, convert_display, format_amount
 from app.services.shopping import ShoppingLine, as_text, merge_lines, normalise_name
+from app.services.tile import tile_seed
 from tests.fixtures import all_fixture_names, cases, load
 
 REPO = Path(__file__).resolve().parents[2]
@@ -67,14 +70,34 @@ CONSUMED = {
     "density.to_grams",
     "density.bakers_percent",
     "density.pan_factor",
+    "gf_audit.scan_ingredients",
+    "constraints.evaluate",
+    "tile.tileSeed",
 }
+
+
+# ------------------------------------------------------------- constraints
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("gf_audit.scan_ingredients"))
+def test_scan_ingredients_matches_fixture(case_id, args, expect):
+    assert scan_ingredients(args["ingredients"]) == expect
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("constraints.evaluate"))
+def test_constraints_evaluate_matches_fixture(case_id, args, expect):
+    assert evaluate_constraints(args["recipe"], args["constraints"]) == expect
+
 
 #: Fixtures whose reference implementation lives in another language and whose Python
 #: port is still owed. Named here so the orphan check reports the debt instead of
 #: hiding it; writing the port moves the name up into CONSUMED.
-PENDING_PORTS = {
-    "tile.tileSeed",  # reference: web/src/lib/tile.ts (see shared/design/README.md)
-}
+PENDING_PORTS: set[str] = set()
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("tile.tileSeed"))
+def test_tile_seed_matches_the_web_reference(case_id, args, expect):
+    assert tile_seed(args["slug"]) == expect
 
 
 # ----------------------------------------------------------------- density

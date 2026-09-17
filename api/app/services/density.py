@@ -74,7 +74,7 @@ def _round(x: float, places: int) -> float:
     return math.floor(x * f + 0.5) / f
 
 
-def _has_term(key: str, term: str) -> bool:
+def has_term(key: str, term: str) -> bool:
     words = key.split()
     tw = term.split()
     if not tw or len(tw) > len(words):
@@ -85,7 +85,7 @@ def _has_term(key: str, term: str) -> bool:
 def _lookup(table: list[tuple[str, float]], name: str) -> float | None:
     key = normalise_name(name)
     for term, value in table:
-        if _has_term(key, term):
+        if has_term(key, term):
             return value
     return None
 
@@ -148,7 +148,7 @@ def bakers_percent(ingredients: list[dict]) -> dict | None:
         name = str(ing.get("name") or "")
         g = to_grams(float(ing.get("amount") or 0), str(ing.get("unit") or ""), name)
         key = normalise_name(name)
-        is_flour = _has_term(key, "flour")
+        is_flour = has_term(key, "flour")
         if is_flour:
             saw_flour = True
             if g is None:
@@ -161,7 +161,7 @@ def bakers_percent(ingredients: list[dict]) -> dict | None:
     out_rows = []
     for name, key, g in rows:
         pct = None if g is None else _round(g / flour_g * 100, 1)
-        if g is not None and any(_has_term(key, t) for t in LIQUID_TERMS):
+        if g is not None and any(has_term(key, t) for t in LIQUID_TERMS):
             liquid += g
         out_rows.append({"name": name, "grams": None if g is None else _round(g, 1), "percent": pct})
     return {"flour_g": _round(flour_g, 1), "hydration": _round(liquid / flour_g * 100, 1), "rows": out_rows}

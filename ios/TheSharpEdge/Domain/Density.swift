@@ -83,7 +83,7 @@ enum Density {
         return (x * f + 0.5).rounded(.down) / f
     }
 
-    private static func hasTerm(_ key: String, _ term: String) -> Bool {
+    static func hasTerm(_ key: String, _ term: String) -> Bool {
         let words = key.split(separator: " ").map(String.init)
         let tw = term.split(separator: " ").map(String.init)
         if tw.isEmpty || tw.count > words.count { return false }
