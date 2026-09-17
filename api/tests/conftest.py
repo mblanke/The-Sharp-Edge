@@ -15,6 +15,13 @@ def configured_token(monkeypatch):
     monkeypatch.setattr(settings, "api_token", TEST_TOKEN)
 
 
+@pytest.fixture(autouse=True)
+def no_postgres_listener(monkeypatch):
+    """Tests run on SQLite; the app engine still points at a Postgres URL, so the
+    live hub's LISTEN task must never start (it would loop on a refused connection)."""
+    monkeypatch.setattr(settings, "live_listen", False)
+
+
 @pytest.fixture
 async def session_factory():
     engine = create_async_engine("sqlite+aiosqlite://")

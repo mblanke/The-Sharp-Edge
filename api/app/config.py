@@ -56,5 +56,10 @@ class Settings(BaseSettings):
     # local paths.
     rag_corpus_root: str = "/mnt/references/Cooking"
 
+    # Live hub (routers/live.py). LISTEN on Postgres so an event emitted by another
+    # process — a second worker, the ingest service — reaches this one's connected
+    # screens. Off, the in-process bus still serves a single-process deployment.
+    live_listen: bool = True
+
 
 settings = Settings()
