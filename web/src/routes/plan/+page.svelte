@@ -72,19 +72,19 @@
 </svelte:head>
 
 <section class="pt-7 pb-16">
-  <div class={labelCls} style="color: var(--copper)">Week of</div>
+  <div class={labelCls} style="color: var(--accent)">Week of</div>
   <div class="mt-1 flex items-center gap-3">
     <h2 class="font-display text-[clamp(24px,5.6vw,32px)] leading-tight">
       {new Date(`${plan.week}T00:00:00`).toLocaleDateString('en-CA', { month: 'long', day: 'numeric' })}
     </h2>
     <div class="ml-auto flex gap-1">
-      <button aria-label="Previous week" class="h-11 w-11 rounded-xl border disabled:opacity-50" style="border-color: var(--line); color: var(--green-deep)" disabled={shifting} onclick={() => shiftWeek(-1)}>←</button>
-      <button aria-label="Next week" class="h-11 w-11 rounded-xl border disabled:opacity-50" style="border-color: var(--line); color: var(--green-deep)" disabled={shifting} onclick={() => shiftWeek(1)}>→</button>
+      <button aria-label="Previous week" class="h-11 w-11 rounded-xl border disabled:opacity-50" style="border-color: var(--line); color: var(--ink-accent)" disabled={shifting} onclick={() => shiftWeek(-1)}>←</button>
+      <button aria-label="Next week" class="h-11 w-11 rounded-xl border disabled:opacity-50" style="border-color: var(--line); color: var(--ink-accent)" disabled={shifting} onclick={() => shiftWeek(1)}>→</button>
     </div>
   </div>
 
   {#if form?.message}
-    <p class="mt-3 rounded-lg border px-3 py-2 text-[13.5px]" style="border-color: var(--copper); color: var(--copper); background: var(--warn-bg)">
+    <p class="mt-3 rounded-lg border px-3 py-2 text-[13.5px]" style="border-color: var(--accent); color: var(--accent); background: var(--accent-wash)">
       {form.message}
     </p>
   {/if}
@@ -95,12 +95,12 @@
       {@const dayEntries = plan.entries.filter((e) => e.date === iso(day))}
       <div class="rounded-2xl border p-3" style="border-color: var(--line); background: var(--card)">
         <div class="flex items-baseline gap-2">
-          <div class={labelCls} style="color: var(--green)">{dayLabel(day)}</div>
+          <div class={labelCls} style="color: var(--primary)">{dayLabel(day)}</div>
           {#if dayEntries.length >= 2}
             <a
               href="/cook-together?slugs={dayEntries.map((e) => e.recipe_slug).join(',')}"
               class="{labelCls} ml-auto no-underline"
-              style="color: var(--copper)"
+              style="color: var(--accent)"
             >
               cook together →
             </a>
@@ -112,12 +112,12 @@
             {#if entry}
               <div class="flex min-h-[44px] items-center gap-2 rounded-xl px-3 py-1.5" style="background: var(--paper)">
                 <span class="{labelCls} w-[4.6rem] shrink-0" style="color: var(--faint)">{meal}</span>
-                <a href="/r/{entry.recipe_slug}" class="min-w-0 flex-1 truncate text-[14.5px] no-underline" style="color: var(--green-deep)">
+                <a href="/r/{entry.recipe_slug}" class="min-w-0 flex-1 truncate text-[14.5px] no-underline" style="color: var(--ink-accent)">
                   {entry.recipe_title}
                 </a>
                 <span class="qty text-[12px]" style="color: var(--faint)">×{entry.scaled_yield}</span>
                 {#if entry.gf}
-                  <span class="font-mono-label rounded-full px-2 py-0.5 text-[9.5px] uppercase" style="background: var(--green); color: #F4F3EC">GF</span>
+                  <span class="font-mono-label rounded-full px-2 py-0.5 text-[9.5px] uppercase" style="background: var(--primary); color: var(--off-white)">GF</span>
                 {/if}
                 <form
                   method="POST"
@@ -140,7 +140,7 @@
                   <button
                     aria-label="Remove {entry.recipe_title}"
                     class="h-11 w-11 rounded-lg disabled:opacity-50"
-                    style="color: var(--copper)"
+                    style="color: var(--accent)"
                     disabled={pending === entry.id}
                   >
                     ✕
@@ -180,8 +180,8 @@
         </div>
 
         {#if picker?.date === iso(day)}
-          <div class="mt-2 max-h-[40vh] overflow-y-auto rounded-xl border p-2" style="border-color: var(--green); background: var(--paper)">
-            <div class="{labelCls} px-2 pb-1" style="color: var(--copper)">
+          <div class="mt-2 max-h-[40vh] overflow-y-auto rounded-xl border p-2" style="border-color: var(--primary); background: var(--paper)">
+            <div class="{labelCls} px-2 pb-1" style="color: var(--accent)">
               add to {picker.meal} · {dayLabel(day)}
             </div>
             <!-- svelte-ignore a11y_autofocus -->
@@ -219,10 +219,10 @@
                 <input type="hidden" name="date" value={picker.date} />
                 <input type="hidden" name="meal" value={picker.meal} />
                 <input type="hidden" name="recipe_slug" value={r.slug} />
-                <button class="flex min-h-[44px] w-full items-center gap-2 rounded-lg px-2 text-left text-[14px] hover:bg-white disabled:opacity-50" disabled={pending === slot}>
+                <button class="flex min-h-[44px] w-full items-center gap-2 rounded-lg px-2 text-left text-[14px] hover:bg-[var(--card)] disabled:opacity-50" disabled={pending === slot}>
                   <span class="min-w-0 flex-1 truncate">{r.title}</span>
                   {#if r.gf}
-                    <span class="font-mono-label rounded-full px-2 py-0.5 text-[9.5px] uppercase" style="background: var(--green); color: #F4F3EC">GF</span>
+                    <span class="font-mono-label rounded-full px-2 py-0.5 text-[9.5px] uppercase" style="background: var(--primary); color: var(--off-white)">GF</span>
                   {/if}
                 </button>
               </form>
@@ -235,14 +235,14 @@
 
   <!-- shopping hand-off: one running list, shared with the iPad app -->
   <div class="mt-8 flex items-center justify-between border-b pb-1" style="border-color: var(--line)">
-    <h3 class="font-mono-label text-xs uppercase tracking-widest" style="color: var(--green)">
+    <h3 class="font-mono-label text-xs uppercase tracking-widest" style="color: var(--primary)">
       Shopping
     </h3>
     <div class="flex items-center gap-2">
       <a
         href="/shopping"
         class="font-mono-label min-h-[44px] rounded-full border px-4 py-2.5 text-[11px] uppercase tracking-widest no-underline"
-        style="border-color: var(--line); color: var(--green-deep)"
+        style="border-color: var(--line); color: var(--ink-accent)"
       >
         open the list
       </a>
@@ -261,7 +261,7 @@
         <input type="hidden" name="week" value={plan.week} />
         <button
           class="font-mono-label min-h-[44px] rounded-full px-5 text-[11px] uppercase tracking-widest disabled:opacity-60"
-          style="background: var(--green-deep); color: #F4F3EC"
+          style="background: var(--primary-deep); color: var(--off-white)"
           disabled={pending === 'generate' || plan.entries.length === 0}
           data-testid="generate-list"
         >

@@ -30,19 +30,19 @@
       {@const done = isDone(t, $now)}
       <div
         class="flex min-h-[44px] items-center gap-3 rounded-xl border px-3 text-[13px]"
-        style="border-color: {done ? 'var(--copper)' : 'var(--line)'}; background: var(--card)"
+        style="border-color: {done ? 'var(--accent)' : 'var(--line)'}; background: var(--card)"
         data-testid="timer-row"
       >
         <a
           href={href(t)}
           class="font-mono-label min-w-0 flex-1 truncate text-[11px] uppercase tracking-widest no-underline"
-          style="color: {done ? 'var(--copper)' : 'var(--faint)'}"
+          style="color: {done ? 'var(--accent)' : 'var(--faint)'}"
         >
           {label(t)}
         </a>
         <span
           class="qty text-[17px]"
-          style="color: {done ? 'var(--copper)' : 'var(--green-deep)'}"
+          style="color: {done ? 'var(--accent)' : 'var(--ink-accent)'}"
           aria-live={done ? 'assertive' : 'off'}
         >
           {done ? 'done' : formatDuration(remaining(t, $now))}
@@ -50,7 +50,7 @@
         {#if !done}
           <button
             class="font-mono-label min-h-[40px] rounded-full border px-3 text-[10.5px] uppercase tracking-widest"
-            style="border-color: var(--line); color: var(--green-deep)"
+            style="border-color: var(--line); color: var(--ink-accent)"
             onclick={() => (isRunning(t) ? timerStore.pause(t.id) : timerStore.start(t.id))}
             aria-label={isRunning(t) ? `Pause ${label(t)}` : `Resume ${label(t)}`}
           >

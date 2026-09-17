@@ -54,7 +54,7 @@
   }
 
   const recipeHue: Record<string, string> = {};
-  const HUES = ['var(--green-deep)', 'var(--copper)', 'var(--green)'];
+  const HUES = ['var(--ink-accent)', 'var(--accent)', 'var(--primary)'];
   $effect(() => {
     data.selected.forEach((r, i) => (recipeHue[r.slug] = HUES[i % HUES.length]));
   });
@@ -67,7 +67,7 @@
 </svelte:head>
 
 <section class="pt-7 pb-16">
-  <div class={labelCls} style="color: var(--copper)">Orchestrated cook</div>
+  <div class={labelCls} style="color: var(--accent)">Orchestrated cook</div>
   <h2 class="font-display mt-1 text-[clamp(24px,5.6vw,32px)] leading-tight">Cook together</h2>
   <p class="mt-1 text-[13.5px]" style="color: var(--faint)">
     Pick up to three dishes and a plating time — one interleaved timeline walks everything
@@ -81,7 +81,7 @@
       <button
         class="font-mono-label min-h-[44px] rounded-full border px-4 text-[11px] uppercase tracking-widest"
         style={on
-          ? 'background: var(--green-deep); border-color: var(--green-deep); color: #F4F3EC'
+          ? 'background: var(--primary-deep); border-color: var(--primary-deep); color: var(--off-white)'
           : 'border-color: var(--line); color: var(--faint)'}
         onclick={() => toggleSlug(r.slug)}
       >
@@ -92,7 +92,7 @@
 
   {#if data.selected.length >= 2}
     <label class="mt-5 flex items-center gap-3">
-      <span class={labelCls} style="color: var(--green)">Plates hit the table at</span>
+      <span class={labelCls} style="color: var(--primary)">Plates hit the table at</span>
       <input
         type="time"
         bind:value={targetInput}
@@ -107,7 +107,7 @@
         {@const live = i === nowIndex}
         <li
           class="relative mb-1 ml-[-2px] border-l-2 py-2 pl-4"
-          style="border-color: {live ? 'var(--copper)' : 'transparent'}; opacity: {done ? 0.45 : 1}"
+          style="border-color: {live ? 'var(--accent)' : 'transparent'}; opacity: {done ? 0.45 : 1}"
         >
           <button
             class="flex w-full items-baseline gap-3 text-left"
@@ -118,7 +118,7 @@
               checked = next;
             }}
           >
-            <span class="qty min-w-[7ch] shrink-0 text-[13px]" style="color: {live ? 'var(--copper)' : 'var(--faint)'}">
+            <span class="qty min-w-[7ch] shrink-0 text-[13px]" style="color: {live ? 'var(--accent)' : 'var(--faint)'}">
               {clockLabel(targetMs, entry.startOffset)}
             </span>
             <span class="min-w-0 flex-1">
@@ -137,7 +137,7 @@
       {/each}
     </ol>
     <p class="mt-2 text-[12.5px]" style="color: var(--faint)">
-      Untimed steps are estimated at 3 minutes — the copper line tracks where you should be.
+      Untimed steps are estimated at 3 minutes — the ochre line tracks where you should be.
     </p>
   {:else}
     <p class="mt-5 text-[13.5px]" style="color: var(--faint)">Pick at least two dishes to build a timeline.</p>

@@ -19,7 +19,7 @@
 {#if offline}
   <p
     class="font-mono-label mt-3 rounded-full border px-4 py-2 text-center text-[10.5px] uppercase tracking-widest"
-    style="border-color: var(--copper); color: var(--copper); background: var(--warn-bg)"
+    style="border-color: var(--accent); color: var(--accent); background: var(--accent-wash)"
     role="status"
     data-testid="offline-banner"
   >

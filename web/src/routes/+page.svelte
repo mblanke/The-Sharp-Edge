@@ -113,6 +113,10 @@
   );
 
   const filtered = $derived(searchHits !== null || gfOnly || tagFilter !== null);
+
+  // the quiet outline button — one class set, used by every "undo a filter" action
+  const outline =
+    'font-mono-label min-h-[44px] rounded-chip border border-line px-5 text-[11px] text-ink-accent uppercase tracking-widest';
 </script>
 
 <svelte:head>
@@ -130,13 +134,11 @@
     placeholder="what can I make? — search titles, ingredients, tags…"
     aria-label="Search recipes"
     aria-keyshortcuts="Meta+K Control+K"
-    class="min-h-[48px] w-full rounded-full border pr-12 pl-5 text-[15px]"
-    style="border-color: var(--line); background: var(--card); color: var(--ink)"
+    class="min-h-[48px] w-full rounded-chip border border-line bg-card pr-12 pl-5 text-body text-ink"
   />
   {#if search}
     <button
-      class="absolute top-5 right-1 grid h-[48px] w-[44px] place-items-center rounded-full text-[15px]"
-      style="color: var(--faint)"
+      class="absolute top-5 right-1 grid h-[48px] w-[44px] place-items-center rounded-chip text-body text-faint"
       aria-label="Clear search"
       onclick={clearSearch}
     >
@@ -145,32 +147,28 @@
   {/if}
 </search>
 
-<p class="qty mt-1.5 min-h-[18px] text-[11.5px]" style="color: var(--faint)" aria-live="polite">
+<p class="qty mt-1.5 min-h-[18px] text-[11.5px] text-faint" aria-live="polite">
   {#if searching}
     searching…
   {:else if searchError}
-    <span style="color: var(--copper)">server unreachable — matching titles only</span>
+    <span class="text-accent">server unreachable — matching titles only</span>
   {:else if searchHits !== null}
     {visible.length} {visible.length === 1 ? 'recipe' : 'recipes'} for “{search.trim()}”
   {/if}
 </p>
 
 <nav aria-label="Filters" class="flex items-center gap-3 pt-3">
-  <span class="font-mono-label text-[11px] uppercase tracking-widest" style="color: var(--faint)">Show</span>
-  <div class="flex overflow-hidden rounded-full border" style="border-color: var(--green-deep)">
+  <span class="font-mono-label text-[11px] text-faint uppercase tracking-widest">Show</span>
+  <div class="flex overflow-hidden rounded-chip border border-primary-deep">
     <button
-      class="min-h-[44px] px-5 text-sm font-medium"
-      style:background={gfOnly ? 'transparent' : 'var(--green-deep)'}
-      style:color={gfOnly ? 'var(--green-deep)' : '#F4F3EC'}
+      class="min-h-[44px] px-5 text-sm font-medium {gfOnly ? 'bg-transparent text-ink-accent' : 'bg-primary-deep text-off-white'}"
       aria-pressed={!gfOnly}
       onclick={() => (gfOnly = false)}
     >
       All
     </button>
     <button
-      class="min-h-[44px] px-5 text-sm font-medium"
-      style:background={gfOnly ? 'var(--green-deep)' : 'transparent'}
-      style:color={gfOnly ? '#F4F3EC' : 'var(--green-deep)'}
+      class="min-h-[44px] px-5 text-sm font-medium {gfOnly ? 'bg-primary-deep text-off-white' : 'bg-transparent text-ink-accent'}"
       aria-pressed={gfOnly}
       onclick={() => (gfOnly = true)}
     >
@@ -179,8 +177,7 @@
   </div>
   {#if tagFilter}
     <button
-      class="font-mono-label min-h-[44px] rounded-full border px-4 text-[11px] uppercase tracking-widest"
-      style="border-color: var(--copper); color: var(--copper)"
+      class="font-mono-label min-h-[44px] rounded-chip border border-accent px-4 text-[11px] text-accent uppercase tracking-widest"
       onclick={() => (tagFilter = null)}
     >
       tag: {tagFilter} ✕
@@ -192,8 +189,7 @@
   {#each categories as cat (cat)}
     <a
       href="#cat-{cat}"
-      class="font-mono-label rounded-full border px-4 py-2 text-[11px] uppercase tracking-widest no-underline"
-      style="border-color: var(--line); color: var(--green-deep); background: var(--card)"
+      class="font-mono-label rounded-chip border border-line bg-card px-4 py-2 text-[11px] text-ink-accent uppercase tracking-widest no-underline"
     >
       {cat}
     </a>
@@ -203,8 +199,7 @@
 {#if data.drafts && !filtered}
   <a
     href="/drafts"
-    class="font-mono-label mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-[11px] uppercase tracking-widest no-underline"
-    style="border-color: var(--copper); color: var(--copper); background: var(--card)"
+    class="font-mono-label mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-chip border border-accent bg-card px-4 text-[11px] text-accent uppercase tracking-widest no-underline"
     data-testid="drafts-link"
   >
     ✎ {data.drafts} {data.drafts === 1 ? 'draft' : 'drafts'} to review
@@ -213,13 +208,12 @@
 
 {#if recent.length && !filtered}
   <nav aria-label="Recently viewed" class="pt-5" data-testid="recent">
-    <span class="font-mono-label text-[11px] uppercase tracking-widest" style="color: var(--faint)">Recently viewed</span>
+    <span class="font-mono-label text-[11px] text-faint uppercase tracking-widest">Recently viewed</span>
     <div class="mt-2 flex gap-2 overflow-x-auto pb-1" style="scrollbar-width: none">
       {#each recent as r (r.slug)}
         <a
           href="/r/{r.slug}"
-          class="font-display shrink-0 rounded-2xl border px-4 py-2.5 text-[15px] no-underline"
-          style="border-color: var(--line); background: var(--card); color: var(--ink); max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"
+          class="font-display max-w-[16rem] shrink-0 truncate rounded-card border border-line bg-card px-4 py-2.5 text-body text-ink no-underline"
         >
           {r.title}
         </a>
@@ -230,82 +224,64 @@
 
 <main>
   {#if data.unavailable}
-    <div class="mt-10 rounded-2xl border p-6 text-center" style="border-color: var(--copper); background: var(--card)" data-testid="api-down">
-      <p class="font-display text-[22px]" style="color: var(--ink)">The server is not answering.</p>
-      <p class="mt-2 text-[14px]" style="color: var(--faint)">
+    <div class="mt-10 rounded-card border border-accent bg-card p-6 text-center" data-testid="api-down">
+      <p class="font-display text-title text-ink">The server is not answering.</p>
+      <p class="mt-2 text-[14px] text-faint">
         Recipes you have opened before still cook offline — scan a card or use the address bar.
       </p>
-      <button
-        class="font-mono-label mt-4 min-h-[44px] rounded-full border px-5 text-[11px] uppercase tracking-widest"
-        style="border-color: var(--line); color: var(--green-deep)"
-        onclick={() => location.reload()}
-      >
-        try again
-      </button>
+      <button class="{outline} mt-4" onclick={() => location.reload()}>try again</button>
     </div>
   {:else if data.recipes.length === 0}
     <div class="mt-10 text-center" data-testid="empty-notebook">
-      <p class="font-display text-[22px]" style="color: var(--ink)">An empty notebook.</p>
-      <p class="mt-2 text-[14px]" style="color: var(--faint)">Add the first recipe — typed, dictated, or photographed.</p>
+      <p class="font-display text-title text-ink">An empty notebook.</p>
+      <p class="mt-2 text-[14px] text-faint">Add the first recipe — typed, dictated, or photographed.</p>
       <a
         href="/new"
-        class="font-mono-label mt-4 inline-block min-h-[44px] rounded-full px-5 py-2.5 text-[11px] uppercase tracking-widest no-underline"
-        style="background: var(--green-deep); color: #F4F3EC"
+        class="font-mono-label mt-4 inline-block min-h-[44px] rounded-chip bg-primary-deep px-5 py-2.5 text-[11px] text-off-white uppercase tracking-widest no-underline"
       >
         + add a recipe
       </a>
     </div>
   {:else if visible.length === 0 && filtered && !searching}
     <div class="mt-10 text-center" data-testid="no-results">
-      <p class="font-display text-[22px]" style="color: var(--ink)">Nothing matches.</p>
-      <p class="mt-2 text-[14px]" style="color: var(--faint)">
+      <p class="font-display text-title text-ink">Nothing matches.</p>
+      <p class="mt-2 text-[14px] text-faint">
         {#if searchHits !== null}No recipe mentions “{search.trim()}”.{/if}
         {#if gfOnly} Try showing all, not just GF.{/if}
         {#if tagFilter} Or drop the tag.{/if}
       </p>
       <div class="mt-4 flex flex-wrap justify-center gap-2">
         {#if searchHits !== null}
-          <button class="font-mono-label min-h-[44px] rounded-full border px-5 text-[11px] uppercase tracking-widest" style="border-color: var(--line); color: var(--green-deep)" onclick={clearSearch}>clear search</button>
+          <button class={outline} onclick={clearSearch}>clear search</button>
         {/if}
         {#if gfOnly}
-          <button class="font-mono-label min-h-[44px] rounded-full border px-5 text-[11px] uppercase tracking-widest" style="border-color: var(--line); color: var(--green-deep)" onclick={() => (gfOnly = false)}>show all</button>
+          <button class={outline} onclick={() => (gfOnly = false)}>show all</button>
         {/if}
         {#if tagFilter}
-          <button class="font-mono-label min-h-[44px] rounded-full border px-5 text-[11px] uppercase tracking-widest" style="border-color: var(--line); color: var(--green-deep)" onclick={() => (tagFilter = null)}>drop tag</button>
+          <button class={outline} onclick={() => (tagFilter = null)}>drop tag</button>
         {/if}
       </div>
     </div>
   {/if}
 
   {#each categories as cat (cat)}
-    <section
-      id="cat-{cat}"
-      class="mt-9 scroll-mt-4 border-l-2 pl-3"
-      style="border-color: var(--green)"
-    >
-      <h2
-        class="font-mono-label sticky top-0 z-10 border-b pb-1 pt-1 text-[11px] uppercase tracking-widest"
-        style="border-color: var(--line); color: var(--green); background: var(--paper)"
-      >
+    <section id="cat-{cat}" class="mt-9 scroll-mt-4 border-l-2 border-primary pl-3">
+      <h2 class="font-mono-label sticky top-0 z-10 border-b border-line bg-paper pb-1 pt-1 text-[11px] text-primary uppercase tracking-widest">
         {cat}
       </h2>
       <ul class="mt-2 list-none p-0">
         {#each byCategory.get(cat) ?? [] as r (r.slug)}
-          <li
-            class="lift flex min-h-[52px] flex-wrap items-center gap-x-3 border-b border-dashed"
-            style="border-color: var(--line)"
-          >
+          <li class="lift flex min-h-[52px] flex-wrap items-center gap-x-3 border-b border-dashed border-line">
             <a href="/r/{r.slug}" class="min-w-0 flex-1 py-3 no-underline">
-              <span class="font-display text-lg leading-tight" style="color: var(--ink)">{r.title}</span>
+              <span class="font-display text-lg leading-tight text-ink">{r.title}</span>
               {#if r.meta}
-                <span class="block text-[13px]" style="color: var(--faint)">{r.meta}</span>
+                <span class="block text-[13px] text-faint">{r.meta}</span>
               {/if}
             </a>
             <span class="flex shrink-0 items-center gap-2">
               {#each r.tags ?? [] as tag (tag)}
                 <button
-                  class="font-mono-label hidden min-h-[32px] rounded-full border px-2.5 py-1 text-[10.5px] uppercase tracking-widest sm:inline-block"
-                  style="border-color: {tagFilter === tag ? 'var(--copper)' : 'var(--line)'}; color: {tagFilter === tag ? 'var(--copper)' : 'var(--faint)'}"
+                  class="font-mono-label hidden min-h-[32px] rounded-chip border px-2.5 py-1 text-[10.5px] uppercase tracking-widest sm:inline-block {tagFilter === tag ? 'border-accent text-accent' : 'border-line text-faint'}"
                   aria-pressed={tagFilter === tag}
                   onclick={() => (tagFilter = tagFilter === tag ? null : tag)}
                 >
@@ -313,10 +289,7 @@
                 </button>
               {/each}
               {#if r.gf}
-                <span
-                  class="font-mono-label rounded-full px-2.5 py-1 text-[10.5px] uppercase tracking-widest"
-                  style="background: var(--green); color: #F4F3EC"
-                >
+                <span class="font-mono-label rounded-chip bg-primary px-2.5 py-1 text-[10.5px] text-off-white uppercase tracking-widest">
                   GF
                 </span>
               {/if}
@@ -326,8 +299,7 @@
               <span class="flex basis-full flex-wrap gap-1.5 pb-2 sm:hidden">
                 {#each r.tags.slice(0, 3) as tag (tag)}
                   <button
-                    class="font-mono-label min-h-[32px] rounded-full border px-2.5 text-[10px] uppercase tracking-widest"
-                    style="border-color: {tagFilter === tag ? 'var(--copper)' : 'var(--line)'}; color: {tagFilter === tag ? 'var(--copper)' : 'var(--faint)'}"
+                    class="font-mono-label min-h-[32px] rounded-chip border px-2.5 text-[10px] uppercase tracking-widest {tagFilter === tag ? 'border-accent text-accent' : 'border-line text-faint'}"
                     aria-pressed={tagFilter === tag}
                     onclick={() => (tagFilter = tagFilter === tag ? null : tag)}
                   >

@@ -11,7 +11,7 @@
 <svelte:head><title>Drafts — The Sharp Edge</title></svelte:head>
 
 <section class="pt-7 pb-10">
-  <div class="font-mono-label text-[11px] uppercase tracking-widest" style="color: var(--copper)">Review queue</div>
+  <div class="font-mono-label text-[11px] uppercase tracking-widest" style="color: var(--accent)">Review queue</div>
   <h2 class="font-display mt-1 text-[clamp(24px,5.6vw,32px)] leading-tight">Drafts</h2>
   <p class="mt-1 text-[13.5px]" style="color: var(--faint)">
     Imported and half-finished recipes wait here, out of the index and the exports, until you open one and save it without the draft flag.
@@ -38,7 +38,7 @@
       };
     }}
   >
-    <label class="font-mono-label text-[10.5px] uppercase tracking-widest" style="color: var(--green)" for="urls">
+    <label class="font-mono-label text-[10.5px] uppercase tracking-widest" style="color: var(--primary)" for="urls">
       Import a list of links
     </label>
     <textarea
@@ -53,7 +53,7 @@
     ></textarea>
     <button
       class="font-mono-label min-h-[48px] justify-self-start rounded-full px-6 text-[12px] uppercase tracking-widest disabled:opacity-60"
-      style="background: var(--green-deep); color: #F4F3EC"
+      style="background: var(--primary-deep); color: var(--off-white)"
       disabled={importing || !urls.trim()}
       data-testid="batch-import"
     >
@@ -62,14 +62,14 @@
   </form>
 
   {#if result?.failed.length}
-    <ul class="mt-3 list-none rounded-xl border p-3 text-[13px]" style="border-color: var(--copper); background: var(--warn-bg); color: var(--copper)" data-testid="import-failed">
+    <ul class="mt-3 list-none rounded-xl border p-3 text-[13px]" style="border-color: var(--accent); background: var(--accent-wash); color: var(--accent)" data-testid="import-failed">
       {#each result.failed as f (f.item)}
         <li class="py-0.5"><span class="qty">{f.item}</span> — {f.error}</li>
       {/each}
     </ul>
   {/if}
 
-  <h3 class="font-mono-label mt-8 border-b pb-1 text-xs uppercase tracking-widest" style="border-color: var(--line); color: var(--green)">
+  <h3 class="font-mono-label mt-8 border-b pb-1 text-xs uppercase tracking-widest" style="border-color: var(--line); color: var(--primary)">
     Waiting for review · {data.drafts.length}
   </h3>
   {#if data.drafts.length === 0}
@@ -82,7 +82,7 @@
             <span class="font-display text-lg leading-tight" style="color: var(--ink)">{d.title}</span>
             <span class="block text-[13px]" style="color: var(--faint)">{d.category}{d.meta ? ` · ${d.meta}` : ''}</span>
           </a>
-          <a href="/r/{d.slug}/edit" class="font-mono-label min-h-[44px] rounded-full border px-4 py-2.5 text-[11px] uppercase tracking-widest no-underline" style="border-color: var(--copper); color: var(--copper)">review</a>
+          <a href="/r/{d.slug}/edit" class="font-mono-label min-h-[44px] rounded-full border px-4 py-2.5 text-[11px] uppercase tracking-widest no-underline" style="border-color: var(--accent); color: var(--accent)">review</a>
         </li>
       {/each}
     </ul>

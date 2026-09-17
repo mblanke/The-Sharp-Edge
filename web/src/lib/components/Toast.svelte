@@ -2,7 +2,7 @@
   import { dismiss, toastStore } from '$lib/toast';
 
   const colour = (kind: string) =>
-    kind === 'error' ? 'var(--copper)' : kind === 'success' ? 'var(--green-deep)' : 'var(--faint)';
+    kind === 'error' ? 'var(--accent)' : kind === 'success' ? 'var(--primary-deep)' : 'var(--faint)';
 </script>
 
 {#each $toastStore as t (t.id)}
@@ -20,7 +20,7 @@
       {#if t.action}
         <button
           class="font-mono-label min-h-[40px] shrink-0 rounded-full border px-3 text-[10.5px] uppercase tracking-widest"
-          style="border-color: var(--line); color: var(--green-deep)"
+          style="border-color: var(--line); color: var(--ink-accent)"
           onclick={async () => {
             const id = t.id;
             await t.action?.run();
@@ -34,7 +34,7 @@
         <a
           href={t.href.url}
           class="font-mono-label min-h-[40px] shrink-0 rounded-full border px-3 text-[10.5px] uppercase tracking-widest no-underline leading-[40px]"
-          style="border-color: var(--line); color: var(--green-deep)"
+          style="border-color: var(--line); color: var(--ink-accent)"
           onclick={() => dismiss(t.id)}
         >
           {t.href.label}

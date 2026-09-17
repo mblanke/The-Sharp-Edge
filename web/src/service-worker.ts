@@ -64,8 +64,8 @@ function offlinePage(url: URL): Response {
 <title>Offline — The Sharp Edge</title>
 <style>body{margin:0;padding:48px 18px;font:15px system-ui,sans-serif;color:#14161C;background:#F2F3F5;text-align:center}
 h1{font-size:22px;margin:0 0 8px}p{color:#5F6570;max-width:44ch;margin:0 auto 20px}
-a{display:inline-block;min-height:44px;line-height:44px;padding:0 20px;border-radius:999px;background:#2c4f36;color:#F4F3EC;text-decoration:none;font:11px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
-@media(prefers-color-scheme:dark){body{color:#E6E9EE;background:#101319}p{color:#98A0AD}}</style>
+a{display:inline-block;min-height:44px;line-height:44px;padding:0 20px;border-radius:999px;background:#14315F;color:#F7F8FA;text-decoration:none;font:11px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+@media(prefers-color-scheme:dark){body{color:#E6E9EE;background:#101319}p{color:#98A0AD}a{background:#2F5F9E;color:#E6E9EE}}</style>
 <h1>You're offline.</h1><p>${needs} needs the server. Recipes you have opened before still cook offline.</p>
 <a href="/">← all recipes</a>`;
   return new Response(html, { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } });

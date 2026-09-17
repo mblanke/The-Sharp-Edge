@@ -37,10 +37,12 @@
   </head>
   <body data-sveltekit-preload-data="hover">
     <script>
-      // theme before first paint — no flash; falls back to light
+      // theme before first paint — no flash. A stored choice wins; otherwise the OS.
+      // Mirrors resolveTheme() in src/lib/prefs.ts (prefs.test.ts keeps them together).
       try {
-        const theme = localStorage.getItem('sharp-edge-theme');
-        if (theme === 'dark') document.documentElement.dataset.theme = 'dark';
+        const t = localStorage.getItem('sharp-edge-theme');
+        const dark = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.dataset.theme = 'dark';
       } catch {}
     </script>
     <div style="display: contents">%sveltekit.body%</div>
