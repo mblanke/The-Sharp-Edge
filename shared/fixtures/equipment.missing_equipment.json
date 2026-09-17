@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "function": "missing_equipment",
+  "note": "Needs nothing in the inventory satisfies: same kind, a count, a name that contains or is contained, enough capacity.",
+  "cases": [
+    {
+      "id": "what-the-kitchen-lacks",
+      "args": {
+        "needs": [
+          {
+            "kind": "appliance",
+            "name": "stand mixer",
+            "step_index": 1
+          },
+          {
+            "kind": "pot",
+            "min_capacity_ml": 5000,
+            "step_index": 2
+          },
+          {
+            "kind": "pot",
+            "min_capacity_ml": 10000,
+            "step_index": 2
+          },
+          {
+            "kind": "oven",
+            "step_index": 3
+          },
+          {
+            "kind": "tool",
+            "name": "mandoline",
+            "step_index": 0
+          },
+          {
+            "kind": "tool",
+            "name": "cutting board",
+            "step_index": 0
+          },
+          {
+            "kind": "knife",
+            "name": "gyuto"
+          },
+          {
+            "kind": "appliance",
+            "name": "instant pot"
+          }
+        ],
+        "inventory": [
+          {
+            "kind": "pot",
+            "name": "6 L Dutch oven",
+            "capacity_ml": 6000
+          },
+          {
+            "kind": "pan",
+            "name": "30 cm skillet",
+            "capacity_ml": 2000
+          },
+          {
+            "kind": "pot",
+            "name": "stock pot",
+            "capacity_ml": 12000,
+            "count": 0
+          },
+          {
+            "kind": "appliance",
+            "name": "Instant Pot",
+            "capacity_ml": 5700
+          },
+          {
+            "kind": "oven",
+            "name": "wall oven",
+            "count": 1
+          },
+          {
+            "kind": "burner",
+            "name": "induction hob",
+            "count": 4
+          },
+          {
+            "kind": "tool",
+            "name": "colander",
+            "gf_dedicated": true
+          },
+          {
+            "kind": "appliance",
+            "name": "toaster"
+          },
+          {
+            "kind": "tool",
+            "name": "wooden spoons",
+            "count": 3
+          },
+          {
+            "kind": "tool",
+            "name": "bamboo cutting board"
+          },
+          {
+            "kind": "knife",
+            "name": "gyuto 240"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "kind": "appliance",
+          "name": "stand mixer",
+          "step_index": 1
+        },
+        {
+          "kind": "pot",
+          "min_capacity_ml": 10000,
+          "step_index": 2
+        },
+        {
+          "kind": "tool",
+          "name": "mandoline",
+          "step_index": 0
+        }
+      ]
+    },
+    {
+      "id": "an-empty-kitchen-lacks-everything",
+      "args": {
+        "needs": [
+          {
+            "kind": "appliance",
+            "name": "stand mixer",
+            "step_index": 1
+          },
+          {
+            "kind": "pot",
+            "min_capacity_ml": 5000,
+            "step_index": 2
+          },
+          {
+            "kind": "pot",
+            "min_capacity_ml": 10000,
+            "step_index": 2
+          }
+        ],
+        "inventory": []
+      },
+      "expect": [
+        {
+          "kind": "appliance",
+          "name": "stand mixer",
+          "step_index": 1
+        },
+        {
+          "kind": "pot",
+          "min_capacity_ml": 5000,
+          "step_index": 2
+        },
+        {
+          "kind": "pot",
+          "min_capacity_ml": 10000,
+          "step_index": 2
+        }
+      ]
+    },
+    {
+      "id": "no-needs",
+      "args": {
+        "needs": [],
+        "inventory": [
+          {
+            "kind": "pot",
+            "name": "6 L Dutch oven",
+            "capacity_ml": 6000
+          },
+          {
+            "kind": "pan",
+            "name": "30 cm skillet",
+            "capacity_ml": 2000
+          },
+          {
+            "kind": "pot",
+            "name": "stock pot",
+            "capacity_ml": 12000,
+            "count": 0
+          },
+          {
+            "kind": "appliance",
+            "name": "Instant Pot",
+            "capacity_ml": 5700
+          },
+          {
+            "kind": "oven",
+            "name": "wall oven",
+            "count": 1
+          },
+          {
+            "kind": "burner",
+            "name": "induction hob",
+            "count": 4
+          },
+          {
+            "kind": "tool",
+            "name": "colander",
+            "gf_dedicated": true
+          },
+          {
+            "kind": "appliance",
+            "name": "toaster"
+          },
+          {
+            "kind": "tool",
+            "name": "wooden spoons",
+            "count": 3
+          },
+          {
+            "kind": "tool",
+            "name": "bamboo cutting board"
+          },
+          {
+            "kind": "knife",
+            "name": "gyuto 240"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "names-match-either-way-round",
+      "args": {
+        "needs": [
+          {
+            "kind": "tool",
+            "name": "board"
+          },
+          {
+            "kind": "tool",
+            "name": "bamboo cutting board, large"
+          }
+        ],
+        "inventory": [
+          {
+            "kind": "pot",
+            "name": "6 L Dutch oven",
+            "capacity_ml": 6000
+          },
+          {
+            "kind": "pan",
+            "name": "30 cm skillet",
+            "capacity_ml": 2000
+          },
+          {
+            "kind": "pot",
+            "name": "stock pot",
+            "capacity_ml": 12000,
+            "count": 0
+          },
+          {
+            "kind": "appliance",
+            "name": "Instant Pot",
+            "capacity_ml": 5700
+          },
+          {
+            "kind": "oven",
+            "name": "wall oven",
+            "count": 1
+          },
+          {
+            "kind": "burner",
+            "name": "induction hob",
+            "count": 4
+          },
+          {
+            "kind": "tool",
+            "name": "colander",
+            "gf_dedicated": true
+          },
+          {
+            "kind": "appliance",
+            "name": "toaster"
+          },
+          {
+            "kind": "tool",
+            "name": "wooden spoons",
+            "count": 3
+          },
+          {
+            "kind": "tool",
+            "name": "bamboo cutting board"
+          },
+          {
+            "kind": "knife",
+            "name": "gyuto 240"
+          }
+        ]
+      },
+      "expect": []
+    }
+  ]
+}

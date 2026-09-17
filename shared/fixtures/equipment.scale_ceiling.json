@@ -1,0 +1,382 @@
+{
+  "version": 1,
+  "function": "scale_ceiling",
+  "note": "Largest vessel × 0.8 headroom over the recipe volume, rounded down to one decimal; null without a vessel or a volume.",
+  "tolerance": 0.05,
+  "cases": [
+    {
+      "id": "goulash-fits-the-dutch-oven-three-times",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 2,
+            "unit": "lb",
+            "name": "beef chuck, cubed"
+          },
+          {
+            "amount": 2,
+            "unit": "",
+            "name": "onions"
+          },
+          {
+            "amount": 3,
+            "unit": "tbsp",
+            "name": "sweet paprika"
+          },
+          {
+            "amount": 1,
+            "unit": "cup",
+            "name": "beef stock"
+          },
+          {
+            "amount": 0,
+            "unit": "",
+            "name": "salt"
+          }
+        ],
+        "inventory": [
+          {
+            "kind": "pot",
+            "name": "6 L Dutch oven",
+            "capacity_ml": 6000
+          },
+          {
+            "kind": "pan",
+            "name": "30 cm skillet",
+            "capacity_ml": 2000
+          },
+          {
+            "kind": "pot",
+            "name": "stock pot",
+            "capacity_ml": 12000,
+            "count": 0
+          },
+          {
+            "kind": "appliance",
+            "name": "Instant Pot",
+            "capacity_ml": 5700
+          },
+          {
+            "kind": "oven",
+            "name": "wall oven",
+            "count": 1
+          },
+          {
+            "kind": "burner",
+            "name": "induction hob",
+            "count": 4
+          },
+          {
+            "kind": "tool",
+            "name": "colander",
+            "gf_dedicated": true
+          },
+          {
+            "kind": "appliance",
+            "name": "toaster"
+          },
+          {
+            "kind": "tool",
+            "name": "wooden spoons",
+            "count": 3
+          },
+          {
+            "kind": "tool",
+            "name": "bamboo cutting board"
+          },
+          {
+            "kind": "knife",
+            "name": "gyuto 240"
+          }
+        ]
+      },
+      "expect": {
+        "max_factor": 3.2,
+        "limiting": "6 L Dutch oven",
+        "capacity_ml": 6000.0,
+        "volume_ml": 1485.0,
+        "complete": false
+      }
+    },
+    {
+      "id": "a-zero-count-stock-pot-does-not-count",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1000,
+            "unit": "ml",
+            "name": "vegetable stock"
+          },
+          {
+            "amount": 200,
+            "unit": "g",
+            "name": "red lentils"
+          },
+          {
+            "amount": 2,
+            "unit": "",
+            "name": "carrots"
+          }
+        ],
+        "inventory": [
+          {
+            "kind": "pot",
+            "name": "6 L Dutch oven",
+            "capacity_ml": 6000
+          },
+          {
+            "kind": "pan",
+            "name": "30 cm skillet",
+            "capacity_ml": 2000
+          },
+          {
+            "kind": "pot",
+            "name": "stock pot",
+            "capacity_ml": 12000,
+            "count": 0
+          },
+          {
+            "kind": "appliance",
+            "name": "Instant Pot",
+            "capacity_ml": 5700
+          },
+          {
+            "kind": "oven",
+            "name": "wall oven",
+            "count": 1
+          },
+          {
+            "kind": "burner",
+            "name": "induction hob",
+            "count": 4
+          },
+          {
+            "kind": "tool",
+            "name": "colander",
+            "gf_dedicated": true
+          },
+          {
+            "kind": "appliance",
+            "name": "toaster"
+          },
+          {
+            "kind": "tool",
+            "name": "wooden spoons",
+            "count": 3
+          },
+          {
+            "kind": "tool",
+            "name": "bamboo cutting board"
+          },
+          {
+            "kind": "knife",
+            "name": "gyuto 240"
+          }
+        ]
+      },
+      "expect": {
+        "max_factor": 3.4,
+        "limiting": "6 L Dutch oven",
+        "capacity_ml": 6000.0,
+        "volume_ml": 1375.3,
+        "complete": true
+      }
+    },
+    {
+      "id": "no-vessels-no-ceiling",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 2,
+            "unit": "lb",
+            "name": "beef chuck, cubed"
+          },
+          {
+            "amount": 2,
+            "unit": "",
+            "name": "onions"
+          },
+          {
+            "amount": 3,
+            "unit": "tbsp",
+            "name": "sweet paprika"
+          },
+          {
+            "amount": 1,
+            "unit": "cup",
+            "name": "beef stock"
+          },
+          {
+            "amount": 0,
+            "unit": "",
+            "name": "salt"
+          }
+        ],
+        "inventory": [
+          {
+            "kind": "oven",
+            "name": "oven"
+          }
+        ]
+      },
+      "expect": {
+        "max_factor": null,
+        "limiting": null,
+        "capacity_ml": null,
+        "volume_ml": 1485.0,
+        "complete": false
+      }
+    },
+    {
+      "id": "no-volume-no-ceiling",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 0,
+            "unit": "",
+            "name": "salt"
+          }
+        ],
+        "inventory": [
+          {
+            "kind": "pot",
+            "name": "6 L Dutch oven",
+            "capacity_ml": 6000
+          },
+          {
+            "kind": "pan",
+            "name": "30 cm skillet",
+            "capacity_ml": 2000
+          },
+          {
+            "kind": "pot",
+            "name": "stock pot",
+            "capacity_ml": 12000,
+            "count": 0
+          },
+          {
+            "kind": "appliance",
+            "name": "Instant Pot",
+            "capacity_ml": 5700
+          },
+          {
+            "kind": "oven",
+            "name": "wall oven",
+            "count": 1
+          },
+          {
+            "kind": "burner",
+            "name": "induction hob",
+            "count": 4
+          },
+          {
+            "kind": "tool",
+            "name": "colander",
+            "gf_dedicated": true
+          },
+          {
+            "kind": "appliance",
+            "name": "toaster"
+          },
+          {
+            "kind": "tool",
+            "name": "wooden spoons",
+            "count": 3
+          },
+          {
+            "kind": "tool",
+            "name": "bamboo cutting board"
+          },
+          {
+            "kind": "knife",
+            "name": "gyuto 240"
+          }
+        ]
+      },
+      "expect": {
+        "max_factor": null,
+        "limiting": null,
+        "capacity_ml": null,
+        "volume_ml": 0.0,
+        "complete": true
+      }
+    },
+    {
+      "id": "a-small-pan-can-already-be-too-small",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1000,
+            "unit": "ml",
+            "name": "vegetable stock"
+          },
+          {
+            "amount": 200,
+            "unit": "g",
+            "name": "red lentils"
+          },
+          {
+            "amount": 2,
+            "unit": "",
+            "name": "carrots"
+          }
+        ],
+        "inventory": [
+          {
+            "kind": "pan",
+            "name": "crepe pan",
+            "capacity_ml": 500
+          }
+        ]
+      },
+      "expect": {
+        "max_factor": 0.2,
+        "limiting": "crepe pan",
+        "capacity_ml": 500.0,
+        "volume_ml": 1375.3,
+        "complete": true
+      }
+    },
+    {
+      "id": "ties-go-to-the-first-vessel",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1000,
+            "unit": "ml",
+            "name": "vegetable stock"
+          },
+          {
+            "amount": 200,
+            "unit": "g",
+            "name": "red lentils"
+          },
+          {
+            "amount": 2,
+            "unit": "",
+            "name": "carrots"
+          }
+        ],
+        "inventory": [
+          {
+            "kind": "pot",
+            "name": "first",
+            "capacity_ml": 4000
+          },
+          {
+            "kind": "pot",
+            "name": "second",
+            "capacity_ml": 4000
+          }
+        ]
+      },
+      "expect": {
+        "max_factor": 2.3,
+        "limiting": "first",
+        "capacity_ml": 4000.0,
+        "volume_ml": 1375.3,
+        "complete": true
+      }
+    }
+  ]
+}

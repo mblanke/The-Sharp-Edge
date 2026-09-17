@@ -36,6 +36,12 @@ from app.services.menu_structure import (
 )
 from app.services.constraints import evaluate as evaluate_constraints
 from app.services.density import bakers_percent, grams_display, pan_factor, to_grams
+from app.services.equipment import (
+    cross_contamination,
+    missing_equipment,
+    recipe_volume_ml,
+    scale_ceiling,
+)
 from app.services.gf_audit import scan_ingredients
 from app.services.menu_grammar import check as check_menu
 from app.services.menu_grammar import classify, servings_for
@@ -78,7 +84,43 @@ CONSUMED = {
     "menu_grammar.classify",
     "menu_grammar.check",
     "menu_grammar.servings_for",
+    "equipment.recipe_volume_ml",
+    "equipment.scale_ceiling",
+    "equipment.missing_equipment",
+    "equipment.cross_contamination",
 }
+
+
+# --------------------------------------------------------------- equipment
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("equipment.recipe_volume_ml"))
+def test_recipe_volume_matches_fixture(case_id, args, expect):
+    got = recipe_volume_ml(args["ingredients"])
+    assert got["ml"] == pytest.approx(expect["ml"], abs=0.05)
+    assert got["complete"] == expect["complete"]
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("equipment.scale_ceiling"))
+def test_scale_ceiling_matches_fixture(case_id, args, expect):
+    got = scale_ceiling(args["ingredients"], args["inventory"])
+    for k in ("max_factor", "capacity_ml", "volume_ml"):
+        if expect[k] is None:
+            assert got[k] is None, (case_id, k)
+        else:
+            assert got[k] == pytest.approx(expect[k], abs=0.05), (case_id, k)
+    assert got["limiting"] == expect["limiting"]
+    assert got["complete"] == expect["complete"]
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("equipment.missing_equipment"))
+def test_missing_equipment_matches_fixture(case_id, args, expect):
+    assert missing_equipment(args["needs"], args["inventory"]) == expect
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("equipment.cross_contamination"))
+def test_cross_contamination_matches_fixture(case_id, args, expect):
+    assert cross_contamination(args["needs"], args["inventory"]) == expect
 
 
 # ------------------------------------------------------------ menu grammar

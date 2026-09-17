@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "function": "recipe_volume_ml",
+  "note": "Volume a recipe occupies; weights with no density count as water and mark the total incomplete.",
+  "tolerance": 0.05,
+  "cases": [
+    {
+      "id": "goulash-estimates-beef-as-water-and-says-so",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 2,
+            "unit": "lb",
+            "name": "beef chuck, cubed"
+          },
+          {
+            "amount": 2,
+            "unit": "",
+            "name": "onions"
+          },
+          {
+            "amount": 3,
+            "unit": "tbsp",
+            "name": "sweet paprika"
+          },
+          {
+            "amount": 1,
+            "unit": "cup",
+            "name": "beef stock"
+          },
+          {
+            "amount": 0,
+            "unit": "",
+            "name": "salt"
+          }
+        ]
+      },
+      "expect": {
+        "ml": 1485.0,
+        "complete": false
+      }
+    },
+    {
+      "id": "metric-soup-is-complete",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1000,
+            "unit": "ml",
+            "name": "vegetable stock"
+          },
+          {
+            "amount": 200,
+            "unit": "g",
+            "name": "red lentils"
+          },
+          {
+            "amount": 2,
+            "unit": "",
+            "name": "carrots"
+          }
+        ]
+      },
+      "expect": {
+        "ml": 1375.3,
+        "complete": true
+      }
+    },
+    {
+      "id": "unknown-rows-are-skipped-or-guessed",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "lb",
+            "name": "rutabaga, cubed"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "rutabaga"
+          },
+          {
+            "amount": 1,
+            "unit": "pinch",
+            "name": "saffron"
+          }
+        ]
+      },
+      "expect": {
+        "ml": 450.0,
+        "complete": false
+      }
+    },
+    {
+      "id": "to-taste-only",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 0,
+            "unit": "",
+            "name": "salt"
+          }
+        ]
+      },
+      "expect": {
+        "ml": 0.0,
+        "complete": true
+      }
+    },
+    {
+      "id": "empty",
+      "args": {
+        "ingredients": []
+      },
+      "expect": {
+        "ml": 0.0,
+        "complete": true
+      }
+    },
+    {
+      "id": "honey-by-weight-uses-its-density",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 142,
+            "unit": "g",
+            "name": "honey"
+          }
+        ]
+      },
+      "expect": {
+        "ml": 100.0,
+        "complete": true
+      }
+    }
+  ]
+}

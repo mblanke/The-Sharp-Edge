@@ -47,6 +47,12 @@ from app.services.menu_structure import (  # noqa: E402
 )
 from app.services.constraints import evaluate as evaluate_constraints  # noqa: E402
 from app.services.density import bakers_percent, grams_display, pan_factor, to_grams  # noqa: E402
+from app.services.equipment import (  # noqa: E402
+    cross_contamination,
+    missing_equipment,
+    recipe_volume_ml,
+    scale_ceiling,
+)
 from app.services.gf_audit import scan_ingredients  # noqa: E402
 from app.services.menu_grammar import check as check_menu  # noqa: E402
 from app.services.menu_grammar import classify, servings_for  # noqa: E402
@@ -618,6 +624,81 @@ CONSTRAINT_INPUTS = [
 ]
 
 
+# The batterie (equipment.py): scale ceilings, missing gear, shared-gear GF risk.
+_GOULASH_ROWS = [_ing(2, "lb", "beef chuck, cubed"), _ing(2, "", "onions"), _ing(3, "tbsp", "sweet paprika"),
+                 _ing(1, "cup", "beef stock"), _ing(0, "", "salt")]
+_LENTIL_ROWS = [_ing(1000, "ml", "vegetable stock"), _ing(200, "g", "red lentils"), _ing(2, "", "carrots")]
+_MYSTERY_ROWS = [_ing(1, "lb", "rutabaga, cubed"), _ing(1, "", "rutabaga"), _ing(1, "pinch", "saffron")]
+
+VOLUME_INPUTS = [
+    ("goulash-estimates-beef-as-water-and-says-so", _GOULASH_ROWS),
+    ("metric-soup-is-complete", _LENTIL_ROWS),
+    ("unknown-rows-are-skipped-or-guessed", _MYSTERY_ROWS),
+    ("to-taste-only", [_ing(0, "", "salt")]),
+    ("empty", []),
+    ("honey-by-weight-uses-its-density", [_ing(142, "g", "honey")]),
+]
+
+_KIT = [
+    {"kind": "pot", "name": "6 L Dutch oven", "capacity_ml": 6000},
+    {"kind": "pan", "name": "30 cm skillet", "capacity_ml": 2000},
+    {"kind": "pot", "name": "stock pot", "capacity_ml": 12000, "count": 0},
+    {"kind": "appliance", "name": "Instant Pot", "capacity_ml": 5700},
+    {"kind": "oven", "name": "wall oven", "count": 1},
+    {"kind": "burner", "name": "induction hob", "count": 4},
+    {"kind": "tool", "name": "colander", "gf_dedicated": True},
+    {"kind": "appliance", "name": "toaster"},
+    {"kind": "tool", "name": "wooden spoons", "count": 3},
+    {"kind": "tool", "name": "bamboo cutting board"},
+    {"kind": "knife", "name": "gyuto 240"},
+]
+
+CEILING_INPUTS = [
+    ("goulash-fits-the-dutch-oven-three-times", _GOULASH_ROWS, _KIT),
+    ("a-zero-count-stock-pot-does-not-count", _LENTIL_ROWS, _KIT),
+    ("no-vessels-no-ceiling", _GOULASH_ROWS, [{"kind": "oven", "name": "oven"}]),
+    ("no-volume-no-ceiling", [_ing(0, "", "salt")], _KIT),
+    ("a-small-pan-can-already-be-too-small", _LENTIL_ROWS, [{"kind": "pan", "name": "crepe pan", "capacity_ml": 500}]),
+    ("ties-go-to-the-first-vessel", _LENTIL_ROWS,
+     [{"kind": "pot", "name": "first", "capacity_ml": 4000}, {"kind": "pot", "name": "second", "capacity_ml": 4000}]),
+]
+
+_NEEDS = [
+    {"kind": "appliance", "name": "stand mixer", "step_index": 1},
+    {"kind": "pot", "min_capacity_ml": 5000, "step_index": 2},
+    {"kind": "pot", "min_capacity_ml": 10000, "step_index": 2},
+    {"kind": "oven", "step_index": 3},
+    {"kind": "tool", "name": "mandoline", "step_index": 0},
+    {"kind": "tool", "name": "cutting board", "step_index": 0},
+    {"kind": "knife", "name": "gyuto"},
+    {"kind": "appliance", "name": "instant pot"},
+]
+
+MISSING_EQUIPMENT_INPUTS = [
+    ("what-the-kitchen-lacks", _NEEDS, _KIT),
+    ("an-empty-kitchen-lacks-everything", _NEEDS[:3], []),
+    ("no-needs", [], _KIT),
+    ("names-match-either-way-round", [{"kind": "tool", "name": "board"}, {"kind": "tool", "name": "bamboo cutting board, large"}], _KIT),
+]
+
+_GF_NEEDS = [
+    {"kind": "appliance", "name": "toaster", "step_index": 2},
+    {"kind": "tool", "name": "colander", "step_index": 4},
+    {"kind": "tool", "name": "wooden spoon", "step_index": 1},
+    {"kind": "tool", "name": "cutting board", "step_index": 0},
+    {"kind": "pot", "name": "dutch oven", "step_index": 3},
+    {"kind": "tool", "name": "mandoline", "step_index": 5},
+]
+
+CROSS_INPUTS = [
+    ("shared-toaster-spoon-and-board-flag-the-dedicated-colander-does-not", _GF_NEEDS, _KIT),
+    ("everything-dedicated", _GF_NEEDS,
+     [{"kind": "appliance", "name": "toaster", "gf_dedicated": True}, {"kind": "tool", "name": "colander", "gf_dedicated": True},
+      {"kind": "tool", "name": "wooden spoon", "gf_dedicated": True}, {"kind": "tool", "name": "cutting board", "gf_dedicated": True}]),
+    ("missing-gear-is-not-a-contamination-risk", _GF_NEEDS, []),
+]
+
+
 # Menu grammar (menu_grammar.py): what a dish is, and whether a menu holds together.
 def _dish(slug, title, category, ingredients, steps, gf=True, make_ahead=None):
     d = {"slug": slug, "title": title, "category": category, "gf": gf,
@@ -994,6 +1075,44 @@ def build() -> dict[str, dict]:
         "version": 1, "function": "as_text",
         "note": "List apps split pasted text on newlines, so one item per line is the contract.",
         "cases": text_cases,
+    }
+
+    out["equipment.recipe_volume_ml"] = {
+        "version": 1, "function": "recipe_volume_ml",
+        "note": "Volume a recipe occupies; weights with no density count as water and mark the total incomplete.",
+        "tolerance": 0.05,
+        "cases": [
+            {"id": i, "args": {"ingredients": rows}, "expect": recipe_volume_ml(rows)}
+            for i, rows in VOLUME_INPUTS
+        ],
+    }
+
+    out["equipment.scale_ceiling"] = {
+        "version": 1, "function": "scale_ceiling",
+        "note": "Largest vessel × 0.8 headroom over the recipe volume, rounded down to one decimal; null without a vessel or a volume.",
+        "tolerance": 0.05,
+        "cases": [
+            {"id": i, "args": {"ingredients": rows, "inventory": inv}, "expect": scale_ceiling(rows, inv)}
+            for i, rows, inv in CEILING_INPUTS
+        ],
+    }
+
+    out["equipment.missing_equipment"] = {
+        "version": 1, "function": "missing_equipment",
+        "note": "Needs nothing in the inventory satisfies: same kind, a count, a name that contains or is contained, enough capacity.",
+        "cases": [
+            {"id": i, "args": {"needs": needs, "inventory": inv}, "expect": missing_equipment(needs, inv)}
+            for i, needs, inv in MISSING_EQUIPMENT_INPUTS
+        ],
+    }
+
+    out["equipment.cross_contamination"] = {
+        "version": 1, "function": "cross_contamination",
+        "note": "GF is load-bearing (CLAUDE.md §1): a need met only by shared crumb-keeping gear is flagged with its step.",
+        "cases": [
+            {"id": i, "args": {"needs": needs, "inventory": inv}, "expect": cross_contamination(needs, inv)}
+            for i, needs, inv in CROSS_INPUTS
+        ],
     }
 
     out["menu_grammar.classify"] = {
