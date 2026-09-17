@@ -16,18 +16,76 @@ final class TimerCenterTests: XCTestCase {
 
     private var now = Date(timeIntervalSince1970: 1_000_000)
     private var defaults: UserDefaults!
+    /// Stands in for `.standard`: the real one on this simulator may hold a list from
+    /// an earlier build, which the migration would pull into every test.
+    private var legacy: UserDefaults!
     private var spy: SpyNotifier!
+    private var suites: [String] = []
 
     override func setUp() {
         super.setUp()
-        let suite = "TimerCenterTests.\(UUID().uuidString)"
-        defaults = UserDefaults(suiteName: suite)
-        defaults.removePersistentDomain(forName: suite)
+        defaults = freshSuite()
+        legacy = freshSuite()
         spy = SpyNotifier()
     }
 
-    private func makeCenter() -> TimerCenter {
-        TimerCenter(clock: { self.now }, defaults: defaults, notifier: spy, ticking: false)
+    override func tearDown() {
+        suites.forEach { UserDefaults(suiteName: $0)?.removePersistentDomain(forName: $0) }
+        super.tearDown()
+    }
+
+    private func freshSuite() -> UserDefaults {
+        let name = "TimerCenterTests.\(UUID().uuidString)"
+        suites.append(name)
+        let d = UserDefaults(suiteName: name)!
+        d.removePersistentDomain(forName: name)
+        return d
+    }
+
+    private func makeCenter(snapshotURL: URL? = nil) -> TimerCenter {
+        TimerCenter(clock: { self.now }, defaults: defaults, legacy: legacy, notifier: spy,
+                    snapshotURL: snapshotURL, ticking: false)
+    }
+
+    func testLoadsFromTheInjectedSuiteAndMigratesTheOldStandardKeyOnce() throws {
+        // An older build left a running timer under the old key in `.standard`.
+        let old = [CookTimer(slug: "goulash", title: "Goulash", step: 4, total: 2400,
+                             endAt: now.addingTimeInterval(1800), left: 2400)]
+        legacy.set(try JSONEncoder().encode(old), forKey: TimerCenter.storageKey)
+
+        let c = makeCenter()
+        XCTAssertEqual(c.timer(slug: "goulash", step: 4)?.remaining(at: now), 1800)
+        XCTAssertNotNil(defaults.data(forKey: TimerCenter.storageKey), "moved into the App Group suite")
+        XCTAssertNil(legacy.data(forKey: TimerCenter.storageKey), "and removed from the old place")
+
+        // Once the suite has a list of its own, a stale copy under the old key must
+        // not win a second time — even if it is a longer list.
+        c.remove(id: CookTimer.id(slug: "goulash", step: 4))
+        legacy.set(try JSONEncoder().encode(old), forKey: TimerCenter.storageKey)
+        let again = makeCenter()
+        XCTAssertNil(again.timer(slug: "goulash", step: 4))
+        XCTAssertNotNil(legacy.data(forKey: TimerCenter.storageKey), "left alone: nothing was migrated")
+    }
+
+    func testSavingPublishesTheWidgetSnapshotWithoutTouchingTonight() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("timer-snapshot-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let tonight = [PlanLine(slug: "goulash", title: "Goulash", meal: "dinner", date: "2026-09-17")]
+        WidgetSnapshot.write(WidgetSnapshot(writtenAt: now, mode: "local", tonight: tonight, timers: []), to: url)
+
+        let c = makeCenter(snapshotURL: url)
+        let t = c.ensure(slug: "goulash", title: "Goulash", step: 4, total: 2400)
+        c.start(id: t.id)
+
+        let snap = try XCTUnwrap(WidgetSnapshot.read(from: url))
+        XCTAssertEqual(snap.timers.map(\.id), ["goulash#4"])
+        XCTAssertEqual(snap.timers[0].endAt, now.addingTimeInterval(2400))
+        XCTAssertEqual(snap.timers[0].step, 4)
+        XCTAssertEqual(snap.tonight, tonight, "the plan's field is not the timer store's to erase")
+
+        c.remove(id: t.id)
+        XCTAssertEqual(WidgetSnapshot.read(from: url)?.timers, [])
     }
 
     func testCountsDownOnWallClockAndSurvivesPauseResume() {

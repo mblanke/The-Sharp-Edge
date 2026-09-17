@@ -63,6 +63,13 @@ enum Typography {
         return custom(faces, size: size)
             ?? .system(textStyle(for: size), design: .monospaced, weight: weight)
     }
+
+    /// SF Symbols. A symbol's size is its font's, so this is the one way to size an
+    /// icon and still have it follow Dynamic Type — `.system(size:)` never does, and
+    /// `DesignSystemTests` fails the build on any that comes back.
+    static func symbol(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
+        .system(textStyle(for: size), weight: weight)
+    }
 }
 
 /// Registers any bundled .ttf/.otf fonts at launch so custom faces become available.

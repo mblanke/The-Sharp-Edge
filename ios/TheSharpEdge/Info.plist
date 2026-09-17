@@ -67,6 +67,23 @@
 	<array>
 		<string>com.blanke.thesharpedge.recipe</string>
 	</array>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<!-- sharpedge://r/<slug>, sharpedge://cook/<slug>?step=N, sharpedge://plan,
+	     sharpedge://shopping — the grammar lives in TheSharpEdgeShared/Route.swift. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.blanke.thesharpedge</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>sharpedge</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSRemindersFullAccessUsageDescription</key>
 	<string>Send the shopping list to Reminders so it shows up on your phone and watch in the shop.</string>
 	<key>NSCameraUsageDescription</key>
@@ -79,10 +96,12 @@
 	<string>Dictated recipes are transcribed on this device where the language supports it. Romanian has no on-device model, so that audio is transcribed by Apple's speech service.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
-		<!-- One window. The claim used to be true with no scene restoration behind it, so a
-		     second window opened a blank duplicate. -->
+		<!-- Stage Manager / Split View: two recipes side by side. Each window restores
+		     what it showed (SceneStorage in RootView) and a recipe row's "Open in New
+		     Window" opens on that recipe, so a second window is never a blank duplicate
+		     — which is why this was false before. -->
 		<key>UIApplicationSupportsMultipleScenes</key>
-		<false/>
+		<true/>
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>

@@ -1,13 +1,31 @@
 import SwiftUI
 
+/// "Open cook mode on this recipe, at this step" — what a `sharpedge://cook/...` link
+/// or a timer-tray tap asks for. A fresh `id` per request so the same step twice in a
+/// row still opens.
+struct CookRequest: Equatable {
+    var slug: String
+    /// 0-based; nil resumes the saved position.
+    var stepIndex: Int?
+    var id = UUID()
+}
+
 struct RecipeDetailView: View {
     let slug: String
+    var cookRequest: CookRequest? = nil
     @EnvironmentObject var env: AppEnvironment
     @EnvironmentObject var config: AppConfig
     @EnvironmentObject var listStore: RecipeListStore
+    @Environment(\.horizontalSizeClass) private var hSize
+    @Environment(\.dynamicTypeSize) private var typeSize
     @StateObject private var store = RecipeDetailStore()
 
+    /// Ingredients beside the method on an iPad; one column on a phone or at
+    /// accessibility text sizes, where two columns would be two narrow ones.
+    private var twoColumn: Bool { hSize == .regular && !typeSize.isAccessibilitySize }
+
     @State private var showCook = false
+    @State private var cookStep: Int?
     @State private var showEdit = false
     @State private var showHistory = false
     @State private var addedToList = false
@@ -17,11 +35,14 @@ struct RecipeDetailView: View {
     var body: some View {
         Group {
             if store.isLoading && store.recipe == nil {
-                LoadingView()
+                RecipeSkeleton()
+                    .transition(.opacity)
             } else if let error = store.error, store.recipe == nil {
                 ErrorStateView(message: error) { Task { await store.load(env.dataSource, slug: slug) } }
             } else if let recipe = store.recipe {
+                // Crossfades in: the store assigns the recipe inside withAnimation.
                 content(recipe)
+                    .transition(.opacity)
             } else {
                 Color.clear
             }
@@ -57,14 +78,24 @@ struct RecipeDetailView: View {
         }
         .task(id: env.generation) {
             await store.load(env.dataSource, slug: slug)
+            if let cookRequest, store.recipe != nil {
+                cookStep = cookRequest.stepIndex
+                showCook = true
+            }
             #if DEBUG
             if ProcessInfo.processInfo.environment["UITEST_COOK"] == "1" { showCook = true }
             if ProcessInfo.processInfo.environment["UITEST_HISTORY"] == "1" { showHistory = true }
             #endif
         }
-        .fullScreenCover(isPresented: $showCook) {
+        // The recipe is already on screen and a link asks for cook mode on it.
+        .onChange(of: cookRequest) { _, request in
+            guard let request, store.recipe != nil else { return }
+            cookStep = request.stepIndex
+            showCook = true
+        }
+        .fullScreenCover(isPresented: $showCook, onDismiss: { cookStep = nil }) {
             if let recipe = store.recipe {
-                CookModeView(recipe: recipe, target: store.target)
+                CookModeView(recipe: recipe, target: store.target, initialStep: cookStep)
             }
         }
         .alert("Added to the shopping list", isPresented: $addedToList) {
@@ -132,14 +163,23 @@ struct RecipeDetailView: View {
                     }
                 }
 
-                ingredients
-                steps(recipe)
+                if twoColumn {
+                    HStack(alignment: .top, spacing: Theme.Space.xxl) {
+                        ingredients
+                            .frame(maxWidth: 400, alignment: .leading)
+                        steps(recipe)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                } else {
+                    ingredients
+                    steps(recipe)
+                }
                 if !recipe.currentVersion.notes.isEmpty { notes(recipe) }
                 if store.versions.count > 1 { VersionSwitcher(versions: store.versions) { showHistory = true } }
                 actions(recipe)
             }
             .padding(Theme.Space.xl)
-            .frame(maxWidth: 760, alignment: .leading)
+            .frame(maxWidth: twoColumn ? 1100 : 760, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
     }
@@ -198,6 +238,7 @@ struct RecipeDetailView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .hoverEffect(.highlight)
     }
 
     /// Read a recipe kept in another language. Nothing here edits the recipe —
@@ -331,7 +372,7 @@ struct VersionSwitcher: View {
             HStack {
                 Text("Versions").font(Typography.display(20)).foregroundStyle(Theme.ink)
                 Spacer()
-                Button("History", action: onOpen).font(Typography.body(14, weight: .semibold))
+                Button("History", action: onOpen).buttonStyle(GhostButtonStyle())
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {

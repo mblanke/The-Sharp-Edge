@@ -201,8 +201,7 @@ struct VoiceCaptureView: View {
         HStack {
             if stage != .title {
                 Button("Back") { speech.stop(); step(-1) }
-                    .font(Typography.body(16))
-                    .frame(minHeight: Theme.minTouch)
+                    .buttonStyle(GhostButtonStyle())
             }
             Spacer()
             if stage == .method {
@@ -210,15 +209,15 @@ struct VoiceCaptureView: View {
                     speech.stop()
                     Task { await build() }
                 } label: {
-                    if building { ProgressView() } else { Text("Review recipe") }
+                    if building { ProgressView().tint(Theme.offWhite) } else { Text("Review recipe") }
                 }
-                .font(Typography.body(16, weight: .semibold))
+                .buttonStyle(PrimaryButtonStyle())
+                .frame(maxWidth: 220)
                 .disabled(building || titleText.trimmingCharacters(in: .whitespaces).isEmpty)
-                .frame(minHeight: Theme.minTouch)
             } else {
                 Button("Next") { speech.stop(); step(1) }
-                    .font(Typography.body(16, weight: .semibold))
-                    .frame(minHeight: Theme.minTouch)
+                    .buttonStyle(PrimaryButtonStyle())
+                    .frame(maxWidth: 160)
             }
         }
     }

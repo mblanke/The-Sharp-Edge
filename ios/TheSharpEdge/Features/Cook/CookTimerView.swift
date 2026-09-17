@@ -16,39 +16,53 @@ struct CookTimerView: View {
 
     var body: some View {
         HStack(spacing: Theme.Space.m) {
-            Image(systemName: "timer").foregroundStyle(Theme.accent)
+            // The ring drains around the control that started it.
+            ZStack {
+                TimerRing(remaining: remaining, total: TimeInterval(seconds), done: done, lineWidth: 3)
+                    .frame(width: 50, height: 50)
+                Button {
+                    toggle()
+                } label: {
+                    Image(systemName: running ? "pause.fill" : "play.fill")
+                        .font(Typography.symbol(16, weight: .bold))
+                        .foregroundStyle(Theme.offWhite)
+                        .frame(width: 38, height: 38)
+                        .background(Theme.primaryDeep, in: Circle())
+                        .contentShape(Circle())
+                }
+                .hoverEffect(.highlight)
+                .accessibilityLabel(running ? "Pause timer" : (done ? "Start timer again" : "Start timer"))
+            }
+            .frame(width: 50, height: 50)
+
             Text(Self.timeString(remaining))
                 .font(Typography.mono(26, weight: .semibold))
                 .foregroundStyle(done ? Theme.accent : Theme.ink)
                 .monospacedDigit()
+                .contentTransition(.numericText(countsDown: true))
+                .animation(.snappy, value: remaining)
                 .accessibilityLabel(done ? "Timer done" : "\(Self.timeString(remaining)) remaining")
-            Button {
-                toggle()
-            } label: {
-                Image(systemName: running ? "pause.fill" : "play.fill")
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundStyle(Theme.offWhite)
-                    .frame(width: 40, height: 40)
-                    .background(Theme.primaryDeep, in: Circle())
-            }
-            .accessibilityLabel(running ? "Pause timer" : (done ? "Start timer again" : "Start timer"))
+
             Button {
                 reset()
             } label: {
                 Image(systemName: "arrow.counterclockwise")
-                    .font(.system(size: 15, weight: .bold))
+                    .font(Typography.symbol(15, weight: .bold))
                     .foregroundStyle(Theme.inkAccent)
                     .frame(width: 40, height: 40)
                     .background(Theme.card, in: Circle())
                     .overlay(Circle().stroke(Theme.line, lineWidth: 1))
+                    .contentShape(Circle())
             }
+            .hoverEffect(.highlight)
             .accessibilityLabel("Reset timer")
         }
         .padding(Theme.Space.m)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.md, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: Theme.Radius.md, style: .continuous)
             .stroke(done ? Theme.accent : Theme.line, lineWidth: 1))
-        .sensoryFeedback(.success, trigger: done)
+        // Reaching zero buzzes; a reset does not.
+        .haptic(.done, trigger: done, when: { was, now in !was && now })
     }
 
     func toggle() {

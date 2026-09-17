@@ -28,8 +28,11 @@ final class RecipeDetailStore: ObservableObject {
         error = nil
         do {
             let full = try await source.recipe(slug)
-            recipe = full
-            target = full.baseYield
+            // The screen crossfades from its skeleton to the recipe.
+            withAnimation(.easeOut(duration: 0.25)) {
+                recipe = full
+                target = full.baseYield
+            }
             // versions are best-effort; don't fail the screen if unavailable
             versions = (try? await source.versions(slug)) ?? []
             // a translation may already be cached from an earlier read

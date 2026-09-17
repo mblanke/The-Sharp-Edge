@@ -4,10 +4,19 @@ import SwiftUI
 /// Full-screen, one-step-per-screen cook mode. Keeps the screen awake, shows scaled
 /// amounts for the active step, runs timers that outlive the step (see `TimerCenter`),
 /// resumes where the cook left off, and takes "next" / "back" / "start timer" by voice.
+///
+/// On an iPad in regular width the step takes the left of the screen and the
+/// ingredients the right, the ones this step names first; on a phone, or at
+/// accessibility text sizes, the ingredients stay a sheet away.
 struct CookModeView: View {
     let recipe: RecipeFull
     let target: Int
+    /// Open on this 0-based step (a `?step=` link or the timer tray) instead of
+    /// offering the saved position — the same rule as the web cook page.
+    var initialStep: Int? = nil
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.horizontalSizeClass) private var hSize
+    @Environment(\.dynamicTypeSize) private var typeSize
     @EnvironmentObject private var timers: TimerCenter
     @EnvironmentObject private var config: AppConfig
 
@@ -26,6 +35,7 @@ struct CookModeView: View {
     }
     private var posKey: String { "sharpedge.cookpos.\(recipe.slug)" }
     private var currentTimerId: String { CookTimer.id(slug: recipe.slug, step: index) }
+    private var twoPane: Bool { hSize == .regular && !typeSize.isAccessibilitySize }
 
     var body: some View {
         ZStack {
@@ -49,10 +59,14 @@ struct CookModeView: View {
         }
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
-            let saved = UserDefaults.standard.integer(forKey: posKey)
-            if saved > 0 && saved < steps.count {
-                index = saved
-                resumedFrom = saved
+            if let initialStep, steps.indices.contains(initialStep) {
+                index = initialStep
+            } else {
+                let saved = UserDefaults.standard.integer(forKey: posKey)
+                if saved > 0 && saved < steps.count {
+                    index = saved
+                    resumedFrom = saved
+                }
             }
         }
         .onChange(of: index) { _, newValue in
@@ -76,40 +90,53 @@ struct CookModeView: View {
     private var topBar: some View {
         HStack {
             Button { dismiss() } label: {
-                Image(systemName: "xmark").font(.system(size: 18, weight: .bold))
+                Image(systemName: "xmark").font(Typography.symbol(18, weight: .bold))
                     .foregroundStyle(Theme.ink).frame(width: 44, height: 44)
+                    .contentShape(Circle())
             }
+            .hoverEffect(.highlight)
             .accessibilityLabel("Exit cook mode")
             Spacer()
             Text("\(index + 1) / \(steps.count)")
                 .font(Typography.mono(15, weight: .semibold)).foregroundStyle(Theme.faint)
+                .contentTransition(.numericText())
+                .animation(.snappy, value: index)
                 .accessibilityLabel("Step \(index + 1) of \(steps.count)")
             Spacer()
             Button { toggleVoice() } label: {
                 Image(systemName: voiceOn ? "mic.fill" : "mic")
-                    .font(.system(size: 18, weight: .bold))
+                    .font(Typography.symbol(18, weight: .bold))
                     .foregroundStyle(voiceOn ? Theme.offWhite : Theme.ink)
                     .frame(width: 44, height: 44)
                     .background(voiceOn ? Theme.accent : Color.clear, in: Circle())
+                    .contentShape(Circle())
             }
+            .hoverEffect(.highlight)
             .accessibilityLabel(voiceOn ? "Stop voice control" : "Start voice control")
             if speech.isEnabled {
                 Button {
                     if speech.isSpeaking { speech.stop() } else { speakStep() }
                 } label: {
                     Image(systemName: speech.isSpeaking ? "speaker.wave.2.fill" : "speaker.wave.2")
-                        .font(.system(size: 18, weight: .bold))
+                        .font(Typography.symbol(18, weight: .bold))
                         .foregroundStyle(speech.isSpeaking ? Theme.offWhite : Theme.ink)
                         .frame(width: 44, height: 44)
                         .background(speech.isSpeaking ? Theme.accent : Color.clear, in: Circle())
+                        .contentShape(Circle())
                 }
+                .hoverEffect(.highlight)
                 .accessibilityLabel(speech.isSpeaking ? "Stop reading" : "Read this step")
             }
-            Button { showIngredients = true } label: {
-                Image(systemName: "list.bullet").font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(Theme.ink).frame(width: 44, height: 44)
+            // In two panes the ingredients are already on screen.
+            if !twoPane {
+                Button { showIngredients = true } label: {
+                    Image(systemName: "list.bullet").font(Typography.symbol(18, weight: .bold))
+                        .foregroundStyle(Theme.ink).frame(width: 44, height: 44)
+                        .contentShape(Circle())
+                }
+                .hoverEffect(.highlight)
+                .accessibilityLabel("Show all ingredients")
             }
-            .accessibilityLabel("Show all ingredients")
         }
         .padding(.horizontal, Theme.Space.l)
     }
@@ -122,8 +149,7 @@ struct CookModeView: View {
             Button("Start over") {
                 withAnimation { index = 0 }
             }
-            .font(Typography.mono(12, weight: .semibold))
-            .foregroundStyle(Theme.inkAccent)
+            .buttonStyle(GhostButtonStyle())
         }
         .padding(.horizontal, Theme.Space.l)
         .padding(.vertical, Theme.Space.s)
@@ -149,7 +175,8 @@ struct CookModeView: View {
         }
     }
 
-    /// Hardware keyboards on iPad: arrows and space move, T toggles the timer, Escape exits.
+    /// Hardware keyboards on iPad: arrows and space move, T toggles the timer, I shows
+    /// the ingredients, Escape exits.
     private var keyboardShortcuts: some View {
         Group {
             Button("Next") { advance(1) }.keyboardShortcut(.rightArrow, modifiers: [])
@@ -166,28 +193,78 @@ struct CookModeView: View {
 
     // MARK: pages
 
-    /// Centred when the step fits, scrollable when it doesn't (long steps, landscape,
-    /// large type) — a fixed centre used to clip the timer off the bottom.
     private func stepPage(idx: Int, step: Step) -> some View {
         GeometryReader { geo in
-            ScrollView {
-                VStack(alignment: .leading, spacing: Theme.Space.xl) {
-                    Text("Step \(idx + 1)")
-                        .font(Typography.mono(16, weight: .semibold)).foregroundStyle(Theme.accent)
-                    Text(StepText.attributed(step.text))
-                        .font(Typography.display(30, weight: .regular))
-                        .foregroundStyle(Theme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let t = step.timerSeconds {
-                        CookTimerView(slug: recipe.slug, title: recipe.title, step: idx, seconds: t)
-                    }
-                    navButtons(idx: idx)
+            if twoPane {
+                HStack(alignment: .top, spacing: 0) {
+                    stepColumn(idx: idx, step: step, minHeight: geo.size.height)
+                        .frame(maxWidth: .infinity)
+                    Divider()
+                    stepIngredientsPane(step: step)
+                        .frame(width: min(380, geo.size.width * 0.36))
                 }
-                .padding(Theme.Space.xxl)
-                .frame(maxWidth: 820, alignment: .leading)
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: geo.size.height)
+            } else {
+                stepColumn(idx: idx, step: step, minHeight: geo.size.height)
             }
+        }
+    }
+
+    /// Centred when the step fits, scrollable when it doesn't (long steps, landscape,
+    /// large type) — a fixed centre used to clip the timer off the bottom.
+    private func stepColumn(idx: Int, step: Step, minHeight: CGFloat) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Theme.Space.xl) {
+                Text("Step \(idx + 1)")
+                    .font(Typography.mono(16, weight: .semibold)).foregroundStyle(Theme.accent)
+                Text(StepText.attributed(step.text))
+                    .font(Typography.display(30, weight: .regular))
+                    .foregroundStyle(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let t = step.timerSeconds {
+                    CookTimerView(slug: recipe.slug, title: recipe.title, step: idx, seconds: t)
+                }
+                navButtons(idx: idx)
+            }
+            .padding(Theme.Space.xxl)
+            .frame(maxWidth: 820, alignment: .leading)
+            .frame(maxWidth: .infinity)
+            .frame(minHeight: minHeight)
+        }
+    }
+
+    /// The right pane: what this step names, then everything else, at the scale
+    /// being cooked.
+    private func stepIngredientsPane(step: Step) -> some View {
+        let rows = scaledRows
+        let mentioned = StepIngredients.mentioned(in: step.text, rows: rows)
+        let mentionedIds = Set(mentioned.map(\.id))
+        let rest = rows.filter { !mentionedIds.contains($0.id) }
+        return ScrollView {
+            VStack(alignment: .leading, spacing: Theme.Space.m) {
+                SectionHeaderLabel(text: mentioned.isEmpty ? "Ingredients" : "In this step")
+                ForEach(mentioned) { row in ingredientLine(row, strong: true) }
+                if !mentioned.isEmpty && !rest.isEmpty {
+                    SectionHeaderLabel(text: "Everything").padding(.top, Theme.Space.s)
+                }
+                ForEach(rest) { row in ingredientLine(row, strong: mentioned.isEmpty) }
+            }
+            .padding(Theme.Space.xl)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(Theme.card.opacity(0.6))
+        .accessibilityLabel("Ingredients for \(target) \(recipe.yieldWord)")
+    }
+
+    private func ingredientLine(_ row: ScaledRow, strong: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: Theme.Space.m) {
+            Text(row.display)
+                .font(Typography.mono(15, weight: .semibold))
+                .foregroundStyle(strong ? Theme.inkAccent : Theme.faint)
+                .frame(minWidth: 70, alignment: .leading)
+            Text(row.name)
+                .font(Typography.body(15))
+                .foregroundStyle(strong ? Theme.ink : Theme.faint)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -237,8 +314,10 @@ struct CookModeView: View {
                             }
                         }
                     }
+                    .paperRow()
                 }
             }
+            .paperList()
             .navigationTitle("\(target) \(recipe.yieldWord)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showIngredients = false } } }

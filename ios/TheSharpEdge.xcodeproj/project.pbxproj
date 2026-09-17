@@ -6,6 +6,11 @@
 	objectVersion = 70;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		5E0000000000000000000081 /* TheSharpEdgeWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5E00000000000000000000B3 /* TheSharpEdgeWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		5E0000000000000000000082 /* TheSharpEdgeWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 5E00000000000000000000B4 /* TheSharpEdgeWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		5E00000000000000000000F1 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -14,11 +19,52 @@
 			remoteGlobalIDString = 5E0000000000000000000010;
 			remoteInfo = TheSharpEdge;
 		};
+		5E00000000000000000000F3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5E0000000000000000000000 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5E0000000000000000000012;
+			remoteInfo = TheSharpEdgeWidgets;
+		};
+		5E00000000000000000000F5 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5E0000000000000000000000 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5E0000000000000000000013;
+			remoteInfo = TheSharpEdgeWatch;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		5E0000000000000000000091 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5E0000000000000000000081 /* TheSharpEdgeWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5E0000000000000000000092 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				5E0000000000000000000082 /* TheSharpEdgeWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		5E00000000000000000000B1 /* TheSharpEdge.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TheSharpEdge.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5E00000000000000000000B2 /* TheSharpEdgeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TheSharpEdgeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5E00000000000000000000B3 /* TheSharpEdgeWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TheSharpEdgeWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5E00000000000000000000B4 /* TheSharpEdgeWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TheSharpEdgeWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -26,14 +72,33 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
+				TheSharpEdge.entitlements,
 			);
 			target = 5E0000000000000000000010 /* TheSharpEdge */;
+		};
+		5E000000000000000000A4F1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+				TheSharpEdgeWidgets.entitlements,
+			);
+			target = 5E0000000000000000000012 /* TheSharpEdgeWidgets */;
+		};
+		5E000000000000000000A5F1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 5E0000000000000000000013 /* TheSharpEdgeWatch */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		5E00000000000000000000A1 /* TheSharpEdge */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (5E000000000000000000A1F1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = TheSharpEdge; sourceTree = "<group>"; };
 		5E00000000000000000000A2 /* TheSharpEdgeTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = TheSharpEdgeTests; sourceTree = "<group>"; };
+		5E00000000000000000000A3 /* TheSharpEdgeShared */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = TheSharpEdgeShared; sourceTree = "<group>"; };
+		5E00000000000000000000A4 /* TheSharpEdgeWidgets */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (5E000000000000000000A4F1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = TheSharpEdgeWidgets; sourceTree = "<group>"; };
+		5E00000000000000000000A5 /* TheSharpEdgeWatch */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (5E000000000000000000A5F1 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = TheSharpEdgeWatch; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -51,6 +116,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5E00000000000000000000C3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5E00000000000000000000C4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -58,6 +137,9 @@
 			isa = PBXGroup;
 			children = (
 				5E00000000000000000000A1 /* TheSharpEdge */,
+				5E00000000000000000000A3 /* TheSharpEdgeShared */,
+				5E00000000000000000000A4 /* TheSharpEdgeWidgets */,
+				5E00000000000000000000A5 /* TheSharpEdgeWatch */,
 				5E00000000000000000000A2 /* TheSharpEdgeTests */,
 				5E0000000000000000000002 /* Products */,
 			);
@@ -68,6 +150,8 @@
 			children = (
 				5E00000000000000000000B1 /* TheSharpEdge.app */,
 				5E00000000000000000000B2 /* TheSharpEdgeTests.xctest */,
+				5E00000000000000000000B3 /* TheSharpEdgeWidgets.appex */,
+				5E00000000000000000000B4 /* TheSharpEdgeWatch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -82,13 +166,18 @@
 				5E00000000000000000000D1 /* Sources */,
 				5E00000000000000000000C1 /* Frameworks */,
 				5E00000000000000000000E1 /* Resources */,
+				5E0000000000000000000091 /* Embed Foundation Extensions */,
+				5E0000000000000000000092 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				5E00000000000000000000F4 /* PBXTargetDependency */,
+				5E00000000000000000000F6 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				5E00000000000000000000A1 /* TheSharpEdge */,
+				5E00000000000000000000A3 /* TheSharpEdgeShared */,
 			);
 			name = TheSharpEdge;
 			productName = TheSharpEdge;
@@ -115,6 +204,48 @@
 			productReference = 5E00000000000000000000B2 /* TheSharpEdgeTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		5E0000000000000000000012 /* TheSharpEdgeWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5E0000000000000000000023 /* Build configuration list for PBXNativeTarget "TheSharpEdgeWidgets" */;
+			buildPhases = (
+				5E00000000000000000000D3 /* Sources */,
+				5E00000000000000000000C3 /* Frameworks */,
+				5E00000000000000000000E3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				5E00000000000000000000A4 /* TheSharpEdgeWidgets */,
+				5E00000000000000000000A3 /* TheSharpEdgeShared */,
+			);
+			name = TheSharpEdgeWidgets;
+			productName = TheSharpEdgeWidgets;
+			productReference = 5E00000000000000000000B3 /* TheSharpEdgeWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		5E0000000000000000000013 /* TheSharpEdgeWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5E0000000000000000000024 /* Build configuration list for PBXNativeTarget "TheSharpEdgeWatch" */;
+			buildPhases = (
+				5E00000000000000000000D4 /* Sources */,
+				5E00000000000000000000C4 /* Frameworks */,
+				5E00000000000000000000E4 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				5E00000000000000000000A5 /* TheSharpEdgeWatch */,
+				5E00000000000000000000A3 /* TheSharpEdgeShared */,
+			);
+			name = TheSharpEdgeWatch;
+			productName = TheSharpEdgeWatch;
+			productReference = 5E00000000000000000000B4 /* TheSharpEdgeWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -131,6 +262,12 @@
 					5E0000000000000000000011 = {
 						CreatedOnToolsVersion = 16.4;
 						TestTargetID = 5E0000000000000000000010;
+					};
+					5E0000000000000000000012 = {
+						CreatedOnToolsVersion = 16.4;
+					};
+					5E0000000000000000000013 = {
+						CreatedOnToolsVersion = 16.4;
 					};
 				};
 			};
@@ -150,12 +287,28 @@
 			targets = (
 				5E0000000000000000000010 /* TheSharpEdge */,
 				5E0000000000000000000011 /* TheSharpEdgeTests */,
+				5E0000000000000000000012 /* TheSharpEdgeWidgets */,
+				5E0000000000000000000013 /* TheSharpEdgeWatch */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		5E00000000000000000000E1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5E00000000000000000000E3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5E00000000000000000000E4 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -179,6 +332,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5E00000000000000000000D3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5E00000000000000000000D4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -186,6 +353,16 @@
 			isa = PBXTargetDependency;
 			target = 5E0000000000000000000010 /* TheSharpEdge */;
 			targetProxy = 5E00000000000000000000F1 /* PBXContainerItemProxy */;
+		};
+		5E00000000000000000000F4 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5E0000000000000000000012 /* TheSharpEdgeWidgets */;
+			targetProxy = 5E00000000000000000000F3 /* PBXContainerItemProxy */;
+		};
+		5E00000000000000000000F6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5E0000000000000000000013 /* TheSharpEdgeWatch */;
+			targetProxy = 5E00000000000000000000F5 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -238,6 +415,7 @@
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Debug;
 		};
@@ -282,6 +460,7 @@
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Release;
 		};
@@ -290,6 +469,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = TheSharpEdge/TheSharpEdge.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = GWB7DQCGVD;
@@ -322,6 +502,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = TheSharpEdge/TheSharpEdge.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = GWB7DQCGVD;
@@ -387,6 +568,106 @@
 			};
 			name = Release;
 		};
+		5E0000000000000000000060 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = TheSharpEdgeWidgets/TheSharpEdgeWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = GWB7DQCGVD;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TheSharpEdgeWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.blanke.thesharpedge.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		5E0000000000000000000061 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = TheSharpEdgeWidgets/TheSharpEdgeWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = GWB7DQCGVD;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TheSharpEdgeWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.blanke.thesharpedge.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		5E0000000000000000000070 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = GWB7DQCGVD;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TheSharpEdgeWatch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.blanke.thesharpedge.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		5E0000000000000000000071 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = GWB7DQCGVD;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TheSharpEdgeWatch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.blanke.thesharpedge.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -413,6 +694,24 @@
 			buildConfigurations = (
 				5E0000000000000000000050 /* Debug */,
 				5E0000000000000000000051 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5E0000000000000000000023 /* Build configuration list for PBXNativeTarget "TheSharpEdgeWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5E0000000000000000000060 /* Debug */,
+				5E0000000000000000000061 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5E0000000000000000000024 /* Build configuration list for PBXNativeTarget "TheSharpEdgeWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5E0000000000000000000070 /* Debug */,
+				5E0000000000000000000071 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

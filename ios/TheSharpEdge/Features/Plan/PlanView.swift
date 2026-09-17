@@ -17,7 +17,7 @@ struct PlanView: View {
     var body: some View {
         Group {
             if store.isLoading && store.plan.entries.isEmpty && store.error == nil {
-                LoadingView()
+                ListSkeleton(rows: 7)
             } else if let error = store.error, store.plan.entries.isEmpty {
                 ErrorStateView(message: error) { Task { await store.load(env.dataSource) } }
             } else {
@@ -68,7 +68,7 @@ struct PlanView: View {
                             .font(Typography.body(14)).foregroundStyle(Theme.accent)
                         Spacer()
                         Button("Try again") { Task { await store.load(env.dataSource) } }
-                            .font(Typography.body(14, weight: .semibold)).foregroundStyle(Theme.inkAccent)
+                            .buttonStyle(GhostButtonStyle())
                     }
                 }
                 if let undo {
@@ -79,10 +79,11 @@ struct PlanView: View {
                             Task { await store.restore(env.dataSource, undo) }
                             self.undo = nil
                         }
-                        .font(Typography.body(14, weight: .semibold)).foregroundStyle(Theme.inkAccent)
+                        .buttonStyle(GhostButtonStyle())
                     }
                     .padding(Theme.Space.m)
                     .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.md, style: .continuous))
+                    .transition(.move(edge: .top).combined(with: .opacity))
                 }
                 ForEach(store.days, id: \.self) { day in
                     dayCard(day)
@@ -96,6 +97,8 @@ struct PlanView: View {
             .padding(Theme.Space.xl)
             .frame(maxWidth: 760, alignment: .leading)
             .frame(maxWidth: .infinity)
+            .animation(.default, value: store.plan.entries.map(\.id))
+            .animation(.default, value: undo?.id)
         }
     }
 
@@ -109,13 +112,19 @@ struct PlanView: View {
             Spacer()
             Button { Task { await store.shift(env.dataSource, by: -1) } } label: {
                 Image(systemName: "chevron.left").frame(width: Theme.minTouch, height: Theme.minTouch)
+                    .contentShape(Circle())
             }
+            .hoverEffect(.highlight)
+            .keyboardShortcut(.leftArrow, modifiers: .command)
             .accessibilityLabel("Previous week")
             Button("Today") { Task { await store.today(env.dataSource) } }
-                .font(Typography.mono(12, weight: .semibold)).foregroundStyle(Theme.inkAccent)
+                .buttonStyle(GhostButtonStyle())
             Button { Task { await store.shift(env.dataSource, by: 1) } } label: {
                 Image(systemName: "chevron.right").frame(width: Theme.minTouch, height: Theme.minTouch)
+                    .contentShape(Circle())
             }
+            .hoverEffect(.highlight)
+            .keyboardShortcut(.rightArrow, modifiers: .command)
             .accessibilityLabel("Next week")
         }
         .disabled(store.isLoading)
@@ -141,8 +150,7 @@ struct PlanView: View {
                         pickerQuery = ""
                         picking = (day, .breakfast)
                     }
-                    .font(Typography.mono(11)).foregroundStyle(Theme.faint)
-                    .frame(minHeight: 32)
+                    .buttonStyle(GhostButtonStyle())
                 }
             }
         }
@@ -163,13 +171,16 @@ struct PlanView: View {
                     undo = entry
                     Task { await store.remove(env.dataSource, entry) }
                 } label: {
-                    Image(systemName: "xmark").font(.system(size: 13, weight: .bold))
+                    Image(systemName: "xmark").font(Typography.symbol(13, weight: .bold))
                         .foregroundStyle(Theme.accent)
                         .frame(width: Theme.minTouch, height: Theme.minTouch)
+                        .contentShape(Circle())
                 }
+                .hoverEffect(.highlight)
                 .accessibilityLabel("Remove \(entry.recipeTitle) from \(meal.label)")
             }
             .frame(minHeight: Theme.minTouch)
+            .transition(.move(edge: .leading).combined(with: .opacity))
         } else if store.pendingSlot == key {
             HStack(spacing: Theme.Space.m) {
                 Text(meal.label).font(Typography.mono(11)).foregroundStyle(Theme.faint)
@@ -194,6 +205,7 @@ struct PlanView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .hoverEffect(.highlight)
             .accessibilityLabel("Add a recipe to \(meal.label) on \(PlanWeek.label(day))")
         }
     }
@@ -235,8 +247,11 @@ struct PlanView: View {
                         }
                         .frame(minHeight: Theme.minTouch)
                     }
+                    .hoverEffect(.highlight)
                 }
+                .paperRow()
             }
+            .paperList()
             .searchable(text: $pickerQuery, placement: .navigationBarDrawer(displayMode: .always), prompt: "Find a recipe")
             .navigationTitle(picking.map { "\($0.meal.label) · \(PlanWeek.label($0.date))" } ?? "Add")
             .navigationBarTitleDisplayMode(.inline)

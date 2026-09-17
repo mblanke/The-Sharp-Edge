@@ -42,6 +42,9 @@ protocol TimerNotifier {
 
 /// App-level timer store. Injected once at the root; cook mode and the tray both read
 /// it, so a 40-minute braise keeps counting after the cook moves on to the salad.
+///
+/// Persists to the App Group suite so the widgets (and later the Live Activity) can
+/// read the same list; every save also publishes a `WidgetSnapshot`.
 @MainActor
 final class TimerCenter: ObservableObject {
     @Published private(set) var timers: [CookTimer] = []
@@ -50,20 +53,33 @@ final class TimerCenter: ObservableObject {
 
     static let storageKey = "sharpedge.timers"
 
+    /// The one instance the app runs on. Every window (Stage Manager) and every screen
+    /// reads the same list, so a timer started in one window is visible in the other.
+    static let shared = TimerCenter()
+
     private let clock: () -> Date
     private let defaults: UserDefaults
     private let notifier: TimerNotifier
+    private let snapshotURL: URL?
     private var ticker: Timer?
     private var lifecycle: AnyCancellable?
 
+    /// - Parameters:
+    ///   - defaults: where the list lives — the App Group suite, so widgets can read it.
+    ///   - legacy: where it lived before the App Group existed; migrated from once.
+    ///   - snapshotURL: the widget snapshot to publish into; nil publishes nothing.
     init(clock: @escaping () -> Date = Date.init,
-         defaults: UserDefaults = .standard,
+         defaults: UserDefaults = AppGroup.defaults,
+         legacy: UserDefaults = .standard,
          notifier: TimerNotifier? = nil,
+         snapshotURL: URL? = WidgetBridge.snapshotURL,
          ticking: Bool = true) {
         self.clock = clock
         self.defaults = defaults
         self.notifier = notifier ?? UserNotificationTimerNotifier()
+        self.snapshotURL = snapshotURL
         self.now = clock()
+        Self.migrate(from: legacy, to: defaults)
         self.timers = Self.load(from: defaults)
         guard ticking else { return }
         ticker = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
@@ -161,6 +177,7 @@ final class TimerCenter: ObservableObject {
         if let data = try? JSONEncoder().encode(timers) {
             defaults.set(data, forKey: Self.storageKey)
         }
+        WidgetBridge.publish(timers: timers, at: clock(), to: snapshotURL)
     }
 
     private static func load(from defaults: UserDefaults) -> [CookTimer] {
@@ -169,10 +186,21 @@ final class TimerCenter: ObservableObject {
         return list
     }
 
+    /// One-time move of the list from `.standard` into the App Group suite, so a timer
+    /// started before the widgets existed survives the update. Only when the suite has
+    /// nothing and the old key exists; the old key is removed so it cannot win twice.
+    private static func migrate(from legacy: UserDefaults, to defaults: UserDefaults) {
+        guard legacy !== defaults,
+              defaults.data(forKey: storageKey) == nil,
+              let old = legacy.data(forKey: storageKey) else { return }
+        defaults.set(old, forKey: storageKey)
+        legacy.removeObject(forKey: storageKey)
+    }
+
     /// In the foreground the scheduled notification still presents (see the delegate),
     /// which is the sound; this is the buzz.
     private func announce() {
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.done()
     }
 }
 

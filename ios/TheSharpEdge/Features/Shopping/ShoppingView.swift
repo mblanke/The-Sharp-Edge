@@ -29,7 +29,7 @@ struct ShoppingView: View {
     var body: some View {
         Group {
             if store.isLoading && store.items.isEmpty {
-                LoadingView()
+                ListSkeleton()
             } else if let error = store.error, store.items.isEmpty {
                 ErrorStateView(message: error) { Task { await store.load(env.dataSource) } }
             } else if store.items.isEmpty {
@@ -95,17 +95,11 @@ struct ShoppingView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: Theme.Space.m) {
-            Image(systemName: "cart").font(.system(size: 42)).foregroundStyle(Theme.line)
-            Text("Nothing on the list").font(Typography.display(24)).foregroundStyle(Theme.ink)
+        ContentUnavailableView {
+            Label("Nothing on the list", systemImage: "cart")
+        } description: {
             Text("Open a recipe, set the servings you're cooking for, then tap “Add to shopping list”. Adding a second recipe adds to what's here rather than replacing it.")
-                .font(Typography.body(15))
-                .foregroundStyle(Theme.faint)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 420)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(Theme.Space.xl)
     }
 
     private var list: some View {
@@ -117,19 +111,22 @@ struct ShoppingView: View {
                             .font(Typography.body(14)).foregroundStyle(Theme.accent)
                         Spacer()
                         Button("Try again") { Task { await store.load(env.dataSource) } }
-                            .font(Typography.body(14, weight: .semibold))
-                            .foregroundStyle(Theme.inkAccent)
+                            .buttonStyle(GhostButtonStyle())
                     }
                 }
+                .paperRow()
             }
 
             ForEach(store.byAisle) { group in
                 Section {
-                    ForEach(group.items) { item in row(item) }
-                        .onDelete { indexes in
-                            let doomed = indexes.map { group.items[$0] }
-                            Task { for item in doomed { await store.remove(env.dataSource, item) } }
-                        }
+                    ForEach(group.items) { item in
+                        row(item)
+                            .transition(.move(edge: .leading).combined(with: .opacity))
+                    }
+                    .onDelete { indexes in
+                        let doomed = indexes.map { group.items[$0] }
+                        Task { for item in doomed { await store.remove(env.dataSource, item) } }
+                    }
                 } header: {
                     HStack {
                         Text(group.name)
@@ -139,12 +136,17 @@ struct ShoppingView: View {
                                  ? "\(selection.count) selected"
                                  : "\(store.remaining) left")
                                 .font(Typography.mono(12)).foregroundStyle(Theme.faint)
+                                .contentTransition(.numericText())
+                                .animation(.snappy, value: store.remaining)
                         }
                     }
                 }
+                .paperRow()
             }
         }
         .listStyle(.insetGrouped)
+        .paperList()
+        .animation(.default, value: store.items.map(\.id))
         .environment(\.editMode, $editMode)
         .safeAreaInset(edge: .bottom) {
             if editMode.isEditing {
@@ -178,7 +180,8 @@ struct ShoppingView: View {
             HStack(alignment: .firstTextBaseline, spacing: Theme.Space.m) {
                 Image(systemName: item.checked ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(item.checked ? Theme.primary : Theme.line)
-                    .font(.system(size: 20))
+                    .font(Typography.symbol(20))
+                    .contentTransition(.symbolEffect(.replace))
 
                 Text(item.display)
                     .font(Typography.mono(15, weight: .semibold))
@@ -207,8 +210,9 @@ struct ShoppingView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .hoverEffect(.highlight)
         .accessibilityLabel("\(item.display) \(item.name)")
         .accessibilityValue(item.checked ? "in the basket" : "to buy")
-        .sensoryFeedback(.selection, trigger: item.checked)
+        .haptic(.select, trigger: item.checked)
     }
 }

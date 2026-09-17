@@ -110,6 +110,7 @@ struct RecipeEditorView: View {
                     }
                     .foregroundStyle(Theme.accent)
                 }
+                .paperRow()
             }
             if isCreating { slugSection }
             metadataSection
@@ -117,6 +118,7 @@ struct RecipeEditorView: View {
             stepsSection
             notesSection
         }
+        .paperForm()
         .alert("Couldn't save", isPresented: $showSaveError) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -213,6 +215,7 @@ struct RecipeEditorView: View {
             Text("/r/\(slug.isEmpty ? "…" : slug) — permanent once saved. Printed QR codes point at it.")
                 .font(Typography.body(12))
         }
+        .paperRow()
     }
 
     private var metadataSection: some View {
@@ -234,6 +237,7 @@ struct RecipeEditorView: View {
                 TextField("New version label (optional)", text: $versionLabel)
             }
         }
+        .paperRow()
     }
 
     private var ingredientsSection: some View {
@@ -273,6 +277,7 @@ struct RecipeEditorView: View {
             Text("Amount 0 renders as an em dash — use it for “to taste”. It never scales.")
                 .font(Typography.body(12))
         }
+        .paperRow()
     }
 
     private var stepsSection: some View {
@@ -297,6 +302,7 @@ struct RecipeEditorView: View {
                 Label("Add step", systemImage: "plus")
             }
         }
+        .paperRow()
     }
 
     private var notesSection: some View {
@@ -310,6 +316,7 @@ struct RecipeEditorView: View {
             .onDelete { notes.remove(atOffsets: $0) }
             Button { notes.append(NoteRow(value: "")) } label: { Label("Add note", systemImage: "plus") }
         }
+        .paperRow()
     }
 
     /// Move a row up or down. This is deliberately per-row rather than SwiftUI's
@@ -321,7 +328,7 @@ struct RecipeEditorView: View {
                 guard let i = rows.wrappedValue.firstIndex(where: { $0.id == id }), i > 0 else { return }
                 rows.wrappedValue.swapAt(i, i - 1)
             } label: {
-                Image(systemName: "chevron.up").font(.system(size: 12, weight: .semibold))
+                Image(systemName: "chevron.up").font(Typography.symbol(12, weight: .semibold))
             }
             .disabled(rows.wrappedValue.firstIndex(where: { $0.id == id }) == 0)
             .accessibilityLabel("Move up")
@@ -331,7 +338,7 @@ struct RecipeEditorView: View {
                       i < rows.wrappedValue.count - 1 else { return }
                 rows.wrappedValue.swapAt(i, i + 1)
             } label: {
-                Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold))
+                Image(systemName: "chevron.down").font(Typography.symbol(12, weight: .semibold))
             }
             .disabled(rows.wrappedValue.firstIndex(where: { $0.id == id }) == rows.wrappedValue.count - 1)
             .accessibilityLabel("Move down")
@@ -390,11 +397,11 @@ struct RecipeEditorView: View {
                     source: source.isEmpty ? nil : source, status: status, label: nil,
                     ingredients: cleanedIngredients, steps: cleanedSteps, notes: cleanedNotes))
             }
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            Haptics.success()
             onSaved(saved)
             dismiss()
         } catch let error as APIError {
-            UINotificationFeedbackGenerator().notificationOccurred(.error)
+            Haptics.warning()
             if case let .slugTaken(detail) = error {
                 slugWarning = detail
                 errorText = "Pick a different web address and save again."

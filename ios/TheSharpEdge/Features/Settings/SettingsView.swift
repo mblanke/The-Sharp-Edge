@@ -26,11 +26,12 @@ struct SettingsView: View {
                     Text(config.mode.title).font(Typography.body(15))
                     Spacer()
                     Button("Change") { pendingMode = config.mode == .local ? .server : .local }
-                        .font(Typography.body(14))
+                        .buttonStyle(GhostButtonStyle())
                 }
                 Text(config.mode.blurb)
                     .font(Typography.body(12)).foregroundStyle(Theme.faint)
             }
+            .paperRow()
 
             if config.mode == .server {
             Section("Server") {
@@ -42,8 +43,9 @@ struct SettingsView: View {
                 Text("Your recipe server over Tailscale, e.g. \(AppConfig.defaultBaseURL)")
                     .font(Typography.body(12)).foregroundStyle(Theme.faint)
                 Button("Use default (\(AppConfig.defaultBaseURL))") { urlField = AppConfig.defaultBaseURL }
-                    .font(Typography.body(13))
+                    .buttonStyle(GhostButtonStyle())
             }
+            .paperRow()
 
             Section("API token") {
                 SecureField("Bearer token (for editing)", text: $tokenField)
@@ -63,6 +65,7 @@ struct SettingsView: View {
                     }
                 }
             }
+            .paperRow()
 
             Section("Connection") {
                 Button {
@@ -87,6 +90,7 @@ struct SettingsView: View {
                         .font(Typography.mono(12)).foregroundStyle(Theme.primary)
                 }
             }
+            .paperRow()
             }   // if mode == .server
 
             #if DEBUG
@@ -100,6 +104,7 @@ struct SettingsView: View {
                 Text("When on, the app renders bundled fixtures instead of the network.")
                     .font(Typography.body(12)).foregroundStyle(Theme.faint)
             }
+            .paperRow()
             #endif
 
             Section {
@@ -112,6 +117,7 @@ struct SettingsView: View {
             } footer: {
                 Text("A reading lens over the scaled amounts. The recipe, the shopping list and the printed cards keep the units they were written in.")
             }
+            .paperRow()
 
             Section {
                 Toggle("Read steps aloud", isOn: $speech.isEnabled).tint(Theme.primary)
@@ -174,12 +180,16 @@ struct SettingsView: View {
                     Label("Import from a file", systemImage: "square.and.arrow.down")
                 }
             }
+            .paperRow()
 
             Section {
                 Button("Save settings") { commit() }
-                    .font(Typography.body(16, weight: .semibold))
+                    .buttonStyle(PrimaryButtonStyle())
             }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
         }
+        .paperForm()
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
@@ -234,6 +244,7 @@ struct SettingsView: View {
         // reading env.dataSource on the next line — "Test connection", notably — was
         // talking to the *previous* server with the *previous* token.
         env.rebuildDataSource()
+        Haptics.success()
     }
 
     /// Tests what actually matters, against the values currently in the fields.
@@ -273,8 +284,10 @@ struct SettingsView: View {
             }
         case let .unreachable(why):
             health = .down(why)
+            Haptics.warning()
         case .notSharpEdge:
             health = .down("answered, but isn't a Sharp Edge server")
+            Haptics.warning()
         }
     }
 }
