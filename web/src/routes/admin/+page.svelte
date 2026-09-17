@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from '$lib/components/ui/Icon.svelte';
+
   let { data } = $props();
 
   const labelCls = 'font-mono-label text-[10.5px] uppercase tracking-widest';
@@ -21,7 +23,7 @@
     {:else}
       {#if data.audit.warnings.length === 0}
         <p class="mt-2 text-[14px]" style="color: var(--ink-accent)" data-testid="gf-clean">
-          ✓ No GF-flagged recipe contains a hidden-gluten risk.
+          <Icon name="check" size={16} /> No GF-flagged recipe contains a hidden-gluten risk.
         </p>
       {:else}
         {#each data.audit.warnings as w (w.slug)}

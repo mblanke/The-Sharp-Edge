@@ -1,5 +1,6 @@
 <script lang="ts">
   import { dismiss, toastStore } from '$lib/toast';
+  import Icon from '$lib/components/ui/Icon.svelte';
 
   const colour = (kind: string) =>
     kind === 'error' ? 'var(--accent)' : kind === 'success' ? 'var(--primary-deep)' : 'var(--faint)';
@@ -41,12 +42,12 @@
         </a>
       {/if}
       <button
-        class="min-h-[40px] min-w-[40px] shrink-0 rounded-full text-[13px]"
+        class="grid min-h-[40px] min-w-[40px] shrink-0 place-items-center rounded-full"
         style="color: var(--faint)"
         aria-label="Dismiss"
         onclick={() => dismiss(t.id)}
       >
-        ✕
+        <Icon name="x" size={16} />
       </button>
     </div>
   </div>

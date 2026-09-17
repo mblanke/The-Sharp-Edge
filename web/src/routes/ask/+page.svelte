@@ -5,6 +5,7 @@
   import { renderMd } from '$lib/md';
   import { readSse } from '$lib/sse';
   import { notify } from '$lib/toast';
+  import Icon from '$lib/components/ui/Icon.svelte';
 
   let { data } = $props();
 
@@ -240,7 +241,7 @@
       style="border-color: var(--primary); color: var(--ink-accent); background: var(--card)"
     >
       scoped to: {data.recipeTitle ?? data.recipeSlug}
-      <a href="/ask" class="no-underline" style="color: var(--accent)" title="Clear scope">✕</a>
+      <a href="/ask" class="inline-flex no-underline" style="color: var(--accent)" title="Clear scope" aria-label="Clear scope"><Icon name="x" size={14} /></a>
     </div>
   {/if}
 
@@ -366,9 +367,9 @@
                       <input type="hidden" name="source_title" value={src.title ?? bookName(src.source_path)} />
                       {#if src.page != null}<input type="hidden" name="page" value={src.page} />{/if}
                       <button
-                        class="font-mono-label rounded-full border px-3 py-1.5 text-[10.5px] uppercase tracking-widest"
+                        class="font-mono-label inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-[10.5px] uppercase tracking-widest"
                         style="border-color: var(--accent); color: var(--accent)"
-                      >draft into notebook →</button>
+                      >draft into notebook <Icon name="arrow-right" size={12} /></button>
                     </form>
                   {/if}
                 </div>
@@ -409,7 +410,7 @@
                     aria-pressed={msg.feedback === 'up'}
                     data-testid="thumb-up"
                   >
-                    👍
+                    <Icon name="thumbs-up" size={16} />
                   </button>
                   <button
                     name="feedback"
@@ -420,7 +421,7 @@
                     aria-pressed={msg.feedback === 'down'}
                     data-testid="thumb-down"
                   >
-                    👎
+                    <Icon name="thumbs-down" size={16} />
                   </button>
                 </form>
               {/if}
@@ -451,11 +452,11 @@
       <div class="flex flex-wrap gap-2 self-start" data-testid="followups">
         {#each followups as f (f)}
           <button
-            class="rounded-2xl border px-3.5 py-2 text-left text-[13.5px]"
+            class="inline-flex items-center gap-1.5 rounded-2xl border px-3.5 py-2 text-left text-[13.5px]"
             style="border-color: var(--primary); background: var(--card); color: var(--ink-accent)"
             onclick={() => send(f)}
           >
-            {f} →
+            {f} <Icon name="arrow-right" size={14} />
           </button>
         {/each}
       </div>
@@ -501,7 +502,7 @@
         onclick={stop}
         data-testid="stop"
       >
-        ■ stop
+        <Icon name="stop" size={14} /> stop
       </button>
     {:else}
       <button

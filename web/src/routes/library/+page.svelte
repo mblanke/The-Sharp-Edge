@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from '$lib/components/ui/Icon.svelte';
+
   let { data } = $props();
 
   interface Chunk {
@@ -212,9 +214,9 @@
                     href="/book?path={encodeURIComponent(r.source_path)}&page={r.page}"
                     target="_blank"
                     rel="noopener"
-                    class="qty shrink-0 text-[12px] no-underline"
+                    class="qty inline-flex shrink-0 items-center gap-1 text-[12px] no-underline"
                     style="color: var(--ink-accent)"
-                  >open page ↗</a>
+                  >open page <Icon name="external" size={12} /></a>
                 {/if}
               {/if}
               {#if r.heading}
@@ -230,9 +232,9 @@
               <input type="hidden" name="source_title" value={g.book} />
               {#if r.page != null}<input type="hidden" name="page" value={r.page} />{/if}
               <button
-                class="font-mono-label rounded-full border px-3 py-1.5 text-[10.5px] uppercase tracking-widest"
+                class="font-mono-label inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-[10.5px] uppercase tracking-widest"
                 style="border-color: var(--accent); color: var(--accent)"
-              >draft into notebook →</button>
+              >draft into notebook <Icon name="arrow-right" size={12} /></button>
             </form>
           </article>
         {/each}
@@ -254,7 +256,7 @@
           style="border-color: var(--line)"
         >
           <span class="min-w-0">
-            <span>{book.kind === 'folder' ? '▸ ' : ''}{book.name}</span>
+            <span>{#if book.kind === 'folder'}<Icon name="chevron-right" size={12} /> {/if}{book.name}</span>
             <!-- Whether a book is actually searchable. Books had been broken here for
                  months in silence: sealed archives, a stub .txt standing in for 875 MB
                  of PDFs. A null status means the index couldn't be reached — unknown,

@@ -4,6 +4,7 @@
   import { categoryRank } from '$lib/types';
   import type { RecipeCard } from '$lib/types';
   import { readRecent, type RecentRecipe } from '$lib/prefs';
+  import Icon from '$lib/components/ui/Icon.svelte';
 
   let { data } = $props();
 
@@ -142,7 +143,7 @@
       aria-label="Clear search"
       onclick={clearSearch}
     >
-      ✕
+      <Icon name="x" />
     </button>
   {/if}
 </search>
@@ -177,10 +178,10 @@
   </div>
   {#if tagFilter}
     <button
-      class="font-mono-label min-h-[44px] rounded-chip border border-accent px-4 text-[11px] text-accent uppercase tracking-widest"
+      class="font-mono-label inline-flex min-h-[44px] items-center gap-1.5 rounded-chip border border-accent px-4 text-[11px] text-accent uppercase tracking-widest"
       onclick={() => (tagFilter = null)}
     >
-      tag: {tagFilter} ✕
+      tag: {tagFilter} <Icon name="x" size={14} />
     </button>
   {/if}
 </nav>
@@ -202,7 +203,7 @@
     class="font-mono-label mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-chip border border-accent bg-card px-4 text-[11px] text-accent uppercase tracking-widest no-underline"
     data-testid="drafts-link"
   >
-    ✎ {data.drafts} {data.drafts === 1 ? 'draft' : 'drafts'} to review
+    <Icon name="edit" size={16} /> {data.drafts} {data.drafts === 1 ? 'draft' : 'drafts'} to review
   </a>
 {/if}
 

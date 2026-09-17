@@ -4,6 +4,7 @@
   import { notify } from '$lib/toast';
   import { ALLOWED_UNITS, CATEGORY_ORDER } from '$lib/types';
   import { draftStore, guardUnsaved } from '$lib/unsaved';
+  import Icon from '$lib/components/ui/Icon.svelte';
   import type { Ingredient, RecipeFull, RecipeUpdate, Step } from '$lib/types';
 
   /**
@@ -388,23 +389,23 @@
             <button
               type="button"
               aria-label="Move up"
-              class="h-9 w-9 rounded-lg border"
+              class="grid h-9 w-9 place-items-center rounded-lg border"
               style="border-color: var(--line)"
-              onclick={() => move(ingredients, i, -1)}>↑</button
+              onclick={() => move(ingredients, i, -1)}><Icon name="arrow-up" size={16} /></button
             >
             <button
               type="button"
               aria-label="Move down"
-              class="h-9 w-9 rounded-lg border"
+              class="grid h-9 w-9 place-items-center rounded-lg border"
               style="border-color: var(--line)"
-              onclick={() => move(ingredients, i, 1)}>↓</button
+              onclick={() => move(ingredients, i, 1)}><Icon name="arrow-down" size={16} /></button
             >
             <button
               type="button"
               aria-label="Remove ingredient"
-              class="h-9 w-9 rounded-lg border"
+              class="grid h-9 w-9 place-items-center rounded-lg border"
               style="border-color: var(--accent); color: var(--accent)"
-              onclick={() => ingredients.splice(i, 1)}>✕</button
+              onclick={() => ingredients.splice(i, 1)}><Icon name="x" size={16} /></button
             >
           </div>
         </div>
@@ -455,9 +456,9 @@
             bind:value={step.timer_seconds}
           />
           <div class="ml-auto flex shrink-0 gap-1">
-            <button type="button" aria-label="Move up" class="h-9 w-9 rounded-lg border" style="border-color: var(--line)" onclick={() => move(steps, i, -1)}>↑</button>
-            <button type="button" aria-label="Move down" class="h-9 w-9 rounded-lg border" style="border-color: var(--line)" onclick={() => move(steps, i, 1)}>↓</button>
-            <button type="button" aria-label="Remove step" class="h-9 w-9 rounded-lg border" style="border-color: var(--accent); color: var(--accent)" onclick={() => steps.splice(i, 1)}>✕</button>
+            <button type="button" aria-label="Move up" class="grid h-9 w-9 place-items-center rounded-lg border" style="border-color: var(--line)" onclick={() => move(steps, i, -1)}><Icon name="arrow-up" size={16} /></button>
+            <button type="button" aria-label="Move down" class="grid h-9 w-9 place-items-center rounded-lg border" style="border-color: var(--line)" onclick={() => move(steps, i, 1)}><Icon name="arrow-down" size={16} /></button>
+            <button type="button" aria-label="Remove step" class="grid h-9 w-9 place-items-center rounded-lg border" style="border-color: var(--accent); color: var(--accent)" onclick={() => steps.splice(i, 1)}><Icon name="x" size={16} /></button>
           </div>
         </div>
       </li>
@@ -489,7 +490,7 @@
           style="border-color: var(--line)"
           bind:value={notes[i]}
         />
-        <button type="button" aria-label="Remove note" class="h-9 w-9 shrink-0 rounded-lg border" style="border-color: var(--accent); color: var(--accent)" onclick={() => notes.splice(i, 1)}>✕</button>
+        <button type="button" aria-label="Remove note" class="grid h-9 w-9 shrink-0 place-items-center rounded-lg border" style="border-color: var(--accent); color: var(--accent)" onclick={() => notes.splice(i, 1)}><Icon name="x" size={16} /></button>
       </li>
     {/each}
   </ul>
@@ -520,7 +521,7 @@
       style="border-color: var(--accent); color: var(--accent)"
       title="Rewrite this recipe in English. Amounts stay exactly as they are."
     >
-      ⇄ English
+      <Icon name="swap" size={14} /> English
     </button>
     <a
       href={cancelHref}

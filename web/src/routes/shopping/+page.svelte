@@ -5,6 +5,7 @@
   import type { PageData } from './$types';
   import type { ShoppingItem } from '$lib/types';
   import { notify } from '$lib/toast';
+  import Icon from '$lib/components/ui/Icon.svelte';
 
   let { data }: { data: PageData } = $props();
 
@@ -197,7 +198,7 @@
                   class="grid h-6 w-6 place-items-center rounded-md border"
                   style="border-color: var(--line); background: {item.checked ? 'var(--primary)' : 'transparent'}"
                 >
-                  {#if item.checked}<span style="color: var(--off-white)">✓</span>{/if}
+                  {#if item.checked}<Icon name="check" size={16} class="text-off-white" />{/if}
                 </span>
               </button>
             </form>

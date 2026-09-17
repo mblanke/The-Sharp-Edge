@@ -6,6 +6,7 @@
   import OfflineBanner from '$lib/components/OfflineBanner.svelte';
   import Toast from '$lib/components/Toast.svelte';
   import TimerTray from '$lib/components/TimerTray.svelte';
+  import Icon from '$lib/components/ui/Icon.svelte';
   import { startTicker } from '$lib/timers';
   import { applyTheme, followSystemTheme, THEME_EVENT } from '$lib/prefs';
 
@@ -89,16 +90,16 @@
         href="/settings"
         aria-label="Settings"
         aria-current={page.url.pathname.startsWith('/settings') ? 'page' : undefined}
-        class="rounded-chip border border-line px-3 py-2 text-faint no-underline"
+        class="inline-flex items-center rounded-chip border border-line px-3 py-2 text-faint no-underline"
       >
-        ⚙
+        <Icon name="gear" />
       </a>
       <button
         aria-label={dark ? 'Switch to daylight' : 'Switch to evening kitchen mode'}
-        class="rounded-chip border border-line px-3 py-2 text-faint"
+        class="inline-flex items-center rounded-chip border border-line px-3 py-2 text-faint"
         onclick={toggleTheme}
       >
-        {dark ? '☀' : '☾'}
+        <Icon name={dark ? 'sun' : 'moon'} />
       </button>
     </nav>
     <OfflineBanner />
@@ -111,8 +112,8 @@
   <footer class="mt-16 border-t-2 border-ink pt-4 text-[12.5px] text-faint">
     Quantities scale from each recipe's base yield · dashes mark to-taste amounts
     <br />
-    <a href="#top" class="font-mono-label mt-2 inline-block text-[11px] text-ink-accent uppercase tracking-widest">
-      ↑ back to top
+    <a href="#top" class="font-mono-label mt-2 inline-flex items-center gap-1 text-[11px] text-ink-accent uppercase tracking-widest">
+      <Icon name="arrow-up" size={14} /> back to top
     </a>
   </footer>
 </div>

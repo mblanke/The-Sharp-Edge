@@ -1,5 +1,6 @@
 <script lang="ts">
   import { formatDuration } from '$lib/cook';
+  import Icon from '$lib/components/ui/Icon.svelte';
   import { active, isDone, isRunning, remaining, timerStore, type CookTimer } from '$lib/timers';
 
   /** `compact` = the strip inside cook mode; otherwise the floating tray on every page. */
@@ -58,12 +59,12 @@
           </button>
         {/if}
         <button
-          class="font-mono-label min-h-[40px] min-w-[40px] rounded-full border text-[13px]"
+          class="grid min-h-[40px] min-w-[40px] place-items-center rounded-full border"
           style="border-color: var(--line); color: var(--faint)"
           onclick={() => timerStore.remove(t.id)}
           aria-label={`Dismiss ${label(t)}`}
         >
-          ✕
+          <Icon name="x" size={16} />
         </button>
       </div>
     {/each}

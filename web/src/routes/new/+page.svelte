@@ -1,6 +1,7 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import RecipeForm from '$lib/components/RecipeForm.svelte';
+  import Icon from '$lib/components/ui/Icon.svelte';
   import {
     CAPTURE_LANGUAGES,
     WEB_SPEECH_NOTICE,
@@ -169,8 +170,8 @@
 </svelte:head>
 
 <div class="pt-7 grid gap-2">
-  <a href="/drafts" class="font-mono-label justify-self-end text-[10.5px] uppercase tracking-widest no-underline" style="color: var(--faint)">
-    review drafts · import a list of links →
+  <a href="/drafts" class="font-mono-label inline-flex items-center gap-1 justify-self-end text-[10.5px] uppercase tracking-widest no-underline" style="color: var(--faint)">
+    review drafts · import a list of links <Icon name="arrow-right" size={12} />
   </a>
   {#if data.photoImport}
     <form
@@ -191,7 +192,7 @@
         class="font-mono-label flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-full border px-4 text-[11px] uppercase tracking-widest"
         style="border-color: var(--accent); color: var(--accent)"
       >
-        {photoBusy ? 'reading the page… (first read can take a minute)' : '📷 photograph a recipe page'}
+        {#if photoBusy}reading the page… (first read can take a minute){:else}<Icon name="camera" size={16} /> photograph a recipe page{/if}
         <input
           type="file"
           name="photo"
@@ -225,7 +226,7 @@
     style="border-color: var(--primary); color: var(--primary)"
     onclick={() => (panelOpen = !panelOpen)}
   >
-    {panelOpen ? '× close dictation' : '🎙 dictate it instead'}
+    {#if panelOpen}<Icon name="x" size={14} /> close dictation{:else}<Icon name="mic" size={14} /> dictate it instead{/if}
   </button>
 
   {#if panelOpen}
@@ -247,7 +248,7 @@
               : 'var(--ink-accent)'}"
             onclick={() => (lang = l.code)}
           >
-            {l.flag} {l.name}
+            {l.name}
           </button>
         {/each}
       </div>
@@ -278,7 +279,7 @@
               disabled={!supported || blocked !== null}
               onclick={() => toggle(p.field)}
             >
-              {listening === p.field ? '■ stop' : '● speak'}
+              {#if listening === p.field}<Icon name="stop" size={12} /> stop{:else}<Icon name="mic" size={12} /> speak{/if}
             </button>
           </div>
           <textarea

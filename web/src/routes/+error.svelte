@@ -1,5 +1,6 @@
 <script lang="ts">
   import { page } from '$app/state';
+  import Icon from '$lib/components/ui/Icon.svelte';
 
   const status = $derived(page.status);
   const title = $derived(
@@ -29,10 +30,10 @@
   <div class="mt-6 flex flex-wrap justify-center gap-2">
     <a
       href="/"
-      class="font-mono-label inline-block min-h-[44px] rounded-full px-5 py-2.5 text-[11px] uppercase tracking-widest no-underline"
+      class="font-mono-label inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 py-2.5 text-[11px] uppercase tracking-widest no-underline"
       style="background: var(--primary-deep); color: var(--off-white)"
     >
-      ← all recipes
+      <Icon name="arrow-left" size={16} /> all recipes
     </a>
     <button
       class="font-mono-label min-h-[44px] rounded-full border px-5 py-2.5 text-[11px] uppercase tracking-widest"

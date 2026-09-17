@@ -3,6 +3,7 @@
   import { goto, invalidateAll } from '$app/navigation';
   import type { PlanEntry } from '$lib/api';
   import { notify } from '$lib/toast';
+  import Icon from '$lib/components/ui/Icon.svelte';
 
   let { data, form } = $props();
 
@@ -78,8 +79,8 @@
       {new Date(`${plan.week}T00:00:00`).toLocaleDateString('en-CA', { month: 'long', day: 'numeric' })}
     </h2>
     <div class="ml-auto flex gap-1">
-      <button aria-label="Previous week" class="h-11 w-11 rounded-xl border disabled:opacity-50" style="border-color: var(--line); color: var(--ink-accent)" disabled={shifting} onclick={() => shiftWeek(-1)}>←</button>
-      <button aria-label="Next week" class="h-11 w-11 rounded-xl border disabled:opacity-50" style="border-color: var(--line); color: var(--ink-accent)" disabled={shifting} onclick={() => shiftWeek(1)}>→</button>
+      <button aria-label="Previous week" class="grid h-11 w-11 place-items-center rounded-xl border disabled:opacity-50" style="border-color: var(--line); color: var(--ink-accent)" disabled={shifting} onclick={() => shiftWeek(-1)}><Icon name="arrow-left" /></button>
+      <button aria-label="Next week" class="grid h-11 w-11 place-items-center rounded-xl border disabled:opacity-50" style="border-color: var(--line); color: var(--ink-accent)" disabled={shifting} onclick={() => shiftWeek(1)}><Icon name="arrow-right" /></button>
     </div>
   </div>
 
@@ -99,10 +100,10 @@
           {#if dayEntries.length >= 2}
             <a
               href="/cook-together?slugs={dayEntries.map((e) => e.recipe_slug).join(',')}"
-              class="{labelCls} ml-auto no-underline"
+              class="{labelCls} ml-auto inline-flex items-center gap-1 no-underline"
               style="color: var(--accent)"
             >
-              cook together →
+              cook together <Icon name="arrow-right" size={12} />
             </a>
           {/if}
         </div>
@@ -139,11 +140,11 @@
                   <input type="hidden" name="entry_id" value={entry.id} />
                   <button
                     aria-label="Remove {entry.recipe_title}"
-                    class="h-11 w-11 rounded-lg disabled:opacity-50"
+                    class="grid h-11 w-11 place-items-center rounded-lg disabled:opacity-50"
                     style="color: var(--accent)"
                     disabled={pending === entry.id}
                   >
-                    ✕
+                    <Icon name="x" size={16} />
                   </button>
                 </form>
               </div>

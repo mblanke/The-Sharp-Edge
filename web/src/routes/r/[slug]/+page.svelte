@@ -5,6 +5,7 @@
   import { notify } from '$lib/toast';
   import { convertDisplay, scaledDisplay, UNIT_SYSTEMS, type UnitSystem } from '$lib/scaling';
   import { recordRecent } from '$lib/prefs';
+  import Icon from '$lib/components/ui/Icon.svelte';
   import type { Ingredient } from '$lib/types';
 
   let { data, form } = $props();
@@ -245,7 +246,8 @@
       onclick={() => (readEnglish = !readEnglish)}
       data-testid="english-toggle"
     >
-      {readEnglish ? '⇄ showing English · tap for original' : '⇄ read in English'}
+      <Icon name="swap" size={14} />
+      {readEnglish ? 'showing English · tap for original' : 'read in English'}
     </button>
   {:else if shown.is_current}
     <form
@@ -268,7 +270,7 @@
         style="border-color: var(--accent); color: var(--accent)"
         data-testid="translate-recipe"
       >
-        {translating ? 'translating…' : '⇄ read in English'}
+        {#if translating}translating…{:else}<Icon name="swap" size={14} /> read in English{/if}
       </button>
     </form>
   {/if}
@@ -328,7 +330,7 @@
         onpointercancel={holdStop}
         oncontextmenu={(e) => e.preventDefault()}
       >
-        −
+        <Icon name="minus" />
       </button>
       {#if typingYield}
         <!-- svelte-ignore a11y_autofocus -->
@@ -371,7 +373,7 @@
         onpointercancel={holdStop}
         oncontextmenu={(e) => e.preventDefault()}
       >
-        +
+        <Icon name="plus" />
       </button>
       <span class="text-[13px] opacity-80">{recipe.yield_word}</span>
       <span class="ml-auto flex gap-1">
@@ -440,7 +442,7 @@
         style="border-color: var(--accent); color: var(--accent); background: var(--accent-wash)"
         data-testid="gf-risks"
       >
-        ⚠ check the label for gluten: {[...risky].map((n) => n.split(',')[0]).join(' · ')}
+        <Icon name="alert" size={16} /> check the label for gluten: {[...risky].map((n) => n.split(',')[0]).join(' · ')}
       </p>
     {/if}
     <ul class="list-none p-0">
@@ -509,7 +511,7 @@
             onclick={() => (openNote = openNote === i ? null : i)}
             data-testid="margin-note"
           >
-            📖 {note.title ?? 'library'} — {note.phrase}{note.page != null ? ` · p.${note.page}` : ''}
+            <Icon name="book" size={14} /> {note.title ?? 'library'} — {note.phrase}{note.page != null ? ` · p.${note.page}` : ''}
           </button>
           {#if openNote === i && note.snippet}
             <div
@@ -544,7 +546,7 @@
         style="border-color: var(--line); color: var(--faint)"
         data-testid="illuminate"
       >
-        {illuminating ? 'consulting the shelf…' : '📖 illuminate — let the library annotate the steps'}
+        {#if illuminating}consulting the shelf…{:else}<Icon name="book" size={14} /> illuminate — let the library annotate the steps{/if}
       </button>
     </form>
   {/if}
@@ -572,11 +574,11 @@
     {#if !recipe.noscale}
       <a
         href="/r/{recipe.slug}/cook{target !== recipe.base_yield ? `?yield=${target}` : ''}"
-        class="font-mono-label inline-block min-h-[44px] rounded-full px-5 py-2.5 text-[11px] uppercase tracking-widest no-underline"
+        class="font-mono-label inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-5 py-2.5 text-[11px] uppercase tracking-widest no-underline"
         style="background: var(--accent); color: #FFF"
         data-testid="start-cooking"
       >
-        ▶ Cook
+        <Icon name="play" size={16} /> Cook
       </a>
     {/if}
     {#if !recipe.noscale}
@@ -605,7 +607,7 @@
           disabled={adding}
           data-testid="add-to-list"
         >
-          {adding ? 'adding…' : added ? '✓ on the list' : '+ shopping list'}
+          {#if adding}adding…{:else if added}<Icon name="check" size={14} /> on the list{:else}+ shopping list{/if}
         </button>
       </form>
     {/if}
@@ -629,7 +631,7 @@
       onclick={share}
       aria-label="Share this recipe"
     >
-      ↗ share
+      <Icon name="share" size={14} /> share
     </button>
     <button
       class="font-mono-label min-h-[44px] rounded-full border px-5 py-2.5 text-[11px] uppercase tracking-widest"
@@ -640,10 +642,10 @@
     </button>
     <a
       href="/"
-      class="font-mono-label inline-block min-h-[44px] rounded-full border px-5 py-2.5 text-[11px] uppercase tracking-widest no-underline"
+      class="font-mono-label inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-5 py-2.5 text-[11px] uppercase tracking-widest no-underline"
       style="border-color: var(--primary-deep); color: var(--ink-accent)"
     >
-      ← all recipes
+      <Icon name="arrow-left" size={14} /> all recipes
     </a>
   </div>
 </article>

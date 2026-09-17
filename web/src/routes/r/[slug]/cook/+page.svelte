@@ -2,6 +2,7 @@
   import { onDestroy, onMount, tick as flush } from 'svelte';
   import { goto } from '$app/navigation';
   import TimerTray from '$lib/components/TimerTray.svelte';
+  import Icon from '$lib/components/ui/Icon.svelte';
   import { formatDuration, matchIngredients } from '$lib/cook';
   import { convertDisplay, UNIT_SYSTEMS, type UnitSystem } from '$lib/scaling';
   import { isDone, isRunning, remaining, requestNotifyPermission, timerId, timerStore } from '$lib/timers';
@@ -349,10 +350,10 @@
     <a
       href="/r/{recipe.slug}"
       aria-label="Exit cook mode"
-      class="font-mono-label flex min-h-[44px] items-center rounded-full border px-3.5 text-[11px] uppercase tracking-widest no-underline"
+      class="font-mono-label flex min-h-[44px] items-center gap-1 rounded-full border px-3.5 text-[11px] uppercase tracking-widest no-underline"
       style="border-color: var(--line); color: var(--faint)"
     >
-      ✕ exit
+      <Icon name="x" size={14} /> exit
     </a>
     <div class="min-w-0 flex-1 truncate text-center">
       <span class="font-mono-label text-[11px] uppercase tracking-widest" style="color: var(--accent)">
@@ -392,7 +393,7 @@
           : 'border-color: var(--line); color: var(--faint)'}
         onclick={toggleVoice}
       >
-        🎙
+        <Icon name="mic" />
       </button>
     {/if}
     {#if speech.supported && $speechPrefs.enabled}
@@ -407,7 +408,7 @@
         onclick={() => ($speaking ? speech.stop() : readStep())}
         data-testid="read-step"
       >
-        🔊
+        <Icon name="speaker" />
       </button>
     {/if}
     <button
@@ -605,20 +606,20 @@
   {#if !finished}
     <footer class="flex gap-2 px-5 pb-[max(env(safe-area-inset-bottom),16px)]">
       <button
-        class="font-mono-label min-h-[56px] flex-1 rounded-2xl border text-[12px] uppercase tracking-widest disabled:opacity-40"
+        class="font-mono-label inline-flex min-h-[56px] flex-1 items-center justify-center gap-2 rounded-2xl border text-[12px] uppercase tracking-widest disabled:opacity-40"
         style="border-color: var(--line); color: var(--faint)"
         disabled={stepIndex === 0}
         onclick={() => go(-1)}
       >
-        ← back
+        <Icon name="arrow-left" size={16} /> back
       </button>
       <button
-        class="font-mono-label min-h-[56px] flex-[2] rounded-2xl text-[12px] uppercase tracking-widest"
+        class="font-mono-label inline-flex min-h-[56px] flex-[2] items-center justify-center gap-2 rounded-2xl text-[12px] uppercase tracking-widest"
         style="background: var(--primary-deep); color: var(--off-white)"
         onclick={() => go(1)}
         data-testid="next-step"
       >
-        {stepIndex === steps.length - 1 ? 'finish' : 'next →'}
+        {#if stepIndex === steps.length - 1}finish{:else}next <Icon name="arrow-right" size={16} />{/if}
       </button>
     </footer>
   {/if}
@@ -629,8 +630,8 @@
       class="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-between px-4"
       aria-hidden="true"
     >
-      <span class="font-mono-label rounded-full px-3 py-2 text-[10.5px] uppercase tracking-widest" style="background: var(--card); color: var(--faint); border: 1px solid var(--line)">← tap</span>
-      <span class="font-mono-label rounded-full px-3 py-2 text-[10.5px] uppercase tracking-widest" style="background: var(--card); color: var(--faint); border: 1px solid var(--line)">tap →</span>
+      <span class="font-mono-label inline-flex items-center gap-1 rounded-full px-3 py-2 text-[10.5px] uppercase tracking-widest" style="background: var(--card); color: var(--faint); border: 1px solid var(--line)"><Icon name="arrow-left" size={12} /> tap</span>
+      <span class="font-mono-label inline-flex items-center gap-1 rounded-full px-3 py-2 text-[10.5px] uppercase tracking-widest" style="background: var(--card); color: var(--faint); border: 1px solid var(--line)">tap <Icon name="arrow-right" size={12} /></span>
     </div>
   {/if}
 

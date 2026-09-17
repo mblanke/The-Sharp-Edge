@@ -4,6 +4,7 @@
   import { notify } from '$lib/toast';
   import { applyTheme, forgetRecipeState, KEYS, read, readTheme, readUnits, write, type Theme } from '$lib/prefs';
   import { speech } from '$lib/speech';
+  import Icon from '$lib/components/ui/Icon.svelte';
 
   let theme = $state<Theme>('system');
   let units = $state<UnitSystem>('recipe');
@@ -194,7 +195,7 @@
       </button>
     </div>
     <p class="mt-2 text-[12.5px]" style="color: var(--faint)">
-      Cook mode reads the step you are on when you tap 🔊. The voice is the browser's own; nothing is sent anywhere.
+      Cook mode reads the step you are on when you tap the speaker (<Icon name="speaker" size={14} label="read this step" />). The voice is the browser's own; nothing is sent anywhere.
     </p>
   {:else}
     <p class="mt-3 text-[13.5px]" style="color: var(--faint)">This browser has no speech output.</p>
@@ -230,7 +231,7 @@
   <h3 class="{labelCls} mt-8 border-b pb-1" style="border-color: var(--line); color: var(--primary)">Keyboard</h3>
   <ul class="mt-3 list-none p-0 text-[13.5px]" style="color: var(--faint)">
     <li class="py-1"><span class="qty" style="color: var(--ink)">⌘K</span> · find a recipe from anywhere</li>
-    <li class="py-1"><span class="qty" style="color: var(--ink)">← → space</span> · move between steps in cook mode</li>
+    <li class="py-1"><span class="qty inline-flex items-center gap-1" style="color: var(--ink)"><Icon name="arrow-left" size={14} label="left arrow" /> <Icon name="arrow-right" size={14} label="right arrow" /> space</span> · move between steps in cook mode</li>
     <li class="py-1"><span class="qty" style="color: var(--ink)">T</span> · start or pause the step timer · <span class="qty" style="color: var(--ink)">I</span> · ingredients · <span class="qty" style="color: var(--ink)">Esc</span> · exit</li>
     <li class="py-1"><span class="qty" style="color: var(--ink)">⌘Z</span> · undo a stray step</li>
   </ul>

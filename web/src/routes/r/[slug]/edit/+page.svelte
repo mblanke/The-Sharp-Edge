@@ -5,6 +5,7 @@
   import { notify } from '$lib/toast';
   import { guardUnsaved } from '$lib/unsaved';
   import { ALLOWED_UNITS, CATEGORY_ORDER } from '$lib/types';
+  import Icon from '$lib/components/ui/Icon.svelte';
   import type { Ingredient, PageRef, RecipeUpdate, Step } from '$lib/types';
 
   let { data, form } = $props();
@@ -170,7 +171,7 @@
       class="font-mono-label inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border px-5 text-[11px] uppercase tracking-widest"
       style="border-color: var(--accent); color: var(--accent)"
     >
-      {photoBusy ? 'reading the page… (about 15 s)' : '📷 import from photo'}
+      {#if photoBusy}reading the page… (about 15 s){:else}<Icon name="camera" size={16} /> import from photo{/if}
       <input
         type="file"
         name="photo"
@@ -350,7 +351,7 @@
             style="border-color: var(--primary); color: var(--ink-accent); background: var(--card)"
           >
             {tag}
-            <button type="button" aria-label="Remove tag {tag}" style="color: var(--accent)" onclick={() => tags.splice(i, 1)}>✕</button>
+            <button type="button" aria-label="Remove tag {tag}" class="inline-flex" style="color: var(--accent)" onclick={() => tags.splice(i, 1)}><Icon name="x" size={12} /></button>
           </span>
         {/each}
         <input
@@ -389,7 +390,7 @@
             style="border-color: var(--line)"
             bind:value={p.section}
           />
-          <button type="button" aria-label="Remove page" class="h-9 w-9 shrink-0 rounded-lg border" style="border-color: var(--accent); color: var(--accent)" onclick={() => pages.splice(i, 1)}>✕</button>
+          <button type="button" aria-label="Remove page" class="grid h-9 w-9 shrink-0 place-items-center rounded-lg border" style="border-color: var(--accent); color: var(--accent)" onclick={() => pages.splice(i, 1)}><Icon name="x" size={16} /></button>
         </div>
       {/each}
       <button
@@ -461,23 +462,23 @@
             <button
               type="button"
               aria-label="Move up"
-              class="h-9 w-9 rounded-lg border"
+              class="grid h-9 w-9 place-items-center rounded-lg border"
               style="border-color: var(--line)"
-              onclick={() => move(ingredients, i, -1)}>↑</button
+              onclick={() => move(ingredients, i, -1)}><Icon name="arrow-up" size={16} /></button
             >
             <button
               type="button"
               aria-label="Move down"
-              class="h-9 w-9 rounded-lg border"
+              class="grid h-9 w-9 place-items-center rounded-lg border"
               style="border-color: var(--line)"
-              onclick={() => move(ingredients, i, 1)}>↓</button
+              onclick={() => move(ingredients, i, 1)}><Icon name="arrow-down" size={16} /></button
             >
             <button
               type="button"
               aria-label="Remove ingredient"
-              class="h-9 w-9 rounded-lg border"
+              class="grid h-9 w-9 place-items-center rounded-lg border"
               style="border-color: var(--accent); color: var(--accent)"
-              onclick={() => ingredients.splice(i, 1)}>✕</button
+              onclick={() => ingredients.splice(i, 1)}><Icon name="x" size={16} /></button
             >
           </div>
         </div>
@@ -523,9 +524,9 @@
             bind:value={step.timer_seconds}
           />
           <div class="ml-auto flex shrink-0 gap-1">
-            <button type="button" aria-label="Move up" class="h-9 w-9 rounded-lg border" style="border-color: var(--line)" onclick={() => move(steps, i, -1)}>↑</button>
-            <button type="button" aria-label="Move down" class="h-9 w-9 rounded-lg border" style="border-color: var(--line)" onclick={() => move(steps, i, 1)}>↓</button>
-            <button type="button" aria-label="Remove step" class="h-9 w-9 rounded-lg border" style="border-color: var(--accent); color: var(--accent)" onclick={() => steps.splice(i, 1)}>✕</button>
+            <button type="button" aria-label="Move up" class="grid h-9 w-9 place-items-center rounded-lg border" style="border-color: var(--line)" onclick={() => move(steps, i, -1)}><Icon name="arrow-up" size={16} /></button>
+            <button type="button" aria-label="Move down" class="grid h-9 w-9 place-items-center rounded-lg border" style="border-color: var(--line)" onclick={() => move(steps, i, 1)}><Icon name="arrow-down" size={16} /></button>
+            <button type="button" aria-label="Remove step" class="grid h-9 w-9 place-items-center rounded-lg border" style="border-color: var(--accent); color: var(--accent)" onclick={() => steps.splice(i, 1)}><Icon name="x" size={16} /></button>
           </div>
         </div>
       </li>
@@ -552,7 +553,7 @@
           style="border-color: var(--line)"
           bind:value={notes[i]}
         />
-        <button type="button" aria-label="Remove note" class="h-9 w-9 shrink-0 rounded-lg border" style="border-color: var(--accent); color: var(--accent)" onclick={() => notes.splice(i, 1)}>✕</button>
+        <button type="button" aria-label="Remove note" class="grid h-9 w-9 shrink-0 place-items-center rounded-lg border" style="border-color: var(--accent); color: var(--accent)" onclick={() => notes.splice(i, 1)}><Icon name="x" size={16} /></button>
       </li>
     {/each}
   </ul>
@@ -579,7 +580,7 @@
       title="Rewrite this recipe in English. Amounts stay exactly as they are."
       onclick={() => (translating = true)}
     >
-      ⇄ English
+      <Icon name="swap" size={14} /> English
     </button>
     <a
       href="/r/{recipe.slug}"

@@ -2,6 +2,7 @@
 /// <reference lib="webworker" />
 
 import { build, files, version } from '$service-worker';
+import { ICONS } from './lib/icons';
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
 
@@ -67,7 +68,7 @@ h1{font-size:22px;margin:0 0 8px}p{color:#5F6570;max-width:44ch;margin:0 auto 20
 a{display:inline-block;min-height:44px;line-height:44px;padding:0 20px;border-radius:999px;background:#14315F;color:#F7F8FA;text-decoration:none;font:11px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
 @media(prefers-color-scheme:dark){body{color:#E6E9EE;background:#101319}p{color:#98A0AD}a{background:#2F5F9E;color:#E6E9EE}}</style>
 <h1>You're offline.</h1><p>${needs} needs the server. Recipes you have opened before still cook offline.</p>
-<a href="/">← all recipes</a>`;
+<a href="/"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="${ICONS['arrow-left']}"/></svg>all recipes</a>`;
   return new Response(html, { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } });
 }
 
