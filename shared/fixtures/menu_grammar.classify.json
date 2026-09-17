@@ -1,0 +1,391 @@
+{
+  "version": 1,
+  "function": "classify",
+  "note": "Protein from the first matching ingredient (stocks and sauces skipped); technique by most step hits, ties to list order.",
+  "cases": [
+    {
+      "id": "goulash-is-braised-beef",
+      "args": {
+        "recipe": {
+          "slug": "goulash",
+          "title": "Goulash",
+          "category": "Entrées",
+          "gf": true,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "beef chuck, cubed"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "onions"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "beef stock"
+            }
+          ],
+          "steps": [
+            {
+              "text": "Brown the beef in batches."
+            },
+            {
+              "text": "Add onions and paprika, cover and simmer 2 hours."
+            }
+          ]
+        }
+      },
+      "expect": {
+        "protein": "beef",
+        "technique": "braise",
+        "heat": "hob",
+        "make_ahead": true
+      }
+    },
+    {
+      "id": "salmon-is-roast-fish",
+      "args": {
+        "recipe": {
+          "slug": "salmon-mango",
+          "title": "Salmon with Mango Salsa",
+          "category": "Entrées",
+          "gf": true,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "salmon fillets"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "mango"
+            }
+          ],
+          "steps": [
+            {
+              "text": "Roast at 220°C for 12 minutes."
+            }
+          ]
+        }
+      },
+      "expect": {
+        "protein": "fish",
+        "technique": "roast",
+        "heat": "oven",
+        "make_ahead": false
+      }
+    },
+    {
+      "id": "pancakes-have-an-egg-protein-and-no-technique",
+      "args": {
+        "recipe": {
+          "slug": "pancakes",
+          "title": "Pancakes",
+          "category": "Breakfast",
+          "gf": false,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "all-purpose flour"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "milk"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "eggs"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "butter"
+            }
+          ],
+          "steps": [
+            {
+              "text": "Whisk the batter."
+            },
+            {
+              "text": "Cook on a hot griddle until bubbles form."
+            }
+          ]
+        }
+      },
+      "expect": {
+        "protein": "egg",
+        "technique": null,
+        "heat": "none",
+        "make_ahead": false
+      }
+    },
+    {
+      "id": "a-chilled-salad-is-raw",
+      "args": {
+        "recipe": {
+          "slug": "cucumber-salad-thai",
+          "title": "Thai Cucumber Salad",
+          "category": "Salads",
+          "gf": true,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "cucumbers"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "peanuts"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "lime juice"
+            }
+          ],
+          "steps": [
+            {
+              "text": "Slice the cucumbers."
+            },
+            {
+              "text": "Chill for 30 minutes."
+            }
+          ]
+        }
+      },
+      "expect": {
+        "protein": null,
+        "technique": "raw",
+        "heat": "none",
+        "make_ahead": true
+      }
+    },
+    {
+      "id": "stock-does-not-name-the-protein",
+      "args": {
+        "recipe": {
+          "slug": "lentil-soup",
+          "title": "Lentil Soup",
+          "category": "Soups",
+          "gf": true,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "red lentils"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "chicken stock"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "carrots"
+            }
+          ],
+          "steps": [
+            {
+              "text": "Simmer 25 minutes."
+            }
+          ]
+        }
+      },
+      "expect": {
+        "protein": "legume",
+        "technique": "braise",
+        "heat": "hob",
+        "make_ahead": true
+      }
+    },
+    {
+      "id": "tofu-is-a-legume-and-a-stir-fry",
+      "args": {
+        "recipe": {
+          "slug": "stirfry",
+          "title": "Tofu Stir-fry",
+          "category": "Entrées",
+          "gf": true,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "firm tofu"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "broccoli"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "tamari"
+            }
+          ],
+          "steps": [
+            {
+              "text": "Stir fry the tofu until golden."
+            },
+            {
+              "text": "Add the broccoli and stir fry 3 minutes."
+            }
+          ]
+        }
+      },
+      "expect": {
+        "protein": "legume",
+        "technique": "fry",
+        "heat": "hob",
+        "make_ahead": false
+      }
+    },
+    {
+      "id": "shrimp-are-shellfish-and-boiled",
+      "args": {
+        "recipe": {
+          "slug": "shrimp-boil",
+          "title": "Shrimp Boil",
+          "category": "Entrées",
+          "gf": true,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "shrimp"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "corn"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "potatoes"
+            }
+          ],
+          "steps": [
+            {
+              "text": "Boil the potatoes."
+            },
+            {
+              "text": "Add the shrimp and boil 3 minutes."
+            }
+          ]
+        }
+      },
+      "expect": {
+        "protein": "shellfish",
+        "technique": "boil",
+        "heat": "hob",
+        "make_ahead": false
+      }
+    },
+    {
+      "id": "make-ahead-override-wins",
+      "args": {
+        "recipe": {
+          "slug": "quick-stew",
+          "title": "Quick Stew",
+          "category": "Entrées",
+          "gf": true,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "lamb"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "onions"
+            }
+          ],
+          "steps": [
+            {
+              "text": "Simmer 20 minutes."
+            }
+          ],
+          "make_ahead": false
+        }
+      },
+      "expect": {
+        "protein": "lamb",
+        "technique": "braise",
+        "heat": "hob",
+        "make_ahead": false
+      }
+    },
+    {
+      "id": "ties-go-to-list-order",
+      "args": {
+        "recipe": {
+          "slug": "tie",
+          "title": "Tie",
+          "category": "Entrées",
+          "gf": true,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "pork loin"
+            }
+          ],
+          "steps": [
+            {
+              "text": "Roast the loin."
+            },
+            {
+              "text": "Bake the crackling."
+            }
+          ]
+        }
+      },
+      "expect": {
+        "protein": "pork",
+        "technique": "roast",
+        "heat": "oven",
+        "make_ahead": false
+      }
+    },
+    {
+      "id": "seared-steak-is-fried-beef",
+      "args": {
+        "recipe": {
+          "slug": "steak",
+          "title": "Steak",
+          "category": "Entrées",
+          "gf": true,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "ribeye steak"
+            }
+          ],
+          "steps": [
+            {
+              "text": "Sear 3 minutes a side."
+            }
+          ]
+        }
+      },
+      "expect": {
+        "protein": "beef",
+        "technique": "fry",
+        "heat": "hob",
+        "make_ahead": false
+      }
+    }
+  ]
+}

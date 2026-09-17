@@ -48,6 +48,8 @@ from app.services.menu_structure import (  # noqa: E402
 from app.services.constraints import evaluate as evaluate_constraints  # noqa: E402
 from app.services.density import bakers_percent, grams_display, pan_factor, to_grams  # noqa: E402
 from app.services.gf_audit import scan_ingredients  # noqa: E402
+from app.services.menu_grammar import check as check_menu  # noqa: E402
+from app.services.menu_grammar import classify, servings_for  # noqa: E402
 from app.services.pantry import missing_ingredients, rank_recipes  # noqa: E402
 from app.services.scaling import convert_amount, convert_display, format_amount  # noqa: E402
 from app.services.shopping import ShoppingLine, as_text, merge_lines, normalise_name  # noqa: E402
@@ -616,6 +618,109 @@ CONSTRAINT_INPUTS = [
 ]
 
 
+# Menu grammar (menu_grammar.py): what a dish is, and whether a menu holds together.
+def _dish(slug, title, category, ingredients, steps, gf=True, make_ahead=None):
+    d = {"slug": slug, "title": title, "category": category, "gf": gf,
+         "ingredients": [{"amount": 1, "unit": "", "name": n} for n in ingredients],
+         "steps": [{"text": t} for t in steps]}
+    if make_ahead is not None:
+        d["make_ahead"] = make_ahead
+    return d
+
+
+_D_GOULASH = _dish("goulash", "Goulash", "Entrées", ["beef chuck, cubed", "onions", "beef stock"],
+                   ["Brown the beef in batches.", "Add onions and paprika, cover and simmer 2 hours."])
+_D_SALMON = _dish("salmon-mango", "Salmon with Mango Salsa", "Entrées", ["salmon fillets", "mango"],
+                  ["Roast at 220°C for 12 minutes."])
+_D_PANCAKES = _dish("pancakes", "Pancakes", "Breakfast", ["all-purpose flour", "milk", "eggs", "butter"],
+                    ["Whisk the batter.", "Cook on a hot griddle until bubbles form."], gf=False)
+_D_SALAD = _dish("cucumber-salad-thai", "Thai Cucumber Salad", "Salads", ["cucumbers", "peanuts", "lime juice"],
+                 ["Slice the cucumbers.", "Chill for 30 minutes."])
+_D_SOUP = _dish("lentil-soup", "Lentil Soup", "Soups", ["red lentils", "chicken stock", "carrots"],
+                ["Simmer 25 minutes."])
+_D_TOFU = _dish("stirfry", "Tofu Stir-fry", "Entrées", ["firm tofu", "broccoli", "tamari"],
+                ["Stir fry the tofu until golden.", "Add the broccoli and stir fry 3 minutes."])
+_D_SHRIMP = _dish("shrimp-boil", "Shrimp Boil", "Entrées", ["shrimp", "corn", "potatoes"],
+                  ["Boil the potatoes.", "Add the shrimp and boil 3 minutes."])
+_D_ROAST_CHICKEN = _dish("roast-chicken", "Roast Chicken", "Entrées", ["whole chicken", "lemon"],
+                         ["Roast at 200°C for 75 minutes."])
+_D_CAKE = _dish("olive-oil-cake", "Olive Oil Cake", "Baking & Desserts", ["flour", "olive oil", "eggs"],
+                ["Bake 40 minutes."], gf=False)
+_D_SORBET = _dish("lemon-sorbet", "Lemon Sorbet", "Baking & Desserts", ["lemons", "sugar"],
+                  ["Churn and freeze."])
+_D_BRAISE_NO_AHEAD = _dish("quick-stew", "Quick Stew", "Entrées", ["lamb", "onions"],
+                           ["Simmer 20 minutes."], make_ahead=False)
+_D_ROAST_BAKE_TIE = _dish("tie", "Tie", "Entrées", ["pork loin"], ["Roast the loin.", "Bake the crackling."])
+_D_STEAK = _dish("steak", "Steak", "Entrées", ["ribeye steak"], ["Sear 3 minutes a side."])
+_D_BEEF_SOUP = _dish("beef-soup", "Beef Soup", "Soups", ["beef shin", "barley"], ["Simmer 3 hours."], gf=False)
+_D_FRIED_FISH = _dish("fried-fish", "Fried Fish", "Entrées", ["cod"], ["Fry until golden."])
+_D_STEAMED_MUSSELS = _dish("mussels", "Steamed Mussels", "Entrées", ["mussels", "white wine"], ["Steam 5 minutes."])
+_D_POACHED_EGG = _dish("poached-egg", "Poached Egg", "Breakfast", ["eggs"], ["Poach 3 minutes."])
+
+CLASSIFY_INPUTS = [
+    ("goulash-is-braised-beef", _D_GOULASH),
+    ("salmon-is-roast-fish", _D_SALMON),
+    ("pancakes-have-an-egg-protein-and-no-technique", _D_PANCAKES),
+    ("a-chilled-salad-is-raw", _D_SALAD),
+    ("stock-does-not-name-the-protein", _D_SOUP),
+    ("tofu-is-a-legume-and-a-stir-fry", _D_TOFU),
+    ("shrimp-are-shellfish-and-boiled", _D_SHRIMP),
+    ("make-ahead-override-wins", _D_BRAISE_NO_AHEAD),
+    ("ties-go-to-list-order", _D_ROAST_BAKE_TIE),
+    ("seared-steak-is-fried-beef", _D_STEAK),
+]
+
+
+def _course(slot_type, portion, dish):
+    return {"slot": {"type": slot_type, "portion": portion}, "recipe": dish}
+
+
+CHECK_INPUTS = [
+    ("clean-three-courses",
+     [_course("salad", "small", _D_SALAD), _course("fish", "small", _D_SALMON), _course("main", "half", _D_GOULASH)],
+     [], {"ovens": 1, "burners": 4}, "none"),
+    ("dessert-in-a-soup-slot",
+     [_course("soup", "cup", _D_CAKE), _course("main", "full", _D_GOULASH)], [], {}, "none"),
+    ("beef-twice",
+     [_course("soup", "cup", _D_BEEF_SOUP), _course("main", "full", _D_GOULASH), _course("dessert", "small", _D_SORBET)],
+     [], {}, "none"),
+    ("two-roasts-in-a-row-with-one-oven",
+     [_course("fish", "small", _D_SALMON), _course("main", "half", _D_ROAST_CHICKEN)], [], {"ovens": 1}, "none"),
+    ("two-roasts-with-two-ovens",
+     [_course("fish", "small", _D_SALMON), _course("main", "half", _D_ROAST_CHICKEN)], [], {"ovens": 2}, "none"),
+    ("a-celiac-fails-the-cake",
+     [_course("main", "full", _D_GOULASH), _course("dessert", "small", _D_CAKE)],
+     [{"name": "A", "constraints": ["celiac"]}], {}, "none"),
+    ("a-vegetarian-and-a-celiac",
+     [_course("appetizer", "small", _D_SOUP), _course("main", "full", _D_TOFU), _course("dessert", "small", _D_SORBET)],
+     [{"name": "A", "constraints": ["celiac"]}, {"name": "B", "constraints": ["vegetarian"]}], {}, "none"),
+    ("mostly-make-ahead-not-met",
+     [_course("fish", "small", _D_SALMON), _course("main", "full", _D_STEAK)], [], {}, "mostly"),
+    ("mostly-make-ahead-met",
+     [_course("salad", "small", _D_SALAD), _course("main", "full", _D_GOULASH), _course("dessert", "small", _D_SORBET)],
+     [], {}, "mostly"),
+    ("five-hob-courses-with-four-burners",
+     [_course("appetizer", "small", _D_POACHED_EGG), _course("soup", "cup", _D_SOUP),
+      _course("fish", "small", _D_STEAMED_MUSSELS), _course("main", "half", _D_FRIED_FISH),
+      _course("cheese", "small", _D_SHRIMP)], [], {"burners": 4}, "none"),
+    ("empty-menu-scores-full", [], [{"name": "A", "constraints": ["celiac"]}], {}, "mostly"),
+    ("shrimp-in-the-fish-slot-is-fine-a-steak-is-not",
+     [_course("fish", "small", _D_SHRIMP), _course("fish", "small", _D_STEAK)], [], {"ovens": 1}, "none"),
+]
+
+SERVINGS_INPUTS = [
+    ("a-bite-for-eight", "bite", 8), ("a-cup-for-eight", "cup", 8), ("small-for-six", "small", 6),
+    ("half-for-eight", "half", 8), ("full-for-three", "full", 3), ("nobody", "bite", 0),
+    ("small-for-one", "small", 1), ("bite-for-twenty", "bite", 20),
+]
+
+
+def _check_out(result: dict) -> dict:
+    return {"score": result["score"],
+            "issues": [{k: v for k, v in i.items() if k != "message"} for i in result["issues"]],
+            "courses": result["courses"]}
+
+
 # Weight from volume, baker's percentages, pan scaling (density.py).
 TO_GRAMS_INPUTS = [
     ("grams-pass-through", 250, "g", "beef chuck"),
@@ -889,6 +994,34 @@ def build() -> dict[str, dict]:
         "version": 1, "function": "as_text",
         "note": "List apps split pasted text on newlines, so one item per line is the contract.",
         "cases": text_cases,
+    }
+
+    out["menu_grammar.classify"] = {
+        "version": 1, "function": "classify",
+        "note": "Protein from the first matching ingredient (stocks and sauces skipped); technique by most step hits, ties to list order.",
+        "cases": [
+            {"id": i, "args": {"recipe": d}, "expect": classify(d)}
+            for i, d in CLASSIFY_INPUTS
+        ],
+    }
+
+    out["menu_grammar.check"] = {
+        "version": 1, "function": "check",
+        "note": "Issues (code/severity/index; messages are UI text) and a 0–100 score: fail −40, warn −10.",
+        "cases": [
+            {"id": i, "args": {"courses": courses, "diners": diners, "equipment": eq, "make_ahead": ma},
+             "expect": _check_out(check_menu(courses, diners, eq, ma))}
+            for i, courses, diners, eq, ma in CHECK_INPUTS
+        ],
+    }
+
+    out["menu_grammar.servings_for"] = {
+        "version": 1, "function": "servings_for",
+        "note": "Base servings a slot needs for a table: diners × portion factor, half-up, at least one.",
+        "cases": [
+            {"id": i, "args": {"portion": p, "diners": n}, "expect": servings_for(p, n)}
+            for i, p, n in SERVINGS_INPUTS
+        ],
     }
 
     out["gf_audit.scan_ingredients"] = {

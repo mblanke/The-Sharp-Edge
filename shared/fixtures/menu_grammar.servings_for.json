@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "function": "servings_for",
+  "note": "Base servings a slot needs for a table: diners × portion factor, half-up, at least one.",
+  "cases": [
+    {
+      "id": "a-bite-for-eight",
+      "args": {
+        "portion": "bite",
+        "diners": 8
+      },
+      "expect": 1
+    },
+    {
+      "id": "a-cup-for-eight",
+      "args": {
+        "portion": "cup",
+        "diners": 8
+      },
+      "expect": 4
+    },
+    {
+      "id": "small-for-six",
+      "args": {
+        "portion": "small",
+        "diners": 6
+      },
+      "expect": 3
+    },
+    {
+      "id": "half-for-eight",
+      "args": {
+        "portion": "half",
+        "diners": 8
+      },
+      "expect": 5
+    },
+    {
+      "id": "full-for-three",
+      "args": {
+        "portion": "full",
+        "diners": 3
+      },
+      "expect": 3
+    },
+    {
+      "id": "nobody",
+      "args": {
+        "portion": "bite",
+        "diners": 0
+      },
+      "expect": 0
+    },
+    {
+      "id": "small-for-one",
+      "args": {
+        "portion": "small",
+        "diners": 1
+      },
+      "expect": 1
+    },
+    {
+      "id": "bite-for-twenty",
+      "args": {
+        "portion": "bite",
+        "diners": 20
+      },
+      "expect": 3
+    }
+  ]
+}

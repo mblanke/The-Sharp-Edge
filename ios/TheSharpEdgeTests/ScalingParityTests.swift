@@ -69,6 +69,9 @@ final class FixtureHygieneTests: XCTestCase {
         "gf_audit.scan_ingredients",
         "constraints.evaluate",
         "tile.tileSeed",
+        "menu_grammar.classify",
+        "menu_grammar.check",
+        "menu_grammar.servings_for",
     ]
 
     func testFixtureDirectoryIsReachable() throws {

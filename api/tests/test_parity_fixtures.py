@@ -37,6 +37,8 @@ from app.services.menu_structure import (
 from app.services.constraints import evaluate as evaluate_constraints
 from app.services.density import bakers_percent, grams_display, pan_factor, to_grams
 from app.services.gf_audit import scan_ingredients
+from app.services.menu_grammar import check as check_menu
+from app.services.menu_grammar import classify, servings_for
 from app.services.pantry import missing_ingredients, rank_recipes
 from app.services.scaling import convert_amount, convert_display, format_amount
 from app.services.shopping import ShoppingLine, as_text, merge_lines, normalise_name
@@ -73,7 +75,31 @@ CONSUMED = {
     "gf_audit.scan_ingredients",
     "constraints.evaluate",
     "tile.tileSeed",
+    "menu_grammar.classify",
+    "menu_grammar.check",
+    "menu_grammar.servings_for",
 }
+
+
+# ------------------------------------------------------------ menu grammar
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("menu_grammar.classify"))
+def test_classify_matches_fixture(case_id, args, expect):
+    assert classify(args["recipe"]) == expect
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("menu_grammar.check"))
+def test_check_menu_matches_fixture(case_id, args, expect):
+    got = check_menu(args["courses"], args["diners"], args["equipment"], args["make_ahead"])
+    assert got["score"] == expect["score"]
+    assert [{k: v for k, v in i.items() if k != "message"} for i in got["issues"]] == expect["issues"]
+    assert got["courses"] == expect["courses"]
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("menu_grammar.servings_for"))
+def test_servings_for_matches_fixture(case_id, args, expect):
+    assert servings_for(args["portion"], args["diners"]) == expect
 
 
 # ------------------------------------------------------------- constraints

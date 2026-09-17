@@ -1,0 +1,1403 @@
+{
+  "version": 1,
+  "function": "check",
+  "note": "Issues (code/severity/index; messages are UI text) and a 0–100 score: fail −40, warn −10.",
+  "cases": [
+    {
+      "id": "clean-three-courses",
+      "args": {
+        "courses": [
+          {
+            "slot": {
+              "type": "salad",
+              "portion": "small"
+            },
+            "recipe": {
+              "slug": "cucumber-salad-thai",
+              "title": "Thai Cucumber Salad",
+              "category": "Salads",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "cucumbers"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "peanuts"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "lime juice"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Slice the cucumbers."
+                },
+                {
+                  "text": "Chill for 30 minutes."
+                }
+              ]
+            }
+          },
+          {
+            "slot": {
+              "type": "fish",
+              "portion": "small"
+            },
+            "recipe": {
+              "slug": "salmon-mango",
+              "title": "Salmon with Mango Salsa",
+              "category": "Entrées",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "salmon fillets"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "mango"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Roast at 220°C for 12 minutes."
+                }
+              ]
+            }
+          },
+          {
+            "slot": {
+              "type": "main",
+              "portion": "half"
+            },
+            "recipe": {
+              "slug": "goulash",
+              "title": "Goulash",
+              "category": "Entrées",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "beef chuck, cubed"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "onions"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "beef stock"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Brown the beef in batches."
+                },
+                {
+                  "text": "Add onions and paprika, cover and simmer 2 hours."
+                }
+              ]
+            }
+          }
+        ],
+        "diners": [],
+        "equipment": {
+          "ovens": 1,
+          "burners": 4
+        },
+        "make_ahead": "none"
+      },
+      "expect": {
+        "score": 100,
+        "issues": [],
+        "courses": [
+          {
+            "protein": null,
+            "technique": "raw",
+            "heat": "none",
+            "make_ahead": true
+          },
+          {
+            "protein": "fish",
+            "technique": "roast",
+            "heat": "oven",
+            "make_ahead": false
+          },
+          {
+            "protein": "beef",
+            "technique": "braise",
+            "heat": "hob",
+            "make_ahead": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "dessert-in-a-soup-slot",
+      "args": {
+        "courses": [
+          {
+            "slot": {
+              "type": "soup",
+              "portion": "cup"
+            },
+            "recipe": {
+              "slug": "olive-oil-cake",
+              "title": "Olive Oil Cake",
+              "category": "Baking & Desserts",
+              "gf": false,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "flour"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "olive oil"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "eggs"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Bake 40 minutes."
+                }
+              ]
+            }
+          },
+          {
+            "slot": {
+              "type": "main",
+              "portion": "full"
+            },
+            "recipe": {
+              "slug": "goulash",
+              "title": "Goulash",
+              "category": "Entrées",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "beef chuck, cubed"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "onions"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "beef stock"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Brown the beef in batches."
+                },
+                {
+                  "text": "Add onions and paprika, cover and simmer 2 hours."
+                }
+              ]
+            }
+          }
+        ],
+        "diners": [],
+        "equipment": {},
+        "make_ahead": "none"
+      },
+      "expect": {
+        "score": 90,
+        "issues": [
+          {
+            "code": "slot-fit",
+            "severity": "warn",
+            "index": 0
+          }
+        ],
+        "courses": [
+          {
+            "protein": "egg",
+            "technique": "bake",
+            "heat": "oven",
+            "make_ahead": true
+          },
+          {
+            "protein": "beef",
+            "technique": "braise",
+            "heat": "hob",
+            "make_ahead": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "beef-twice",
+      "args": {
+        "courses": [
+          {
+            "slot": {
+              "type": "soup",
+              "portion": "cup"
+            },
+            "recipe": {
+              "slug": "beef-soup",
+              "title": "Beef Soup",
+              "category": "Soups",
+              "gf": false,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "beef shin"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "barley"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Simmer 3 hours."
+                }
+              ]
+            }
+          },
+          {
+            "slot": {
+              "type": "main",
+              "portion": "full"
+            },
+            "recipe": {
+              "slug": "goulash",
+              "title": "Goulash",
+              "category": "Entrées",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "beef chuck, cubed"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "onions"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "beef stock"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Brown the beef in batches."
+                },
+                {
+                  "text": "Add onions and paprika, cover and simmer 2 hours."
+                }
+              ]
+            }
+          },
+          {
+            "slot": {
+              "type": "dessert",
+              "portion": "small"
+            },
+            "recipe": {
+              "slug": "lemon-sorbet",
+              "title": "Lemon Sorbet",
+              "category": "Baking & Desserts",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "lemons"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "sugar"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Churn and freeze."
+                }
+              ]
+            }
+          }
+        ],
+        "diners": [],
+        "equipment": {},
+        "make_ahead": "none"
+      },
+      "expect": {
+        "score": 80,
+        "issues": [
+          {
+            "code": "protein-repeat",
+            "severity": "warn",
+            "index": 1
+          },
+          {
+            "code": "technique-repeat",
+            "severity": "warn",
+            "index": 1
+          }
+        ],
+        "courses": [
+          {
+            "protein": "beef",
+            "technique": "braise",
+            "heat": "hob",
+            "make_ahead": true
+          },
+          {
+            "protein": "beef",
+            "technique": "braise",
+            "heat": "hob",
+            "make_ahead": true
+          },
+          {
+            "protein": null,
+            "technique": null,
+            "heat": "none",
+            "make_ahead": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "two-roasts-in-a-row-with-one-oven",
+      "args": {
+        "courses": [
+          {
+            "slot": {
+              "type": "fish",
+              "portion": "small"
+            },
+            "recipe": {
+              "slug": "salmon-mango",
+              "title": "Salmon with Mango Salsa",
+              "category": "Entrées",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "salmon fillets"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "mango"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Roast at 220°C for 12 minutes."
+                }
+              ]
+            }
+          },
+          {
+            "slot": {
+              "type": "main",
+              "portion": "half"
+            },
+            "recipe": {
+              "slug": "roast-chicken",
+              "title": "Roast Chicken",
+              "category": "Entrées",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "whole chicken"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "lemon"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Roast at 200°C for 75 minutes."
+                }
+              ]
+            }
+          }
+        ],
+        "diners": [],
+        "equipment": {
+          "ovens": 1
+        },
+        "make_ahead": "none"
+      },
+      "expect": {
+        "score": 80,
+        "issues": [
+          {
+            "code": "technique-repeat",
+            "severity": "warn",
+            "index": 1
+          },
+          {
+            "code": "oven-contention",
+            "severity": "warn",
+            "index": 1
+          }
+        ],
+        "courses": [
+          {
+            "protein": "fish",
+            "technique": "roast",
+            "heat": "oven",
+            "make_ahead": false
+          },
+          {
+            "protein": "poultry",
+            "technique": "roast",
+            "heat": "oven",
+            "make_ahead": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "two-roasts-with-two-ovens",
+      "args": {
+        "courses": [
+          {
+            "slot": {
+              "type": "fish",
+              "portion": "small"
+            },
+            "recipe": {
+              "slug": "salmon-mango",
+              "title": "Salmon with Mango Salsa",
+              "category": "Entrées",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "salmon fillets"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "mango"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Roast at 220°C for 12 minutes."
+                }
+              ]
+            }
+          },
+          {
+            "slot": {
+              "type": "main",
+              "portion": "half"
+            },
+            "recipe": {
+              "slug": "roast-chicken",
+              "title": "Roast Chicken",
+              "category": "Entrées",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "whole chicken"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "lemon"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Roast at 200°C for 75 minutes."
+                }
+              ]
+            }
+          }
+        ],
+        "diners": [],
+        "equipment": {
+          "ovens": 2
+        },
+        "make_ahead": "none"
+      },
+      "expect": {
+        "score": 90,
+        "issues": [
+          {
+            "code": "technique-repeat",
+            "severity": "warn",
+            "index": 1
+          }
+        ],
+        "courses": [
+          {
+            "protein": "fish",
+            "technique": "roast",
+            "heat": "oven",
+            "make_ahead": false
+          },
+          {
+            "protein": "poultry",
+            "technique": "roast",
+            "heat": "oven",
+            "make_ahead": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "a-celiac-fails-the-cake",
+      "args": {
+        "courses": [
+          {
+            "slot": {
+              "type": "main",
+              "portion": "full"
+            },
+            "recipe": {
+              "slug": "goulash",
+              "title": "Goulash",
+              "category": "Entrées",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "beef chuck, cubed"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "onions"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "beef stock"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Brown the beef in batches."
+                },
+                {
+                  "text": "Add onions and paprika, cover and simmer 2 hours."
+                }
+              ]
+            }
+          },
+          {
+            "slot": {
+              "type": "dessert",
+              "portion": "small"
+            },
+            "recipe": {
+              "slug": "olive-oil-cake",
+              "title": "Olive Oil Cake",
+              "category": "Baking & Desserts",
+              "gf": false,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "flour"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "olive oil"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "eggs"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Bake 40 minutes."
+                }
+              ]
+            }
+          }
+        ],
+        "diners": [
+          {
+            "name": "A",
+            "constraints": [
+              "celiac"
+            ]
+          }
+        ],
+        "equipment": {},
+        "make_ahead": "none"
+      },
+      "expect": {
+        "score": 60,
+        "issues": [
+          {
+            "code": "constraint",
+            "severity": "fail",
+            "index": 1
+          }
+        ],
+        "courses": [
+          {
+            "protein": "beef",
+            "technique": "braise",
+            "heat": "hob",
+            "make_ahead": true
+          },
+          {
+            "protein": "egg",
+            "technique": "bake",
+            "heat": "oven",
+            "make_ahead": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "a-vegetarian-and-a-celiac",
+      "args": {
+        "courses": [
+          {
+            "slot": {
+              "type": "appetizer",
+              "portion": "small"
+            },
+            "recipe": {
+              "slug": "lentil-soup",
+              "title": "Lentil Soup",
+              "category": "Soups",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "red lentils"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "chicken stock"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "carrots"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Simmer 25 minutes."
+                }
+              ]
+            }
+          },
+          {
+            "slot": {
+              "type": "main",
+              "portion": "full"
+            },
+            "recipe": {
+              "slug": "stirfry",
+              "title": "Tofu Stir-fry",
+              "category": "Entrées",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "firm tofu"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "broccoli"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "tamari"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Stir fry the tofu until golden."
+                },
+                {
+                  "text": "Add the broccoli and stir fry 3 minutes."
+                }
+              ]
+            }
+          },
+          {
+            "slot": {
+              "type": "dessert",
+              "portion": "small"
+            },
+            "recipe": {
+              "slug": "lemon-sorbet",
+              "title": "Lemon Sorbet",
+              "category": "Baking & Desserts",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "lemons"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "sugar"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Churn and freeze."
+                }
+              ]
+            }
+          }
+        ],
+        "diners": [
+          {
+            "name": "A",
+            "constraints": [
+              "celiac"
+            ]
+          },
+          {
+            "name": "B",
+            "constraints": [
+              "vegetarian"
+            ]
+          }
+        ],
+        "equipment": {},
+        "make_ahead": "none"
+      },
+      "expect": {
+        "score": 60,
+        "issues": [
+          {
+            "code": "constraint",
+            "severity": "fail",
+            "index": 0
+          }
+        ],
+        "courses": [
+          {
+            "protein": "legume",
+            "technique": "braise",
+            "heat": "hob",
+            "make_ahead": true
+          },
+          {
+            "protein": "legume",
+            "technique": "fry",
+            "heat": "hob",
+            "make_ahead": false
+          },
+          {
+            "protein": null,
+            "technique": null,
+            "heat": "none",
+            "make_ahead": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "mostly-make-ahead-not-met",
+      "args": {
+        "courses": [
+          {
+            "slot": {
+              "type": "fish",
+              "portion": "small"
+            },
+            "recipe": {
+              "slug": "salmon-mango",
+              "title": "Salmon with Mango Salsa",
+              "category": "Entrées",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "salmon fillets"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "mango"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Roast at 220°C for 12 minutes."
+                }
+              ]
+            }
+          },
+          {
+            "slot": {
+              "type": "main",
+              "portion": "full"
+            },
+            "recipe": {
+              "slug": "steak",
+              "title": "Steak",
+              "category": "Entrées",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "ribeye steak"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Sear 3 minutes a side."
+                }
+              ]
+            }
+          }
+        ],
+        "diners": [],
+        "equipment": {},
+        "make_ahead": "mostly"
+      },
+      "expect": {
+        "score": 90,
+        "issues": [
+          {
+            "code": "make-ahead",
+            "severity": "warn"
+          }
+        ],
+        "courses": [
+          {
+            "protein": "fish",
+            "technique": "roast",
+            "heat": "oven",
+            "make_ahead": false
+          },
+          {
+            "protein": "beef",
+            "technique": "fry",
+            "heat": "hob",
+            "make_ahead": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "mostly-make-ahead-met",
+      "args": {
+        "courses": [
+          {
+            "slot": {
+              "type": "salad",
+              "portion": "small"
+            },
+            "recipe": {
+              "slug": "cucumber-salad-thai",
+              "title": "Thai Cucumber Salad",
+              "category": "Salads",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "cucumbers"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "peanuts"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "lime juice"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Slice the cucumbers."
+                },
+                {
+                  "text": "Chill for 30 minutes."
+                }
+              ]
+            }
+          },
+          {
+            "slot": {
+              "type": "main",
+              "portion": "full"
+            },
+            "recipe": {
+              "slug": "goulash",
+              "title": "Goulash",
+              "category": "Entrées",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "beef chuck, cubed"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "onions"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "beef stock"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Brown the beef in batches."
+                },
+                {
+                  "text": "Add onions and paprika, cover and simmer 2 hours."
+                }
+              ]
+            }
+          },
+          {
+            "slot": {
+              "type": "dessert",
+              "portion": "small"
+            },
+            "recipe": {
+              "slug": "lemon-sorbet",
+              "title": "Lemon Sorbet",
+              "category": "Baking & Desserts",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "lemons"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "sugar"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Churn and freeze."
+                }
+              ]
+            }
+          }
+        ],
+        "diners": [],
+        "equipment": {},
+        "make_ahead": "mostly"
+      },
+      "expect": {
+        "score": 100,
+        "issues": [],
+        "courses": [
+          {
+            "protein": null,
+            "technique": "raw",
+            "heat": "none",
+            "make_ahead": true
+          },
+          {
+            "protein": "beef",
+            "technique": "braise",
+            "heat": "hob",
+            "make_ahead": true
+          },
+          {
+            "protein": null,
+            "technique": null,
+            "heat": "none",
+            "make_ahead": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "five-hob-courses-with-four-burners",
+      "args": {
+        "courses": [
+          {
+            "slot": {
+              "type": "appetizer",
+              "portion": "small"
+            },
+            "recipe": {
+              "slug": "poached-egg",
+              "title": "Poached Egg",
+              "category": "Breakfast",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "eggs"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Poach 3 minutes."
+                }
+              ]
+            }
+          },
+          {
+            "slot": {
+              "type": "soup",
+              "portion": "cup"
+            },
+            "recipe": {
+              "slug": "lentil-soup",
+              "title": "Lentil Soup",
+              "category": "Soups",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "red lentils"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "chicken stock"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "carrots"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Simmer 25 minutes."
+                }
+              ]
+            }
+          },
+          {
+            "slot": {
+              "type": "fish",
+              "portion": "small"
+            },
+            "recipe": {
+              "slug": "mussels",
+              "title": "Steamed Mussels",
+              "category": "Entrées",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "mussels"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "white wine"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Steam 5 minutes."
+                }
+              ]
+            }
+          },
+          {
+            "slot": {
+              "type": "main",
+              "portion": "half"
+            },
+            "recipe": {
+              "slug": "fried-fish",
+              "title": "Fried Fish",
+              "category": "Entrées",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "cod"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Fry until golden."
+                }
+              ]
+            }
+          },
+          {
+            "slot": {
+              "type": "cheese",
+              "portion": "small"
+            },
+            "recipe": {
+              "slug": "shrimp-boil",
+              "title": "Shrimp Boil",
+              "category": "Entrées",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "shrimp"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "corn"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "potatoes"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Boil the potatoes."
+                },
+                {
+                  "text": "Add the shrimp and boil 3 minutes."
+                }
+              ]
+            }
+          }
+        ],
+        "diners": [],
+        "equipment": {
+          "burners": 4
+        },
+        "make_ahead": "none"
+      },
+      "expect": {
+        "score": 70,
+        "issues": [
+          {
+            "code": "slot-fit",
+            "severity": "warn",
+            "index": 0
+          },
+          {
+            "code": "protein-repeat",
+            "severity": "warn",
+            "index": 4
+          },
+          {
+            "code": "hob-contention",
+            "severity": "warn",
+            "index": 4
+          }
+        ],
+        "courses": [
+          {
+            "protein": "egg",
+            "technique": "poach",
+            "heat": "hob",
+            "make_ahead": true
+          },
+          {
+            "protein": "legume",
+            "technique": "braise",
+            "heat": "hob",
+            "make_ahead": true
+          },
+          {
+            "protein": "shellfish",
+            "technique": "steam",
+            "heat": "hob",
+            "make_ahead": false
+          },
+          {
+            "protein": "fish",
+            "technique": "fry",
+            "heat": "hob",
+            "make_ahead": false
+          },
+          {
+            "protein": "shellfish",
+            "technique": "boil",
+            "heat": "hob",
+            "make_ahead": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "empty-menu-scores-full",
+      "args": {
+        "courses": [],
+        "diners": [
+          {
+            "name": "A",
+            "constraints": [
+              "celiac"
+            ]
+          }
+        ],
+        "equipment": {},
+        "make_ahead": "mostly"
+      },
+      "expect": {
+        "score": 100,
+        "issues": [],
+        "courses": []
+      }
+    },
+    {
+      "id": "shrimp-in-the-fish-slot-is-fine-a-steak-is-not",
+      "args": {
+        "courses": [
+          {
+            "slot": {
+              "type": "fish",
+              "portion": "small"
+            },
+            "recipe": {
+              "slug": "shrimp-boil",
+              "title": "Shrimp Boil",
+              "category": "Entrées",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "shrimp"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "corn"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "potatoes"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Boil the potatoes."
+                },
+                {
+                  "text": "Add the shrimp and boil 3 minutes."
+                }
+              ]
+            }
+          },
+          {
+            "slot": {
+              "type": "fish",
+              "portion": "small"
+            },
+            "recipe": {
+              "slug": "steak",
+              "title": "Steak",
+              "category": "Entrées",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "ribeye steak"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Sear 3 minutes a side."
+                }
+              ]
+            }
+          }
+        ],
+        "diners": [],
+        "equipment": {
+          "ovens": 1
+        },
+        "make_ahead": "none"
+      },
+      "expect": {
+        "score": 90,
+        "issues": [
+          {
+            "code": "slot-fit",
+            "severity": "warn",
+            "index": 1
+          }
+        ],
+        "courses": [
+          {
+            "protein": "shellfish",
+            "technique": "boil",
+            "heat": "hob",
+            "make_ahead": false
+          },
+          {
+            "protein": "beef",
+            "technique": "fry",
+            "heat": "hob",
+            "make_ahead": false
+          }
+        ]
+      }
+    }
+  ]
+}
