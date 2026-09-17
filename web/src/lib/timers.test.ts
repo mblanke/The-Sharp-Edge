@@ -108,3 +108,39 @@ describe('timer store', () => {
     expect(get(s)).toHaveLength(1);
   });
 });
+
+describe('adopt (handoff)', () => {
+  it('creates running and paused timers from another device', () => {
+    const now = 1_000_000;
+    const s = createTimerStore({ clock: () => now, storage: null });
+    const got = s.adopt('goulash', 'Goulash', [
+      { step: 3, endAt: now + 120_000, left: 0 },
+      { step: 5, endAt: null, left: 540 }
+    ]);
+    expect(got.map((t) => t.id)).toEqual([timerId('goulash', 3), timerId('goulash', 5)]);
+    expect(remaining(s.find('goulash', 3)!, now)).toBe(120);
+    expect(s.find('goulash', 3)!.total).toBe(120);
+    expect(s.find('goulash', 5)!.endAt).toBeNull();
+    expect(s.find('goulash', 5)!.left).toBe(540);
+  });
+
+  it('keeps a local timer that ends later, and keeps a known total', () => {
+    const now = 1_000_000;
+    const s = createTimerStore({ clock: () => now, storage: null });
+    const { id } = s.ensure('goulash', 'Goulash', 3, 600);
+    s.start(id);
+    s.adopt('goulash', 'Goulash', [{ step: 3, endAt: now + 60_000, left: 0 }]);
+    expect(remaining(s.find('goulash', 3)!, now)).toBe(600);
+    s.adopt('goulash', 'Goulash', [{ step: 3, endAt: now + 900_000, left: 0 }]);
+    expect(remaining(s.find('goulash', 3)!, now)).toBe(900);
+    expect(s.find('goulash', 3)!.total).toBe(600);
+  });
+
+  it('marks an already-finished handoff as fired so it never chimes twice', () => {
+    const now = 1_000_000;
+    const s = createTimerStore({ clock: () => now, storage: null });
+    s.adopt('goulash', 'Goulash', [{ step: 1, endAt: now - 5_000, left: 0 }]);
+    expect(s.find('goulash', 1)!.fired).toBe(true);
+    expect(s.tick()).toEqual([]);
+  });
+});

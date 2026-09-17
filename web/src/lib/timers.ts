@@ -73,6 +73,10 @@ export interface TimerStore extends Readable<CookTimer[]> {
   remove(id: string): void;
   /** Advance the clock; returns timers that finished since the last tick (each once). */
   tick(): CookTimer[];
+  /** Take over timers handed off from another device (see `handoff.ts`). A timer that
+   *  already exists here keeps its later end time; the total is kept when known and
+   *  otherwise taken from what is left. Returns the timers now held for those steps. */
+  adopt(slug: string, title: string, lines: { step: number; endAt: number | null; left: number }[]): CookTimer[];
 }
 
 export function createTimerStore(opts: { clock?: () => number; storage?: StorageLike | null } = {}): TimerStore {
@@ -155,6 +159,37 @@ export function createTimerStore(opts: { clock?: () => number; storage?: Storage
         })
       );
       return finished;
+    },
+    adopt(slug, title, lines) {
+      const t = clock();
+      const adopted: CookTimer[] = [];
+      update((items) => {
+        let next = items;
+        for (const line of lines) {
+          const id = timerId(slug, line.step);
+          const existing = next.find((x) => x.id === id);
+          if (existing && existing.endAt !== null && line.endAt !== null && existing.endAt >= line.endAt) {
+            adopted.push(existing);
+            continue;
+          }
+          const leftNow = line.endAt === null ? Math.max(0, line.left) : Math.max(0, (line.endAt - t) / 1000);
+          const total = existing?.total ?? Math.max(1, Math.ceil(leftNow));
+          const fresh: CookTimer = {
+            id,
+            slug,
+            title: existing?.title ?? title,
+            step: line.step,
+            total,
+            endAt: line.endAt,
+            left: line.endAt === null ? Math.max(0, line.left) : 0,
+            fired: line.endAt !== null && line.endAt <= t
+          };
+          next = [...next.filter((x) => x.id !== id), fresh];
+          adopted.push(fresh);
+        }
+        return next;
+      });
+      return adopted;
     }
   };
 }
