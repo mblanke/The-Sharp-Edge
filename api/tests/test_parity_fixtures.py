@@ -34,6 +34,7 @@ from app.services.menu_structure import (
     slots_from,
     validate,
 )
+from app.services.pantry import missing_ingredients, rank_recipes
 from app.services.scaling import convert_amount, convert_display, format_amount
 from app.services.shopping import ShoppingLine, as_text, merge_lines, normalise_name
 from tests.fixtures import all_fixture_names, cases, load
@@ -60,7 +61,22 @@ CONSUMED = {
     "menu_structure.portion_for",
     "menu_structure.quantify",
     "menu_structure.validate",
+    "pantry.missing_ingredients",
+    "pantry.rank_recipes",
 }
+
+
+# ------------------------------------------------------------------ pantry
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("pantry.missing_ingredients"))
+def test_missing_ingredients_matches_fixture(case_id, args, expect):
+    assert missing_ingredients(args["ingredients"], args["pantry"]) == expect
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("pantry.rank_recipes"))
+def test_rank_recipes_matches_fixture(case_id, args, expect):
+    assert rank_recipes(args["recipes"], args["pantry"], args["max_missing"]) == expect
 
 
 # ---------------------------------------------------------- menu structure

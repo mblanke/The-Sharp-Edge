@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "function": "missing_ingredients",
+  "note": "Keys of measured ingredients the pantry does not cover, recipe order, once each. To-taste is on hand.",
+  "cases": [
+    {
+      "id": "to-taste-is-assumed-on-hand",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 0,
+            "unit": "",
+            "name": "salt"
+          },
+          {
+            "amount": 2,
+            "unit": "",
+            "name": "onions"
+          }
+        ],
+        "pantry": []
+      },
+      "expect": [
+        "onion"
+      ]
+    },
+    {
+      "id": "pantry-forgives-plural-case-and-preparation",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 2,
+            "unit": "",
+            "name": "yellow onions, diced"
+          }
+        ],
+        "pantry": [
+          "Yellow Onion"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "pantry-forgives-accents",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 2,
+            "unit": "",
+            "name": "jalapeños"
+          }
+        ],
+        "pantry": [
+          "jalapeno"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "the-same-ingredient-twice-is-listed-once",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 3,
+            "unit": "",
+            "name": "garlic cloves, minced"
+          },
+          {
+            "amount": 2,
+            "unit": "",
+            "name": "garlic cloves"
+          }
+        ],
+        "pantry": []
+      },
+      "expect": [
+        "garlic clove"
+      ]
+    },
+    {
+      "id": "recipe-order-is-kept",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 2,
+            "unit": "lb",
+            "name": "beef chuck, cubed"
+          },
+          {
+            "amount": 3,
+            "unit": "tbsp",
+            "name": "sweet paprika"
+          },
+          {
+            "amount": 2,
+            "unit": "",
+            "name": "onions"
+          }
+        ],
+        "pantry": [
+          "paprika",
+          "sweet paprika"
+        ]
+      },
+      "expect": [
+        "beef chuck",
+        "onion"
+      ]
+    },
+    {
+      "id": "sections-do-not-matter",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "cup",
+            "name": "rice",
+            "section": "Rice"
+          },
+          {
+            "amount": 2,
+            "unit": "tbsp",
+            "name": "soy sauce",
+            "section": "Sauce"
+          }
+        ],
+        "pantry": [
+          "rice"
+        ]
+      },
+      "expect": [
+        "soy sauce"
+      ]
+    },
+    {
+      "id": "asparagus-is-not-depluralised",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "lb",
+            "name": "asparagus"
+          }
+        ],
+        "pantry": [
+          "asparagus"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "an-empty-name-is-skipped",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": ""
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "eggs"
+          }
+        ],
+        "pantry": []
+      },
+      "expect": [
+        "egg"
+      ]
+    },
+    {
+      "id": "everything-on-hand",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 2,
+            "unit": "",
+            "name": "eggs"
+          },
+          {
+            "amount": 1,
+            "unit": "cup",
+            "name": "milk"
+          }
+        ],
+        "pantry": [
+          "egg",
+          "Milk"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "pantry-entries-with-preparation-still-match",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 2,
+            "unit": "",
+            "name": "carrots"
+          }
+        ],
+        "pantry": [
+          "carrots, peeled"
+        ]
+      },
+      "expect": []
+    }
+  ]
+}

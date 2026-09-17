@@ -45,6 +45,7 @@ from app.services.menu_structure import (  # noqa: E402
     slots_from,
     validate,
 )
+from app.services.pantry import missing_ingredients, rank_recipes  # noqa: E402
 from app.services.scaling import convert_amount, convert_display, format_amount  # noqa: E402
 from app.services.shopping import ShoppingLine, as_text, merge_lines, normalise_name  # noqa: E402
 
@@ -494,6 +495,64 @@ VALIDATE_INPUTS = [
 ]
 
 
+# What can I make (pantry.py). Matching reuses the shopping merge key, so the pantry
+# forgives plurals, preparation and accents the same way the list does.
+def _ing(amount, unit, name, section=None):
+    d = {"amount": amount, "unit": unit, "name": name}
+    if section:
+        d["section"] = section
+    return d
+
+
+MISSING_INPUTS = [
+    ("to-taste-is-assumed-on-hand",
+     [_ing(0, "", "salt"), _ing(2, "", "onions")], []),
+    ("pantry-forgives-plural-case-and-preparation",
+     [_ing(2, "", "yellow onions, diced")], ["Yellow Onion"]),
+    ("pantry-forgives-accents",
+     [_ing(2, "", "jalapeños")], ["jalapeno"]),
+    ("the-same-ingredient-twice-is-listed-once",
+     [_ing(3, "", "garlic cloves, minced"), _ing(2, "", "garlic cloves")], []),
+    ("recipe-order-is-kept",
+     [_ing(2, "lb", "beef chuck, cubed"), _ing(3, "tbsp", "sweet paprika"), _ing(2, "", "onions")],
+     ["paprika", "sweet paprika"]),
+    ("sections-do-not-matter",
+     [_ing(1, "cup", "rice", "Rice"), _ing(2, "tbsp", "soy sauce", "Sauce")], ["rice"]),
+    ("asparagus-is-not-depluralised",
+     [_ing(1, "lb", "asparagus")], ["asparagus"]),
+    ("an-empty-name-is-skipped",
+     [_ing(1, "", ""), _ing(1, "", "eggs")], []),
+    ("everything-on-hand",
+     [_ing(2, "", "eggs"), _ing(1, "cup", "milk")], ["egg", "Milk"]),
+    ("pantry-entries-with-preparation-still-match",
+     [_ing(2, "", "carrots")], ["carrots, peeled"]),
+]
+
+_GOULASH = {"slug": "goulash", "title": "Goulash", "ingredients": [
+    _ing(2, "lb", "beef chuck, cubed"), _ing(2, "", "onions"), _ing(3, "tbsp", "sweet paprika"),
+    _ing(3, "", "garlic cloves"), _ing(0, "", "salt")]}
+_PANCAKES = {"slug": "pancakes", "title": "Pancakes", "ingredients": [
+    _ing(1.5, "cup", "flour"), _ing(1.25, "cup", "milk"), _ing(1, "", "egg"), _ing(3, "tbsp", "butter")]}
+_SALSA = {"slug": "mango-salsa", "title": "Mango Salsa", "ingredients": [
+    _ing(2, "", "mangoes"), _ing(1, "", "jalapeño"), _ing(0.5, "", "red onion"), _ing(0, "", "salt")]}
+_REFERENCE = {"slug": "gf-reference", "title": "Hidden Gluten", "noscale": True, "ingredients": [
+    _ing(1, "", "soy sauce")]}
+_OMELETTE = {"slug": "omelette", "title": "Omelette", "ingredients": [
+    _ing(3, "", "eggs"), _ing(1, "tbsp", "butter")]}
+
+RANK_INPUTS = [
+    ("fewest-missing-first-and-references-are-not-meals",
+     [_PANCAKES, _GOULASH, _REFERENCE, _SALSA],
+     ["onion", "garlic", "beef chuck", "salt"], None),
+    ("ties-break-on-title",
+     [_PANCAKES, _OMELETTE, _SALSA], ["eggs", "butter", "milk", "flour", "mango", "jalapeno", "red onion"], None),
+    ("max-missing-filters",
+     [_PANCAKES, _GOULASH, _SALSA], ["onion", "garlic", "beef chuck"], 1),
+    ("empty-pantry-ranks-by-ingredient-count",
+     [_PANCAKES, _GOULASH, _SALSA, _OMELETTE], [], None),
+]
+
+
 def _issue_out(issue) -> dict:
     out = {"code": issue.code, "severity": issue.severity}
     if issue.index is not None:
@@ -700,6 +759,26 @@ def build() -> dict[str, dict]:
         "version": 1, "function": "as_text",
         "note": "List apps split pasted text on newlines, so one item per line is the contract.",
         "cases": text_cases,
+    }
+
+    out["pantry.missing_ingredients"] = {
+        "version": 1, "function": "missing_ingredients",
+        "note": "Keys of measured ingredients the pantry does not cover, recipe order, once each. To-taste is on hand.",
+        "cases": [
+            {"id": i, "args": {"ingredients": ings, "pantry": pantry},
+             "expect": missing_ingredients(ings, pantry)}
+            for i, ings, pantry in MISSING_INPUTS
+        ],
+    }
+
+    out["pantry.rank_recipes"] = {
+        "version": 1, "function": "rank_recipes",
+        "note": "Fewest missing first, then title; reference cards are not meals; max_missing filters.",
+        "cases": [
+            {"id": i, "args": {"recipes": recipes, "pantry": pantry, "max_missing": mm},
+             "expect": rank_recipes(recipes, pantry, mm)}
+            for i, recipes, pantry, mm in RANK_INPUTS
+        ],
     }
 
     out["menu_structure.default_structure"] = {

@@ -1,0 +1,493 @@
+{
+  "version": 1,
+  "function": "rank_recipes",
+  "note": "Fewest missing first, then title; reference cards are not meals; max_missing filters.",
+  "cases": [
+    {
+      "id": "fewest-missing-first-and-references-are-not-meals",
+      "args": {
+        "recipes": [
+          {
+            "slug": "pancakes",
+            "title": "Pancakes",
+            "ingredients": [
+              {
+                "amount": 1.5,
+                "unit": "cup",
+                "name": "flour"
+              },
+              {
+                "amount": 1.25,
+                "unit": "cup",
+                "name": "milk"
+              },
+              {
+                "amount": 1,
+                "unit": "",
+                "name": "egg"
+              },
+              {
+                "amount": 3,
+                "unit": "tbsp",
+                "name": "butter"
+              }
+            ]
+          },
+          {
+            "slug": "goulash",
+            "title": "Goulash",
+            "ingredients": [
+              {
+                "amount": 2,
+                "unit": "lb",
+                "name": "beef chuck, cubed"
+              },
+              {
+                "amount": 2,
+                "unit": "",
+                "name": "onions"
+              },
+              {
+                "amount": 3,
+                "unit": "tbsp",
+                "name": "sweet paprika"
+              },
+              {
+                "amount": 3,
+                "unit": "",
+                "name": "garlic cloves"
+              },
+              {
+                "amount": 0,
+                "unit": "",
+                "name": "salt"
+              }
+            ]
+          },
+          {
+            "slug": "gf-reference",
+            "title": "Hidden Gluten",
+            "noscale": true,
+            "ingredients": [
+              {
+                "amount": 1,
+                "unit": "",
+                "name": "soy sauce"
+              }
+            ]
+          },
+          {
+            "slug": "mango-salsa",
+            "title": "Mango Salsa",
+            "ingredients": [
+              {
+                "amount": 2,
+                "unit": "",
+                "name": "mangoes"
+              },
+              {
+                "amount": 1,
+                "unit": "",
+                "name": "jalapeño"
+              },
+              {
+                "amount": 0.5,
+                "unit": "",
+                "name": "red onion"
+              },
+              {
+                "amount": 0,
+                "unit": "",
+                "name": "salt"
+              }
+            ]
+          }
+        ],
+        "pantry": [
+          "onion",
+          "garlic",
+          "beef chuck",
+          "salt"
+        ],
+        "max_missing": null
+      },
+      "expect": [
+        {
+          "slug": "goulash",
+          "missing": 2,
+          "missing_names": [
+            "sweet paprika",
+            "garlic clove"
+          ]
+        },
+        {
+          "slug": "mango-salsa",
+          "missing": 3,
+          "missing_names": [
+            "mangoe",
+            "jalapeno",
+            "red onion"
+          ]
+        },
+        {
+          "slug": "pancakes",
+          "missing": 4,
+          "missing_names": [
+            "flour",
+            "milk",
+            "egg",
+            "butter"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ties-break-on-title",
+      "args": {
+        "recipes": [
+          {
+            "slug": "pancakes",
+            "title": "Pancakes",
+            "ingredients": [
+              {
+                "amount": 1.5,
+                "unit": "cup",
+                "name": "flour"
+              },
+              {
+                "amount": 1.25,
+                "unit": "cup",
+                "name": "milk"
+              },
+              {
+                "amount": 1,
+                "unit": "",
+                "name": "egg"
+              },
+              {
+                "amount": 3,
+                "unit": "tbsp",
+                "name": "butter"
+              }
+            ]
+          },
+          {
+            "slug": "omelette",
+            "title": "Omelette",
+            "ingredients": [
+              {
+                "amount": 3,
+                "unit": "",
+                "name": "eggs"
+              },
+              {
+                "amount": 1,
+                "unit": "tbsp",
+                "name": "butter"
+              }
+            ]
+          },
+          {
+            "slug": "mango-salsa",
+            "title": "Mango Salsa",
+            "ingredients": [
+              {
+                "amount": 2,
+                "unit": "",
+                "name": "mangoes"
+              },
+              {
+                "amount": 1,
+                "unit": "",
+                "name": "jalapeño"
+              },
+              {
+                "amount": 0.5,
+                "unit": "",
+                "name": "red onion"
+              },
+              {
+                "amount": 0,
+                "unit": "",
+                "name": "salt"
+              }
+            ]
+          }
+        ],
+        "pantry": [
+          "eggs",
+          "butter",
+          "milk",
+          "flour",
+          "mango",
+          "jalapeno",
+          "red onion"
+        ],
+        "max_missing": null
+      },
+      "expect": [
+        {
+          "slug": "omelette",
+          "missing": 0,
+          "missing_names": []
+        },
+        {
+          "slug": "pancakes",
+          "missing": 0,
+          "missing_names": []
+        },
+        {
+          "slug": "mango-salsa",
+          "missing": 1,
+          "missing_names": [
+            "mangoe"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "max-missing-filters",
+      "args": {
+        "recipes": [
+          {
+            "slug": "pancakes",
+            "title": "Pancakes",
+            "ingredients": [
+              {
+                "amount": 1.5,
+                "unit": "cup",
+                "name": "flour"
+              },
+              {
+                "amount": 1.25,
+                "unit": "cup",
+                "name": "milk"
+              },
+              {
+                "amount": 1,
+                "unit": "",
+                "name": "egg"
+              },
+              {
+                "amount": 3,
+                "unit": "tbsp",
+                "name": "butter"
+              }
+            ]
+          },
+          {
+            "slug": "goulash",
+            "title": "Goulash",
+            "ingredients": [
+              {
+                "amount": 2,
+                "unit": "lb",
+                "name": "beef chuck, cubed"
+              },
+              {
+                "amount": 2,
+                "unit": "",
+                "name": "onions"
+              },
+              {
+                "amount": 3,
+                "unit": "tbsp",
+                "name": "sweet paprika"
+              },
+              {
+                "amount": 3,
+                "unit": "",
+                "name": "garlic cloves"
+              },
+              {
+                "amount": 0,
+                "unit": "",
+                "name": "salt"
+              }
+            ]
+          },
+          {
+            "slug": "mango-salsa",
+            "title": "Mango Salsa",
+            "ingredients": [
+              {
+                "amount": 2,
+                "unit": "",
+                "name": "mangoes"
+              },
+              {
+                "amount": 1,
+                "unit": "",
+                "name": "jalapeño"
+              },
+              {
+                "amount": 0.5,
+                "unit": "",
+                "name": "red onion"
+              },
+              {
+                "amount": 0,
+                "unit": "",
+                "name": "salt"
+              }
+            ]
+          }
+        ],
+        "pantry": [
+          "onion",
+          "garlic",
+          "beef chuck"
+        ],
+        "max_missing": 1
+      },
+      "expect": []
+    },
+    {
+      "id": "empty-pantry-ranks-by-ingredient-count",
+      "args": {
+        "recipes": [
+          {
+            "slug": "pancakes",
+            "title": "Pancakes",
+            "ingredients": [
+              {
+                "amount": 1.5,
+                "unit": "cup",
+                "name": "flour"
+              },
+              {
+                "amount": 1.25,
+                "unit": "cup",
+                "name": "milk"
+              },
+              {
+                "amount": 1,
+                "unit": "",
+                "name": "egg"
+              },
+              {
+                "amount": 3,
+                "unit": "tbsp",
+                "name": "butter"
+              }
+            ]
+          },
+          {
+            "slug": "goulash",
+            "title": "Goulash",
+            "ingredients": [
+              {
+                "amount": 2,
+                "unit": "lb",
+                "name": "beef chuck, cubed"
+              },
+              {
+                "amount": 2,
+                "unit": "",
+                "name": "onions"
+              },
+              {
+                "amount": 3,
+                "unit": "tbsp",
+                "name": "sweet paprika"
+              },
+              {
+                "amount": 3,
+                "unit": "",
+                "name": "garlic cloves"
+              },
+              {
+                "amount": 0,
+                "unit": "",
+                "name": "salt"
+              }
+            ]
+          },
+          {
+            "slug": "mango-salsa",
+            "title": "Mango Salsa",
+            "ingredients": [
+              {
+                "amount": 2,
+                "unit": "",
+                "name": "mangoes"
+              },
+              {
+                "amount": 1,
+                "unit": "",
+                "name": "jalapeño"
+              },
+              {
+                "amount": 0.5,
+                "unit": "",
+                "name": "red onion"
+              },
+              {
+                "amount": 0,
+                "unit": "",
+                "name": "salt"
+              }
+            ]
+          },
+          {
+            "slug": "omelette",
+            "title": "Omelette",
+            "ingredients": [
+              {
+                "amount": 3,
+                "unit": "",
+                "name": "eggs"
+              },
+              {
+                "amount": 1,
+                "unit": "tbsp",
+                "name": "butter"
+              }
+            ]
+          }
+        ],
+        "pantry": [],
+        "max_missing": null
+      },
+      "expect": [
+        {
+          "slug": "omelette",
+          "missing": 2,
+          "missing_names": [
+            "egg",
+            "butter"
+          ]
+        },
+        {
+          "slug": "mango-salsa",
+          "missing": 3,
+          "missing_names": [
+            "mangoe",
+            "jalapeno",
+            "red onion"
+          ]
+        },
+        {
+          "slug": "goulash",
+          "missing": 4,
+          "missing_names": [
+            "beef chuck",
+            "onion",
+            "sweet paprika",
+            "garlic clove"
+          ]
+        },
+        {
+          "slug": "pancakes",
+          "missing": 4,
+          "missing_names": [
+            "flour",
+            "milk",
+            "egg",
+            "butter"
+          ]
+        }
+      ]
+    }
+  ]
+}

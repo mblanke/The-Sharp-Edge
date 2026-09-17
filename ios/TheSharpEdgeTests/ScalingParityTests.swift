@@ -61,6 +61,8 @@ final class FixtureHygieneTests: XCTestCase {
         "menu_structure.portion_for",
         "menu_structure.quantify",
         "menu_structure.validate",
+        "pantry.missing_ingredients",
+        "pantry.rank_recipes",
     ]
 
     func testFixtureDirectoryIsReachable() throws {
