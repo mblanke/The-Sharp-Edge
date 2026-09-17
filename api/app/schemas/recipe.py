@@ -1,7 +1,10 @@
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.schemas.diner import ConstraintIssueOut
 
 ALLOWED_UNITS = {"g", "ml", "cup", "tbsp", "tsp", "lb", "oz", ""}
 
@@ -49,6 +52,15 @@ class RecipeCard(BaseModel):
     tags: list[str] = []
     #: Cover photo on the uploads volume; null until one is set.
     cover_url: str | None = None
+    #: How many measured ingredients the pantry lacks, and which — only on a
+    #: `?rank=pantry` list (services/pantry.py); null otherwise.
+    missing: int | None = None
+    missing_names: list[str] | None = None
+    #: Whether the diners named by `?diners=` can eat this, and why not
+    #: (services/constraints.py); null when no diners were named, and on a
+    #: reference card, which is not a meal.
+    verdict: Literal["ok", "warn", "fail"] | None = None
+    issues: list[ConstraintIssueOut] | None = None
 
 
 class VersionOut(BaseModel):
@@ -147,6 +159,10 @@ class ScaleRequest(BaseModel):
 class ScaledIngredient(Ingredient):
     scaled_amount: float
     display: str
+    #: The scaled amount as a weight (services/density.py) — "everything in grams".
+    #: Null when the table knows neither a density nor a piece weight for the name.
+    grams: float | None = None
+    grams_display: str | None = None
 
 
 class ScaleResponse(BaseModel):
@@ -155,3 +171,52 @@ class ScaleResponse(BaseModel):
     target_yield: int
     yield_word: str
     ingredients: list[ScaledIngredient]
+
+
+class FormulaRow(BaseModel):
+    name: str
+    grams: float | None = None
+    #: Of the flour weight; null when this row's weight cannot be known.
+    percent: float | None = None
+
+
+class Formula(BaseModel):
+    flour_g: float
+    hydration: float
+    rows: list[FormulaRow]
+
+
+class FormulaOut(BaseModel):
+    """`formula` is null when the recipe is not one — no flour, or a flour whose
+    weight cannot be known — so a client hides the view rather than explains it."""
+
+    formula: Formula | None = None
+
+
+class Pan(BaseModel):
+    """A tin: round (`diameter_cm`), square (`side_cm`) or rectangle (`width_cm`,
+    `length_cm`). The shape is checked by services/density.pan_area_cm2."""
+
+    shape: str = Field(max_length=20)
+    diameter_cm: float | None = Field(default=None, gt=0, le=500)
+    side_cm: float | None = Field(default=None, gt=0, le=500)
+    width_cm: float | None = Field(default=None, gt=0, le=500)
+    length_cm: float | None = Field(default=None, gt=0, le=500)
+
+
+class PanScaleRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    from_pan: Pan = Field(alias="from")
+    to_pan: Pan = Field(alias="to")
+
+
+class PanScaledIngredient(Ingredient):
+    """`amount` is already the base amount × the pan factor."""
+
+    display: str
+
+
+class PanScaleResponse(BaseModel):
+    factor: float
+    ingredients: list[PanScaledIngredient]

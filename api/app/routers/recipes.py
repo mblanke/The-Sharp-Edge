@@ -1,7 +1,8 @@
 import io
+from typing import Literal
 
 import qrcode
-from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFile
 from pydantic import BaseModel, Field
 from qrcode.constants import ERROR_CORRECT_H
 from sqlalchemy import Text, cast, func, select
@@ -11,11 +12,25 @@ from sqlalchemy.orm import selectinload
 from app.auth import require_token
 from app.config import settings
 from app.db import get_session
-from app.models import CookSession, NotebookPage, Recipe, RecipeTag, RecipeVersion, Redirect, Tag
+from app.models import (
+    CookSession,
+    NotebookPage,
+    PantryItem,
+    Recipe,
+    RecipeTag,
+    RecipeVersion,
+    Redirect,
+    Tag,
+)
+from app.routers.diners import as_table, load_diners
+from app.schemas.diner import ConstraintIssueOut, VerdictOut, known_constraints
 from app.schemas.recipe import (
     CookSessionCreate,
     CookSessionOut,
+    FormulaOut,
     PageRef,
+    PanScaleRequest,
+    PanScaleResponse,
     RecipeCard,
     RecipeCreate,
     RecipeFull,
@@ -24,7 +39,10 @@ from app.schemas.recipe import (
     ScaleResponse,
     VersionOut,
 )
-from app.services.scaling import scale_ingredients
+from app.services.constraints import evaluate_for_diners
+from app.services.density import bakers_percent, grams_display, pan_factor, to_grams
+from app.services.pantry import rank_recipes
+from app.services.scaling import format_amount, scale_ingredients
 from app.services.versions import (
     NoCurrentVersion,
     append_version,
@@ -122,6 +140,54 @@ async def _resolve_tags(session: AsyncSession, names: list[str]) -> list[Tag]:
     return out
 
 
+async def _ranked_by_pantry(
+    session: AsyncSession, recipes: list[Recipe], max_missing: int | None
+) -> list[RecipeCard]:
+    """Cards in "what can I make" order (services/pantry.py). The pantry is passed
+    as the cook's own names so the service derives the same keys the pantry was
+    stored under; reference cards are not meals and drop out, as the service decides."""
+    have = (await session.execute(select(PantryItem.name))).scalars().all()
+    candidates = []
+    for r in recipes:
+        current = next((v for v in r.versions if v.is_current), None)
+        if current is None:
+            continue
+        candidates.append(
+            {"slug": r.slug, "title": r.title, "noscale": r.noscale,
+             "ingredients": current.ingredients}
+        )
+    by_slug = {r.slug: r for r in recipes}
+    out: list[RecipeCard] = []
+    for row in rank_recipes(candidates, have, max_missing):
+        card = RecipeCard.model_validate(by_slug[row["slug"]])
+        card.missing = row["missing"]
+        card.missing_names = row["missing_names"]
+        out.append(card)
+    return out
+
+
+def _verdict(recipe: Recipe, version: RecipeVersion, table: list[dict]) -> VerdictOut:
+    """The current version against everyone at the table (services/constraints.py)."""
+    result = evaluate_for_diners({"gf": recipe.gf, "ingredients": version.ingredients}, table)
+    return VerdictOut(
+        verdict=result["verdict"],
+        issues=[ConstraintIssueOut(**issue) for issue in result["issues"]],
+    )
+
+
+def _annotate_verdicts(cards: list[RecipeCard], recipes: list[Recipe], table: list[dict]) -> None:
+    """Fill each card's verdict and issues. Reference cards are not meals and keep null."""
+    by_slug = {r.slug: r for r in recipes}
+    for card in cards:
+        recipe = by_slug[card.slug]
+        current = next((v for v in recipe.versions if v.is_current), None)
+        if recipe.noscale or current is None:
+            continue
+        verdict = _verdict(recipe, current, table)
+        card.verdict = verdict.verdict
+        card.issues = verdict.issues
+
+
 @router.get("", response_model=list[RecipeCard])
 async def list_recipes(
     category: str | None = None,
@@ -130,9 +196,15 @@ async def list_recipes(
     gf: bool | None = None,
     tag: str | None = None,
     status: str = "active",
+    rank: Literal["pantry"] | None = None,
+    max_missing: int | None = Query(default=None, ge=0),
+    diners: str | None = None,
     session: AsyncSession = Depends(get_session),
 ):
+    table = as_table(await load_diners(session, diners))
     query = select(Recipe).order_by(Recipe.category, Recipe.title)
+    if rank is not None or table:
+        query = query.options(selectinload(Recipe.versions))
     if status != "all":
         query = query.where(Recipe.status == status)
     if category:
@@ -174,7 +246,44 @@ async def list_recipes(
             .where(func.lower(Tag.name) == tag.lower())
         )
     recipes = (await session.execute(query)).scalars().all()
-    return [RecipeCard.model_validate(r) for r in recipes]
+    if rank == "pantry":
+        cards = await _ranked_by_pantry(session, recipes, max_missing)
+    else:
+        cards = [RecipeCard.model_validate(r) for r in recipes]
+    if table:
+        _annotate_verdicts(cards, recipes, table)
+    return cards
+
+
+@router.get("/{slug}/constraints", response_model=VerdictOut)
+async def recipe_constraints(
+    slug: str,
+    diners: str | None = None,
+    constraints: str | None = None,
+    session: AsyncSession = Depends(get_session),
+):
+    """Can these people eat this? Diners by id, or ad-hoc constraint names
+    (`?constraints=celiac,vegan`), or both — the union is evaluated and each
+    issue names the diners it concerns. Nothing to evaluate against is a 422,
+    not an "ok": a green chip that meant "nobody asked" would be a lie.
+    """
+    recipe = await _resolve(session, slug, with_versions=True)
+    if recipe.noscale:
+        raise HTTPException(400, f"'{recipe.slug}' is a reference card, not a meal")
+    table = as_table(await load_diners(session, diners))
+    adhoc = [c for c in (constraints or "").split(",") if c.strip()]
+    if adhoc:
+        try:
+            adhoc = known_constraints(adhoc)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+        table.append({"name": "", "constraints": adhoc})
+    if not table:
+        raise HTTPException(422, "Name diners (?diners=) or constraints (?constraints=)")
+    verdict = _verdict(recipe, _current_version(recipe), table)
+    for issue in verdict.issues:
+        issue.diners = [name for name in issue.diners if name]
+    return verdict
 
 
 @router.get("/{slug}", response_model=RecipeFull)
@@ -309,8 +418,67 @@ async def scale_recipe(slug: str, payload: ScaleRequest, session: AsyncSession =
         base_yield=recipe.base_yield,
         target_yield=payload.target_yield,
         yield_word=recipe.yield_word,
-        ingredients=scaled,
+        ingredients=_with_grams(scaled),
     )
+
+
+def _with_grams(rows: list[dict]) -> list[dict]:
+    """Each scaled row with its weight (services/density.py); None where the table
+    does not know the ingredient, so a client shows the volume it already has."""
+    out: list[dict] = []
+    for row in rows:
+        amount = float(row["scaled_amount"])
+        unit = str(row.get("unit") or "")
+        name = str(row.get("name") or "")
+        out.append(
+            {
+                **row,
+                "grams": to_grams(amount, unit, name),
+                "grams_display": grams_display(amount, unit, name),
+            }
+        )
+    return out
+
+
+@router.get("/{slug}/formula", response_model=FormulaOut)
+async def recipe_formula(slug: str, session: AsyncSession = Depends(get_session)):
+    """The current version as a baker's formula — every ingredient as a percentage
+    of the flour, plus hydration. Null when the recipe is not one; a reference card
+    is never one, whatever its ingredient list says."""
+    recipe = await _resolve(session, slug, with_versions=True)
+    if recipe.noscale:
+        return FormulaOut(formula=None)
+    version = _current_version(recipe)
+    return FormulaOut(formula=bakers_percent(version.ingredients))
+
+
+@router.post("/{slug}/pan-scale", response_model=PanScaleResponse)
+async def pan_scale_recipe(
+    slug: str, payload: PanScaleRequest, session: AsyncSession = Depends(get_session)
+):
+    """Move the current version between tins: every amount × the ratio of the pan
+    areas. A thin loop in the router — the arithmetic is services/density.pan_factor
+    and services/scaling.format_amount, both fixture-pinned."""
+    recipe = await _resolve(session, slug, with_versions=True)
+    if recipe.noscale:
+        raise HTTPException(400, f"'{recipe.slug}' is a reference card and does not scale")
+    version = _current_version(recipe)
+    try:
+        factor = pan_factor(
+            payload.from_pan.model_dump(exclude_none=True),
+            payload.to_pan.model_dump(exclude_none=True),
+        )
+    except KeyError as exc:
+        raise HTTPException(422, f"A pan of that shape needs {exc.args[0]}") from None
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
+    rows: list[dict] = []
+    for ing in version.ingredients:
+        amount = float(ing.get("amount") or 0)
+        unit = str(ing.get("unit") or "")
+        scaled = amount * factor if amount else 0
+        rows.append({**ing, "amount": scaled, "display": format_amount(scaled, unit)})
+    return PanScaleResponse(factor=factor, ingredients=rows)
 
 
 @router.post("/parse-photo", dependencies=[Depends(require_token)])
