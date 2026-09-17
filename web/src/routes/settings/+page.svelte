@@ -3,6 +3,7 @@
   import { UNIT_SYSTEMS, type UnitSystem } from '$lib/scaling';
   import { notify } from '$lib/toast';
   import { applyTheme, forgetRecipeState, KEYS, read, readTheme, readUnits, write, type Theme } from '$lib/prefs';
+  import { speech } from '$lib/speech';
 
   let theme = $state<Theme>('system');
   let units = $state<UnitSystem>('recipe');
@@ -17,6 +18,18 @@
   ];
   const UNIT_LABEL: Record<UnitSystem, string> = { recipe: 'as written', metric: 'metric', imperial: 'imperial' };
   const TEXT = ['smaller', 'normal', 'larger', 'largest'];
+  const RATES = [
+    { rate: 0.8, label: 'slower' },
+    { rate: 1, label: 'normal' },
+    { rate: 1.2, label: 'faster' },
+    { rate: 1.4, label: 'fastest' }
+  ];
+  const speechPrefs = speech.prefs;
+  const speaking = speech.speaking;
+  function sample() {
+    if ($speaking) speech.stop();
+    else speech.speak('Bring to a simmer, then cook gently for ten minutes.', { lang: 'en' });
+  }
 
   onMount(() => {
     theme = readTheme();
@@ -134,6 +147,58 @@
       </button>
     {/each}
   </div>
+
+  <h3 class="{labelCls} mt-8 border-b pb-1" style="border-color: var(--line); color: var(--green)">Read aloud</h3>
+  {#if speech.supported}
+    <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Read steps aloud">
+      <button
+        class="font-mono-label min-h-[44px] rounded-full border px-4 text-[11px] uppercase tracking-widest"
+        style={pill($speechPrefs.enabled)}
+        aria-pressed={$speechPrefs.enabled}
+        onclick={() => speech.setEnabled(true)}
+        data-testid="speech-on"
+      >
+        read steps aloud
+      </button>
+      <button
+        class="font-mono-label min-h-[44px] rounded-full border px-4 text-[11px] uppercase tracking-widest"
+        style={pill(!$speechPrefs.enabled)}
+        aria-pressed={!$speechPrefs.enabled}
+        onclick={() => speech.setEnabled(false)}
+        data-testid="speech-off"
+      >
+        silent
+      </button>
+    </div>
+    <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Reading speed">
+      {#each RATES as r (r.rate)}
+        <button
+          class="font-mono-label min-h-[44px] rounded-full border px-4 text-[11px] uppercase tracking-widest disabled:opacity-40"
+          style={pill($speechPrefs.rate === r.rate)}
+          aria-pressed={$speechPrefs.rate === r.rate}
+          disabled={!$speechPrefs.enabled}
+          onclick={() => speech.setRate(r.rate)}
+          data-testid="speech-rate-{r.label}"
+        >
+          {r.label}
+        </button>
+      {/each}
+      <button
+        class="font-mono-label min-h-[44px] rounded-full border px-4 text-[11px] uppercase tracking-widest disabled:opacity-40"
+        style="border-color: var(--line); color: var(--faint)"
+        disabled={!$speechPrefs.enabled}
+        aria-pressed={$speaking}
+        onclick={sample}
+      >
+        {$speaking ? 'stop' : 'hear a sample'}
+      </button>
+    </div>
+    <p class="mt-2 text-[12.5px]" style="color: var(--faint)">
+      Cook mode reads the step you are on when you tap 🔊. The voice is the browser's own; nothing is sent anywhere.
+    </p>
+  {:else}
+    <p class="mt-3 text-[13.5px]" style="color: var(--faint)">This browser has no speech output.</p>
+  {/if}
 
   <h3 class="{labelCls} mt-8 border-b pb-1" style="border-color: var(--line); color: var(--green)">Offline</h3>
   <p class="mt-3 text-[13.5px]" style="color: var(--ink)">
