@@ -10,7 +10,19 @@ from fastapi.staticfiles import StaticFiles
 from app.auth import token_configured
 from app.config import settings
 from app.problems import install_problem_handlers
-from app.routers import admin, ask, export, imports, library, live, parse, plan, recipes, shopping
+from app.routers import (
+    admin,
+    ask,
+    export,
+    imports,
+    library,
+    live,
+    menus,
+    parse,
+    plan,
+    recipes,
+    shopping,
+)
 
 logger = logging.getLogger("sharp-edge")
 
@@ -82,6 +94,7 @@ def create_app() -> FastAPI:
     app.include_router(admin.router, prefix="/api/v1")
     app.include_router(imports.router, prefix="/api/v1")
     app.include_router(live.router, prefix="/api/v1")
+    app.include_router(menus.router, prefix="/api/v1")
     _mount_uploads(app)
 
     @app.get("/api/v1/healthz")
