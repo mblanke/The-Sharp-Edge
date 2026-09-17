@@ -5,8 +5,10 @@
 /* Tailwind v4 theme — utilities (bg-paper, text-ink-accent, rounded-chip, text-label…)
    resolve to the Faïence tokens in tokens.css, so a utility and an inline var() are the
    same colour in both schemes. The type scale is the one in shared/design/type.json;
-   shared/design/check.py holds this block to it. */
-@theme inline {
+   shared/design/check.py holds this block to it. Not `inline`: the utilities reference
+   these variables, so a media query can raise the type roles for a regular-width
+   window (type.json `widths.regular`) without touching every element. */
+@theme {
   --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-faint: var(--faint);
@@ -18,6 +20,12 @@
   --color-line: var(--line);
   --color-card: var(--card);
   --color-off-white: var(--off-white);
+  --color-tile: var(--tile);
+
+  /* the two widths docs/design-language.md names: an iPad reading at arm's length,
+     and an iPad with room for two columns */
+  --breakpoint-regular: 744px;
+  --breakpoint-wide: 900px;
 
   --font-display: 'Fraunces', Georgia, serif;
   --font-body: 'Work Sans', system-ui, sans-serif;
