@@ -6,6 +6,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
+from app.services.images import public_url, thumb_url
 
 # JSONB on Postgres, plain JSON elsewhere (sqlite in tests)
 JsonCol = JSON().with_variant(JSONB(), "postgresql")
@@ -32,6 +33,8 @@ class Recipe(Base):
     # excluded from the public-tier exports (master.md, cards.pdf).
     private: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     status: Mapped[str] = mapped_column(String, nullable=False, default="active")
+    #: Cover photo, relative to the uploads volume (services/images.py).
+    cover_path: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
@@ -49,6 +52,14 @@ class Recipe(Base):
     @property
     def tags(self) -> list[str]:
         return [t.name for t in self.tag_rows]
+
+    @property
+    def cover_url(self) -> str | None:
+        return public_url(self.cover_path)
+
+    @property
+    def cover_thumb_url(self) -> str | None:
+        return thumb_url(self.cover_path)
 
 
 class RecipeVersion(Base):

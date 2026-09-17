@@ -25,6 +25,12 @@ from app.schemas.recipe import (
     VersionOut,
 )
 from app.services.scaling import scale_ingredients
+from app.services.versions import (
+    NoCurrentVersion,
+    append_version,
+    apply_recipe_fields,
+    current_version,
+)
 
 router = APIRouter(prefix="/recipes", tags=["recipes"])
 
@@ -73,16 +79,17 @@ async def _resolve(session: AsyncSession, slug: str, *, with_versions: bool = Fa
 
 
 def _current_version(recipe: Recipe) -> RecipeVersion:
-    current = [v for v in recipe.versions if v.is_current]
-    if not current:
-        raise HTTPException(500, f"Recipe '{recipe.slug}' has no current version")
-    return current[-1]
+    try:
+        return current_version(recipe)
+    except NoCurrentVersion as exc:
+        raise HTTPException(500, str(exc)) from exc
 
 
 def _full(recipe: Recipe) -> RecipeFull:
     return RecipeFull(
         **RecipeCard.model_validate(recipe).model_dump(),
         source=recipe.source,
+        cover_thumb_url=recipe.cover_thumb_url,
         pages=[PageRef.model_validate(p) for p in recipe.pages],
         current_version=VersionOut.model_validate(_current_version(recipe)),
     )
@@ -216,18 +223,14 @@ async def restore_version(slug: str, version: int, session: AsyncSession = Depen
     if source.is_current:
         return _full(recipe)
 
-    next_number = max(v.version for v in recipe.versions) + 1
-    # Snapshot the body before flipping flags — `source` stays attached to the
-    # session and the collection is about to be mutated underneath it.
-    ingredients, steps, notes = source.ingredients, source.steps, source.notes
-    label = source.label or f"restored v{source.version}"
-    for v in recipe.versions:
-        v.is_current = False
-    # Append through the relationship, as update_recipe does. Adding a standalone row
-    # leaves recipe.versions stale, and _full() then finds no current version.
-    recipe.versions.append(
-        RecipeVersion(version=next_number, label=label, ingredients=ingredients,
-                      steps=steps, notes=notes, is_current=True)
+    # The body is read off `source` before append_version flips the flags — it
+    # stays attached to the session while the collection is mutated underneath it.
+    append_version(
+        recipe,
+        ingredients=source.ingredients,
+        steps=source.steps,
+        notes=source.notes,
+        label=source.label or f"restored v{source.version}",
     )
     await session.commit()
     await session.refresh(recipe, ["versions"])
@@ -254,15 +257,12 @@ async def create_recipe(payload: RecipeCreate, session: AsyncSession = Depends(g
         private=payload.private,
         status=payload.status,
     )
-    recipe.versions.append(
-        RecipeVersion(
-            version=1,
-            label=payload.label,
-            ingredients=[i.model_dump(exclude_none=True) for i in payload.ingredients],
-            steps=[s.model_dump(exclude_none=True) for s in payload.steps],
-            notes=payload.notes,
-            is_current=True,
-        )
+    append_version(
+        recipe,
+        ingredients=[i.model_dump(exclude_none=True) for i in payload.ingredients],
+        steps=[s.model_dump(exclude_none=True) for s in payload.steps],
+        notes=payload.notes,
+        label=payload.label,
     )
     recipe.tag_rows = await _resolve_tags(session, payload.tags)
     recipe.pages = [NotebookPage(page_number=p.page_number, section=p.section) for p in payload.pages]
@@ -276,22 +276,13 @@ async def create_recipe(payload: RecipeCreate, session: AsyncSession = Depends(g
 async def update_recipe(slug: str, payload: RecipeUpdate, session: AsyncSession = Depends(get_session)):
     """Append-only: every PUT creates a new version and marks it current."""
     recipe = await _resolve(session, slug, with_versions=True)
-    for field in ("title", "category", "meta", "base_yield", "yield_word", "gf", "noscale", "source", "status"):
-        value = getattr(payload, field)
-        if value is not None:
-            setattr(recipe, field, value)
-    for v in recipe.versions:
-        v.is_current = False
-    next_version = max((v.version for v in recipe.versions), default=0) + 1
-    recipe.versions.append(
-        RecipeVersion(
-            version=next_version,
-            label=payload.label,
-            ingredients=[i.model_dump(exclude_none=True) for i in payload.ingredients],
-            steps=[s.model_dump(exclude_none=True) for s in payload.steps],
-            notes=payload.notes,
-            is_current=True,
-        )
+    apply_recipe_fields(recipe, payload)
+    append_version(
+        recipe,
+        ingredients=[i.model_dump(exclude_none=True) for i in payload.ingredients],
+        steps=[s.model_dump(exclude_none=True) for s in payload.steps],
+        notes=payload.notes,
+        label=payload.label,
     )
     if payload.tags is not None:
         recipe.tag_rows = await _resolve_tags(session, payload.tags)

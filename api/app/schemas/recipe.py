@@ -47,6 +47,8 @@ class RecipeCard(BaseModel):
     private: bool = False
     status: str
     tags: list[str] = []
+    #: Cover photo on the uploads volume; null until one is set.
+    cover_url: str | None = None
 
 
 class VersionOut(BaseModel):
@@ -64,6 +66,7 @@ class VersionOut(BaseModel):
 
 class RecipeFull(RecipeCard):
     source: str | None = None
+    cover_thumb_url: str | None = None
     pages: list[PageRef] = []
     current_version: VersionOut
 
@@ -132,6 +135,9 @@ class CookSessionOut(BaseModel):
     finished_at: datetime
     scaled_yield: int
     notes: str | None = None
+    #: A photo of the finished dish; null until one is attached.
+    photo_url: str | None = None
+    photo_thumb_url: str | None = None
 
 
 class ScaleRequest(BaseModel):

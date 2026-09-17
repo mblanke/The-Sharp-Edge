@@ -1,5 +1,7 @@
 from app.models.annotation import RecipeAnnotation
 from app.models.chat import Conversation, Message
+from app.models.events import KitchenEvent
+from app.models.photo import StepPhoto
 from app.models.plan import CookSession, MealPlan
 from app.models.recipe import (
     NotebookPage,
@@ -26,4 +28,6 @@ __all__ = [
     "ShoppingItem",
     "RecipeAnnotation",
     "RecipeTranslation",
+    "KitchenEvent",
+    "StepPhoto",
 ]

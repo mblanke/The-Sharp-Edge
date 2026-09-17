@@ -12,8 +12,9 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Recipe, RecipeVersion
+from app.models import Recipe
 from app.services.ingredients import CATEGORY_ORDER, match_category, slugify
+from app.services.versions import append_version
 
 FALLBACK_CATEGORY = "Entrées" if "Entrées" in CATEGORY_ORDER else CATEGORY_ORDER[0]
 
@@ -56,15 +57,12 @@ async def create_draft(
         private=private,
         status="draft",
     )
-    recipe.versions.append(
-        RecipeVersion(
-            version=1,
-            label=label,
-            ingredients=[_clean(i) for i in draft.get("ingredients") or []],
-            steps=[_clean(s) for s in draft.get("steps") or []],
-            notes=[n for n in draft.get("notes") or [] if n],
-            is_current=True,
-        )
+    append_version(
+        recipe,
+        ingredients=[_clean(i) for i in draft.get("ingredients") or []],
+        steps=[_clean(s) for s in draft.get("steps") or []],
+        notes=[n for n in draft.get("notes") or [] if n],
+        label=label,
     )
     session.add(recipe)
     await session.flush()
