@@ -1,6 +1,7 @@
 """RFC-7807 problem+json error responses."""
 
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -37,4 +38,8 @@ def install_problem_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     async def validation_exc(_: Request, exc: RequestValidationError):
-        return problem(422, "Request validation failed", errors=exc.errors())
+        # A validator that raises a plain ValueError puts the exception object
+        # itself in the error's `ctx`; encoded, it is its message, and the 422
+        # still serialises instead of turning into a 500.
+        errors = jsonable_encoder(exc.errors(), custom_encoder={BaseException: str})
+        return problem(422, "Request validation failed", errors=errors)
