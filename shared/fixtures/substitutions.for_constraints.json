@@ -1,0 +1,242 @@
+{
+  "version": 1,
+  "function": "for_constraints",
+  "note": "Options that break any given constraint are dropped; GF is load-bearing (CLAUDE.md §1).",
+  "cases": [
+    {
+      "id": "butter-for-a-vegan",
+      "args": {
+        "name": "butter",
+        "constraints": [
+          "vegan"
+        ]
+      },
+      "expect": {
+        "term": "butter",
+        "options": [
+          {
+            "name": "olive oil",
+            "ratio": "¾ cup per cup",
+            "note": "for cooking and quick breads",
+            "avoid": []
+          },
+          {
+            "name": "coconut oil",
+            "ratio": "1:1",
+            "note": "solid when cold; use refined for no flavour",
+            "avoid": []
+          },
+          {
+            "name": "plant-based butter",
+            "ratio": "1:1",
+            "note": "",
+            "avoid": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "butter-for-nobody-in-particular",
+      "args": {
+        "name": "butter",
+        "constraints": []
+      },
+      "expect": {
+        "term": "butter",
+        "options": [
+          {
+            "name": "ghee",
+            "ratio": "1:1",
+            "note": "for cooking; not for creaming",
+            "avoid": [
+              "vegan",
+              "dairy_free"
+            ]
+          },
+          {
+            "name": "olive oil",
+            "ratio": "¾ cup per cup",
+            "note": "for cooking and quick breads",
+            "avoid": []
+          },
+          {
+            "name": "coconut oil",
+            "ratio": "1:1",
+            "note": "solid when cold; use refined for no flavour",
+            "avoid": []
+          },
+          {
+            "name": "plant-based butter",
+            "ratio": "1:1",
+            "note": "",
+            "avoid": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "cream-for-a-nut-free-vegan",
+      "args": {
+        "name": "heavy cream",
+        "constraints": [
+          "vegan",
+          "nut_free"
+        ]
+      },
+      "expect": {
+        "term": "heavy cream",
+        "options": [
+          {
+            "name": "coconut cream",
+            "ratio": "1:1",
+            "note": "coconut flavour; whips when chilled",
+            "avoid": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "flour-for-a-celiac",
+      "args": {
+        "name": "all-purpose flour",
+        "constraints": [
+          "celiac"
+        ]
+      },
+      "expect": {
+        "term": "flour",
+        "options": [
+          {
+            "name": "gluten-free 1:1 flour blend",
+            "ratio": "1:1",
+            "note": "one with xanthan gum",
+            "avoid": []
+          },
+          {
+            "name": "oat flour",
+            "ratio": "1:1 by weight",
+            "note": "certified gluten-free; denser crumb",
+            "avoid": []
+          },
+          {
+            "name": "almond flour",
+            "ratio": "1:1 by weight",
+            "note": "moister; not for yeast breads",
+            "avoid": [
+              "nut_free"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "cornstarch-for-a-celiac",
+      "args": {
+        "name": "cornstarch",
+        "constraints": [
+          "celiac"
+        ]
+      },
+      "expect": {
+        "term": "cornstarch",
+        "options": [
+          {
+            "name": "arrowroot",
+            "ratio": "1:1",
+            "note": "add at the end; not for dairy sauces",
+            "avoid": []
+          },
+          {
+            "name": "tapioca starch",
+            "ratio": "1:1",
+            "note": "glossy",
+            "avoid": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "oyster-sauce-for-a-vegetarian",
+      "args": {
+        "name": "oyster sauce",
+        "constraints": [
+          "vegetarian"
+        ]
+      },
+      "expect": {
+        "term": "oyster sauce",
+        "options": [
+          {
+            "name": "tamari + sugar",
+            "ratio": "1 tbsp + ½ tsp",
+            "note": "vegetarian",
+            "avoid": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "wine-for-an-alcohol-free-vegetarian",
+      "args": {
+        "name": "white wine",
+        "constraints": [
+          "alcohol_free",
+          "vegetarian"
+        ]
+      },
+      "expect": {
+        "term": "white wine",
+        "options": [
+          {
+            "name": "vegetable stock + white wine vinegar",
+            "ratio": "1 cup + 1 tbsp",
+            "note": "alcohol-free",
+            "avoid": []
+          },
+          {
+            "name": "verjus",
+            "ratio": "1:1",
+            "note": "alcohol-free",
+            "avoid": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "bacon-for-a-vegan",
+      "args": {
+        "name": "bacon",
+        "constraints": [
+          "vegan"
+        ]
+      },
+      "expect": {
+        "term": "bacon",
+        "options": [
+          {
+            "name": "smoked tempeh",
+            "ratio": "1:1",
+            "note": "vegan",
+            "avoid": []
+          },
+          {
+            "name": "smoked paprika",
+            "ratio": "½ tsp per rasher",
+            "note": "for the smoke only",
+            "avoid": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown-stays-none",
+      "args": {
+        "name": "rutabaga",
+        "constraints": [
+          "vegan"
+        ]
+      },
+      "expect": null
+    }
+  ]
+}

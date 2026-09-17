@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "function": "equipment_lookup",
+  "note": "No Dutch oven: a heavy lidded pot and twenty more minutes.",
+  "cases": [
+    {
+      "id": "dutch-oven",
+      "args": {
+        "name": "6 L Dutch oven"
+      },
+      "expect": {
+        "term": "dutch oven",
+        "options": [
+          {
+            "name": "heavy lidded pot",
+            "ratio": "",
+            "note": "add 15–20 minutes for a braise",
+            "avoid": []
+          },
+          {
+            "name": "deep skillet + foil lid",
+            "ratio": "",
+            "note": "watch the liquid",
+            "avoid": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "stand-mixer",
+      "args": {
+        "name": "stand mixer with paddle"
+      },
+      "expect": {
+        "term": "stand mixer",
+        "options": [
+          {
+            "name": "hand mixer",
+            "ratio": "",
+            "note": "double the beating time",
+            "avoid": []
+          },
+          {
+            "name": "wooden spoon and patience",
+            "ratio": "",
+            "note": "for doughs, knead by hand",
+            "avoid": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "mandoline",
+      "args": {
+        "name": "mandoline"
+      },
+      "expect": {
+        "term": "mandoline",
+        "options": [
+          {
+            "name": "sharp knife",
+            "ratio": "",
+            "note": "slice as thinly and evenly as you can",
+            "avoid": []
+          },
+          {
+            "name": "vegetable peeler",
+            "ratio": "",
+            "note": "for ribbons",
+            "avoid": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "cast-iron",
+      "args": {
+        "name": "cast iron skillet"
+      },
+      "expect": {
+        "term": "cast iron",
+        "options": [
+          {
+            "name": "heavy stainless skillet",
+            "ratio": "",
+            "note": "preheat well",
+            "avoid": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown",
+      "args": {
+        "name": "salad spinner"
+      },
+      "expect": null
+    }
+  ]
+}

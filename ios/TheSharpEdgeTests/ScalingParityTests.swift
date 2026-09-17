@@ -76,6 +76,9 @@ final class FixtureHygieneTests: XCTestCase {
         "equipment.scale_ceiling",
         "equipment.missing_equipment",
         "equipment.cross_contamination",
+        "substitutions.lookup",
+        "substitutions.for_constraints",
+        "substitutions.equipment",
     ]
 
     func testFixtureDirectoryIsReachable() throws {

@@ -48,6 +48,8 @@ from app.services.menu_grammar import classify, servings_for
 from app.services.pantry import missing_ingredients, rank_recipes
 from app.services.scaling import convert_amount, convert_display, format_amount
 from app.services.shopping import ShoppingLine, as_text, merge_lines, normalise_name
+from app.services.substitutions import equipment_lookup, for_constraints
+from app.services.substitutions import lookup as sub_lookup
 from app.services.tile import tile_seed
 from tests.fixtures import all_fixture_names, cases, load
 
@@ -88,7 +90,28 @@ CONSUMED = {
     "equipment.scale_ceiling",
     "equipment.missing_equipment",
     "equipment.cross_contamination",
+    "substitutions.lookup",
+    "substitutions.for_constraints",
+    "substitutions.equipment",
 }
+
+
+# ----------------------------------------------------------- substitutions
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("substitutions.lookup"))
+def test_substitution_lookup_matches_fixture(case_id, args, expect):
+    assert sub_lookup(args["name"]) == expect
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("substitutions.for_constraints"))
+def test_substitution_for_constraints_matches_fixture(case_id, args, expect):
+    assert for_constraints(args["name"], args["constraints"]) == expect
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("substitutions.equipment"))
+def test_equipment_substitution_matches_fixture(case_id, args, expect):
+    assert equipment_lookup(args["name"]) == expect
 
 
 # --------------------------------------------------------------- equipment

@@ -59,6 +59,7 @@ from app.services.menu_grammar import classify, servings_for  # noqa: E402
 from app.services.pantry import missing_ingredients, rank_recipes  # noqa: E402
 from app.services.scaling import convert_amount, convert_display, format_amount  # noqa: E402
 from app.services.shopping import ShoppingLine, as_text, merge_lines, normalise_name  # noqa: E402
+from app.services.substitutions import equipment_lookup, for_constraints, lookup as sub_lookup  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parents[2] / "shared" / "fixtures"
 
@@ -624,6 +625,43 @@ CONSTRAINT_INPUTS = [
 ]
 
 
+# Substitutions (substitutions.py): what to use instead, and for whom.
+SUB_LOOKUP_INPUTS = [
+    ("buttermilk-before-milk", "buttermilk"),
+    ("brown-sugar-before-sugar", "packed brown sugar"),
+    ("heavy-cream-before-cream", "heavy cream, cold"),
+    ("cream-cheese-is-not-cheese", "cream cheese, softened"),
+    ("peanut-butter-before-butter", "peanut butter"),
+    ("plural-and-preparation-fold", "shallots, minced"),
+    ("egg-whites-find-egg", "egg whites"),
+    ("panko-before-breadcrumb", "panko breadcrumbs"),
+    ("red-wine-before-wine", "dry red wine"),
+    ("unknown-is-none", "rutabaga"),
+    ("empty-is-none", ""),
+    ("stock-is-specific", "chicken stock"),
+]
+
+SUB_CONSTRAINT_INPUTS = [
+    ("butter-for-a-vegan", "butter", ["vegan"]),
+    ("butter-for-nobody-in-particular", "butter", []),
+    ("cream-for-a-nut-free-vegan", "heavy cream", ["vegan", "nut_free"]),
+    ("flour-for-a-celiac", "all-purpose flour", ["celiac"]),
+    ("cornstarch-for-a-celiac", "cornstarch", ["celiac"]),
+    ("oyster-sauce-for-a-vegetarian", "oyster sauce", ["vegetarian"]),
+    ("wine-for-an-alcohol-free-vegetarian", "white wine", ["alcohol_free", "vegetarian"]),
+    ("bacon-for-a-vegan", "bacon", ["vegan"]),
+    ("unknown-stays-none", "rutabaga", ["vegan"]),
+]
+
+SUB_EQUIPMENT_INPUTS = [
+    ("dutch-oven", "6 L Dutch oven"),
+    ("stand-mixer", "stand mixer with paddle"),
+    ("mandoline", "mandoline"),
+    ("cast-iron", "cast iron skillet"),
+    ("unknown", "salad spinner"),
+]
+
+
 # The batterie (equipment.py): scale ceilings, missing gear, shared-gear GF risk.
 _GOULASH_ROWS = [_ing(2, "lb", "beef chuck, cubed"), _ing(2, "", "onions"), _ing(3, "tbsp", "sweet paprika"),
                  _ing(1, "cup", "beef stock"), _ing(0, "", "salt")]
@@ -1075,6 +1113,33 @@ def build() -> dict[str, dict]:
         "version": 1, "function": "as_text",
         "note": "List apps split pasted text on newlines, so one item per line is the contract.",
         "cases": text_cases,
+    }
+
+    out["substitutions.lookup"] = {
+        "version": 1, "function": "lookup",
+        "note": "First table term found in the merge key, specific before general; null when unknown.",
+        "cases": [
+            {"id": i, "args": {"name": n}, "expect": sub_lookup(n)}
+            for i, n in SUB_LOOKUP_INPUTS
+        ],
+    }
+
+    out["substitutions.for_constraints"] = {
+        "version": 1, "function": "for_constraints",
+        "note": "Options that break any given constraint are dropped; GF is load-bearing (CLAUDE.md §1).",
+        "cases": [
+            {"id": i, "args": {"name": n, "constraints": cs}, "expect": for_constraints(n, cs)}
+            for i, n, cs in SUB_CONSTRAINT_INPUTS
+        ],
+    }
+
+    out["substitutions.equipment"] = {
+        "version": 1, "function": "equipment_lookup",
+        "note": "No Dutch oven: a heavy lidded pot and twenty more minutes.",
+        "cases": [
+            {"id": i, "args": {"name": n}, "expect": equipment_lookup(n)}
+            for i, n in SUB_EQUIPMENT_INPUTS
+        ],
     }
 
     out["equipment.recipe_volume_ml"] = {

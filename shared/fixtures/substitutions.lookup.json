@@ -1,0 +1,347 @@
+{
+  "version": 1,
+  "function": "lookup",
+  "note": "First table term found in the merge key, specific before general; null when unknown.",
+  "cases": [
+    {
+      "id": "buttermilk-before-milk",
+      "args": {
+        "name": "buttermilk"
+      },
+      "expect": {
+        "term": "buttermilk",
+        "options": [
+          {
+            "name": "milk + lemon juice",
+            "ratio": "1 cup + 1 tbsp",
+            "note": "rest 5 minutes",
+            "avoid": [
+              "vegan",
+              "dairy_free"
+            ]
+          },
+          {
+            "name": "plain yogurt, thinned",
+            "ratio": "1:1",
+            "note": "thin with milk",
+            "avoid": [
+              "vegan",
+              "dairy_free"
+            ]
+          },
+          {
+            "name": "kefir",
+            "ratio": "1:1",
+            "note": "",
+            "avoid": [
+              "vegan",
+              "dairy_free"
+            ]
+          },
+          {
+            "name": "oat milk + lemon juice",
+            "ratio": "1 cup + 1 tbsp",
+            "note": "rest 5 minutes",
+            "avoid": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "brown-sugar-before-sugar",
+      "args": {
+        "name": "packed brown sugar"
+      },
+      "expect": {
+        "term": "brown sugar",
+        "options": [
+          {
+            "name": "white sugar + molasses",
+            "ratio": "1 cup + 1 tbsp",
+            "note": "per cup of brown sugar",
+            "avoid": []
+          },
+          {
+            "name": "coconut sugar",
+            "ratio": "1:1",
+            "note": "less moist",
+            "avoid": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "heavy-cream-before-cream",
+      "args": {
+        "name": "heavy cream, cold"
+      },
+      "expect": {
+        "term": "heavy cream",
+        "options": [
+          {
+            "name": "evaporated milk",
+            "ratio": "1:1",
+            "note": "will not whip",
+            "avoid": [
+              "vegan",
+              "dairy_free"
+            ]
+          },
+          {
+            "name": "milk + butter",
+            "ratio": "¾ cup + ¼ cup",
+            "note": "per cup; will not whip",
+            "avoid": [
+              "vegan",
+              "dairy_free"
+            ]
+          },
+          {
+            "name": "coconut cream",
+            "ratio": "1:1",
+            "note": "coconut flavour; whips when chilled",
+            "avoid": []
+          },
+          {
+            "name": "cashew cream",
+            "ratio": "1:1",
+            "note": "soak and blend",
+            "avoid": [
+              "nut_free"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "cream-cheese-is-not-cheese",
+      "args": {
+        "name": "cream cheese, softened"
+      },
+      "expect": {
+        "term": "cream cheese",
+        "options": [
+          {
+            "name": "mascarpone",
+            "ratio": "1:1",
+            "note": "sweeter, softer",
+            "avoid": [
+              "vegan",
+              "dairy_free"
+            ]
+          },
+          {
+            "name": "strained Greek yogurt",
+            "ratio": "1:1",
+            "note": "for spreads and dips",
+            "avoid": [
+              "vegan",
+              "dairy_free"
+            ]
+          },
+          {
+            "name": "blended silken tofu",
+            "ratio": "1:1",
+            "note": "with a squeeze of lemon",
+            "avoid": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "peanut-butter-before-butter",
+      "args": {
+        "name": "peanut butter"
+      },
+      "expect": {
+        "term": "peanut butter",
+        "options": [
+          {
+            "name": "almond butter",
+            "ratio": "1:1",
+            "note": "",
+            "avoid": [
+              "nut_free"
+            ]
+          },
+          {
+            "name": "sunflower seed butter",
+            "ratio": "1:1",
+            "note": "nut-free",
+            "avoid": []
+          },
+          {
+            "name": "tahini",
+            "ratio": "1:1",
+            "note": "more bitter",
+            "avoid": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "plural-and-preparation-fold",
+      "args": {
+        "name": "shallots, minced"
+      },
+      "expect": {
+        "term": "shallot",
+        "options": [
+          {
+            "name": "onion + a little garlic",
+            "ratio": "½ small onion per shallot",
+            "note": "milder shallot note lost",
+            "avoid": []
+          },
+          {
+            "name": "red onion",
+            "ratio": "1:1",
+            "note": "sharper",
+            "avoid": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "egg-whites-find-egg",
+      "args": {
+        "name": "egg whites"
+      },
+      "expect": {
+        "term": "egg",
+        "options": [
+          {
+            "name": "flax egg",
+            "ratio": "1 tbsp ground flax + 3 tbsp water",
+            "note": "per egg; binding only, rest 5 minutes",
+            "avoid": []
+          },
+          {
+            "name": "chia egg",
+            "ratio": "1 tbsp chia + 3 tbsp water",
+            "note": "per egg; binding only",
+            "avoid": []
+          },
+          {
+            "name": "applesauce",
+            "ratio": "¼ cup per egg",
+            "note": "baking; adds moisture",
+            "avoid": []
+          },
+          {
+            "name": "aquafaba",
+            "ratio": "3 tbsp per egg",
+            "note": "whips like whites",
+            "avoid": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "panko-before-breadcrumb",
+      "args": {
+        "name": "panko breadcrumbs"
+      },
+      "expect": {
+        "term": "panko",
+        "options": [
+          {
+            "name": "gluten-free breadcrumbs",
+            "ratio": "1:1",
+            "note": "",
+            "avoid": []
+          },
+          {
+            "name": "crushed cornflakes",
+            "ratio": "1:1",
+            "note": "certified gluten-free",
+            "avoid": []
+          },
+          {
+            "name": "crushed rice crackers",
+            "ratio": "1:1",
+            "note": "",
+            "avoid": []
+          },
+          {
+            "name": "ground almonds",
+            "ratio": "1:1",
+            "note": "browns fast",
+            "avoid": [
+              "nut_free"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "red-wine-before-wine",
+      "args": {
+        "name": "dry red wine"
+      },
+      "expect": {
+        "term": "red wine",
+        "options": [
+          {
+            "name": "beef stock + red wine vinegar",
+            "ratio": "1 cup + 1 tbsp",
+            "note": "alcohol-free",
+            "avoid": [
+              "vegetarian",
+              "vegan"
+            ]
+          },
+          {
+            "name": "mushroom stock + red wine vinegar",
+            "ratio": "1 cup + 1 tbsp",
+            "note": "alcohol-free",
+            "avoid": []
+          },
+          {
+            "name": "pomegranate juice",
+            "ratio": "1:1",
+            "note": "sweeter",
+            "avoid": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown-is-none",
+      "args": {
+        "name": "rutabaga"
+      },
+      "expect": null
+    },
+    {
+      "id": "empty-is-none",
+      "args": {
+        "name": ""
+      },
+      "expect": null
+    },
+    {
+      "id": "stock-is-specific",
+      "args": {
+        "name": "chicken stock"
+      },
+      "expect": {
+        "term": "chicken stock",
+        "options": [
+          {
+            "name": "vegetable stock",
+            "ratio": "1:1",
+            "note": "vegetarian",
+            "avoid": []
+          },
+          {
+            "name": "water + bouillon",
+            "ratio": "1 cup + 1 tsp",
+            "note": "check the bouillon is gluten-free",
+            "avoid": []
+          }
+        ]
+      }
+    }
+  ]
+}
