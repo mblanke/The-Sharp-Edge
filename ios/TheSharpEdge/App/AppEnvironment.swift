@@ -35,6 +35,7 @@ final class AppEnvironment: ObservableObject {
         self.config = config
         self.localStore = localStore
         self.dataSource = AppEnvironment.make(config, offline: offline, localStore: localStore)
+        WidgetBridge.publish(mode: config.mode)
 
         // Forward the config's own changes so views observing the environment redraw.
         config.objectWillChange
@@ -47,6 +48,7 @@ final class AppEnvironment: ObservableObject {
         dataSource = AppEnvironment.make(config, offline: offline, localStore: localStore)
         generation += 1
         objectWillChange.send()
+        WidgetBridge.publish(mode: config.mode)
     }
 
     private static func make(_ config: AppConfig, offline: OfflineState,

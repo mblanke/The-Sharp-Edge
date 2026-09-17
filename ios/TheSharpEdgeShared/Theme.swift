@@ -1,5 +1,7 @@
 import SwiftUI
+#if canImport(UIKit) && !os(watchOS)
 import UIKit
+#endif
 
 /// "C · Faïence" design tokens — ported from web/src/lib/tokens.css.
 /// Blue-and-white kitchen tile with an ochre mustard accent, in a light and a dark
@@ -11,6 +13,9 @@ import UIKit
 /// Note the split between `primaryDeep` and `inkAccent`: `primaryDeep` is a *fill*
 /// that carries `offWhite` text, `inkAccent` is the same blue used *as* text. They
 /// are identical in light and necessarily diverge in dark.
+///
+/// Lives in the shared module so the widgets and the watch draw from the same
+/// eleven values as the app; the hex numbers exist once.
 ///
 /// Quantities are always mono; scale changes flash accent.
 enum Theme {
@@ -57,14 +62,20 @@ extension Color {
     }
 
     /// Resolves per appearance. Backed by UIColor so it re-resolves live when the
-    /// system flips, rather than being baked in at view-init time.
+    /// system flips, rather than being baked in at view-init time. watchOS has no
+    /// UIKit and is always dark, so it takes the dark value outright.
     init(light: UInt32, dark: UInt32) {
+        #if canImport(UIKit) && !os(watchOS)
         self.init(UIColor { traits in
             UIColor(rgb: traits.userInterfaceStyle == .dark ? dark : light)
         })
+        #else
+        self.init(hex: dark)
+        #endif
     }
 }
 
+#if canImport(UIKit) && !os(watchOS)
 private extension UIColor {
     convenience init(rgb: UInt32) {
         self.init(
@@ -75,3 +86,4 @@ private extension UIColor {
         )
     }
 }
+#endif

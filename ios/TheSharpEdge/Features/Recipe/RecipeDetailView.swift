@@ -1,13 +1,25 @@
 import SwiftUI
 
+/// "Open cook mode on this recipe, at this step" — what a `sharpedge://cook/...` link
+/// or a timer-tray tap asks for. A fresh `id` per request so the same step twice in a
+/// row still opens.
+struct CookRequest: Equatable {
+    var slug: String
+    /// 0-based; nil resumes the saved position.
+    var stepIndex: Int?
+    var id = UUID()
+}
+
 struct RecipeDetailView: View {
     let slug: String
+    var cookRequest: CookRequest? = nil
     @EnvironmentObject var env: AppEnvironment
     @EnvironmentObject var config: AppConfig
     @EnvironmentObject var listStore: RecipeListStore
     @StateObject private var store = RecipeDetailStore()
 
     @State private var showCook = false
+    @State private var cookStep: Int?
     @State private var showEdit = false
     @State private var showHistory = false
     @State private var addedToList = false
@@ -57,14 +69,24 @@ struct RecipeDetailView: View {
         }
         .task(id: env.generation) {
             await store.load(env.dataSource, slug: slug)
+            if let cookRequest, store.recipe != nil {
+                cookStep = cookRequest.stepIndex
+                showCook = true
+            }
             #if DEBUG
             if ProcessInfo.processInfo.environment["UITEST_COOK"] == "1" { showCook = true }
             if ProcessInfo.processInfo.environment["UITEST_HISTORY"] == "1" { showHistory = true }
             #endif
         }
-        .fullScreenCover(isPresented: $showCook) {
+        // The recipe is already on screen and a link asks for cook mode on it.
+        .onChange(of: cookRequest) { _, request in
+            guard let request, store.recipe != nil else { return }
+            cookStep = request.stepIndex
+            showCook = true
+        }
+        .fullScreenCover(isPresented: $showCook, onDismiss: { cookStep = nil }) {
             if let recipe = store.recipe {
-                CookModeView(recipe: recipe, target: store.target)
+                CookModeView(recipe: recipe, target: store.target, initialStep: cookStep)
             }
         }
         .alert("Added to the shopping list", isPresented: $addedToList) {

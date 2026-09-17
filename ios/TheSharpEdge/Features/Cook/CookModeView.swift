@@ -7,6 +7,9 @@ import SwiftUI
 struct CookModeView: View {
     let recipe: RecipeFull
     let target: Int
+    /// Open on this 0-based step (a `?step=` link or the timer tray) instead of
+    /// offering the saved position — the same rule as the web cook page.
+    var initialStep: Int? = nil
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var timers: TimerCenter
 
@@ -48,10 +51,14 @@ struct CookModeView: View {
         }
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
-            let saved = UserDefaults.standard.integer(forKey: posKey)
-            if saved > 0 && saved < steps.count {
-                index = saved
-                resumedFrom = saved
+            if let initialStep, steps.indices.contains(initialStep) {
+                index = initialStep
+            } else {
+                let saved = UserDefaults.standard.integer(forKey: posKey)
+                if saved > 0 && saved < steps.count {
+                    index = saved
+                    resumedFrom = saved
+                }
             }
         }
         .onChange(of: index) { _, newValue in

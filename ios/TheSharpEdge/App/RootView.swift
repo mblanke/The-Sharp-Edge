@@ -11,7 +11,47 @@ enum SidebarRoute: Hashable {
     case settings
 }
 
+extension SidebarRoute {
+    /// A string form for `SceneStorage`, so each window comes back showing what it
+    /// showed. Also the vocabulary of the DEBUG `UITEST_ROUTE` hook.
+    var storageKey: String {
+        switch self {
+        case let .recipe(slug): return "recipe:\(slug)"
+        case .library: return "library"
+        case .shopping: return "shopping"
+        case .plan: return "plan"
+        case let .ask(scope): return scope.map { "ask:\($0)" } ?? "ask"
+        case .glutenGuide: return "gluten"
+        case .settings: return "settings"
+        }
+    }
+
+    init?(storageKey: String) {
+        switch storageKey {
+        case "": return nil
+        case "library": self = .library
+        case "shopping": self = .shopping
+        case "plan": self = .plan
+        case "ask": self = .ask(nil)
+        case "gluten": self = .glutenGuide
+        case "settings": self = .settings
+        default:
+            if storageKey.hasPrefix("recipe:") {
+                self = .recipe(String(storageKey.dropFirst("recipe:".count)))
+            } else if storageKey.hasPrefix("ask:") {
+                self = .ask(String(storageKey.dropFirst("ask:".count)))
+            } else {
+                return nil
+            }
+        }
+    }
+}
+
 struct RootView: View {
+    /// The recipe a second window was opened on (`openWindow(value:)`); nil for the
+    /// first window, which restores its own last route instead.
+    var launchSlug: String? = nil
+
     @EnvironmentObject var env: AppEnvironment
     @EnvironmentObject var config: AppConfig
     @StateObject private var store = RecipeListStore()
@@ -19,6 +59,11 @@ struct RootView: View {
     @State private var selection: SidebarRoute?
     @State private var columnVisibility: NavigationSplitViewVisibility = .all
     @State private var showImportPicker = false
+    /// A `sharpedge://cook/...` link: open the recipe, then cook mode on that step.
+    @State private var cookRequest: CookRequest?
+    /// Per-window: a restored or re-opened window shows what it showed, never a
+    /// blank welcome beside the window that has the recipe.
+    @SceneStorage("sharpedge.route") private var storedRoute = ""
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
@@ -29,7 +74,9 @@ struct RootView: View {
             NavigationStack {
                 VStack(spacing: 0) {
                     OfflineBanner()
-                    TimerTrayView { timer in selection = .recipe(timer.slug) }
+                    TimerTrayView { timer in
+                        apply(.cook(timer.slug, step: timer.step + 1))
+                    }
                     detailView
                 }
             }
@@ -47,6 +94,11 @@ struct RootView: View {
         }
         .tint(Theme.primary)
         .onAppear(perform: applyLaunchRoute)
+        .onChange(of: selection) { _, route in storedRoute = route?.storageKey ?? "" }
+        // Widgets, the Live Activity and Shortcuts all arrive as sharpedge:// URLs.
+        .onOpenURL { url in
+            if let route = Route.parse(url) { apply(route) }
+        }
         // Spotlight result or a Handoff from another device: straight to the recipe.
         .onContinueUserActivity(CSSearchableItemActionType) { activity in
             if let slug = SpotlightIndex.slug(from: activity) { selection = .recipe(slug) }
@@ -65,28 +117,48 @@ struct RootView: View {
         .importingRecipes(showPicker: $showImportPicker)
     }
 
-    /// DEBUG-only: allow screenshots/tests to open a specific screen via an env var.
+    /// Where a window opens: the DEBUG screenshot hook, then the recipe a second
+    /// window was asked for, then whatever this window showed last time.
     private func applyLaunchRoute() {
+        guard selection == nil else { return }
         #if DEBUG
-        guard selection == nil,
-              let route = ProcessInfo.processInfo.environment["UITEST_ROUTE"] else { return }
-        switch route {
-        case "library": selection = .library
-        case "shopping": selection = .shopping
-        case "plan": selection = .plan
-        case "ask": selection = .ask(nil)
-        case "gluten": selection = .glutenGuide
-        case "settings": selection = .settings
-        default: selection = .recipe(route)   // treat as a slug
+        // Screenshots/tests open a specific screen via an env var: a sidebar route
+        // name, a bare slug, or a full sharpedge:// URL.
+        if let route = ProcessInfo.processInfo.environment["UITEST_ROUTE"] {
+            if let url = URL(string: route), let parsed = Route.parse(url) {
+                apply(parsed)
+            } else {
+                selection = SidebarRoute(storageKey: route) ?? .recipe(route)
+            }
+            return
         }
         #endif
+        if let launchSlug {
+            selection = .recipe(launchSlug)
+        } else if let restored = SidebarRoute(storageKey: storedRoute) {
+            selection = restored
+        }
+    }
+
+    private func apply(_ route: Route) {
+        switch route {
+        case let .recipe(slug):
+            selection = .recipe(slug)
+        case let .cook(slug, step):
+            selection = .recipe(slug)
+            cookRequest = CookRequest(slug: slug, stepIndex: step.map { $0 - 1 })
+        case .plan:
+            selection = .plan
+        case .shopping, .pantry:
+            selection = .shopping
+        }
     }
 
     @ViewBuilder
     private var detailView: some View {
         switch selection {
         case let .recipe(slug):
-            RecipeDetailView(slug: slug)
+            RecipeDetailView(slug: slug, cookRequest: cookRequest?.slug == slug ? cookRequest : nil)
                 .id(slug)
         case .library:
             LibraryView()

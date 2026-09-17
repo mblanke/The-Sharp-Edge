@@ -6,6 +6,8 @@ struct SidebarView: View {
     @EnvironmentObject var config: AppConfig
     @Binding var selection: SidebarRoute?
     @Binding var showImportPicker: Bool
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.supportsMultipleWindows) private var supportsMultipleWindows
 
     @State private var showCapture = false
     @State private var showPhotoCapture = false
@@ -61,6 +63,17 @@ struct SidebarView: View {
                     ForEach(section.recipes) { recipe in
                         recipeRow(recipe)
                             .tag(SidebarRoute.recipe(recipe.slug))
+                            .contextMenu {
+                                // Stage Manager / Split View: this recipe beside the
+                                // one already open. iPhone has no second window.
+                                if supportsMultipleWindows {
+                                    Button {
+                                        openWindow(value: recipe.slug)
+                                    } label: {
+                                        Label("Open in New Window", systemImage: "rectangle.split.2x1")
+                                    }
+                                }
+                            }
                     }
                 } header: {
                     Text(section.name).font(Typography.mono(12, weight: .semibold)).foregroundStyle(Theme.accent)

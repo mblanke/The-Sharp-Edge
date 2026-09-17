@@ -3,7 +3,11 @@ import Foundation
 @MainActor
 final class PlanStore: ObservableObject {
     @Published var week: String = PlanWeek.monday()
-    @Published var plan: WeekPlan = WeekPlan(week: PlanWeek.monday(), entries: [])
+    /// Every change reaches the Tonight widget; it only ever shows what this store
+    /// last knew, so the two cannot disagree for longer than one load.
+    @Published var plan: WeekPlan = WeekPlan(week: PlanWeek.monday(), entries: []) {
+        didSet { WidgetBridge.publish(plan: plan) }
+    }
     @Published var isLoading = false
     @Published var error: String?
     /// The (date, meal) slot with a request in flight, so its row can say so.
