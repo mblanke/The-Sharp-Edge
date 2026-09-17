@@ -1,7 +1,10 @@
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.schemas.diner import ConstraintIssueOut
 
 ALLOWED_UNITS = {"g", "ml", "cup", "tbsp", "tsp", "lb", "oz", ""}
 
@@ -53,6 +56,11 @@ class RecipeCard(BaseModel):
     #: `?rank=pantry` list (services/pantry.py); null otherwise.
     missing: int | None = None
     missing_names: list[str] | None = None
+    #: Whether the diners named by `?diners=` can eat this, and why not
+    #: (services/constraints.py); null when no diners were named, and on a
+    #: reference card, which is not a meal.
+    verdict: Literal["ok", "warn", "fail"] | None = None
+    issues: list[ConstraintIssueOut] | None = None
 
 
 class VersionOut(BaseModel):

@@ -22,6 +22,8 @@ from app.models import (
     Redirect,
     Tag,
 )
+from app.routers.diners import as_table, load_diners
+from app.schemas.diner import ConstraintIssueOut, VerdictOut, known_constraints
 from app.schemas.recipe import (
     CookSessionCreate,
     CookSessionOut,
@@ -34,6 +36,7 @@ from app.schemas.recipe import (
     ScaleResponse,
     VersionOut,
 )
+from app.services.constraints import evaluate_for_diners
 from app.services.pantry import rank_recipes
 from app.services.scaling import scale_ingredients
 from app.services.versions import (
@@ -159,6 +162,28 @@ async def _ranked_by_pantry(
     return out
 
 
+def _verdict(recipe: Recipe, version: RecipeVersion, table: list[dict]) -> VerdictOut:
+    """The current version against everyone at the table (services/constraints.py)."""
+    result = evaluate_for_diners({"gf": recipe.gf, "ingredients": version.ingredients}, table)
+    return VerdictOut(
+        verdict=result["verdict"],
+        issues=[ConstraintIssueOut(**issue) for issue in result["issues"]],
+    )
+
+
+def _annotate_verdicts(cards: list[RecipeCard], recipes: list[Recipe], table: list[dict]) -> None:
+    """Fill each card's verdict and issues. Reference cards are not meals and keep null."""
+    by_slug = {r.slug: r for r in recipes}
+    for card in cards:
+        recipe = by_slug[card.slug]
+        current = next((v for v in recipe.versions if v.is_current), None)
+        if recipe.noscale or current is None:
+            continue
+        verdict = _verdict(recipe, current, table)
+        card.verdict = verdict.verdict
+        card.issues = verdict.issues
+
+
 @router.get("", response_model=list[RecipeCard])
 async def list_recipes(
     category: str | None = None,
@@ -169,10 +194,12 @@ async def list_recipes(
     status: str = "active",
     rank: Literal["pantry"] | None = None,
     max_missing: int | None = Query(default=None, ge=0),
+    diners: str | None = None,
     session: AsyncSession = Depends(get_session),
 ):
+    table = as_table(await load_diners(session, diners))
     query = select(Recipe).order_by(Recipe.category, Recipe.title)
-    if rank is not None:
+    if rank is not None or table:
         query = query.options(selectinload(Recipe.versions))
     if status != "all":
         query = query.where(Recipe.status == status)
@@ -216,8 +243,43 @@ async def list_recipes(
         )
     recipes = (await session.execute(query)).scalars().all()
     if rank == "pantry":
-        return await _ranked_by_pantry(session, recipes, max_missing)
-    return [RecipeCard.model_validate(r) for r in recipes]
+        cards = await _ranked_by_pantry(session, recipes, max_missing)
+    else:
+        cards = [RecipeCard.model_validate(r) for r in recipes]
+    if table:
+        _annotate_verdicts(cards, recipes, table)
+    return cards
+
+
+@router.get("/{slug}/constraints", response_model=VerdictOut)
+async def recipe_constraints(
+    slug: str,
+    diners: str | None = None,
+    constraints: str | None = None,
+    session: AsyncSession = Depends(get_session),
+):
+    """Can these people eat this? Diners by id, or ad-hoc constraint names
+    (`?constraints=celiac,vegan`), or both — the union is evaluated and each
+    issue names the diners it concerns. Nothing to evaluate against is a 422,
+    not an "ok": a green chip that meant "nobody asked" would be a lie.
+    """
+    recipe = await _resolve(session, slug, with_versions=True)
+    if recipe.noscale:
+        raise HTTPException(400, f"'{recipe.slug}' is a reference card, not a meal")
+    table = as_table(await load_diners(session, diners))
+    adhoc = [c for c in (constraints or "").split(",") if c.strip()]
+    if adhoc:
+        try:
+            adhoc = known_constraints(adhoc)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+        table.append({"name": "", "constraints": adhoc})
+    if not table:
+        raise HTTPException(422, "Name diners (?diners=) or constraints (?constraints=)")
+    verdict = _verdict(recipe, _current_version(recipe), table)
+    for issue in verdict.issues:
+        issue.diners = [name for name in issue.diners if name]
+    return verdict
 
 
 @router.get("/{slug}", response_model=RecipeFull)

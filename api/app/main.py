@@ -13,6 +13,7 @@ from app.problems import install_problem_handlers
 from app.routers import (
     admin,
     ask,
+    diners,
     export,
     imports,
     library,
@@ -97,6 +98,7 @@ def create_app() -> FastAPI:
     app.include_router(live.router, prefix="/api/v1")
     app.include_router(menus.router, prefix="/api/v1")
     app.include_router(pantry.router, prefix="/api/v1")
+    app.include_router(diners.router, prefix="/api/v1")
     _mount_uploads(app)
 
     @app.get("/api/v1/healthz")
