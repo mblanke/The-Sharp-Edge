@@ -1,12 +1,40 @@
+import os
+import shutil
+import tempfile
+from pathlib import Path
+
 import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from app.config import settings
-from app.db import Base, get_session, get_sessionmaker
-from app.main import app
+# The uploads mount fixes its directory when the app is built, so the test volume is
+# chosen through the environment before the app is imported, not monkeypatched after.
+os.environ["UPLOADS_DIR"] = tempfile.mkdtemp(prefix="sharp-edge-uploads-")
+
+from app.config import settings  # noqa: E402
+from app.db import Base, get_session, get_sessionmaker  # noqa: E402
+from app.main import app  # noqa: E402
 
 TEST_TOKEN = "test-token-not-the-placeholder"
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _remove_test_uploads():
+    yield
+    shutil.rmtree(settings.uploads_dir, ignore_errors=True)
+
+
+@pytest.fixture
+def uploads_dir() -> Path:
+    """The uploads volume, empty at the start of the test."""
+    root = Path(settings.uploads_dir)
+    root.mkdir(parents=True, exist_ok=True)
+    for child in root.iterdir():
+        if child.is_dir():
+            shutil.rmtree(child)
+        else:
+            child.unlink()
+    return root
 
 
 @pytest.fixture(autouse=True)

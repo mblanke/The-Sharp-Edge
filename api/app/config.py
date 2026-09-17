@@ -61,5 +61,13 @@ class Settings(BaseSettings):
     # screens. Off, the in-process bus still serves a single-process deployment.
     live_listen: bool = True
 
+    # Photos (services/images.py): the uploads volume, where it is served, and the
+    # stored sizes. Owner's own food photos only — public tier, read without a token.
+    uploads_dir: str = "/srv/uploads"
+    uploads_url_prefix: str = "/api/v1/uploads"
+    image_max_px: int = 1600
+    thumb_px: int = 400
+    image_max_bytes: int = 12_000_000
+
 
 settings = Settings()

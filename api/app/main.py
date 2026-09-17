@@ -1,9 +1,11 @@
 import asyncio
 import logging
 from contextlib import asynccontextmanager, suppress
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.auth import token_configured
 from app.config import settings
@@ -31,6 +33,25 @@ async def lifespan(app: FastAPI):
             listener.cancel()
             with suppress(asyncio.CancelledError):
                 await listener
+
+
+def _mount_uploads(app: FastAPI) -> None:
+    """Serve the uploads volume read-only at the uploads prefix.
+
+    No token to read: only the owner's own food photos are ever stored here
+    (public tier, CLAUDE.md §1), and an <img> tag cannot send a bearer header.
+    Writing goes through the API and is always authenticated.
+    """
+    root = Path(settings.uploads_dir)
+    try:
+        root.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        logger.warning("uploads directory %s cannot be created (%s); photos 404 until it exists", root, exc)
+    app.mount(
+        settings.uploads_url_prefix,
+        StaticFiles(directory=str(root), check_dir=False),
+        name="uploads",
+    )
 
 
 def create_app() -> FastAPI:
@@ -61,6 +82,7 @@ def create_app() -> FastAPI:
     app.include_router(admin.router, prefix="/api/v1")
     app.include_router(imports.router, prefix="/api/v1")
     app.include_router(live.router, prefix="/api/v1")
+    _mount_uploads(app)
 
     @app.get("/api/v1/healthz")
     async def healthz():

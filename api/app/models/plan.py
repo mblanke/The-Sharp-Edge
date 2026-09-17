@@ -6,6 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
 from app.models.recipe import Recipe, utcnow
+from app.services.images import public_url, thumb_url
 
 
 class MealPlan(Base):
@@ -41,6 +42,16 @@ class CookSession(Base):
     )
     scaled_yield: Mapped[int] = mapped_column(Integer, nullable=False)
     notes: Mapped[str | None] = mapped_column(Text)
+    #: One photo of the finished dish, relative to the uploads volume.
+    photo_path: Mapped[str | None] = mapped_column(Text)
+
+    @property
+    def photo_url(self) -> str | None:
+        return public_url(self.photo_path)
+
+    @property
+    def photo_thumb_url(self) -> str | None:
+        return thumb_url(self.photo_path)
 
 
 # The shopping list itself lives in models/shopping.py (the running list the

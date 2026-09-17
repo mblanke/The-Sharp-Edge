@@ -89,6 +89,7 @@ def _full(recipe: Recipe) -> RecipeFull:
     return RecipeFull(
         **RecipeCard.model_validate(recipe).model_dump(),
         source=recipe.source,
+        cover_thumb_url=recipe.cover_thumb_url,
         pages=[PageRef.model_validate(p) for p in recipe.pages],
         current_version=VersionOut.model_validate(_current_version(recipe)),
     )
