@@ -10,23 +10,23 @@
 </svelte:head>
 
 <section class="pt-7 pb-16">
-  <div class={labelCls} style="color: var(--copper)">Housekeeping</div>
+  <div class={labelCls} style="color: var(--accent)">Housekeeping</div>
   <h2 class="font-display mt-1 text-[clamp(24px,5.6vw,32px)] leading-tight">Admin</h2>
 
   <!-- GF audit -->
   <div class={cardCls} style="border-color: var(--line); background: var(--card)">
-    <h3 class={labelCls} style="color: var(--green)">Hidden-gluten audit</h3>
+    <h3 class={labelCls} style="color: var(--primary)">Hidden-gluten audit</h3>
     {#if !data.audit}
       <p class="mt-2 text-[13.5px]" style="color: var(--faint)">Audit unavailable (API or token).</p>
     {:else}
       {#if data.audit.warnings.length === 0}
-        <p class="mt-2 text-[14px]" style="color: var(--green-deep)" data-testid="gf-clean">
+        <p class="mt-2 text-[14px]" style="color: var(--ink-accent)" data-testid="gf-clean">
           ✓ No GF-flagged recipe contains a hidden-gluten risk.
         </p>
       {:else}
         {#each data.audit.warnings as w (w.slug)}
-          <div class="mt-2 rounded-lg border px-3 py-2" style="border-color: var(--copper); background: var(--warn-bg)">
-            <a href="/r/{w.slug}" class="text-[14.5px] font-medium no-underline" style="color: var(--copper)">
+          <div class="mt-2 rounded-lg border px-3 py-2" style="border-color: var(--accent); background: var(--accent-wash)">
+            <a href="/r/{w.slug}" class="text-[14.5px] font-medium no-underline" style="color: var(--accent)">
               {w.title}
             </a>
             <ul class="mt-1 list-none p-0 text-[13px]" style="color: var(--ink)">
@@ -41,7 +41,7 @@
         <p class="mt-3 text-[13px]" style="color: var(--faint)">
           Possibly GF but unflagged:
           {#each data.audit.candidates as c, i (c.slug)}
-            {i > 0 ? ' · ' : ''}<a href="/r/{c.slug}" style="color: var(--green-deep)">{c.title}</a>
+            {i > 0 ? ' · ' : ''}<a href="/r/{c.slug}" style="color: var(--ink-accent)">{c.title}</a>
           {/each}
         </p>
       {/if}
@@ -51,7 +51,7 @@
 
   <!-- library / rag status -->
   <div class={cardCls} style="border-color: var(--line); background: var(--card)">
-    <h3 class={labelCls} style="color: var(--green)">Library</h3>
+    <h3 class={labelCls} style="color: var(--primary)">Library</h3>
     <p class="mt-2 text-[13.5px]" style="color: var(--faint)">
       shelf {data.library?.mounted ? `mounted · ${data.library.books.length} items` : 'not mounted'} ·
       rag-api {data.library?.rag_health?.ok ? 'healthy' : 'unreachable'} ·
@@ -64,12 +64,12 @@
 
   <!-- exports -->
   <div class={cardCls} style="border-color: var(--line); background: var(--card)">
-    <h3 class={labelCls} style="color: var(--green)">Exports</h3>
+    <h3 class={labelCls} style="color: var(--primary)">Exports</h3>
     <div class="mt-2 flex flex-wrap gap-2">
       <a
         href="/admin/export/master.md"
         class="font-mono-label min-h-[44px] rounded-full border px-5 py-2.5 text-[11px] uppercase tracking-widest no-underline"
-        style="border-color: var(--green-deep); color: var(--green-deep)"
+        style="border-color: var(--primary-deep); color: var(--ink-accent)"
         download
       >
         master.md
@@ -77,7 +77,7 @@
       <a
         href="/admin/export/cards.pdf"
         class="font-mono-label min-h-[44px] rounded-full border px-5 py-2.5 text-[11px] uppercase tracking-widest no-underline"
-        style="border-color: var(--green-deep); color: var(--green-deep)"
+        style="border-color: var(--primary-deep); color: var(--ink-accent)"
         download
       >
         cards.pdf

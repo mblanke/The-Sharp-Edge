@@ -14,6 +14,7 @@ on:
     branches: [main]
     paths:
       - "shared/fixtures/**"
+      - "shared/design/**"
       - "api/**"
       - "web/**"
       - "ios/**"
@@ -21,6 +22,7 @@ on:
   pull_request:
     paths:
       - "shared/fixtures/**"
+      - "shared/design/**"
       - "api/**"
       - "web/**"
       - "ios/**"
@@ -67,8 +69,30 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - working-directory: web
         run: npm ci
+
+      # The tile fixture is generated from the TypeScript (shared/design/README.md);
+      # fails if tile.ts changed and the committed fixture was not regenerated.
+      - name: Tile fixture is current
+        working-directory: web
+        run: node --experimental-strip-types scripts/dump_tile_fixture.mjs --check
+
       - working-directory: web
         run: npm test
+
+  design:
+    name: Design language (check.py)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Holds app.css @theme and the marked tokens.css durations to
+      # shared/design/type.json and motion.json. Stdlib only, nothing to install.
+      - name: Design language is in step
+        run: python shared/design/check.py
 
   ios:
     name: iOS (xcodebuild test)

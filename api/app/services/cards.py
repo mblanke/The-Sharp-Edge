@@ -23,12 +23,12 @@ LETTER_W, LETTER_H = 11 * 72, 8.5 * 72
 MARGIN = 24
 QR_SIZE = 0.6 * 72
 
-INK = HexColor("#20241E")
-GREEN = HexColor("#3E6B4A")
-GREEN_DEEP = HexColor("#2C4F36")
-COPPER = HexColor("#C87A2E")
-FAINT = HexColor("#6B6F63")
-LINE = HexColor("#D9D7CC")
+INK = HexColor("#14161C")
+PRIMARY = HexColor("#1F4A8F")
+PRIMARY_DEEP = HexColor("#14315F")
+ACCENT = HexColor("#8A5E17")
+FAINT = HexColor("#5F6570")
+LINE = HexColor("#DCDEE3")
 
 # role → reportlab font name; filled by _ensure_fonts() (brand TTFs or base-14)
 F: dict[str, str] = {}
@@ -51,7 +51,7 @@ def _qr_image(slug: str) -> ImageReader:
     qr = qrcode.QRCode(error_correction=ERROR_CORRECT_H, box_size=8, border=2)
     qr.add_data(f"{settings.base_url.rstrip('/')}/r/{slug}")
     qr.make(fit=True)
-    img = qr.make_image(fill_color="#20241E", back_color="white")
+    img = qr.make_image(fill_color="#14161C", back_color="white")
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     buf.seek(0)
@@ -80,7 +80,7 @@ class _Card:
 
     def eyebrow(self, text: str):
         self.c.setFont(F["SplineSansMono-Medium"], 7.5)
-        self.c.setFillColor(COPPER)
+        self.c.setFillColor(ACCENT)
         self.c.drawString(MARGIN, self.y, text.upper())
         self.y -= 14
 
@@ -107,7 +107,7 @@ class _Card:
     def section(self, text: str):
         self.y -= 2
         self.c.setFont(F["SplineSansMono-Medium"], 7)
-        self.c.setFillColor(GREEN)
+        self.c.setFillColor(PRIMARY)
         self.c.drawString(MARGIN, self.y, text.upper())
         self.y -= 10
 
@@ -121,7 +121,7 @@ class _Card:
         qty_w = 44 if qty is not None else 0
         if qty is not None:
             self.c.setFont(F["SplineSansMono"], size)
-            self.c.setFillColor(GREEN_DEEP)
+            self.c.setFillColor(PRIMARY_DEEP)
             self.c.drawRightString(MARGIN + indent + qty_w - 4, self.y, qty)
         for wrapped in self._wrap(text, font, size, max_w - qty_w):
             if not self._room():

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "note": "The type scale of docs/design-language.md. `scale` is the compact width (phone; the @theme values in web/src/app.css, held by shared/design/check.py). `widths.regular` overrides sizes from 744 px so an iPad reads at arm's length; entries not listed there keep the compact value.",
+  "families": {
+    "display": { "family": "Fraunces", "weight": 650, "opsz": "auto", "fallback": "Georgia, serif" },
+    "body": { "family": "Work Sans", "weight": 400, "fallback": "system-ui, sans-serif" },
+    "mono": { "family": "Spline Sans Mono", "weight": 500, "fallback": "ui-monospace, monospace" }
+  },
+  "scale": {
+    "label": { "size": "11px", "line_height": 1.3, "letter_spacing": "0.12em", "transform": "uppercase", "family": "mono" },
+    "body": { "size": "15px", "line_height": 1.55, "family": "body" },
+    "lead": { "size": "17px", "line_height": 1.5, "family": "body" },
+    "title": { "size": "22px", "line_height": 1.25, "family": "display" },
+    "display": { "size": "clamp(24px, 5.6vw, 32px)", "line_height": 1.15, "family": "display" },
+    "cook": { "size": "clamp(22px, 4.6vw, 34px)", "line_height": 1.3, "family": "body" }
+  },
+  "widths": {
+    "compact": { "min_width_px": 0, "note": "phone, and any window under 744 px; the sizes in `scale`" },
+    "regular": {
+      "min_width_px": 744,
+      "note": "iPad, portrait or landscape, read at arm's length on a counter",
+      "scale": {
+        "body": { "size": "16px" },
+        "lead": { "size": "18px" },
+        "title": { "size": "24px" }
+      }
+    }
+  },
+  "numbers": { "family": "mono", "weight": 500, "note": "every quantity, count, time and page number; never proportional" },
+  "leaders": { "style": "1px dotted var(--line)", "min_width_px": 12, "gap": "0.6rem", "baseline_offset_px": -4 }
+}

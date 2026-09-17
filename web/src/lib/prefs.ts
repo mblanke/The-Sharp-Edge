@@ -36,16 +36,40 @@ export function readTheme(): Theme {
   return v === 'light' || v === 'dark' ? v : 'system';
 }
 
+/** The scheme to paint: a stored choice wins, otherwise the OS. Pure, so the
+ *  pre-paint script in app.html and the running app can be held to one table. */
+export function resolveTheme(stored: string | null, osDark: boolean): 'light' | 'dark' {
+  if (stored === 'dark') return 'dark';
+  if (stored === 'light') return 'light';
+  return osDark ? 'dark' : 'light';
+}
+
+/** Fired on `document` whenever the painted scheme changes, so the header toggle
+ *  and the Settings page agree without sharing state. */
+export const THEME_EVENT = 'sharp-edge:theme';
+
+const DARK_QUERY = '(prefers-color-scheme: dark)';
+
+function paint(scheme: 'light' | 'dark'): void {
+  document.documentElement.dataset.theme = scheme === 'dark' ? 'dark' : '';
+  document.dispatchEvent(new Event(THEME_EVENT));
+}
+
 /** Applies and persists. `system` clears the stored choice and follows the OS. */
 export function applyTheme(theme: Theme): void {
-  if (theme === 'system') {
-    write(KEYS.theme, null);
-    const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    document.documentElement.dataset.theme = dark ? 'dark' : '';
-  } else {
-    write(KEYS.theme, theme);
-    document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : '';
-  }
+  write(KEYS.theme, theme === 'system' ? null : theme);
+  paint(resolveTheme(theme === 'system' ? null : theme, window.matchMedia(DARK_QUERY).matches));
+}
+
+/** While the preference is `system`, repaint when the OS flips (sunset on an iPad
+ *  on the counter). Returns the unsubscribe. */
+export function followSystemTheme(): () => void {
+  const mq = window.matchMedia(DARK_QUERY);
+  const sync = () => {
+    if (readTheme() === 'system') paint(resolveTheme(null, mq.matches));
+  };
+  mq.addEventListener('change', sync);
+  return () => mq.removeEventListener('change', sync);
 }
 
 export function readUnits(): UnitSystem {

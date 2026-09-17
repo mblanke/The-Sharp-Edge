@@ -149,7 +149,7 @@
       </span>
       <select
         class="font-mono-label min-h-[44px] max-w-[70vw] rounded-full border px-4 text-[11.5px]"
-        style="border-color: {bookFilter ? 'var(--green)' : 'var(--line)'}; background: var(--card); color: var(--green-deep)"
+        style="border-color: {bookFilter ? 'var(--primary)' : 'var(--line)'}; background: var(--card); color: var(--ink-accent)"
         bind:value={bookFilter}
         aria-label="Restrict search to one book"
         onchange={() => searched && search()}
@@ -231,7 +231,7 @@
               {#if r.page != null}<input type="hidden" name="page" value={r.page} />{/if}
               <button
                 class="font-mono-label rounded-full border px-3 py-1.5 text-[10.5px] uppercase tracking-widest"
-                style="border-color: var(--copper); color: var(--copper)"
+                style="border-color: var(--accent); color: var(--accent)"
               >draft into notebook →</button>
             </form>
           </article>

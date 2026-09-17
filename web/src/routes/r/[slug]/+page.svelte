@@ -217,7 +217,7 @@
 </svelte:head>
 
 <article class="pt-7">
-  <div class="font-mono-label text-[11px] uppercase tracking-widest" style="color: var(--copper)">
+  <div class="font-mono-label text-[11px] uppercase tracking-widest" style="color: var(--accent)">
     {recipe.category}
   </div>
   <h2 class="font-display mt-1 text-[clamp(24px,5.6vw,32px)] leading-tight">
@@ -225,7 +225,7 @@
     {#if recipe.gf}
       <span
         class="font-mono-label ml-2 inline-block translate-y-[-3px] rounded-full px-2.5 py-1 align-middle text-[10.5px] uppercase tracking-widest"
-        style="background: var(--green); color: #F4F3EC"
+        style="background: var(--primary); color: var(--off-white)"
       >
         GF
       </span>
@@ -240,7 +240,7 @@
     <button
       class="font-mono-label mt-2 rounded-full border px-4 py-2 text-[10.5px] uppercase tracking-widest"
       style={readEnglish
-        ? 'background: var(--green-deep); border-color: var(--green-deep); color: #F4F3EC'
+        ? 'background: var(--primary-deep); border-color: var(--primary-deep); color: var(--off-white)'
         : 'border-color: var(--line); color: var(--faint)'}
       onclick={() => (readEnglish = !readEnglish)}
       data-testid="english-toggle"
@@ -265,7 +265,7 @@
         type="submit"
         disabled={translating}
         class="font-mono-label mt-2 rounded-full border px-4 py-2 text-[10.5px] uppercase tracking-widest disabled:opacity-60"
-        style="border-color: var(--copper); color: var(--copper)"
+        style="border-color: var(--accent); color: var(--accent)"
         data-testid="translate-recipe"
       >
         {translating ? 'translating…' : '⇄ read in English'}
@@ -290,7 +290,7 @@
         <button
           class="font-mono-label min-h-[44px] rounded-full border px-4 text-[11px] uppercase tracking-widest"
           style={shown.id === v.id
-            ? 'background: var(--green-deep); border-color: var(--green-deep); color: #F4F3EC'
+            ? 'background: var(--primary-deep); border-color: var(--primary-deep); color: var(--off-white)'
             : 'border-color: var(--line); color: var(--faint)'}
           onclick={() => {
             selectedVersionId = v.is_current ? null : v.id;
@@ -304,7 +304,7 @@
     {#if !shown.is_current}
       <p
         class="font-mono-label mt-2 inline-block rounded-full border px-3 py-1.5 text-[10.5px] uppercase tracking-widest"
-        style="border-color: var(--copper); color: var(--copper)"
+        style="border-color: var(--accent); color: var(--accent)"
       >
         viewing an older version
       </p>
@@ -314,13 +314,13 @@
   {#if !recipe.noscale}
     <div
       class="mt-4 flex items-center gap-3 rounded-2xl px-4 py-3"
-      style="background: var(--green-deep); color: #F4F3EC"
+      style="background: var(--primary-deep); color: var(--off-white)"
     >
       <span class="font-mono-label text-[11px] uppercase tracking-widest opacity-80">Scale</span>
       <button
         aria-label="Fewer {recipe.yield_word}"
         class="h-11 w-11 rounded-xl text-xl select-none"
-        style="background: rgba(255,255,255,.14); color: #F4F3EC"
+        style="background: var(--btn-ghost); color: var(--off-white)"
         onclick={() => setTarget(target - 1)}
         onpointerdown={() => holdStart(-1)}
         onpointerup={holdStop}
@@ -341,7 +341,7 @@
           autofocus
           aria-label="Type the number of {recipe.yield_word}"
           class="font-display h-11 w-[4ch] rounded-lg text-center text-[22px]"
-          style="background: rgba(255,255,255,.14); color: #F4F3EC"
+          style="background: var(--btn-ghost); color: var(--off-white)"
           onblur={commitTyped}
           onkeydown={(e) => {
             if (e.key === 'Enter') commitTyped();
@@ -363,7 +363,7 @@
       <button
         aria-label="More {recipe.yield_word}"
         class="h-11 w-11 rounded-xl text-xl select-none"
-        style="background: rgba(255,255,255,.14); color: #F4F3EC"
+        style="background: var(--btn-ghost); color: var(--off-white)"
         onclick={() => setTarget(target + 1)}
         onpointerdown={() => holdStart(1)}
         onpointerup={holdStop}
@@ -377,7 +377,7 @@
       <span class="ml-auto flex gap-1">
         <button
           class="font-mono-label min-h-[44px] rounded-full border px-2.5 text-[11px] uppercase tracking-widest"
-          style="border-color: rgba(255,255,255,.4); color: #F4F3EC"
+          style="border-color: var(--btn-outline); color: var(--off-white)"
           aria-label="Halve the recipe"
           onclick={() => setTarget(Math.max(1, Math.round(recipe.base_yield / 2)))}
         >
@@ -385,7 +385,7 @@
         </button>
         <button
           class="font-mono-label min-h-[44px] rounded-full border px-2.5 text-[11px] uppercase tracking-widest"
-          style="border-color: rgba(255,255,255,.4); color: #F4F3EC"
+          style="border-color: var(--btn-outline); color: var(--off-white)"
           aria-label="Double the recipe"
           onclick={() => setTarget(recipe.base_yield * 2)}
         >
@@ -393,7 +393,7 @@
         </button>
         <button
           class="font-mono-label min-h-[44px] rounded-full border px-3 text-[11px] uppercase tracking-widest"
-          style="border-color: rgba(255,255,255,.4); color: #F4F3EC"
+          style="border-color: var(--btn-outline); color: var(--off-white)"
           onclick={() => setTarget(recipe.base_yield)}
         >
           base {recipe.base_yield}
@@ -406,7 +406,7 @@
         <button
           class="font-mono-label min-h-[36px] rounded-full border px-3 text-[10.5px] uppercase tracking-widest"
           style={units === u
-            ? 'background: var(--green-deep); border-color: var(--green-deep); color: #F4F3EC'
+            ? 'background: var(--primary-deep); border-color: var(--primary-deep); color: var(--off-white)'
             : 'border-color: var(--line); color: var(--faint)'}
           aria-pressed={units === u}
           onclick={() => setUnits(u)}
@@ -420,7 +420,7 @@
 
   {#if shown.ingredients.length}
     <div class="mt-6 flex items-end justify-between border-b pb-1" style="border-color: var(--line)">
-      <h3 class="font-mono-label text-xs uppercase tracking-widest" style="color: var(--green)">
+      <h3 class="font-mono-label text-xs uppercase tracking-widest" style="color: var(--primary)">
         Ingredients
       </h3>
       {#if checked.size}
@@ -437,7 +437,7 @@
     {#if risky.size}
       <p
         class="mt-2 rounded-lg border px-3 py-2 text-[12.5px]"
-        style="border-color: var(--copper); color: var(--copper); background: var(--warn-bg)"
+        style="border-color: var(--accent); color: var(--accent); background: var(--accent-wash)"
         data-testid="gf-risks"
       >
         ⚠ check the label for gluten: {[...risky].map((n) => n.split(',')[0]).join(' · ')}
@@ -448,7 +448,7 @@
         {#if sectionChanged(shown.ingredients, i)}
           <li
             class="font-mono-label pt-3 pb-1 text-[10.5px] uppercase tracking-widest"
-            style="color: var(--copper)"
+            style="color: var(--accent)"
           >
             {ing.section}
           </li>
@@ -466,7 +466,7 @@
             >
               {ingredientName(i, ing.name)}
               {#if risky.has(ing.name)}
-                <span class="font-mono-label ml-1 text-[9.5px] uppercase tracking-widest" style="color: var(--copper)" title="check the label for gluten">gf?</span>
+                <span class="font-mono-label ml-1 text-[9.5px] uppercase tracking-widest" style="color: var(--accent)" title="check the label for gluten">gf?</span>
               {/if}
             </span>
             <span class="leader-dots flex-1" aria-hidden="true"></span>
@@ -485,7 +485,7 @@
 
   <h3
     class="font-mono-label mt-6 border-b pb-1 text-xs uppercase tracking-widest"
-    style="border-color: var(--line); color: var(--green)"
+    style="border-color: var(--line); color: var(--primary)"
   >
     {shown.ingredients.length ? 'Method' : 'The list'}
   </h3>
@@ -495,7 +495,7 @@
       <li class="relative py-2 pl-10 text-[15px]">
         <span
           class="font-mono-label absolute top-2 left-0 flex h-[26px] w-[26px] items-center justify-center rounded-full border text-[12px]"
-          style="border-color: var(--green); color: var(--green)"
+          style="border-color: var(--primary); color: var(--primary)"
         >
           {i + 1}
         </span>
@@ -505,7 +505,7 @@
         {#if note}
           <button
             class="font-mono-label mt-1 block border-b border-dotted pb-0.5 text-[11px] tracking-wide"
-            style="color: var(--copper); border-color: var(--copper)"
+            style="color: var(--accent); border-color: var(--accent)"
             onclick={() => (openNote = openNote === i ? null : i)}
             data-testid="margin-note"
           >
@@ -552,7 +552,7 @@
   {#if shownNotes.length}
     <h3
       class="font-mono-label mt-6 border-b pb-1 text-xs uppercase tracking-widest"
-      style="border-color: var(--line); color: var(--green)"
+      style="border-color: var(--line); color: var(--primary)"
     >
       Notes
     </h3>
@@ -573,7 +573,7 @@
       <a
         href="/r/{recipe.slug}/cook{target !== recipe.base_yield ? `?yield=${target}` : ''}"
         class="font-mono-label inline-block min-h-[44px] rounded-full px-5 py-2.5 text-[11px] uppercase tracking-widest no-underline"
-        style="background: var(--copper); color: #FFF"
+        style="background: var(--accent); color: #FFF"
         data-testid="start-cooking"
       >
         ▶ Cook
@@ -601,7 +601,7 @@
         <input type="hidden" name="target" value={target} />
         <button
           class="font-mono-label min-h-[44px] rounded-full border px-5 py-2.5 text-[11px] uppercase tracking-widest disabled:opacity-60"
-          style="border-color: var(--green); color: var(--green-deep)"
+          style="border-color: var(--primary); color: var(--ink-accent)"
           disabled={adding}
           data-testid="add-to-list"
         >
@@ -612,14 +612,14 @@
     <a
       href="/ask?recipe={recipe.slug}"
       class="font-mono-label inline-block min-h-[44px] rounded-full px-5 py-2.5 text-[11px] uppercase tracking-widest no-underline"
-      style="background: var(--green-deep); color: #F4F3EC"
+      style="background: var(--primary-deep); color: var(--off-white)"
     >
       Ask about this recipe
     </a>
     <a
       href="/r/{recipe.slug}/edit"
       class="font-mono-label inline-block min-h-[44px] rounded-full border px-5 py-2.5 text-[11px] uppercase tracking-widest no-underline"
-      style="border-color: var(--copper); color: var(--copper)"
+      style="border-color: var(--accent); color: var(--accent)"
     >
       Edit
     </a>
@@ -641,7 +641,7 @@
     <a
       href="/"
       class="font-mono-label inline-block min-h-[44px] rounded-full border px-5 py-2.5 text-[11px] uppercase tracking-widest no-underline"
-      style="border-color: var(--green-deep); color: var(--green-deep)"
+      style="border-color: var(--primary-deep); color: var(--ink-accent)"
     >
       ← all recipes
     </a>

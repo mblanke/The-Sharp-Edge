@@ -85,20 +85,20 @@
   const labelCls = 'font-mono-label text-[11px] uppercase tracking-widest';
   const pill = (on: boolean) =>
     on
-      ? 'background: var(--green-deep); border-color: var(--green-deep); color: #F4F3EC'
+      ? 'background: var(--primary-deep); border-color: var(--primary-deep); color: var(--off-white)'
       : 'border-color: var(--line); color: var(--faint)';
 </script>
 
 <svelte:head><title>Settings — The Sharp Edge</title></svelte:head>
 
 <section class="pt-7 pb-10">
-  <div class={labelCls} style="color: var(--copper)">This device</div>
+  <div class={labelCls} style="color: var(--accent)">This device</div>
   <h2 class="font-display mt-1 text-[clamp(24px,5.6vw,32px)] leading-tight">Settings</h2>
   <p class="mt-1 text-[13.5px]" style="color: var(--faint)">
     Preferences live on this device. The recipes, the list and the plan live on the server.
   </p>
 
-  <h3 class="{labelCls} mt-8 border-b pb-1" style="border-color: var(--line); color: var(--green)">Theme</h3>
+  <h3 class="{labelCls} mt-8 border-b pb-1" style="border-color: var(--line); color: var(--primary)">Theme</h3>
   <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Theme">
     {#each THEMES as t (t.id)}
       <button
@@ -116,7 +116,7 @@
     Cook mode goes dark on its own in the evening unless you have chosen daylight.
   </p>
 
-  <h3 class="{labelCls} mt-8 border-b pb-1" style="border-color: var(--line); color: var(--green)">Amounts</h3>
+  <h3 class="{labelCls} mt-8 border-b pb-1" style="border-color: var(--line); color: var(--primary)">Amounts</h3>
   <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Units">
     {#each UNIT_SYSTEMS as u (u)}
       <button
@@ -134,7 +134,7 @@
     A reading lens over the scaled amounts. The recipe, the shopping list and the printed cards keep the units they were written in.
   </p>
 
-  <h3 class="{labelCls} mt-8 border-b pb-1" style="border-color: var(--line); color: var(--green)">Cook mode text</h3>
+  <h3 class="{labelCls} mt-8 border-b pb-1" style="border-color: var(--line); color: var(--primary)">Cook mode text</h3>
   <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Cook mode text size">
     {#each TEXT as label, i (label)}
       <button
@@ -148,7 +148,7 @@
     {/each}
   </div>
 
-  <h3 class="{labelCls} mt-8 border-b pb-1" style="border-color: var(--line); color: var(--green)">Read aloud</h3>
+  <h3 class="{labelCls} mt-8 border-b pb-1" style="border-color: var(--line); color: var(--primary)">Read aloud</h3>
   {#if speech.supported}
     <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Read steps aloud">
       <button
@@ -200,7 +200,7 @@
     <p class="mt-3 text-[13.5px]" style="color: var(--faint)">This browser has no speech output.</p>
   {/if}
 
-  <h3 class="{labelCls} mt-8 border-b pb-1" style="border-color: var(--line); color: var(--green)">Offline</h3>
+  <h3 class="{labelCls} mt-8 border-b pb-1" style="border-color: var(--line); color: var(--primary)">Offline</h3>
   <p class="mt-3 text-[13.5px]" style="color: var(--ink)">
     {#if cached === null}
       Offline copies are not available in this browser.
@@ -227,7 +227,7 @@
     </button>
   </div>
 
-  <h3 class="{labelCls} mt-8 border-b pb-1" style="border-color: var(--line); color: var(--green)">Keyboard</h3>
+  <h3 class="{labelCls} mt-8 border-b pb-1" style="border-color: var(--line); color: var(--primary)">Keyboard</h3>
   <ul class="mt-3 list-none p-0 text-[13.5px]" style="color: var(--faint)">
     <li class="py-1"><span class="qty" style="color: var(--ink)">⌘K</span> · find a recipe from anywhere</li>
     <li class="py-1"><span class="qty" style="color: var(--ink)">← → space</span> · move between steps in cook mode</li>

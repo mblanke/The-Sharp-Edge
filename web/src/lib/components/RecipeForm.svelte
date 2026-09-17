@@ -311,7 +311,7 @@
       {#if isPrivate}
         <span
           class="{labelCls} self-center rounded-full border px-2.5 py-1"
-          style="border-color: var(--copper); color: var(--copper)"
+          style="border-color: var(--accent); color: var(--accent)"
           title="Drafted from a library book — stays in the app, never in master.md or the printed cards"
         >private · not exported</span>
       {/if}

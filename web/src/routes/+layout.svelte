@@ -7,7 +7,7 @@
   import Toast from '$lib/components/Toast.svelte';
   import TimerTray from '$lib/components/TimerTray.svelte';
   import { startTicker } from '$lib/timers';
-  import { applyTheme } from '$lib/prefs';
+  import { applyTheme, followSystemTheme, THEME_EVENT } from '$lib/prefs';
 
   let { children } = $props();
 
@@ -35,47 +35,67 @@
     });
   });
 
-  // evening kitchen mode — explicit choice persisted per device
+  // evening kitchen mode — a stored choice wins, otherwise the OS (and we follow
+  // the OS live while nothing is stored). The pre-paint script in app.html has
+  // already painted; this only keeps the toggle honest and tracks later changes.
   let dark = $state(false);
-  $effect(() => {
-    dark = document.documentElement.dataset.theme === 'dark';
+  onMount(() => {
+    const sync = () => (dark = document.documentElement.dataset.theme === 'dark');
+    sync();
+    document.addEventListener(THEME_EVENT, sync);
+    const stop = followSystemTheme();
+    return () => {
+      document.removeEventListener(THEME_EVENT, sync);
+      stop();
+    };
   });
   function toggleTheme() {
-    dark = !dark;
-    applyTheme(dark ? 'dark' : 'light');
+    applyTheme(dark ? 'light' : 'dark');
   }
+
+  const pill = 'rounded-chip border border-line px-4 py-2 text-ink-accent no-underline';
+  const navLinks = [
+    { href: '/', label: 'Recipes', current: (p: string) => p === '/' },
+    { href: '/library', label: 'Library', current: (p: string) => p.startsWith('/library') },
+    { href: '/ask', label: 'Ask', current: (p: string) => p.startsWith('/ask') },
+    { href: '/plan', label: 'Plan', current: (p: string) => p.startsWith('/plan') },
+    { href: '/shopping', label: 'List', current: (p: string) => p.startsWith('/shopping') },
+    { href: '/new', label: 'Add', current: (p: string) => p.startsWith('/new') }
+  ];
 </script>
 
 <svelte:window onkeydown={onKey} />
 
 <a
   href="#main"
-  class="font-mono-label sr-only rounded-full border px-4 py-2 text-[11px] uppercase tracking-widest focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80]"
-  style="background: var(--card); border-color: var(--line); color: var(--green-deep)"
+  class="font-mono-label sr-only rounded-chip border border-line bg-card px-4 py-2 text-[11px] text-ink-accent uppercase tracking-widest focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80]"
 >
   skip to content
 </a>
-<div class="mx-auto max-w-[680px] px-[18px] pb-20">
-  <header id="top" class="border-b-2 py-6 text-center" style="border-color: var(--ink)">
+<div class="shell">
+  <header id="top" class="border-b-2 border-ink py-6 text-center">
     <a href="/" class="inline-block">
       <img src="/logo.jpg" alt="The Sharp Edge — chef's recipe notebook" class="mx-auto w-40 rounded-xl" width="160" height="160" decoding="async" />
     </a>
     <h1 class="sr-only">The Sharp Edge</h1>
-    <p class="mx-auto mt-2 max-w-[44ch] text-sm" style="color: var(--faint)">
+    <p class="mx-auto mt-2 max-w-[44ch] text-sm text-faint">
       Scan a card, land on its recipe, rescale the servings.
     </p>
-    <nav class="font-mono-label mt-3 flex justify-center gap-2 text-[11px] uppercase tracking-widest">
-      <a href="/" aria-current={page.url.pathname === '/' ? 'page' : undefined} class="rounded-full border px-4 py-2 no-underline" style="border-color: var(--line); color: var(--green-deep)">Recipes</a>
-      <a href="/library" aria-current={page.url.pathname.startsWith('/library') ? 'page' : undefined} class="rounded-full border px-4 py-2 no-underline" style="border-color: var(--line); color: var(--green-deep)">Library</a>
-      <a href="/ask" aria-current={page.url.pathname.startsWith('/ask') ? 'page' : undefined} class="rounded-full border px-4 py-2 no-underline" style="border-color: var(--line); color: var(--green-deep)">Ask</a>
-      <a href="/plan" aria-current={page.url.pathname.startsWith('/plan') ? 'page' : undefined} class="rounded-full border px-4 py-2 no-underline" style="border-color: var(--line); color: var(--green-deep)">Plan</a>
-      <a href="/shopping" aria-current={page.url.pathname.startsWith('/shopping') ? 'page' : undefined} class="rounded-full border px-4 py-2 no-underline" style="border-color: var(--line); color: var(--green-deep)">List</a>
-      <a href="/new" aria-current={page.url.pathname.startsWith('/new') ? 'page' : undefined} class="rounded-full border px-4 py-2 no-underline" style="border-color: var(--line); color: var(--green-deep)">Add</a>
-      <a href="/settings" aria-label="Settings" aria-current={page.url.pathname.startsWith('/settings') ? 'page' : undefined} class="rounded-full border px-3 py-2 no-underline" style="border-color: var(--line); color: var(--faint)">⚙</a>
+    <nav class="font-mono-label mt-3 flex flex-wrap justify-center gap-2 text-[11px] uppercase tracking-widest">
+      {#each navLinks as link (link.href)}
+        <a href={link.href} aria-current={link.current(page.url.pathname) ? 'page' : undefined} class={pill}>{link.label}</a>
+      {/each}
+      <a
+        href="/settings"
+        aria-label="Settings"
+        aria-current={page.url.pathname.startsWith('/settings') ? 'page' : undefined}
+        class="rounded-chip border border-line px-3 py-2 text-faint no-underline"
+      >
+        ⚙
+      </a>
       <button
         aria-label={dark ? 'Switch to daylight' : 'Switch to evening kitchen mode'}
-        class="rounded-full border px-3 py-2"
-        style="border-color: var(--line); color: var(--faint)"
+        class="rounded-chip border border-line px-3 py-2 text-faint"
         onclick={toggleTheme}
       >
         {dark ? '☀' : '☾'}
@@ -84,14 +104,14 @@
     <OfflineBanner />
   </header>
 
-  <div id="main">
+  <div id="main" class="column">
     {@render children()}
   </div>
 
-  <footer class="mt-16 border-t-2 pt-4 text-[12.5px]" style="border-color: var(--ink); color: var(--faint)">
+  <footer class="mt-16 border-t-2 border-ink pt-4 text-[12.5px] text-faint">
     Quantities scale from each recipe's base yield · dashes mark to-taste amounts
     <br />
-    <a href="#top" class="font-mono-label mt-2 inline-block text-[11px] uppercase tracking-widest" style="color: var(--green-deep)">
+    <a href="#top" class="font-mono-label mt-2 inline-block text-[11px] text-ink-accent uppercase tracking-widest">
       ↑ back to top
     </a>
   </footer>

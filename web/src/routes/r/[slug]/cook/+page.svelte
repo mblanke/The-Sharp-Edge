@@ -355,7 +355,7 @@
       ✕ exit
     </a>
     <div class="min-w-0 flex-1 truncate text-center">
-      <span class="font-mono-label text-[11px] uppercase tracking-widest" style="color: var(--copper)">
+      <span class="font-mono-label text-[11px] uppercase tracking-widest" style="color: var(--accent)">
         {recipe.title}
       </span>
       <span class="qty ml-2 text-[11px]" style="color: var(--faint)">
@@ -388,7 +388,7 @@
         aria-pressed={voiceOn}
         class="font-mono-label min-h-[44px] rounded-full border px-3 text-[13px]"
         style={voiceOn
-          ? 'background: var(--copper); border-color: var(--copper); color: #FFF'
+          ? 'background: var(--accent); border-color: var(--accent); color: #FFF'
           : 'border-color: var(--line); color: var(--faint)'}
         onclick={toggleVoice}
       >
@@ -401,7 +401,7 @@
         aria-pressed={$speaking}
         class="font-mono-label min-h-[44px] rounded-full border px-3 text-[13px] disabled:opacity-40"
         style={$speaking
-          ? 'background: var(--copper); border-color: var(--copper); color: #FFF'
+          ? 'background: var(--accent); border-color: var(--accent); color: #FFF'
           : 'border-color: var(--line); color: var(--faint)'}
         disabled={finished}
         onclick={() => ($speaking ? speech.stop() : readStep())}
@@ -415,7 +415,7 @@
       aria-haspopup="dialog"
       aria-expanded={drawerOpen}
       class="font-mono-label min-h-[44px] rounded-full border px-3.5 text-[11px] uppercase tracking-widest"
-      style="border-color: var(--green); color: var(--green-deep)"
+      style="border-color: var(--primary); color: var(--ink-accent)"
       onclick={() => (drawerOpen = !drawerOpen)}
     >
       list
@@ -436,12 +436,12 @@
     <!-- a question asked with flour on your hands: answered on a card and out loud -->
     <div
       class="mx-5 mb-1 rounded-xl border p-3 text-[13.5px]"
-      style="background: var(--card); border-color: var(--copper); color: var(--ink)"
+      style="background: var(--card); border-color: var(--accent); color: var(--ink)"
       role="status"
       aria-live="polite"
     >
       <div class="flex items-baseline justify-between gap-2">
-        <span class="font-mono-label text-[10.5px] uppercase tracking-widest" style="color: var(--copper)">
+        <span class="font-mono-label text-[10.5px] uppercase tracking-widest" style="color: var(--accent)">
           “{ask.question}”
         </span>
         <button
@@ -455,7 +455,7 @@
       <div class="mt-1 max-h-[30vh] overflow-y-auto whitespace-pre-wrap" bind:this={askEl}>
         {ask.answer.replace(/\[\d+\]/g, '')}{ask.busy ? ' …' : ''}
       </div>
-      {#if ask.error}<p class="mt-1" style="color: var(--copper)">{ask.error}</p>{/if}
+      {#if ask.error}<p class="mt-1" style="color: var(--accent)">{ask.error}</p>{/if}
     </div>
   {/if}
 
@@ -472,7 +472,7 @@
       <span
         class="h-1.5 rounded-full transition-all duration-200"
         style:width={i === stepIndex ? '18px' : '6px'}
-        style:background={i < stepIndex ? 'var(--green)' : i === stepIndex ? 'var(--copper)' : 'var(--line)'}
+        style:background={i < stepIndex ? 'var(--primary)' : i === stepIndex ? 'var(--accent)' : 'var(--line)'}
       ></span>
     {/each}
   </div>
@@ -481,7 +481,7 @@
   <main class="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pb-4">
     {#if finished}
       <div class="my-auto text-center">
-        <div class="font-display text-[clamp(34px,7vw,52px)]" style="color: var(--green-deep)">
+        <div class="font-display text-[clamp(34px,7vw,52px)]" style="color: var(--ink-accent)">
           Done.
         </div>
         <p class="mt-2 text-[15px]" style="color: var(--faint)">Every step cooked. Knives down.</p>
@@ -498,7 +498,7 @@
           <button
             type="submit"
             class="font-mono-label min-h-[48px] rounded-full px-6 text-[12px] uppercase tracking-widest"
-            style="background: var(--green-deep); color: #F4F3EC"
+            style="background: var(--primary-deep); color: var(--off-white)"
             data-testid="log-cook"
           >
             log this cook
@@ -514,7 +514,7 @@
       </div>
     {:else}
       <div class="mx-auto my-auto w-full max-w-2xl" data-testid="cook-step">
-        <div class="font-display text-[clamp(40px,9vw,64px)] leading-none" style="color: var(--copper)">
+        <div class="font-display text-[clamp(40px,9vw,64px)] leading-none" style="color: var(--accent)">
           {stepIndex + 1}<span class="text-[0.45em]" style="color: var(--faint)">/{steps.length}</span>
         </div>
         <p
@@ -530,12 +530,12 @@
         {#if currentTotal}
           <div
             class="mt-6 inline-flex flex-wrap items-center gap-4 rounded-2xl border px-5 py-4"
-            style="border-color: {currentDone ? 'var(--copper)' : 'var(--line)'}; background: var(--card)"
+            style="border-color: {currentDone ? 'var(--accent)' : 'var(--line)'}; background: var(--card)"
             data-testid="step-timer"
           >
             <span
               class="qty text-[clamp(30px,6vw,44px)]"
-              style="color: {currentDone ? 'var(--copper)' : 'var(--green-deep)'}"
+              style="color: {currentDone ? 'var(--accent)' : 'var(--ink-accent)'}"
               aria-live={currentDone ? 'assertive' : 'off'}
             >
               {formatDuration(currentRemaining)}
@@ -544,7 +544,7 @@
               {#if currentRunning}
                 <button
                   class="font-mono-label min-h-[48px] rounded-full border px-5 text-[11px] uppercase tracking-widest"
-                  style="border-color: var(--green-deep); color: var(--green-deep)"
+                  style="border-color: var(--primary-deep); color: var(--ink-accent)"
                   onclick={() => pauseTimer()}
                 >
                   pause
@@ -552,7 +552,7 @@
               {:else}
                 <button
                   class="font-mono-label min-h-[48px] rounded-full px-5 text-[11px] uppercase tracking-widest"
-                  style="background: var(--green-deep); color: #F4F3EC"
+                  style="background: var(--primary-deep); color: var(--off-white)"
                   onclick={() => startTimer()}
                   data-testid="timer-start"
                 >
@@ -577,7 +577,7 @@
                 class="flex items-baseline gap-3 py-1.5"
                 style="font-size: calc(17px * var(--cook-scale))"
               >
-                <span class="qty min-w-[6ch] shrink-0" style="color: var(--green-deep)">{ing.display}</span>
+                <span class="qty min-w-[6ch] shrink-0" style="color: var(--ink-accent)">{ing.display}</span>
                 <span style="color: var(--faint)">{ing.name}</span>
               </li>
             {/each}
@@ -592,7 +592,7 @@
     <div class="pointer-events-none flex justify-center pb-2">
       <button
         class="font-mono-label pointer-events-auto min-h-[40px] rounded-full border px-4 text-[10.5px] uppercase tracking-widest"
-        style="background: var(--card); border-color: var(--line); color: var(--green-deep)"
+        style="background: var(--card); border-color: var(--line); color: var(--ink-accent)"
         onclick={undoGo}
         data-testid="undo-step"
       >
@@ -614,7 +614,7 @@
       </button>
       <button
         class="font-mono-label min-h-[56px] flex-[2] rounded-2xl text-[12px] uppercase tracking-widest"
-        style="background: var(--green-deep); color: #F4F3EC"
+        style="background: var(--primary-deep); color: var(--off-white)"
         onclick={() => go(1)}
         data-testid="next-step"
       >
@@ -638,7 +638,7 @@
   {#if resumeOffer !== null}
     <div
       class="absolute inset-0 z-50 flex items-end justify-center p-5 sm:items-center"
-      style="background: rgba(32,36,30,.35)"
+      style="background: var(--scrim)"
       role="dialog"
       aria-modal="true"
       aria-labelledby="resume-title"
@@ -661,7 +661,7 @@
           </button>
           <button
             class="font-mono-label min-h-[48px] flex-[2] rounded-full text-[11px] uppercase tracking-widest"
-            style="background: var(--green-deep); color: #F4F3EC"
+            style="background: var(--primary-deep); color: var(--off-white)"
             onclick={() => {
               stepIndex = resumeOffer ?? 0;
               resumeOffer = null;
@@ -678,7 +678,7 @@
   <!-- ingredient drawer -->
   {#if drawerOpen}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <div class="absolute inset-0 z-50" style="background: rgba(32,36,30,.35)" onclick={() => (drawerOpen = false)}>
+    <div class="absolute inset-0 z-50" style="background: var(--scrim)" onclick={() => (drawerOpen = false)}>
       <div
         class="absolute right-0 bottom-0 left-0 max-h-[70%] overflow-y-auto rounded-t-3xl border-t p-5 pb-[max(env(safe-area-inset-bottom),20px)] outline-none"
         style="background: var(--card); border-color: var(--line)"
@@ -690,7 +690,7 @@
         onclick={(e) => e.stopPropagation()}
       >
         <div class="flex items-center justify-between border-b pb-2" style="border-color: var(--line)">
-          <h3 id="drawer-title" class="font-mono-label text-xs uppercase tracking-widest" style="color: var(--green)">
+          <h3 id="drawer-title" class="font-mono-label text-xs uppercase tracking-widest" style="color: var(--primary)">
             Ingredients · {data.target} {recipe.yield_word}
           </h3>
           <button

@@ -87,8 +87,8 @@
         Open a recipe and add it, or plan a week — quantities merge into any line already here.
       </p>
       <div class="mt-4 flex flex-wrap justify-center gap-2">
-        <a href="/" class="font-mono-label inline-block min-h-[44px] rounded-full px-5 py-2.5 text-[11px] uppercase tracking-widest no-underline" style="background: var(--green-deep); color: #F4F3EC">recipes</a>
-        <a href="/plan" class="font-mono-label inline-block min-h-[44px] rounded-full border px-5 py-2.5 text-[11px] uppercase tracking-widest no-underline" style="border-color: var(--line); color: var(--green-deep)">plan a week</a>
+        <a href="/" class="font-mono-label inline-block min-h-[44px] rounded-full px-5 py-2.5 text-[11px] uppercase tracking-widest no-underline" style="background: var(--primary-deep); color: var(--off-white)">recipes</a>
+        <a href="/plan" class="font-mono-label inline-block min-h-[44px] rounded-full border px-5 py-2.5 text-[11px] uppercase tracking-widest no-underline" style="border-color: var(--line); color: var(--ink-accent)">plan a week</a>
       </div>
     </div>
   {:else}
@@ -128,7 +128,7 @@
             <input type="hidden" name="scope" value="checked" />
             <button
               class="font-mono-label min-h-[44px] rounded-full px-4 py-2 text-[11px] uppercase tracking-widest disabled:opacity-60"
-              style="background: var(--copper); color: #FFF"
+              style="background: var(--accent); color: #FFF"
               disabled={clearing}
               data-testid="clear-confirm"
             >

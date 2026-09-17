@@ -140,7 +140,7 @@
 
   const labelCls = 'font-mono-label text-[10.5px] uppercase tracking-widest';
   const inputCls =
-    'w-full rounded-lg border bg-[var(--card)] px-3 py-2 text-[15px] outline-none focus:border-[var(--green)]';
+    'w-full rounded-lg border bg-[var(--card)] px-3 py-2 text-[15px] outline-none focus:border-[var(--primary)]';
   const btnGhost =
     'font-mono-label min-h-[44px] rounded-full border px-4 text-[11px] uppercase tracking-widest';
 </script>
@@ -168,7 +168,7 @@
   >
     <label
       class="font-mono-label inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border px-5 text-[11px] uppercase tracking-widest"
-      style="border-color: var(--copper); color: var(--copper)"
+      style="border-color: var(--accent); color: var(--accent)"
     >
       {photoBusy ? 'reading the page… (about 15 s)' : '📷 import from photo'}
       <input
@@ -219,14 +219,14 @@
     <button
       type="submit"
       class="font-mono-label min-h-[44px] rounded-full border px-5 text-[11px] uppercase tracking-widest"
-      style="border-color: var(--copper); color: var(--copper)"
+      style="border-color: var(--accent); color: var(--accent)"
     >
       import
     </button>
   {/if}
 </form>
 {#if form && 'gfRisks' in form && Array.isArray(form.gfRisks) && form.gfRisks.length}
-  <p class="mt-2 rounded-lg border px-3 py-2 text-[13px]" style="border-color: var(--copper); color: var(--copper); background: var(--warn-bg)">
+  <p class="mt-2 rounded-lg border px-3 py-2 text-[13px]" style="border-color: var(--accent); color: var(--accent); background: var(--accent-wash)">
     Imported with possible hidden gluten: {form.gfRisks.map((r: { ingredient: string }) => r.ingredient).join(' · ')}
   </p>
 {/if}
@@ -248,7 +248,7 @@
   <input type="hidden" name="payload" value={payloadJson} />
 
   <div class="flex items-baseline justify-between">
-    <div class="{labelCls}" style="color: var(--copper)">Edit recipe</div>
+    <div class="{labelCls}" style="color: var(--accent)">Edit recipe</div>
     <div class="{labelCls}" style="color: var(--faint)">/{recipe.slug}</div>
   </div>
   <h2 class="font-display mt-1 text-[clamp(22px,5vw,30px)] leading-tight">{recipe.title}</h2>
@@ -256,7 +256,7 @@
   {#if form?.message}
     <p
       class="mt-3 rounded-lg border px-3 py-2 text-[13.5px]"
-      style="border-color: var(--copper); color: var(--copper); background: var(--warn-bg)"
+      style="border-color: var(--accent); color: var(--accent); background: var(--accent-wash)"
     >
       {form.message}
     </p>
@@ -265,13 +265,13 @@
   <!-- Metadata -->
   <section class="mt-5 grid gap-3">
     <label class="grid gap-1">
-      <span class="{labelCls}" style="color: var(--green)">Title</span>
+      <span class="{labelCls}" style="color: var(--primary)">Title</span>
       <input class={inputCls} style="border-color: var(--line)" bind:value={title} required />
     </label>
 
     <div class="grid grid-cols-2 gap-3">
       <label class="grid gap-1">
-        <span class="{labelCls}" style="color: var(--green)">Category</span>
+        <span class="{labelCls}" style="color: var(--primary)">Category</span>
         <select class={inputCls} style="border-color: var(--line)" bind:value={category}>
           {#each CATEGORY_ORDER as c (c)}
             <option value={c}>{c}</option>
@@ -279,19 +279,19 @@
         </select>
       </label>
       <label class="grid gap-1">
-        <span class="{labelCls}" style="color: var(--green)">Source</span>
+        <span class="{labelCls}" style="color: var(--primary)">Source</span>
         <input class={inputCls} style="border-color: var(--line)" bind:value={source} />
       </label>
     </div>
 
     <label class="grid gap-1">
-      <span class="{labelCls}" style="color: var(--green)">Meta line</span>
+      <span class="{labelCls}" style="color: var(--primary)">Meta line</span>
       <input class={inputCls} style="border-color: var(--line)" bind:value={meta} />
     </label>
 
     <div class="grid grid-cols-2 gap-3">
       <label class="grid gap-1">
-        <span class="{labelCls}" style="color: var(--green)">Base yield</span>
+        <span class="{labelCls}" style="color: var(--primary)">Base yield</span>
         <input
           type="number"
           min="1"
@@ -301,7 +301,7 @@
         />
       </label>
       <label class="grid gap-1">
-        <span class="{labelCls}" style="color: var(--green)">Yield word</span>
+        <span class="{labelCls}" style="color: var(--primary)">Yield word</span>
         <input class={inputCls} style="border-color: var(--line)" bind:value={yield_word} />
       </label>
     </div>
@@ -311,7 +311,7 @@
       {#if risks.length}
         <p
           class="rounded-lg border px-3 py-2 text-[13.5px]"
-          style="border-color: var(--copper); color: var(--copper); background: var(--warn-bg)"
+          style="border-color: var(--accent); color: var(--accent); background: var(--accent-wash)"
           data-testid="gf-warning"
         >
           Marked GF but these may hide gluten: {risks.join(' · ')}. Check labels or swap
@@ -323,16 +323,16 @@
     <div class="flex gap-5 pt-1">
       <label class="flex items-center gap-2 text-[14px]">
         <input type="checkbox" class="h-5 w-5" bind:checked={gf} />
-        <span class="{labelCls}" style="color: var(--green)">Gluten-free</span>
+        <span class="{labelCls}" style="color: var(--primary)">Gluten-free</span>
       </label>
       <label class="flex items-center gap-2 text-[14px]">
         <input type="checkbox" class="h-5 w-5" bind:checked={noscale} />
-        <span class="{labelCls}" style="color: var(--green)">Doesn't scale</span>
+        <span class="{labelCls}" style="color: var(--primary)">Doesn't scale</span>
       </label>
     </div>
 
     <label class="grid gap-1">
-      <span class="{labelCls}" style="color: var(--green)">Version label (optional)</span>
+      <span class="{labelCls}" style="color: var(--primary)">Version label (optional)</span>
       <input
         class={inputCls}
         style="border-color: var(--line)"
@@ -342,21 +342,21 @@
     </label>
 
     <div class="grid gap-1">
-      <span class="{labelCls}" style="color: var(--green)">Tags</span>
+      <span class="{labelCls}" style="color: var(--primary)">Tags</span>
       <div class="flex flex-wrap items-center gap-2">
         {#each tags as tag, i (tag)}
           <span
             class="font-mono-label inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] uppercase tracking-widest"
-            style="border-color: var(--green); color: var(--green-deep); background: var(--card)"
+            style="border-color: var(--primary); color: var(--ink-accent); background: var(--card)"
           >
             {tag}
-            <button type="button" aria-label="Remove tag {tag}" style="color: var(--copper)" onclick={() => tags.splice(i, 1)}>✕</button>
+            <button type="button" aria-label="Remove tag {tag}" style="color: var(--accent)" onclick={() => tags.splice(i, 1)}>✕</button>
           </span>
         {/each}
         <input
           aria-label="Add tag"
           placeholder="+ tag"
-          class="w-[8rem] rounded-full border bg-white px-3 py-1.5 text-[13px] outline-none"
+          class="w-[8rem] rounded-full border bg-[var(--card)] px-3 py-1.5 text-[13px] outline-none"
           style="border-color: var(--line)"
           bind:value={newTag}
           onkeydown={(e) => {
@@ -371,31 +371,31 @@
     </div>
 
     <div class="grid gap-1">
-      <span class="{labelCls}" style="color: var(--green)">Notebook pages</span>
+      <span class="{labelCls}" style="color: var(--primary)">Notebook pages</span>
       {#each pages as p, i (i)}
         <div class="flex items-center gap-2">
           <input
             type="number"
             min="1"
             aria-label="Page number"
-            class="qty w-[5.5rem] rounded-lg border bg-white px-2 py-1.5 text-[14px] outline-none"
+            class="qty w-[5.5rem] rounded-lg border bg-[var(--card)] px-2 py-1.5 text-[14px] outline-none"
             style="border-color: var(--line)"
             bind:value={p.page_number}
           />
           <input
             aria-label="Notebook section"
             placeholder="section (e.g. Sauces)"
-            class="min-w-0 flex-1 rounded-lg border bg-white px-2 py-1.5 text-[13px] outline-none"
+            class="min-w-0 flex-1 rounded-lg border bg-[var(--card)] px-2 py-1.5 text-[13px] outline-none"
             style="border-color: var(--line)"
             bind:value={p.section}
           />
-          <button type="button" aria-label="Remove page" class="h-9 w-9 shrink-0 rounded-lg border" style="border-color: var(--copper); color: var(--copper)" onclick={() => pages.splice(i, 1)}>✕</button>
+          <button type="button" aria-label="Remove page" class="h-9 w-9 shrink-0 rounded-lg border" style="border-color: var(--accent); color: var(--accent)" onclick={() => pages.splice(i, 1)}>✕</button>
         </div>
       {/each}
       <button
         type="button"
         class="{btnGhost} justify-self-start"
-        style="border-color: var(--green); color: var(--green)"
+        style="border-color: var(--primary); color: var(--primary)"
         onclick={() => pages.push({ page_number: 1, section: null })}
       >
         + notebook page
@@ -406,7 +406,7 @@
   <!-- Ingredients -->
   <h3
     class="font-mono-label mt-7 flex items-center justify-between border-b pb-1 text-xs uppercase tracking-widest"
-    style="border-color: var(--line); color: var(--green)"
+    style="border-color: var(--line); color: var(--primary)"
   >
     Ingredients
     <span class="text-[10px] normal-case" style="color: var(--faint)">amount 0 = to taste</span>
@@ -420,13 +420,13 @@
             step="0.001"
             min="0"
             aria-label="Amount"
-            class="qty w-[5.5rem] shrink-0 rounded-lg border bg-white px-2 py-2 text-[15px] outline-none"
+            class="qty w-[5.5rem] shrink-0 rounded-lg border bg-[var(--card)] px-2 py-2 text-[15px] outline-none"
             style="border-color: var(--line)"
             bind:value={ing.amount}
           />
           <select
             aria-label="Unit"
-            class="font-mono-label w-[4.5rem] shrink-0 rounded-lg border bg-white px-1 py-2 text-[13px] outline-none"
+            class="font-mono-label w-[4.5rem] shrink-0 rounded-lg border bg-[var(--card)] px-1 py-2 text-[13px] outline-none"
             style="border-color: var(--line)"
             bind:value={ing.unit}
           >
@@ -437,7 +437,7 @@
           <input
             aria-label="Name"
             placeholder="ingredient"
-            class="min-w-0 flex-1 rounded-lg border bg-white px-2 py-2 text-[15px] outline-none"
+            class="min-w-0 flex-1 rounded-lg border bg-[var(--card)] px-2 py-2 text-[15px] outline-none"
             style="border-color: var(--line)"
             bind:value={ing.name}
           />
@@ -446,14 +446,14 @@
           <input
             aria-label="Section"
             placeholder="section (optional)"
-            class="min-w-0 flex-1 rounded-lg border bg-white px-2 py-1.5 text-[13px] outline-none"
+            class="min-w-0 flex-1 rounded-lg border bg-[var(--card)] px-2 py-1.5 text-[13px] outline-none"
             style="border-color: var(--line)"
             bind:value={ing.section}
           />
           <input
             aria-label="Note"
             placeholder="note (optional)"
-            class="min-w-0 flex-1 rounded-lg border bg-white px-2 py-1.5 text-[13px] outline-none"
+            class="min-w-0 flex-1 rounded-lg border bg-[var(--card)] px-2 py-1.5 text-[13px] outline-none"
             style="border-color: var(--line)"
             bind:value={ing.note}
           />
@@ -476,7 +476,7 @@
               type="button"
               aria-label="Remove ingredient"
               class="h-9 w-9 rounded-lg border"
-              style="border-color: var(--copper); color: var(--copper)"
+              style="border-color: var(--accent); color: var(--accent)"
               onclick={() => ingredients.splice(i, 1)}>✕</button
             >
           </div>
@@ -484,14 +484,14 @@
       </li>
     {/each}
   </ul>
-  <button type="button" class="{btnGhost} mt-2" style="border-color: var(--green); color: var(--green)" onclick={addIngredient}>
+  <button type="button" class="{btnGhost} mt-2" style="border-color: var(--primary); color: var(--primary)" onclick={addIngredient}>
     + ingredient
   </button>
 
   <!-- Steps -->
   <h3
     class="font-mono-label mt-7 border-b pb-1 text-xs uppercase tracking-widest"
-    style="border-color: var(--line); color: var(--green)"
+    style="border-color: var(--line); color: var(--primary)"
   >
     Method
   </h3>
@@ -501,13 +501,13 @@
         <div class="flex gap-2">
           <span
             class="font-mono-label mt-1 flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border text-[12px]"
-            style="border-color: var(--green); color: var(--green)">{i + 1}</span
+            style="border-color: var(--primary); color: var(--primary)">{i + 1}</span
           >
           <textarea
             aria-label="Step {i + 1}"
             rows="2"
             placeholder="step text — **Lead-in:** supported"
-            class="min-w-0 flex-1 rounded-lg border bg-white px-2 py-2 text-[15px] outline-none"
+            class="min-w-0 flex-1 rounded-lg border bg-[var(--card)] px-2 py-2 text-[15px] outline-none"
             style="border-color: var(--line)"
             bind:value={step.text}
           ></textarea>
@@ -518,27 +518,27 @@
             type="number"
             min="0"
             aria-label="Timer seconds"
-            class="qty w-[6rem] rounded-lg border bg-white px-2 py-1.5 text-[14px] outline-none"
+            class="qty w-[6rem] rounded-lg border bg-[var(--card)] px-2 py-1.5 text-[14px] outline-none"
             style="border-color: var(--line)"
             bind:value={step.timer_seconds}
           />
           <div class="ml-auto flex shrink-0 gap-1">
             <button type="button" aria-label="Move up" class="h-9 w-9 rounded-lg border" style="border-color: var(--line)" onclick={() => move(steps, i, -1)}>↑</button>
             <button type="button" aria-label="Move down" class="h-9 w-9 rounded-lg border" style="border-color: var(--line)" onclick={() => move(steps, i, 1)}>↓</button>
-            <button type="button" aria-label="Remove step" class="h-9 w-9 rounded-lg border" style="border-color: var(--copper); color: var(--copper)" onclick={() => steps.splice(i, 1)}>✕</button>
+            <button type="button" aria-label="Remove step" class="h-9 w-9 rounded-lg border" style="border-color: var(--accent); color: var(--accent)" onclick={() => steps.splice(i, 1)}>✕</button>
           </div>
         </div>
       </li>
     {/each}
   </ol>
-  <button type="button" class="{btnGhost} mt-2" style="border-color: var(--green); color: var(--green)" onclick={addStep}>
+  <button type="button" class="{btnGhost} mt-2" style="border-color: var(--primary); color: var(--primary)" onclick={addStep}>
     + step
   </button>
 
   <!-- Notes -->
   <h3
     class="font-mono-label mt-7 border-b pb-1 text-xs uppercase tracking-widest"
-    style="border-color: var(--line); color: var(--green)"
+    style="border-color: var(--line); color: var(--primary)"
   >
     Notes
   </h3>
@@ -548,15 +548,15 @@
         <input
           aria-label="Note {i + 1}"
           placeholder="note — **Lead-in:** supported"
-          class="min-w-0 flex-1 rounded-lg border bg-white px-2 py-2 text-[14px] outline-none"
+          class="min-w-0 flex-1 rounded-lg border bg-[var(--card)] px-2 py-2 text-[14px] outline-none"
           style="border-color: var(--line)"
           bind:value={notes[i]}
         />
-        <button type="button" aria-label="Remove note" class="h-9 w-9 shrink-0 rounded-lg border" style="border-color: var(--copper); color: var(--copper)" onclick={() => notes.splice(i, 1)}>✕</button>
+        <button type="button" aria-label="Remove note" class="h-9 w-9 shrink-0 rounded-lg border" style="border-color: var(--accent); color: var(--accent)" onclick={() => notes.splice(i, 1)}>✕</button>
       </li>
     {/each}
   </ul>
-  <button type="button" class="{btnGhost} mt-2" style="border-color: var(--green); color: var(--green)" onclick={addNote}>
+  <button type="button" class="{btnGhost} mt-2" style="border-color: var(--primary); color: var(--primary)" onclick={addNote}>
     + note
   </button>
 
@@ -566,7 +566,7 @@
       type="submit"
       disabled={saving}
       class="font-mono-label min-h-[48px] flex-1 rounded-full px-5 text-[12px] uppercase tracking-widest disabled:opacity-60"
-      style="background: var(--green-deep); color: #F4F3EC"
+      style="background: var(--primary-deep); color: var(--off-white)"
     >
       {saving ? 'Saving…' : 'Save new version'}
     </button>
@@ -575,7 +575,7 @@
       formaction="?/translate"
       disabled={saving}
       class="font-mono-label min-h-[48px] rounded-full border px-4 text-[11px] uppercase tracking-widest disabled:opacity-60"
-      style="border-color: var(--copper); color: var(--copper)"
+      style="border-color: var(--accent); color: var(--accent)"
       title="Rewrite this recipe in English. Amounts stay exactly as they are."
       onclick={() => (translating = true)}
     >
@@ -584,7 +584,7 @@
     <a
       href="/r/{recipe.slug}"
       class="font-mono-label flex min-h-[48px] items-center rounded-full border px-5 text-[12px] uppercase tracking-widest no-underline"
-      style="border-color: var(--green-deep); color: var(--green-deep)"
+      style="border-color: var(--primary-deep); color: var(--ink-accent)"
     >
       Cancel
     </a>

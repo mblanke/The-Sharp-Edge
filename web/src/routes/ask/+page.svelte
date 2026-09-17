@@ -226,7 +226,7 @@
 <svelte:window onkeydown={onKey} />
 
 <section class="pt-7">
-  <div class="font-mono-label text-[11px] uppercase tracking-widest" style="color: var(--copper)">
+  <div class="font-mono-label text-[11px] uppercase tracking-widest" style="color: var(--accent)">
     Culinary library
   </div>
   <h2 class="font-display mt-1 text-[clamp(24px,5.6vw,32px)] leading-tight">Ask the library</h2>
@@ -237,10 +237,10 @@
   {#if data.recipeSlug}
     <div
       class="font-mono-label mt-3 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[11px] uppercase tracking-widest"
-      style="border-color: var(--green); color: var(--green-deep); background: var(--card)"
+      style="border-color: var(--primary); color: var(--ink-accent); background: var(--card)"
     >
       scoped to: {data.recipeTitle ?? data.recipeSlug}
-      <a href="/ask" class="no-underline" style="color: var(--copper)" title="Clear scope">✕</a>
+      <a href="/ask" class="no-underline" style="color: var(--accent)" title="Clear scope">✕</a>
     </div>
   {/if}
 
@@ -251,7 +251,7 @@
       </span>
       <select
         class="font-mono-label min-h-[44px] max-w-[70vw] rounded-full border px-4 text-[11.5px]"
-        style="border-color: {scopeBook ? 'var(--green)' : 'var(--line)'}; background: var(--card); color: var(--green-deep)"
+        style="border-color: {scopeBook ? 'var(--primary)' : 'var(--line)'}; background: var(--card); color: var(--ink-accent)"
         bind:value={scopeBook}
         aria-label="Restrict answers to one book"
       >
@@ -270,7 +270,7 @@
         {#each EXAMPLES as ex (ex)}
           <button
             class="rounded-2xl border px-4 py-2.5 text-left text-[14px]"
-            style="border-color: var(--line); background: var(--card); color: var(--green-deep)"
+            style="border-color: var(--line); background: var(--card); color: var(--ink-accent)"
             onclick={() => send(ex)}
           >
             {ex}
@@ -285,7 +285,7 @@
       {#if msg.role === 'user'}
         <div
           class="self-end rounded-2xl rounded-br-sm px-4 py-2.5 text-[15px]"
-          style="background: var(--green-deep); color: #F4F3EC; max-width: 85%"
+          style="background: var(--primary-deep); color: var(--off-white); max-width: 85%"
         >
           {msg.content}
         </div>
@@ -321,7 +321,7 @@
           {#if msg.ungrounded}
             <div
               class="font-mono-label mt-3 inline-block rounded-full border px-3 py-1.5 text-[10.5px] uppercase tracking-widest"
-              style="border-color: var(--copper); color: var(--copper)"
+              style="border-color: var(--accent); color: var(--accent)"
             >
               no citations — not grounded in the library
             </div>
@@ -334,14 +334,14 @@
                   <a
                     href={c.source_path}
                     class="font-mono-label rounded-full border px-3 py-1.5 text-[10.5px] tracking-wide no-underline"
-                    style="border-color: var(--copper); color: var(--copper)"
+                    style="border-color: var(--accent); color: var(--accent)"
                   >
                     [R] {c.title}
                   </a>
                 {:else}
                   <button
                     class="font-mono-label min-h-[36px] rounded-full border px-3 py-1.5 text-[10.5px] tracking-wide"
-                    style="border-color: var(--green); color: var(--green-deep)"
+                    style="border-color: var(--primary); color: var(--ink-accent)"
                     aria-expanded={openSource === `${i}:${c.n}`}
                     onclick={() => (openSource = openSource === `${i}:${c.n}` ? null : `${i}:${c.n}`)}
                   >
@@ -354,7 +354,7 @@
               {@const src = msg.sources?.find((s) => s.n === Number(openSource?.split(':')[1]))}
               {#if src}
                 <div class="mt-2 rounded-xl border p-3 text-[13px]" style="border-color: var(--line); color: var(--faint)">
-                  <div class="font-mono-label mb-1 text-[10.5px] uppercase tracking-widest" style="color: var(--copper)">
+                  <div class="font-mono-label mb-1 text-[10.5px] uppercase tracking-widest" style="color: var(--accent)">
                     {src.source_path}{src.page != null ? ` · p.${src.page}` : ''}
                   </div>
                   {src.text.slice(0, 600)}{src.text.length > 600 ? '…' : ''}
@@ -367,7 +367,7 @@
                       {#if src.page != null}<input type="hidden" name="page" value={src.page} />{/if}
                       <button
                         class="font-mono-label rounded-full border px-3 py-1.5 text-[10.5px] uppercase tracking-widest"
-                        style="border-color: var(--copper); color: var(--copper)"
+                        style="border-color: var(--accent); color: var(--accent)"
                       >draft into notebook →</button>
                     </form>
                   {/if}
@@ -404,7 +404,7 @@
                     name="feedback"
                     value="up"
                     class="min-h-[36px] min-w-[36px] rounded-full border text-[13px]"
-                    style="border-color: {msg.feedback === 'up' ? 'var(--green-deep)' : 'var(--line)'}; background: {msg.feedback === 'up' ? 'var(--green-deep)' : 'transparent'}; color: {msg.feedback === 'up' ? '#F4F3EC' : 'var(--faint)'}"
+                    style="border-color: {msg.feedback === 'up' ? 'var(--primary-deep)' : 'var(--line)'}; background: {msg.feedback === 'up' ? 'var(--primary-deep)' : 'transparent'}; color: {msg.feedback === 'up' ? 'var(--off-white)' : 'var(--faint)'}"
                     aria-label="Good answer"
                     aria-pressed={msg.feedback === 'up'}
                     data-testid="thumb-up"
@@ -415,7 +415,7 @@
                     name="feedback"
                     value="down"
                     class="min-h-[36px] min-w-[36px] rounded-full border text-[13px]"
-                    style="border-color: {msg.feedback === 'down' ? 'var(--copper)' : 'var(--line)'}; background: {msg.feedback === 'down' ? 'var(--copper)' : 'transparent'}; color: {msg.feedback === 'down' ? '#FFF' : 'var(--faint)'}"
+                    style="border-color: {msg.feedback === 'down' ? 'var(--accent)' : 'var(--line)'}; background: {msg.feedback === 'down' ? 'var(--accent)' : 'transparent'}; color: {msg.feedback === 'down' ? '#FFF' : 'var(--faint)'}"
                     aria-label="Poor answer"
                     aria-pressed={msg.feedback === 'down'}
                     data-testid="thumb-down"
@@ -452,7 +452,7 @@
         {#each followups as f (f)}
           <button
             class="rounded-2xl border px-3.5 py-2 text-left text-[13.5px]"
-            style="border-color: var(--green); background: var(--card); color: var(--green-deep)"
+            style="border-color: var(--primary); background: var(--card); color: var(--ink-accent)"
             onclick={() => send(f)}
           >
             {f} →
@@ -464,11 +464,11 @@
   </div>
 
   {#if errorMsg}
-    <p class="mt-3 flex items-center gap-3 text-[13.5px]" style="color: var(--copper)" role="alert">
+    <p class="mt-3 flex items-center gap-3 text-[13.5px]" style="color: var(--accent)" role="alert">
       {errorMsg}
       <button
         class="font-mono-label min-h-[36px] rounded-full border px-3 text-[10.5px] uppercase tracking-widest"
-        style="border-color: var(--copper); color: var(--copper)"
+        style="border-color: var(--accent); color: var(--accent)"
         onclick={regenerate}
       >
         try again
@@ -497,7 +497,7 @@
       <button
         type="button"
         class="font-mono-label min-h-[48px] rounded-full border px-5 text-[12px] uppercase tracking-widest"
-        style="border-color: var(--copper); color: var(--copper); background: var(--card)"
+        style="border-color: var(--accent); color: var(--accent); background: var(--card)"
         onclick={stop}
         data-testid="stop"
       >
@@ -507,7 +507,7 @@
       <button
         type="submit"
         class="font-mono-label min-h-[48px] rounded-full px-6 text-[12px] uppercase tracking-widest disabled:opacity-50"
-        style="background: var(--green-deep); color: #F4F3EC"
+        style="background: var(--primary-deep); color: var(--off-white)"
         disabled={!question.trim()}
       >
         Ask
@@ -528,7 +528,7 @@
   {#if data.conversations.length}
     <h3
       class="font-mono-label mt-8 border-b pb-1 text-xs uppercase tracking-widest"
-      style="border-color: var(--line); color: var(--green)"
+      style="border-color: var(--line); color: var(--primary)"
     >
       Recent conversations
     </h3>
@@ -561,12 +561,12 @@
                 style="border-color: var(--line); background: var(--card); color: var(--ink)"
                 onkeydown={(e) => e.key === 'Escape' && (renaming = null)}
               />
-              <button class="font-mono-label min-h-[40px] rounded-full border px-3 text-[10.5px] uppercase tracking-widest" style="border-color: var(--green-deep); color: var(--green-deep)">save</button>
+              <button class="font-mono-label min-h-[40px] rounded-full border px-3 text-[10.5px] uppercase tracking-widest" style="border-color: var(--primary-deep); color: var(--ink-accent)">save</button>
             </form>
           {:else}
             <button
               class="min-h-[44px] min-w-0 flex-1 truncate py-2 text-left text-[14px]"
-              style="color: {conversationId === conv.id ? 'var(--copper)' : 'var(--green-deep)'}"
+              style="color: {conversationId === conv.id ? 'var(--accent)' : 'var(--ink-accent)'}"
               aria-current={conversationId === conv.id ? 'true' : undefined}
               onclick={() => loadConversation(conv.id)}
             >
@@ -605,7 +605,7 @@
               <input type="hidden" name="id" value={conv.id} />
               <button
                 class="font-mono-label min-h-[40px] rounded-full px-2 text-[10.5px] uppercase tracking-widest"
-                style="color: var(--copper)"
+                style="color: var(--accent)"
                 aria-label="Delete {conv.title ?? 'untitled'}"
               >
                 delete
@@ -643,7 +643,7 @@
   .prose-answer :global(sup.cite) {
     font-family: 'Spline Sans Mono', ui-monospace, monospace;
     font-size: 0.7em;
-    color: var(--green-deep);
+    color: var(--ink-accent);
     margin-left: 1px;
   }
   .cursor {
@@ -652,7 +652,7 @@
     height: 1em;
     margin-left: 2px;
     vertical-align: -0.15em;
-    background: var(--copper);
+    background: var(--accent);
     animation: blink 1s steps(2) infinite;
   }
   @keyframes blink {
