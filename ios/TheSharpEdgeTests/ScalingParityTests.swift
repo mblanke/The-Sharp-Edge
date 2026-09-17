@@ -57,6 +57,10 @@ final class FixtureHygieneTests: XCTestCase {
         "ingredients.split_run_on",
         "ingredients.slugify",
         "ingredients.match_category",
+        "menu_structure.default_structure",
+        "menu_structure.portion_for",
+        "menu_structure.quantify",
+        "menu_structure.validate",
     ]
 
     func testFixtureDirectoryIsReachable() throws {

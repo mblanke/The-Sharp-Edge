@@ -1,0 +1,329 @@
+{
+  "version": 1,
+  "function": "validate",
+  "note": "Issues, not refusals, so a screen can point at the stepper. Messages are UI text and not pinned.",
+  "cases": [
+    {
+      "id": "classical-five-is-valid",
+      "args": {
+        "n": 5,
+        "slots": [
+          {
+            "type": "amuse"
+          },
+          {
+            "type": "appetizer"
+          },
+          {
+            "type": "salad"
+          },
+          {
+            "type": "main"
+          },
+          {
+            "type": "dessert"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "count-mismatch",
+      "args": {
+        "n": 5,
+        "slots": [
+          {
+            "type": "appetizer"
+          },
+          {
+            "type": "main"
+          },
+          {
+            "type": "dessert"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "count",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "dessert-before-main",
+      "args": {
+        "n": 4,
+        "slots": [
+          {
+            "type": "appetizer"
+          },
+          {
+            "type": "dessert"
+          },
+          {
+            "type": "main"
+          },
+          {
+            "type": "cheese"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "order",
+          "severity": "error",
+          "index": 2
+        }
+      ]
+    },
+    {
+      "id": "soup-after-salad-is-out-of-order",
+      "args": {
+        "n": 4,
+        "slots": [
+          {
+            "type": "appetizer"
+          },
+          {
+            "type": "salad"
+          },
+          {
+            "type": "soup"
+          },
+          {
+            "type": "main"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "order",
+          "severity": "error",
+          "index": 2
+        },
+        {
+          "code": "no-dessert",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "id": "two-mains-at-five",
+      "args": {
+        "n": 5,
+        "slots": [
+          {
+            "type": "amuse"
+          },
+          {
+            "type": "appetizer"
+          },
+          {
+            "type": "main"
+          },
+          {
+            "type": "main"
+          },
+          {
+            "type": "dessert"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "too-many-mains",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "two-mains-at-nine",
+      "args": {
+        "n": 9,
+        "slots": [
+          {
+            "type": "amuse"
+          },
+          {
+            "type": "appetizer"
+          },
+          {
+            "type": "soup"
+          },
+          {
+            "type": "salad"
+          },
+          {
+            "type": "fish"
+          },
+          {
+            "type": "main"
+          },
+          {
+            "type": "main"
+          },
+          {
+            "type": "cheese"
+          },
+          {
+            "type": "dessert"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "unknown-type",
+      "args": {
+        "n": 3,
+        "slots": [
+          {
+            "type": "appetizer"
+          },
+          {
+            "type": "wine"
+          },
+          {
+            "type": "dessert"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "unknown-type",
+          "severity": "error",
+          "index": 1
+        },
+        {
+          "code": "no-main",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "id": "three-courses-without-dessert",
+      "args": {
+        "n": 3,
+        "slots": [
+          {
+            "type": "appetizer"
+          },
+          {
+            "type": "soup"
+          },
+          {
+            "type": "main"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "no-dessert",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "id": "one-course-is-a-main",
+      "args": {
+        "n": 1,
+        "slots": [
+          {
+            "type": "main"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "two-courses-without-a-main",
+      "args": {
+        "n": 2,
+        "slots": [
+          {
+            "type": "soup"
+          },
+          {
+            "type": "dessert"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "code": "no-main",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "id": "mignardises-close-the-menu",
+      "args": {
+        "n": 10,
+        "slots": [
+          {
+            "type": "amuse"
+          },
+          {
+            "type": "appetizer"
+          },
+          {
+            "type": "soup"
+          },
+          {
+            "type": "salad"
+          },
+          {
+            "type": "fish"
+          },
+          {
+            "type": "intermezzo"
+          },
+          {
+            "type": "main"
+          },
+          {
+            "type": "cheese"
+          },
+          {
+            "type": "dessert"
+          },
+          {
+            "type": "mignardises"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "zero-courses",
+      "args": {
+        "n": 0,
+        "slots": []
+      },
+      "expect": [
+        {
+          "code": "count-range",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "id": "seventeen-courses",
+      "args": {
+        "n": 17,
+        "slots": []
+      },
+      "expect": [
+        {
+          "code": "count-range",
+          "severity": "error"
+        },
+        {
+          "code": "count",
+          "severity": "error"
+        }
+      ]
+    }
+  ]
+}

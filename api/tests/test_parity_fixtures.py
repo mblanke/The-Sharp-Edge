@@ -26,6 +26,14 @@ from app.services.ingredients import (
     split_run_on,
     strip_diacritics,
 )
+from app.services.menu_structure import (
+    default_structure,
+    portion_factor,
+    portion_for,
+    quantify,
+    slots_from,
+    validate,
+)
 from app.services.scaling import convert_amount, convert_display, format_amount
 from app.services.shopping import ShoppingLine, as_text, merge_lines, normalise_name
 from tests.fixtures import all_fixture_names, cases, load
@@ -48,7 +56,37 @@ CONSUMED = {
     "ingredients.split_run_on",
     "ingredients.slugify",
     "ingredients.match_category",
+    "menu_structure.default_structure",
+    "menu_structure.portion_for",
+    "menu_structure.quantify",
+    "menu_structure.validate",
 }
+
+
+# ---------------------------------------------------------- menu structure
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("menu_structure.default_structure"))
+def test_default_structure_matches_fixture(case_id, args, expect):
+    assert [s.to_dict() for s in default_structure(args["n"])] == expect
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("menu_structure.portion_for"))
+def test_portion_for_matches_fixture(case_id, args, expect):
+    portion = portion_for(args["type"], args["n"])
+    assert portion == expect["portion"]
+    assert portion_factor(portion) == pytest.approx(expect["factor"], abs=0.001)
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("menu_structure.quantify"))
+def test_quantify_matches_fixture(case_id, args, expect):
+    assert [s.to_dict() for s in quantify(args["n"], args["counts"], args["labels"])] == expect
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("menu_structure.validate"))
+def test_validate_matches_fixture(case_id, args, expect):
+    got = validate(args["n"], slots_from(args["slots"]))
+    assert [{k: v for k, v in i.to_dict().items() if k != "message"} for i in got] == expect
 
 
 def _lines(specs):

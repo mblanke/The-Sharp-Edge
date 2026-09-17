@@ -1,0 +1,279 @@
+{
+  "version": 1,
+  "function": "quantify",
+  "note": "Per-type counts from the steppers become the ordered slot list; labels key by type or type#k.",
+  "cases": [
+    {
+      "id": "seven-with-two-appetizers-and-no-soup",
+      "args": {
+        "n": 7,
+        "counts": {
+          "amuse": 1,
+          "appetizer": 2,
+          "salad": 1,
+          "fish": 1,
+          "main": 1,
+          "dessert": 1
+        },
+        "labels": {}
+      },
+      "expect": [
+        {
+          "type": "amuse",
+          "portion": "bite"
+        },
+        {
+          "type": "appetizer",
+          "portion": "small"
+        },
+        {
+          "type": "appetizer",
+          "portion": "small"
+        },
+        {
+          "type": "salad",
+          "portion": "small"
+        },
+        {
+          "type": "fish",
+          "portion": "small"
+        },
+        {
+          "type": "main",
+          "portion": "half"
+        },
+        {
+          "type": "dessert",
+          "portion": "small"
+        }
+      ]
+    },
+    {
+      "id": "birthday-cake-names-the-dessert",
+      "args": {
+        "n": 5,
+        "counts": {
+          "amuse": 1,
+          "appetizer": 1,
+          "salad": 1,
+          "main": 1,
+          "dessert": 1
+        },
+        "labels": {
+          "dessert": "Birthday cake"
+        }
+      },
+      "expect": [
+        {
+          "type": "amuse",
+          "portion": "bite"
+        },
+        {
+          "type": "appetizer",
+          "portion": "small"
+        },
+        {
+          "type": "salad",
+          "portion": "small"
+        },
+        {
+          "type": "main",
+          "portion": "full"
+        },
+        {
+          "type": "dessert",
+          "portion": "small",
+          "label": "Birthday cake"
+        }
+      ]
+    },
+    {
+      "id": "labels-by-occurrence",
+      "args": {
+        "n": 6,
+        "counts": {
+          "appetizer": 2,
+          "main": 1,
+          "cheese": 1,
+          "dessert": 2
+        },
+        "labels": {
+          "appetizer#1": "Oysters",
+          "dessert#0": "Sorbet"
+        }
+      },
+      "expect": [
+        {
+          "type": "appetizer",
+          "portion": "small"
+        },
+        {
+          "type": "appetizer",
+          "portion": "small",
+          "label": "Oysters"
+        },
+        {
+          "type": "main",
+          "portion": "full"
+        },
+        {
+          "type": "cheese",
+          "portion": "small"
+        },
+        {
+          "type": "dessert",
+          "portion": "small",
+          "label": "Sorbet"
+        },
+        {
+          "type": "dessert",
+          "portion": "small"
+        }
+      ]
+    },
+    {
+      "id": "a-type-label-needs-exactly-one-slot",
+      "args": {
+        "n": 4,
+        "counts": {
+          "appetizer": 2,
+          "main": 1,
+          "dessert": 1
+        },
+        "labels": {
+          "appetizer": "Tartare"
+        }
+      },
+      "expect": [
+        {
+          "type": "appetizer",
+          "portion": "full"
+        },
+        {
+          "type": "appetizer",
+          "portion": "full"
+        },
+        {
+          "type": "main",
+          "portion": "full"
+        },
+        {
+          "type": "dessert",
+          "portion": "full"
+        }
+      ]
+    },
+    {
+      "id": "counts-that-do-not-sum-to-n-still-order",
+      "args": {
+        "n": 5,
+        "counts": {
+          "appetizer": 1,
+          "main": 1,
+          "dessert": 1
+        },
+        "labels": {}
+      },
+      "expect": [
+        {
+          "type": "appetizer",
+          "portion": "small"
+        },
+        {
+          "type": "main",
+          "portion": "full"
+        },
+        {
+          "type": "dessert",
+          "portion": "small"
+        }
+      ]
+    },
+    {
+      "id": "unknown-types-are-ignored",
+      "args": {
+        "n": 3,
+        "counts": {
+          "appetizer": 1,
+          "wine": 1,
+          "main": 1,
+          "dessert": 1
+        },
+        "labels": {}
+      },
+      "expect": [
+        {
+          "type": "appetizer",
+          "portion": "full"
+        },
+        {
+          "type": "main",
+          "portion": "full"
+        },
+        {
+          "type": "dessert",
+          "portion": "full"
+        }
+      ]
+    },
+    {
+      "id": "negative-counts-clamp-to-zero",
+      "args": {
+        "n": 3,
+        "counts": {
+          "appetizer": 1,
+          "soup": -2,
+          "main": 1,
+          "dessert": 1
+        },
+        "labels": {}
+      },
+      "expect": [
+        {
+          "type": "appetizer",
+          "portion": "full"
+        },
+        {
+          "type": "main",
+          "portion": "full"
+        },
+        {
+          "type": "dessert",
+          "portion": "full"
+        }
+      ]
+    },
+    {
+      "id": "zero-counts-drop-the-type",
+      "args": {
+        "n": 4,
+        "counts": {
+          "appetizer": 1,
+          "soup": 0,
+          "salad": 1,
+          "main": 1,
+          "dessert": 1
+        },
+        "labels": {}
+      },
+      "expect": [
+        {
+          "type": "appetizer",
+          "portion": "full"
+        },
+        {
+          "type": "salad",
+          "portion": "full"
+        },
+        {
+          "type": "main",
+          "portion": "full"
+        },
+        {
+          "type": "dessert",
+          "portion": "full"
+        }
+      ]
+    }
+  ]
+}

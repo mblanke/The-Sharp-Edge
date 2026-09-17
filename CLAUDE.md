@@ -274,7 +274,7 @@ canonical" and the clients "mirror" it. That was a comment, and comments don't f
 by the time this rule was written the iOS gluten-watch list had drifted to 14 terms against
 the server's 23, and `AISLE_ORDER` existed in four hand-copied places.
 
-**Any change to `scaling.py`, `shopping.py`, `aisles.py` or `ingredients.py` must add or
+**Any change to `scaling.py`, `shopping.py`, `aisles.py`, `ingredients.py` or `menu_structure.py` must add or
 change a case in `shared/fixtures/`.** Regenerate with `python api/scripts/dump_fixtures.py`;
 every port that hasn't followed then goes red on the exact input that moved. CI enforces both
 halves (`.github/workflows/parity.yml`): `--check` fails on stale fixtures, and the pytest,
@@ -287,4 +287,4 @@ cosmetic difference.
 
 iOS tests: `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild test
 -project ios/TheSharpEdge.xcodeproj -scheme TheSharpEdge -destination 'platform=iOS
-Simulator,name=iPad Pro 11-inch (M4)'`. Simulator only — fixtures resolve via `#filePath`.
+Simulator,name=iPad Pro 11-inch (M5)'` (or whichever iPad `xcrun simctl list devices available` shows). Simulator only — fixtures resolve via `#filePath`.

@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "function": "portion_for",
+  "note": "An amuse is one bite whatever the menu; a soup at seven courses is a cup.",
+  "tolerance": 0.001,
+  "cases": [
+    {
+      "id": "amuse-is-a-bite",
+      "args": {
+        "type": "amuse",
+        "n": 3
+      },
+      "expect": {
+        "portion": "bite",
+        "factor": 0.15
+      }
+    },
+    {
+      "id": "intermezzo-is-a-bite",
+      "args": {
+        "type": "intermezzo",
+        "n": 9
+      },
+      "expect": {
+        "portion": "bite",
+        "factor": 0.15
+      }
+    },
+    {
+      "id": "mignardises-are-a-bite",
+      "args": {
+        "type": "mignardises",
+        "n": 10
+      },
+      "expect": {
+        "portion": "bite",
+        "factor": 0.15
+      }
+    },
+    {
+      "id": "soup-at-three-is-a-bowl",
+      "args": {
+        "type": "soup",
+        "n": 3
+      },
+      "expect": {
+        "portion": "full",
+        "factor": 1.0
+      }
+    },
+    {
+      "id": "soup-at-four-is-still-a-bowl",
+      "args": {
+        "type": "soup",
+        "n": 4
+      },
+      "expect": {
+        "portion": "full",
+        "factor": 1.0
+      }
+    },
+    {
+      "id": "soup-at-five-is-a-cup",
+      "args": {
+        "type": "soup",
+        "n": 5
+      },
+      "expect": {
+        "portion": "cup",
+        "factor": 0.5
+      }
+    },
+    {
+      "id": "appetizer-at-three-is-full",
+      "args": {
+        "type": "appetizer",
+        "n": 3
+      },
+      "expect": {
+        "portion": "full",
+        "factor": 1.0
+      }
+    },
+    {
+      "id": "appetizer-at-five-is-small",
+      "args": {
+        "type": "appetizer",
+        "n": 5
+      },
+      "expect": {
+        "portion": "small",
+        "factor": 0.5
+      }
+    },
+    {
+      "id": "salad-at-four-is-full",
+      "args": {
+        "type": "salad",
+        "n": 4
+      },
+      "expect": {
+        "portion": "full",
+        "factor": 1.0
+      }
+    },
+    {
+      "id": "fish-at-seven-is-small",
+      "args": {
+        "type": "fish",
+        "n": 7
+      },
+      "expect": {
+        "portion": "small",
+        "factor": 0.5
+      }
+    },
+    {
+      "id": "cheese-at-eight-is-small",
+      "args": {
+        "type": "cheese",
+        "n": 8
+      },
+      "expect": {
+        "portion": "small",
+        "factor": 0.5
+      }
+    },
+    {
+      "id": "main-at-six-is-full",
+      "args": {
+        "type": "main",
+        "n": 6
+      },
+      "expect": {
+        "portion": "full",
+        "factor": 1.0
+      }
+    },
+    {
+      "id": "main-at-seven-is-half",
+      "args": {
+        "type": "main",
+        "n": 7
+      },
+      "expect": {
+        "portion": "half",
+        "factor": 0.6
+      }
+    },
+    {
+      "id": "dessert-at-four-is-full",
+      "args": {
+        "type": "dessert",
+        "n": 4
+      },
+      "expect": {
+        "portion": "full",
+        "factor": 1.0
+      }
+    },
+    {
+      "id": "dessert-at-five-is-small",
+      "args": {
+        "type": "dessert",
+        "n": 5
+      },
+      "expect": {
+        "portion": "small",
+        "factor": 0.5
+      }
+    }
+  ]
+}

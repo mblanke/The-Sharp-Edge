@@ -37,6 +37,14 @@ from app.services.ingredients import (  # noqa: E402
     split_run_on,
     strip_diacritics,
 )
+from app.services.menu_structure import (  # noqa: E402
+    default_structure,
+    portion_factor,
+    portion_for,
+    quantify,
+    slots_from,
+    validate,
+)
 from app.services.scaling import convert_amount, convert_display, format_amount  # noqa: E402
 from app.services.shopping import ShoppingLine, as_text, merge_lines, normalise_name  # noqa: E402
 
@@ -422,6 +430,77 @@ STRIP_DIACRITICS_INPUTS = [
 
 # ---------------------------------------------------------------- generation
 
+# The structure of a menu before any dish is chosen (menu_structure.py). The iPad lays
+# a service out in local notebook mode, so the Swift copy is the one a host acts on.
+DEFAULT_STRUCTURE_INPUTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 16]
+
+PORTION_INPUTS = [
+    ("amuse-is-a-bite", "amuse", 3),
+    ("intermezzo-is-a-bite", "intermezzo", 9),
+    ("mignardises-are-a-bite", "mignardises", 10),
+    ("soup-at-three-is-a-bowl", "soup", 3),
+    ("soup-at-four-is-still-a-bowl", "soup", 4),
+    ("soup-at-five-is-a-cup", "soup", 5),
+    ("appetizer-at-three-is-full", "appetizer", 3),
+    ("appetizer-at-five-is-small", "appetizer", 5),
+    ("salad-at-four-is-full", "salad", 4),
+    ("fish-at-seven-is-small", "fish", 7),
+    ("cheese-at-eight-is-small", "cheese", 8),
+    ("main-at-six-is-full", "main", 6),
+    ("main-at-seven-is-half", "main", 7),
+    ("dessert-at-four-is-full", "dessert", 4),
+    ("dessert-at-five-is-small", "dessert", 5),
+]
+
+QUANTIFY_INPUTS = [
+    ("seven-with-two-appetizers-and-no-soup", 7,
+     {"amuse": 1, "appetizer": 2, "salad": 1, "fish": 1, "main": 1, "dessert": 1}, {}),
+    ("birthday-cake-names-the-dessert", 5,
+     {"amuse": 1, "appetizer": 1, "salad": 1, "main": 1, "dessert": 1},
+     {"dessert": "Birthday cake"}),
+    ("labels-by-occurrence", 6,
+     {"appetizer": 2, "main": 1, "cheese": 1, "dessert": 2},
+     {"appetizer#1": "Oysters", "dessert#0": "Sorbet"}),
+    ("a-type-label-needs-exactly-one-slot", 4,
+     {"appetizer": 2, "main": 1, "dessert": 1}, {"appetizer": "Tartare"}),
+    ("counts-that-do-not-sum-to-n-still-order", 5,
+     {"appetizer": 1, "main": 1, "dessert": 1}, {}),
+    ("unknown-types-are-ignored", 3,
+     {"appetizer": 1, "wine": 1, "main": 1, "dessert": 1}, {}),
+    ("negative-counts-clamp-to-zero", 3,
+     {"appetizer": 1, "soup": -2, "main": 1, "dessert": 1}, {}),
+    ("zero-counts-drop-the-type", 4,
+     {"appetizer": 1, "soup": 0, "salad": 1, "main": 1, "dessert": 1}, {}),
+]
+
+VALIDATE_INPUTS = [
+    ("classical-five-is-valid", 5,
+     ["amuse", "appetizer", "salad", "main", "dessert"]),
+    ("count-mismatch", 5, ["appetizer", "main", "dessert"]),
+    ("dessert-before-main", 4, ["appetizer", "dessert", "main", "cheese"]),
+    ("soup-after-salad-is-out-of-order", 4, ["appetizer", "salad", "soup", "main"]),
+    ("two-mains-at-five", 5, ["amuse", "appetizer", "main", "main", "dessert"]),
+    ("two-mains-at-nine", 9,
+     ["amuse", "appetizer", "soup", "salad", "fish", "main", "main", "cheese", "dessert"]),
+    ("unknown-type", 3, ["appetizer", "wine", "dessert"]),
+    ("three-courses-without-dessert", 3, ["appetizer", "soup", "main"]),
+    ("one-course-is-a-main", 1, ["main"]),
+    ("two-courses-without-a-main", 2, ["soup", "dessert"]),
+    ("mignardises-close-the-menu", 10,
+     ["amuse", "appetizer", "soup", "salad", "fish", "intermezzo", "main", "cheese",
+      "dessert", "mignardises"]),
+    ("zero-courses", 0, []),
+    ("seventeen-courses", 17, []),
+]
+
+
+def _issue_out(issue) -> dict:
+    out = {"code": issue.code, "severity": issue.severity}
+    if issue.index is not None:
+        out["index"] = issue.index
+    return out
+
+
 def _lines(spec):
     return [ShoppingLine(name=n, amount=a, unit=u, to_taste=a == 0, recipes=[r])
             for n, a, u, r in spec]
@@ -621,6 +700,48 @@ def build() -> dict[str, dict]:
         "version": 1, "function": "as_text",
         "note": "List apps split pasted text on newlines, so one item per line is the contract.",
         "cases": text_cases,
+    }
+
+    out["menu_structure.default_structure"] = {
+        "version": 1, "function": "default_structure",
+        "note": "Classical service for an n-course menu; portions are part of the structure.",
+        "cases": [
+            {"id": f"{n}-courses", "args": {"n": n},
+             "expect": [s.to_dict() for s in default_structure(n)]}
+            for n in DEFAULT_STRUCTURE_INPUTS
+        ],
+    }
+
+    out["menu_structure.portion_for"] = {
+        "version": 1, "function": "portion_for",
+        "note": "An amuse is one bite whatever the menu; a soup at seven courses is a cup.",
+        "tolerance": 0.001,
+        "cases": [
+            {"id": i, "args": {"type": t, "n": n},
+             "expect": {"portion": portion_for(t, n),
+                        "factor": portion_factor(portion_for(t, n))}}
+            for i, t, n in PORTION_INPUTS
+        ],
+    }
+
+    out["menu_structure.quantify"] = {
+        "version": 1, "function": "quantify",
+        "note": "Per-type counts from the steppers become the ordered slot list; labels key by type or type#k.",
+        "cases": [
+            {"id": i, "args": {"n": n, "counts": counts, "labels": labels},
+             "expect": [s.to_dict() for s in quantify(n, counts, labels)]}
+            for i, n, counts, labels in QUANTIFY_INPUTS
+        ],
+    }
+
+    out["menu_structure.validate"] = {
+        "version": 1, "function": "validate",
+        "note": "Issues, not refusals, so a screen can point at the stepper. Messages are UI text and not pinned.",
+        "cases": [
+            {"id": i, "args": {"n": n, "slots": [{"type": t} for t in types]},
+             "expect": [_issue_out(x) for x in validate(n, slots_from([{"type": t} for t in types]))]}
+            for i, n, types in VALIDATE_INPUTS
+        ],
     }
 
     return out

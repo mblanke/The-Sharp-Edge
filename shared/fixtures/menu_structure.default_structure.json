@@ -1,0 +1,547 @@
+{
+  "version": 1,
+  "function": "default_structure",
+  "note": "Classical service for an n-course menu; portions are part of the structure.",
+  "cases": [
+    {
+      "id": "1-courses",
+      "args": {
+        "n": 1
+      },
+      "expect": [
+        {
+          "type": "main",
+          "portion": "full"
+        }
+      ]
+    },
+    {
+      "id": "2-courses",
+      "args": {
+        "n": 2
+      },
+      "expect": [
+        {
+          "type": "main",
+          "portion": "full"
+        },
+        {
+          "type": "dessert",
+          "portion": "full"
+        }
+      ]
+    },
+    {
+      "id": "3-courses",
+      "args": {
+        "n": 3
+      },
+      "expect": [
+        {
+          "type": "appetizer",
+          "portion": "full"
+        },
+        {
+          "type": "main",
+          "portion": "full"
+        },
+        {
+          "type": "dessert",
+          "portion": "full"
+        }
+      ]
+    },
+    {
+      "id": "4-courses",
+      "args": {
+        "n": 4
+      },
+      "expect": [
+        {
+          "type": "appetizer",
+          "portion": "full"
+        },
+        {
+          "type": "soup",
+          "portion": "full"
+        },
+        {
+          "type": "main",
+          "portion": "full"
+        },
+        {
+          "type": "dessert",
+          "portion": "full"
+        }
+      ]
+    },
+    {
+      "id": "5-courses",
+      "args": {
+        "n": 5
+      },
+      "expect": [
+        {
+          "type": "amuse",
+          "portion": "bite"
+        },
+        {
+          "type": "appetizer",
+          "portion": "small"
+        },
+        {
+          "type": "salad",
+          "portion": "small"
+        },
+        {
+          "type": "main",
+          "portion": "full"
+        },
+        {
+          "type": "dessert",
+          "portion": "small"
+        }
+      ]
+    },
+    {
+      "id": "6-courses",
+      "args": {
+        "n": 6
+      },
+      "expect": [
+        {
+          "type": "amuse",
+          "portion": "bite"
+        },
+        {
+          "type": "appetizer",
+          "portion": "small"
+        },
+        {
+          "type": "soup",
+          "portion": "cup"
+        },
+        {
+          "type": "salad",
+          "portion": "small"
+        },
+        {
+          "type": "main",
+          "portion": "full"
+        },
+        {
+          "type": "dessert",
+          "portion": "small"
+        }
+      ]
+    },
+    {
+      "id": "7-courses",
+      "args": {
+        "n": 7
+      },
+      "expect": [
+        {
+          "type": "amuse",
+          "portion": "bite"
+        },
+        {
+          "type": "appetizer",
+          "portion": "small"
+        },
+        {
+          "type": "soup",
+          "portion": "cup"
+        },
+        {
+          "type": "salad",
+          "portion": "small"
+        },
+        {
+          "type": "fish",
+          "portion": "small"
+        },
+        {
+          "type": "main",
+          "portion": "half"
+        },
+        {
+          "type": "dessert",
+          "portion": "small"
+        }
+      ]
+    },
+    {
+      "id": "8-courses",
+      "args": {
+        "n": 8
+      },
+      "expect": [
+        {
+          "type": "amuse",
+          "portion": "bite"
+        },
+        {
+          "type": "appetizer",
+          "portion": "small"
+        },
+        {
+          "type": "soup",
+          "portion": "cup"
+        },
+        {
+          "type": "salad",
+          "portion": "small"
+        },
+        {
+          "type": "fish",
+          "portion": "small"
+        },
+        {
+          "type": "main",
+          "portion": "half"
+        },
+        {
+          "type": "cheese",
+          "portion": "small"
+        },
+        {
+          "type": "dessert",
+          "portion": "small"
+        }
+      ]
+    },
+    {
+      "id": "9-courses",
+      "args": {
+        "n": 9
+      },
+      "expect": [
+        {
+          "type": "amuse",
+          "portion": "bite"
+        },
+        {
+          "type": "appetizer",
+          "portion": "small"
+        },
+        {
+          "type": "soup",
+          "portion": "cup"
+        },
+        {
+          "type": "salad",
+          "portion": "small"
+        },
+        {
+          "type": "fish",
+          "portion": "small"
+        },
+        {
+          "type": "intermezzo",
+          "portion": "bite"
+        },
+        {
+          "type": "main",
+          "portion": "half"
+        },
+        {
+          "type": "cheese",
+          "portion": "small"
+        },
+        {
+          "type": "dessert",
+          "portion": "small"
+        }
+      ]
+    },
+    {
+      "id": "10-courses",
+      "args": {
+        "n": 10
+      },
+      "expect": [
+        {
+          "type": "amuse",
+          "portion": "bite"
+        },
+        {
+          "type": "appetizer",
+          "portion": "small"
+        },
+        {
+          "type": "soup",
+          "portion": "cup"
+        },
+        {
+          "type": "salad",
+          "portion": "small"
+        },
+        {
+          "type": "fish",
+          "portion": "small"
+        },
+        {
+          "type": "intermezzo",
+          "portion": "bite"
+        },
+        {
+          "type": "main",
+          "portion": "half"
+        },
+        {
+          "type": "cheese",
+          "portion": "small"
+        },
+        {
+          "type": "dessert",
+          "portion": "small"
+        },
+        {
+          "type": "mignardises",
+          "portion": "bite"
+        }
+      ]
+    },
+    {
+      "id": "11-courses",
+      "args": {
+        "n": 11
+      },
+      "expect": [
+        {
+          "type": "amuse",
+          "portion": "bite"
+        },
+        {
+          "type": "appetizer",
+          "portion": "small"
+        },
+        {
+          "type": "appetizer",
+          "portion": "small"
+        },
+        {
+          "type": "soup",
+          "portion": "cup"
+        },
+        {
+          "type": "salad",
+          "portion": "small"
+        },
+        {
+          "type": "fish",
+          "portion": "small"
+        },
+        {
+          "type": "intermezzo",
+          "portion": "bite"
+        },
+        {
+          "type": "main",
+          "portion": "half"
+        },
+        {
+          "type": "cheese",
+          "portion": "small"
+        },
+        {
+          "type": "dessert",
+          "portion": "small"
+        },
+        {
+          "type": "mignardises",
+          "portion": "bite"
+        }
+      ]
+    },
+    {
+      "id": "12-courses",
+      "args": {
+        "n": 12
+      },
+      "expect": [
+        {
+          "type": "amuse",
+          "portion": "bite"
+        },
+        {
+          "type": "appetizer",
+          "portion": "small"
+        },
+        {
+          "type": "appetizer",
+          "portion": "small"
+        },
+        {
+          "type": "soup",
+          "portion": "cup"
+        },
+        {
+          "type": "salad",
+          "portion": "small"
+        },
+        {
+          "type": "fish",
+          "portion": "small"
+        },
+        {
+          "type": "fish",
+          "portion": "small"
+        },
+        {
+          "type": "intermezzo",
+          "portion": "bite"
+        },
+        {
+          "type": "main",
+          "portion": "half"
+        },
+        {
+          "type": "cheese",
+          "portion": "small"
+        },
+        {
+          "type": "dessert",
+          "portion": "small"
+        },
+        {
+          "type": "mignardises",
+          "portion": "bite"
+        }
+      ]
+    },
+    {
+      "id": "13-courses",
+      "args": {
+        "n": 13
+      },
+      "expect": [
+        {
+          "type": "amuse",
+          "portion": "bite"
+        },
+        {
+          "type": "appetizer",
+          "portion": "small"
+        },
+        {
+          "type": "appetizer",
+          "portion": "small"
+        },
+        {
+          "type": "appetizer",
+          "portion": "small"
+        },
+        {
+          "type": "soup",
+          "portion": "cup"
+        },
+        {
+          "type": "salad",
+          "portion": "small"
+        },
+        {
+          "type": "fish",
+          "portion": "small"
+        },
+        {
+          "type": "fish",
+          "portion": "small"
+        },
+        {
+          "type": "intermezzo",
+          "portion": "bite"
+        },
+        {
+          "type": "main",
+          "portion": "half"
+        },
+        {
+          "type": "cheese",
+          "portion": "small"
+        },
+        {
+          "type": "dessert",
+          "portion": "small"
+        },
+        {
+          "type": "mignardises",
+          "portion": "bite"
+        }
+      ]
+    },
+    {
+      "id": "16-courses",
+      "args": {
+        "n": 16
+      },
+      "expect": [
+        {
+          "type": "amuse",
+          "portion": "bite"
+        },
+        {
+          "type": "appetizer",
+          "portion": "small"
+        },
+        {
+          "type": "appetizer",
+          "portion": "small"
+        },
+        {
+          "type": "appetizer",
+          "portion": "small"
+        },
+        {
+          "type": "appetizer",
+          "portion": "small"
+        },
+        {
+          "type": "soup",
+          "portion": "cup"
+        },
+        {
+          "type": "salad",
+          "portion": "small"
+        },
+        {
+          "type": "fish",
+          "portion": "small"
+        },
+        {
+          "type": "fish",
+          "portion": "small"
+        },
+        {
+          "type": "fish",
+          "portion": "small"
+        },
+        {
+          "type": "fish",
+          "portion": "small"
+        },
+        {
+          "type": "intermezzo",
+          "portion": "bite"
+        },
+        {
+          "type": "main",
+          "portion": "half"
+        },
+        {
+          "type": "cheese",
+          "portion": "small"
+        },
+        {
+          "type": "dessert",
+          "portion": "small"
+        },
+        {
+          "type": "mignardises",
+          "portion": "bite"
+        }
+      ]
+    }
+  ]
+}
