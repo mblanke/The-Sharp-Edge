@@ -294,7 +294,7 @@
 
 {#key formKey}
   <RecipeForm
-    mode="create"
+    mode="new"
     initial={seed}
     {form}
     eyebrow="New recipe"
