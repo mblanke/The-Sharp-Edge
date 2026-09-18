@@ -14,6 +14,20 @@ final class ScalingParityTests: XCTestCase {
         }
     }
 
+    /// JSON has no NaN or Infinity, so the fixture names the value and each port maps
+    /// it to its own constant. This one matters most here: both `Int(...)` calls in
+    /// `formatAmount` are traps in Swift, so before the guard these cases crashed the
+    /// app rather than failing a test.
+    struct TokenUnitArg: Decodable { let value: String; let unit: String }
+
+    func testFormatAmountSurvivesAValueThatIsNotANumber() {
+        let tokens: [String: Double] = ["nan": .nan, "inf": .infinity, "-inf": -.infinity]
+        forEachCase("scaling.format_amount_nonfinite") { (id, args: TokenUnitArg, expect: String, _) in
+            let value = try XCTUnwrap(tokens[args.value], "unknown token in \(id)")
+            XCTAssertEqual(ScalingEngine.formatAmount(value, unit: args.unit), expect, id)
+        }
+    }
+
     struct ConvertArgs: Decodable { let amount: Double; let unit: String; let system: String }
     struct ConvertExpect: Decodable { let amount: Double; let unit: String; let display: String }
 
@@ -44,6 +58,7 @@ final class FixtureHygieneTests: XCTestCase {
     /// test reads is worse than no fixture — it looks like the port is covered.
     static let consumed: Set<String> = [
         "scaling.format_amount",
+        "scaling.format_amount_nonfinite",
         "scaling.convert_amount",
         "shopping.normalise_name",
         "shopping.check_gluten",

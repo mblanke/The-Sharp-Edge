@@ -63,6 +63,7 @@ REPO = Path(__file__).resolve().parents[2]
 #: Every fixture file must be listed here AND consumed by a test below.
 CONSUMED = {
     "scaling.format_amount",
+    "scaling.format_amount_nonfinite",
     "scaling.convert_amount",
     "shopping.normalise_name",
     "shopping.check_gluten",
@@ -327,6 +328,16 @@ def test_convert_amount_matches_fixture(case_id, args, expect):
 @pytest.mark.parametrize("case_id,args,expect", cases("scaling.format_amount"))
 def test_format_amount_matches_fixture(case_id, args, expect):
     assert format_amount(args["value"], args["unit"]) == expect
+
+
+#: JSON cannot carry NaN or Infinity, so the fixture names the value and each port
+#: maps it to its own constant. Keep in step with the TS and Swift readers.
+NONFINITE = {"nan": float("nan"), "inf": float("inf"), "-inf": float("-inf")}
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("scaling.format_amount_nonfinite"))
+def test_format_amount_survives_a_value_that_is_not_a_number(case_id, args, expect):
+    assert format_amount(NONFINITE[args["value"]], args["unit"]) == expect
 
 
 @pytest.mark.parametrize("case_id,args,expect", cases("shopping.normalise_name"))

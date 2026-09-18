@@ -107,6 +107,8 @@ enum Density {
 
     /// The weight of `amount unit name`, or nil when it cannot be known.
     static func toGrams(_ amount: Double, unit: String, name: String) -> Double? {
+        // "Cannot be known" is already this function's answer, and every caller handles it.
+        guard amount.isFinite, amount >= 0 else { return nil }
         if amount == 0 { return 0 }
         if unit == "g" { return amount }
         if let g = ScalingEngine.toG[unit] { return amount * g }

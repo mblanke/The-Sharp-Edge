@@ -10,6 +10,12 @@ Rules:
 import math
 
 EM_DASH = "—"
+#: A quantity that is not a quantity. Reached only by a row stored before
+#: `schemas.amount.Amount` bounded the field: NaN, ±Infinity or a negative.
+#: It is deliberately not the em dash — that means "to taste", which is a real
+#: instruction a cook would follow, and reading corrupt data as an instruction is
+#: how a wrong quantity gets cooked. `?` cannot be mistaken for one.
+UNKNOWN = "?"
 
 # (value, glyph) — 0 and 1 anchor the snap; 1 rolls into the whole part
 _FRACTIONS: list[tuple[float, str]] = [
@@ -31,6 +37,11 @@ METRIC_UNITS = {"g", "ml"}
 
 def format_amount(value: float, unit: str) -> str:
     """Render a scaled amount the way a cook would write it."""
+    # Before the zero test: NaN fails `== 0`, and every path below floors the value,
+    # which raises on NaN and overflows on Infinity — that took down `/scale`,
+    # `/formula` and both whole-notebook exports, one bad row hiding every recipe.
+    if not math.isfinite(value) or value < 0:
+        return UNKNOWN
     if value == 0:
         return EM_DASH
     if unit in METRIC_UNITS:

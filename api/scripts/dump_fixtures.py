@@ -102,7 +102,29 @@ FORMAT_AMOUNT_INPUTS = [
     ("tiny-amount-does-not-vanish", 0.05, "tsp"),
     ("lb-uses-fractions-not-decimals", 2.25, "lb"),
     ("oz-uses-fractions", 1.75, "oz"),
+    # There is no such thing as minus a cup of flour. Before the bound on
+    # `schemas.amount.Amount` one could be stored, and it rendered as garbage.
+    ("negative-is-not-a-quantity", -1, "cup"),
+    ("negative-metric-is-not-a-quantity", -250, "g"),
 ]
+
+#: NaN and ±Infinity cannot be written as JSON numbers — Python would emit bare
+#: `NaN`, which `JSON.parse` and `JSONSerialization` both reject — so the value
+#: travels as a token each port maps to its own constant. These are the inputs
+#: that made the three languages disagree in three different ways: Python raised
+#: (500, and one bad row hid every recipe in both exports), Swift trapped on
+#: `Int(Double.nan)`, and TypeScript rendered `"0"` for a NaN cup — a plausible
+#: quantity, which is the only one of the three a cook could act on.
+FORMAT_AMOUNT_NONFINITE_INPUTS = [
+    ("nan-grams", "nan", "g"),
+    ("nan-cup", "nan", "cup"),
+    ("nan-countable", "nan", ""),
+    ("infinity-grams", "inf", "g"),
+    ("infinity-cup", "inf", "cup"),
+    ("negative-infinity-cup", "-inf", "cup"),
+]
+
+NONFINITE = {"nan": float("nan"), "inf": float("inf"), "-inf": float("-inf")}
 
 # The merge key. "You buy beef chuck; how it gets cut is not a separate item."
 NORMALISE_NAME_INPUTS = [
@@ -1096,6 +1118,18 @@ def build() -> dict[str, dict]:
         "cases": [
             {"id": i, "args": {"value": v, "unit": u}, "expect": format_amount(v, u)}
             for i, v, u in FORMAT_AMOUNT_INPUTS
+        ],
+    }
+
+    out["scaling.format_amount_nonfinite"] = {
+        "version": 1, "function": "format_amount",
+        "note": ("`value` is a token, not a number: JSON has no NaN or Infinity. "
+                 "Map \"nan\"/\"inf\"/\"-inf\" to the language's own constant before calling. "
+                 "The answer is `?` and deliberately not the em dash, which means "
+                 "\"to taste\" — an instruction a cook would follow."),
+        "cases": [
+            {"id": i, "args": {"value": token, "unit": u}, "expect": format_amount(NONFINITE[token], u)}
+            for i, token, u in FORMAT_AMOUNT_NONFINITE_INPUTS
         ],
     }
 

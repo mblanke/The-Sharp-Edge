@@ -102,6 +102,8 @@ def piece_weight(name: str) -> float | None:
 
 def to_grams(amount: float, unit: str, name: str) -> float | None:
     """The weight of `amount unit name`, or None when it cannot be known."""
+    if not math.isfinite(amount) or amount < 0:
+        return None
     if amount == 0:
         return 0.0
     if unit == "g":

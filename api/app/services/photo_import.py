@@ -22,6 +22,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel, Field
 
 from app.config import settings
+from app.schemas.amount import Amount
 from app.services.ingredients import LANGS, parse_ingredient, strip_leading_connector
 
 logger = logging.getLogger("sharp-edge")
@@ -53,7 +54,7 @@ PROMPT = (
 
 
 class DraftIngredient(BaseModel):
-    amount: float = 0
+    amount: Amount = 0
     unit: str = ""
     name: str
     section: str | None = None

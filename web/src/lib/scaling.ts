@@ -5,6 +5,14 @@
  */
 
 const EM_DASH = '—';
+/**
+ * A quantity that is not a quantity — NaN, ±Infinity or a negative, reachable only
+ * from a row stored before the server bounded the field. Not the em dash, which means
+ * "to taste": that is an instruction a cook would follow. This port was the worst of
+ * the three, rendering `(NaN, 'cup')` as `"0"` — the NaN comparisons below are all
+ * false, so the fraction search fell through to a plausible-looking wrong quantity.
+ */
+const UNKNOWN = '?';
 
 const FRACTIONS: Array<[number, string]> = [
   [0, ''],
@@ -23,6 +31,7 @@ const FRACTIONS: Array<[number, string]> = [
 const METRIC = new Set(['g', 'ml']);
 
 export function formatAmount(value: number, unit: string): string {
+  if (!Number.isFinite(value) || value < 0) return UNKNOWN;
   if (value === 0) return EM_DASH;
   if (METRIC.has(unit)) {
     const rounded = value >= 200 ? Math.round(value / 5) * 5 : Math.round(value);

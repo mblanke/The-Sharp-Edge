@@ -7,6 +7,8 @@ import Foundation
 ///   - snap fractions with strict `<` on the error so ties resolve like Python's loop
 enum ScalingEngine {
     static let emDash = "—"
+    /// A quantity that is not a quantity: NaN, ±Infinity or a negative.
+    static let unknown = "?"
 
     /// (value, glyph) — 0 and 1 anchor the snap; a snapped 1.0 rolls into the whole part.
     static let fractions: [(value: Double, glyph: String)] = [
@@ -30,6 +32,11 @@ enum ScalingEngine {
 
     /// Render a scaled amount the way a cook would write it.
     static func formatAmount(_ value: Double, unit: String) -> String {
+        // Before anything else: `Int(Double.nan)` and `Int(Double.infinity)` are traps in
+        // Swift — an uncatchable crash, not an error — and both `Int(...)` calls below
+        // are reached by any row stored before the server bounded the field. Not the em
+        // dash, which means "to taste" and would read as an instruction.
+        if !value.isFinite || value < 0 { return unknown }
         if value == 0 { return emDash }
 
         if metricUnits.contains(unit) {

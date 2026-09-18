@@ -242,6 +242,22 @@
         "unit": "oz"
       },
       "expect": "1 ¾ oz"
+    },
+    {
+      "id": "negative-is-not-a-quantity",
+      "args": {
+        "value": -1,
+        "unit": "cup"
+      },
+      "expect": "?"
+    },
+    {
+      "id": "negative-metric-is-not-a-quantity",
+      "args": {
+        "value": -250,
+        "unit": "g"
+      },
+      "expect": "?"
     }
   ]
 }

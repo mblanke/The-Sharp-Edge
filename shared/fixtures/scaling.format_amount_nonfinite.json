@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "function": "format_amount",
+  "note": "`value` is a token, not a number: JSON has no NaN or Infinity. Map \"nan\"/\"inf\"/\"-inf\" to the language's own constant before calling. The answer is `?` and deliberately not the em dash, which means \"to taste\" — an instruction a cook would follow.",
+  "cases": [
+    {
+      "id": "nan-grams",
+      "args": {
+        "value": "nan",
+        "unit": "g"
+      },
+      "expect": "?"
+    },
+    {
+      "id": "nan-cup",
+      "args": {
+        "value": "nan",
+        "unit": "cup"
+      },
+      "expect": "?"
+    },
+    {
+      "id": "nan-countable",
+      "args": {
+        "value": "nan",
+        "unit": ""
+      },
+      "expect": "?"
+    },
+    {
+      "id": "infinity-grams",
+      "args": {
+        "value": "inf",
+        "unit": "g"
+      },
+      "expect": "?"
+    },
+    {
+      "id": "infinity-cup",
+      "args": {
+        "value": "inf",
+        "unit": "cup"
+      },
+      "expect": "?"
+    },
+    {
+      "id": "negative-infinity-cup",
+      "args": {
+        "value": "-inf",
+        "unit": "cup"
+      },
+      "expect": "?"
+    }
+  ]
+}

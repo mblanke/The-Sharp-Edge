@@ -7,6 +7,7 @@ Timers are app-only and not exported. Current versions only — history lives
 in the app; paper is the permanent record.
 """
 
+import math
 from fractions import Fraction
 
 # Glue-in / card order — CLAUDE.md §10 (mirrors CATEGORY_ORDER in web/src/lib/types.ts)
@@ -52,6 +53,10 @@ def _ingredient_line(ing: dict) -> str:
     amount = ing.get("amount", 0) or 0
     unit = ing.get("unit", "") or ""
     name = ing.get("name", "")
+    # master.md is re-parsed by the importer, so a corrupt amount is written as no
+    # amount rather than as a token `_num` would fold into the ingredient name.
+    if not math.isfinite(amount) or amount < 0:
+        amount = 0
     if not amount:
         return f"- {name}"
     if unit:

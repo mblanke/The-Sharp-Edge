@@ -114,6 +114,8 @@ export function pieceWeight(name: string): number | null {
 
 /** The weight of `amount unit name`, or null when it cannot be known. */
 export function toGrams(amount: number, unit: string, name: string): number | null {
+  // "Cannot be known" is already this function's answer, and every caller handles it.
+  if (!Number.isFinite(amount) || amount < 0) return null;
   if (amount === 0) return 0;
   if (unit === 'g') return amount;
   if (unit in TO_G) return amount * TO_G[unit];

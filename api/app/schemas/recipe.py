@@ -4,6 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.amount import Amount
 from app.schemas.diner import ConstraintIssueOut
 from app.schemas.equipment import CeilingOut, EquipmentNeed
 
@@ -13,7 +14,7 @@ ALLOWED_UNITS = {"g", "ml", "cup", "tbsp", "tsp", "lb", "oz", ""}
 class Ingredient(BaseModel):
     model_config = ConfigDict(extra="allow")  # section, note ride along
 
-    amount: float = 0  # 0 = to taste → em dash, never scales
+    amount: Amount = 0  # 0 = to taste → em dash, never scales
     unit: str = ""
     name: str
     note: str | None = None
