@@ -38,6 +38,7 @@ from app.schemas.menu import (
     ValidateRequest,
 )
 from app.services import menu_compose
+from app.services.cards import build_menu_card
 from app.services.events import emit
 from app.services.menu_structure import (
     COURSE_LABELS,
@@ -374,6 +375,35 @@ async def swap_course(
     await emit(session, EVENT, {"id": str(event.id), "action": "swapped", "slot": payload.slot})
     await session.refresh(event)
     return event
+
+
+@events_router.get("/{event_id}/menu.pdf", dependencies=[Depends(require_token)])
+async def event_menu_card(
+    event_id: uuid.UUID, session: AsyncSession = Depends(get_session)
+) -> Response:
+    """The tasting-menu card for the table: one page, one line per course.
+
+    Reasons, servings and the grammar's warnings stay on the cook's screen — a guest
+    reads the courses. The constraints of everyone at the table run along the foot,
+    which is the one place a menu is allowed to talk about the kitchen.
+    """
+    event = await _event(session, event_id)
+    constraints: list[str] = []
+    for diner in event.diners or []:
+        for name in diner.get("constraints") or []:
+            if name not in constraints:
+                constraints.append(name)
+    return Response(
+        content=build_menu_card(
+            event.title,
+            list(event.courses or []),
+            at=event.at,
+            occasion=event.occasion,
+            constraints=constraints,
+        ),
+        media_type="application/pdf",
+        headers={"content-disposition": 'inline; filename="menu.pdf"'},
+    )
 
 
 @events_router.delete(

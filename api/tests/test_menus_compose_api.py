@@ -560,6 +560,91 @@ async def test_dated_evenings_come_first(client, auth, monkeypatch):
     ]
 
 
+# ------------------------------------------------------------ the table's card
+
+
+async def test_the_tasting_menu_card_is_one_page_of_courses(client, auth, monkeypatch):
+    import io
+
+    from pypdf import PdfReader
+
+    await seed(client, auth)
+    a = await diner(client, auth, "A", "celiac")
+    stub(monkeypatch, FakeProvider(picks("goulash"), picks("salmon-mango"), picks("pavlova")))
+    event = (
+        await client.post(
+            "/api/v1/events", json=await compose_body(diners=[a["id"]]), headers=auth
+        )
+    ).json()
+
+    res = await client.get(f"/api/v1/events/{event['id']}/menu.pdf", headers=auth)
+    assert res.status_code == 200, res.text
+    assert res.headers["content-type"] == "application/pdf"
+
+    reader = PdfReader(io.BytesIO(res.content))
+    assert len(reader.pages) == 1
+    page = reader.pages[0]
+    assert float(page.mediabox.width) == 4.5 * 72
+    assert float(page.mediabox.height) == 6.75 * 72
+
+    text = page.extract_text()
+    assert "Birthday dinner" in text
+    assert "a birthday" in text
+    assert "17 October 2026" in text
+    # the courses, in service order, under their slot labels
+    for label, title in (
+        ("SOUP", "Hungarian Beef Goulash"),
+        ("FISH", "Salmon with Mango"),
+        ("DESSERT", "Berry Pavlova"),
+    ):
+        assert label in text
+        assert title in text
+    assert text.index("Hungarian Beef Goulash") < text.index("Berry Pavlova")
+    # the table's constraints, discreetly, at the foot
+    assert "Cooked for: Celiac" in text
+    # the cook's own notes are not the guests' business
+    assert "because goulash" not in text
+    assert "servings" not in text
+    # never the owner's name (CLAUDE.md §1)
+    assert "marc" not in text.lower()
+    assert "blanke" not in text.lower()
+
+
+async def test_an_unfilled_course_prints_as_an_em_dash(client, auth, monkeypatch):
+    import io
+
+    from pypdf import PdfReader
+
+    await seed(client, auth, GOULASH, PAVLOVA)
+    stub(monkeypatch, FakeProvider("[]"))
+    event = (
+        await client.post(
+            "/api/v1/events",
+            json=await compose_body(structure={"n": 2, "counts": {"fish": 1, "dessert": 1}}),
+            headers=auth,
+        )
+    ).json()
+    res = await client.get(f"/api/v1/events/{event['id']}/menu.pdf", headers=auth)
+    text = PdfReader(io.BytesIO(res.content)).pages[0].extract_text()
+    assert "FISH" in text
+    assert "—" in text
+    assert "Berry Pavlova" in text
+
+
+async def test_the_menu_card_needs_the_token(client, auth, monkeypatch):
+    await seed(client, auth, PAVLOVA)
+    stub(monkeypatch, FakeProvider("[]"))
+    event = (
+        await client.post(
+            "/api/v1/events",
+            json=await compose_body(structure={"n": 1, "counts": {"dessert": 1}}),
+            headers=auth,
+        )
+    ).json()
+    assert (await client.get(f"/api/v1/events/{event['id']}/menu.pdf")).status_code == 401
+    _problem(await client.get(f"/api/v1/events/{uuid.uuid4()}/menu.pdf", headers=auth), 404)
+
+
 def test_the_router_reads_the_composer_it_stubs():
     """Guard against the stub drifting off the call path: the router must reach the
     model through the same `get_provider` these tests replace."""
