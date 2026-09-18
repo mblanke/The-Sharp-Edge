@@ -32,7 +32,7 @@ struct TimerTrayView: View {
         let done = timer.isDone(at: center.now)
         let remaining = timer.remaining(at: center.now)
         return HStack(spacing: Theme.Space.m) {
-            TimerRing(remaining: remaining, total: timer.total, done: done, lineWidth: 2)
+            TimerRing(remaining: remaining, total: timer.span, done: done, lineWidth: 2)
                 .frame(width: 20, height: 20)
 
             Button {

@@ -25,5 +25,18 @@
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.widgetkit-extension</string>
 	</dict>
+	<!-- The widget process has its own bundle, so the app's fonts are not its fonts:
+	     without these the Live Activity's quantities would fall back to the system
+	     face while the app beside it drew Spline Sans Mono. The files are copied into
+	     TheSharpEdgeWidgets/Fonts by ios/scripts/make_fonts.py's output; Typography
+	     falls back to a monospaced-digit system font if a face is ever missing. -->
+	<key>UIAppFonts</key>
+	<array>
+		<string>Fraunces-SemiBold.ttf</string>
+		<string>WorkSans-Regular.ttf</string>
+		<string>WorkSans-SemiBold.ttf</string>
+		<string>SplineSansMono-Medium.ttf</string>
+		<string>SplineSansMono-SemiBold.ttf</string>
+	</array>
 </dict>
 </plist>

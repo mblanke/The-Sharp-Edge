@@ -10,6 +10,8 @@ struct TheSharpEdgeApp: App {
 
     init() {
         FontRegistrar.registerIfPresent()
+        // The lock screen's Pause and +1 min buttons are performed in this process.
+        TimerCenter.installIntentActions()
     }
 
     var body: some Scene {

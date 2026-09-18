@@ -10,6 +10,9 @@ struct CookTimer: Codable, Equatable, Identifiable {
     var title: String
     /// 0-based step index.
     var step: Int
+    /// How many steps the recipe has, for "step 3 of 7" on the lock screen. 0 when the
+    /// caller did not know — an ad-hoc timer, or one saved by an older build.
+    var stepCount: Int = 0
     var total: TimeInterval
     /// Set while running; nil while paused or idle.
     var endAt: Date?
@@ -17,12 +20,23 @@ struct CookTimer: Codable, Equatable, Identifiable {
     var left: TimeInterval
     /// Completion has been announced — never announce twice.
     var fired = false
+    /// Seconds added with "+1 min" since the last start or reset. Kept apart from
+    /// `total`, which stays the step's own duration so `ensure` still recognises the
+    /// timer, and so a paused timer extended past `total` is not taken for one that
+    /// never ran.
+    var extended: TimeInterval = 0
+
+    enum CodingKeys: String, CodingKey {
+        case slug, title, step, stepCount, total, endAt, left, fired, extended
+    }
 
     var id: String { CookTimer.id(slug: slug, step: step) }
     static func id(slug: String, step: Int) -> String { "\(slug)#\(step)" }
 
     var label: String { "\(title) · step \(step + 1)" }
     var isRunning: Bool { endAt != nil }
+    /// The length the ring drains against: the step's duration plus what was added.
+    var span: TimeInterval { total + extended }
 
     func remaining(at now: Date) -> TimeInterval {
         guard let endAt else { return left }
@@ -30,7 +44,26 @@ struct CookTimer: Codable, Equatable, Identifiable {
     }
     func isDone(at now: Date) -> Bool { remaining(at: now) <= 0 }
     /// Never started or reset: not worth a tray row.
-    func isIdle(at now: Date) -> Bool { endAt == nil && left >= total && !isDone(at: now) }
+    func isIdle(at now: Date) -> Bool {
+        endAt == nil && extended == 0 && left >= total && !isDone(at: now)
+    }
+}
+
+extension CookTimer {
+    /// Lenient on the fields added after the first build shipped, so a timer that was
+    /// running through an update is still running after it.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        slug = try c.decode(String.self, forKey: .slug)
+        title = try c.decode(String.self, forKey: .title)
+        step = try c.decode(Int.self, forKey: .step)
+        stepCount = try c.decodeIfPresent(Int.self, forKey: .stepCount) ?? 0
+        total = try c.decode(TimeInterval.self, forKey: .total)
+        endAt = try c.decodeIfPresent(Date.self, forKey: .endAt)
+        left = try c.decode(TimeInterval.self, forKey: .left)
+        fired = try c.decodeIfPresent(Bool.self, forKey: .fired) ?? false
+        extended = try c.decodeIfPresent(TimeInterval.self, forKey: .extended) ?? 0
+    }
 }
 
 /// Seam for the system notification centre so tests never touch it.
@@ -40,11 +73,33 @@ protocol TimerNotifier {
     func cancel(id: String)
 }
 
+/// Seam for the Live Activity, beside the notifier. `start` puts a timer on the lock
+/// screen, `update` follows every change to it, `end` takes it off — lingering when
+/// it fired so the cook sees "done", at once when it was dismissed or reset.
+///
+/// Main-actor, like the store that drives it: ActivityKit's own objects are, and a
+/// banner must never be updated from a different moment than the list it mirrors.
+@MainActor
+protocol TimerActivityBridge {
+    func start(_ timer: CookTimer)
+    func update(_ timer: CookTimer)
+    func end(_ timer: CookTimer, fired: Bool)
+}
+
+/// The default: no lock screen. Tests and previews run on this.
+@MainActor
+struct NoActivityBridge: TimerActivityBridge {
+    func start(_ timer: CookTimer) {}
+    func update(_ timer: CookTimer) {}
+    func end(_ timer: CookTimer, fired: Bool) {}
+}
+
 /// App-level timer store. Injected once at the root; cook mode and the tray both read
 /// it, so a 40-minute braise keeps counting after the cook moves on to the salad.
 ///
-/// Persists to the App Group suite so the widgets (and later the Live Activity) can
-/// read the same list; every save also publishes a `WidgetSnapshot`.
+/// Persists to the App Group suite so the widgets can read the same list; every save
+/// also publishes a `WidgetSnapshot`, and every change is mirrored to the Live
+/// Activity through the bridge.
 @MainActor
 final class TimerCenter: ObservableObject {
     @Published private(set) var timers: [CookTimer] = []
@@ -55,11 +110,24 @@ final class TimerCenter: ObservableObject {
 
     /// The one instance the app runs on. Every window (Stage Manager) and every screen
     /// reads the same list, so a timer started in one window is visible in the other.
+    #if canImport(ActivityKit)
+    static let shared = TimerCenter(activity: LiveActivityBridge())
+    #else
     static let shared = TimerCenter()
+    #endif
+
+    /// Point the Live Activity's buttons at this store. Called once at launch; in the
+    /// widget process nothing installs these and `perform` does nothing, which is
+    /// correct — the system runs a `LiveActivityIntent` in the app.
+    static func installIntentActions() {
+        TimerActions.toggle = { id in TimerCenter.shared.toggle(id: id) }
+        TimerActions.extend = { id, seconds in TimerCenter.shared.extend(id: id, by: seconds) }
+    }
 
     private let clock: () -> Date
     private let defaults: UserDefaults
     private let notifier: TimerNotifier
+    private let activity: TimerActivityBridge
     private let snapshotURL: URL?
     private var ticker: Timer?
     private var lifecycle: AnyCancellable?
@@ -67,16 +135,21 @@ final class TimerCenter: ObservableObject {
     /// - Parameters:
     ///   - defaults: where the list lives — the App Group suite, so widgets can read it.
     ///   - legacy: where it lived before the App Group existed; migrated from once.
+    ///   - activity: the Live Activity; nil is the no-op, which keeps tests and
+    ///     previews off the lock screen. A default argument cannot build one — a
+    ///     default expression is evaluated outside this class's main-actor isolation.
     ///   - snapshotURL: the widget snapshot to publish into; nil publishes nothing.
     init(clock: @escaping () -> Date = Date.init,
          defaults: UserDefaults = AppGroup.defaults,
          legacy: UserDefaults = .standard,
          notifier: TimerNotifier? = nil,
+         activity: TimerActivityBridge? = nil,
          snapshotURL: URL? = WidgetBridge.snapshotURL,
          ticking: Bool = true) {
         self.clock = clock
         self.defaults = defaults
         self.notifier = notifier ?? UserNotificationTimerNotifier()
+        self.activity = activity ?? NoActivityBridge()
         self.snapshotURL = snapshotURL
         self.now = clock()
         Self.migrate(from: legacy, to: defaults)
@@ -97,6 +170,8 @@ final class TimerCenter: ObservableObject {
         timers.first { $0.id == CookTimer.id(slug: slug, step: step) }
     }
 
+    func timer(id: String) -> CookTimer? { timers.first { $0.id == id } }
+
     /// Running, paused mid-way, or finished and not yet dismissed.
     func active(at now: Date? = nil) -> [CookTimer] {
         let at = now ?? self.now
@@ -108,9 +183,21 @@ final class TimerCenter: ObservableObject {
     /// Find or create the timer for a step. Creating does not start it. A step whose
     /// duration changed (new recipe version) gets a fresh timer.
     @discardableResult
-    func ensure(slug: String, title: String, step: Int, total: TimeInterval) -> CookTimer {
-        if let existing = timer(slug: slug, step: step), existing.total == total { return existing }
-        let fresh = CookTimer(slug: slug, title: title, step: step, total: total, endAt: nil, left: total)
+    func ensure(slug: String, title: String, step: Int, stepCount: Int = 0, total: TimeInterval) -> CookTimer {
+        if let i = index(of: CookTimer.id(slug: slug, step: step)), timers[i].total == total {
+            // An older timer may not know how long the recipe is; teach it, quietly.
+            if timers[i].stepCount == 0 && stepCount > 0 {
+                timers[i].stepCount = stepCount
+                save()
+            }
+            return timers[i]
+        }
+        let fresh = CookTimer(slug: slug, title: title, step: step, stepCount: stepCount,
+                              total: total, endAt: nil, left: total)
+        if let stale = timer(id: fresh.id) {
+            activity.end(stale, fired: false)
+            notifier.cancel(id: stale.id)
+        }
         timers.removeAll { $0.id == fresh.id }
         timers.append(fresh)
         save()
@@ -120,12 +207,16 @@ final class TimerCenter: ObservableObject {
     func start(id: String) {
         let now = clock()
         guard let i = index(of: id), timers[i].endAt == nil, timers[i].left > 0 else { return }
+        // Resuming a paused timer continues its banner; a first start (or one after a
+        // reset) puts a new one up.
+        let resuming = !timers[i].isIdle(at: now)
         notifier.requestAuthorization()
         let fireDate = now.addingTimeInterval(timers[i].left)
         timers[i].endAt = fireDate
         timers[i].fired = false
         notifier.schedule(timers[i], at: fireDate)
         save()
+        resuming ? activity.update(timers[i]) : activity.start(timers[i])
     }
 
     func pause(id: String) {
@@ -135,6 +226,36 @@ final class TimerCenter: ObservableObject {
         timers[i].endAt = nil
         notifier.cancel(id: id)
         save()
+        activity.update(timers[i])
+    }
+
+    /// Pause a running timer, resume a paused one — what the tray's button and the
+    /// Live Activity's button both mean.
+    func toggle(id: String) {
+        guard let t = timer(id: id) else { return }
+        t.isRunning ? pause(id: id) : start(id: id)
+    }
+
+    /// Give a timer more time: a running one ends later, a paused one holds more. A
+    /// timer that had already finished runs again from now, and fires again.
+    func extend(id: String, by seconds: TimeInterval) {
+        guard seconds > 0, let i = index(of: id) else { return }
+        let now = clock()
+        let wasFired = timers[i].fired
+        timers[i].extended += seconds
+        if let endAt = timers[i].endAt {
+            let newEnd = max(endAt, now).addingTimeInterval(seconds)
+            timers[i].endAt = newEnd
+            timers[i].fired = false
+            notifier.cancel(id: id)
+            notifier.schedule(timers[i], at: newEnd)
+        } else {
+            timers[i].left += seconds
+            timers[i].fired = false
+        }
+        save()
+        // A finished timer's banner has already ended; more time means a new one.
+        wasFired ? activity.start(timers[i]) : activity.update(timers[i])
     }
 
     func reset(id: String) {
@@ -142,14 +263,19 @@ final class TimerCenter: ObservableObject {
         timers[i].endAt = nil
         timers[i].left = timers[i].total
         timers[i].fired = false
+        timers[i].extended = 0
         notifier.cancel(id: id)
         save()
+        // Idle timers have no tray row, so they have no banner either.
+        activity.end(timers[i], fired: false)
     }
 
     func remove(id: String) {
+        let gone = timer(id: id)
         timers.removeAll { $0.id == id }
         notifier.cancel(id: id)
         save()
+        if let gone { activity.end(gone, fired: false) }
     }
 
     /// Advance the clock; announce each completion exactly once.
@@ -165,6 +291,7 @@ final class TimerCenter: ObservableObject {
         if !finished.isEmpty {
             save()
             announce()
+            finished.forEach { activity.end($0, fired: true) }
         }
         return finished
     }

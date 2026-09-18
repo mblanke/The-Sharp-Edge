@@ -221,7 +221,8 @@ struct CookModeView: View {
                     .foregroundStyle(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 if let t = step.timerSeconds {
-                    CookTimerView(slug: recipe.slug, title: recipe.title, step: idx, seconds: t)
+                    CookTimerView(slug: recipe.slug, title: recipe.title, step: idx,
+                                  stepCount: steps.count, seconds: t)
                 }
                 navButtons(idx: idx)
             }
@@ -333,7 +334,8 @@ struct CookModeView: View {
 
     private func toggleTimer() {
         guard let seconds = steps[index].timerSeconds else { return }
-        CookTimerView(slug: recipe.slug, title: recipe.title, step: index, seconds: seconds)
+        CookTimerView(slug: recipe.slug, title: recipe.title, step: index,
+                      stepCount: steps.count, seconds: seconds)
             .toggle(in: timers)
     }
 
@@ -344,7 +346,8 @@ struct CookModeView: View {
         case .repeatStep: speakStep()
         case .timerStart:
             guard let seconds = steps[index].timerSeconds else { return }
-            let t = timers.ensure(slug: recipe.slug, title: recipe.title, step: index, total: TimeInterval(seconds))
+            let t = timers.ensure(slug: recipe.slug, title: recipe.title, step: index,
+                                  stepCount: steps.count, total: TimeInterval(seconds))
             if t.isDone(at: timers.now) { timers.reset(id: t.id) }
             timers.start(id: t.id)
         case .timerPause: timers.pause(id: currentTimerId)
@@ -385,7 +388,8 @@ private extension CookTimerView {
         if center.timer(slug: slug, step: step)?.isRunning == true {
             center.pause(id: id)
         } else {
-            let t = center.ensure(slug: slug, title: title, step: step, total: TimeInterval(seconds))
+            let t = center.ensure(slug: slug, title: title, step: step, stepCount: stepCount,
+                                  total: TimeInterval(seconds))
             if t.isDone(at: center.now) { center.reset(id: id) }
             center.start(id: id)
         }
