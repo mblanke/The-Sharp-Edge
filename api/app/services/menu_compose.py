@@ -73,35 +73,18 @@ def _label(slot: Slot) -> str:
     return slot.label or COURSE_LABELS.get(slot.type, slot.type)
 
 
-#: The notebook's category names, in the words `menu_grammar.SLOT_CATEGORIES` uses.
-#:
-#: Two of them drifted apart: the notebook files a goulash under "Soups & Stews" and
-#: a salsa under "Sauces & Salsas" (`master_export.CATEGORY_ORDER`, and the seed data
-#: the QR codes were printed from), while the grammar's slot table says "Soups" and
-#: "Sauces, Dressings & Salsas". Unaliased, no soup can ever fill a soup course and
-#: no salsa an amuse — the composer would be broken on the only notebook there is.
-#: Translating here rather than in the grammar is deliberate: `menu_grammar` is
-#: fixture-pinned and ported to Swift and TypeScript (CLAUDE.md §14), so correcting
-#: its table is a commit of its own, with regenerated fixtures and both ports. When
-#: that lands, this table goes away.
-CATEGORY_ALIASES: dict[str, str] = {
-    "Soups & Stews": "Soups",
-    "Sauces & Salsas": "Sauces, Dressings & Salsas",
-}
-
-
 def _recipe_for_grammar(recipe: dict) -> dict:
     """The fields `menu_grammar.check` and `constraints` read, and nothing else.
 
-    The category is translated on the way in, so the slot filter and the check that
-    follows it read the same word — and a dish that fits its slot is never reported
-    as though it did not.
+    The category passes through unchanged: the grammar's slot table speaks the
+    notebook's own vocabulary (`master_export.CATEGORY_ORDER`). It briefly did not —
+    it said "Soups" where the notebook says "Soups & Stews" — which kept every soup out
+    of a soup course until the table was corrected in all three ports.
     """
-    category = recipe.get("category") or ""
     return {
         "slug": recipe.get("slug"),
         "title": recipe.get("title"),
-        "category": CATEGORY_ALIASES.get(category, category),
+        "category": recipe.get("category") or "",
         "gf": bool(recipe.get("gf")),
         "ingredients": recipe.get("ingredients") or [],
         "steps": recipe.get("steps") or [],

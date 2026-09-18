@@ -54,12 +54,12 @@ export const TECHNIQUES: [string, string[], Heat, boolean][] = [
 
 /** Which recipe categories fit a slot. Empty means any. */
 export const SLOT_CATEGORIES: Record<string, string[]> = {
-  amuse: ['Appetizers & Preserves', 'Sauces, Dressings & Salsas', 'Salads', 'Sides', 'Soups'],
-  appetizer: ['Appetizers & Preserves', 'Salads', 'Soups', 'Sides', 'Pasta', 'Sandwiches'],
-  soup: ['Soups'],
+  amuse: ['Appetizers & Preserves', 'Sauces & Salsas', 'Salads', 'Sides', 'Soups & Stews'],
+  appetizer: ['Appetizers & Preserves', 'Salads', 'Soups & Stews', 'Sides', 'Pasta', 'Sandwiches'],
+  soup: ['Soups & Stews'],
   salad: ['Salads'],
   fish: ['Entrées', 'Appetizers & Preserves', 'Pasta'],
-  intermezzo: ['Drinks', 'Baking & Desserts', 'Sauces, Dressings & Salsas'],
+  intermezzo: ['Drinks', 'Baking & Desserts', 'Sauces & Salsas'],
   main: ['Entrées', 'Pasta', 'Sandwiches'],
   cheese: [],
   dessert: ['Baking & Desserts', 'Breakfast'],

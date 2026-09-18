@@ -40,7 +40,9 @@ def test_classify_and_override():
 
 
 def test_fits_slot():
-    assert fits_slot("soup", "Soups", None)
+    # The names are the notebook's own; "Soups" once kept every soup out of a soup course.
+    assert fits_slot("soup", "Soups & Stews", None)
+    assert not fits_slot("soup", "Soups", None)
     assert not fits_slot("soup", "Baking & Desserts", None)
     assert fits_slot("fish", "Entrées", "shellfish")
     assert not fits_slot("fish", "Entrées", "beef")
@@ -72,3 +74,15 @@ def test_make_ahead_targets_and_servings():
     assert servings_for("bite", 8) == 1
     assert servings_for("half", 8) == 5
     assert servings_for("full", 0) == 0
+
+
+def test_every_slot_category_is_one_the_notebook_actually_uses():
+    """A name that is not in CATEGORY_ORDER silently matches nothing, which is how
+    "Soups" kept every soup out of a soup course until someone tried to compose one."""
+    from app.services.master_export import CATEGORY_ORDER
+    from app.services.menu_grammar import SLOT_CATEGORIES
+
+    known = set(CATEGORY_ORDER)
+    for slot, categories in SLOT_CATEGORIES.items():
+        unknown = [c for c in categories if c not in known]
+        assert not unknown, f"{slot} names categories the notebook does not have: {unknown}"

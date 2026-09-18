@@ -857,7 +857,7 @@ _D_PANCAKES = _dish("pancakes", "Pancakes", "Breakfast", ["all-purpose flour", "
                     ["Whisk the batter.", "Cook on a hot griddle until bubbles form."], gf=False)
 _D_SALAD = _dish("cucumber-salad-thai", "Thai Cucumber Salad", "Salads", ["cucumbers", "peanuts", "lime juice"],
                  ["Slice the cucumbers.", "Chill for 30 minutes."])
-_D_SOUP = _dish("lentil-soup", "Lentil Soup", "Soups", ["red lentils", "chicken stock", "carrots"],
+_D_SOUP = _dish("lentil-soup", "Lentil Soup", "Soups & Stews", ["red lentils", "chicken stock", "carrots"],
                 ["Simmer 25 minutes."])
 _D_TOFU = _dish("stirfry", "Tofu Stir-fry", "Entrées", ["firm tofu", "broccoli", "tamari"],
                 ["Stir fry the tofu until golden.", "Add the broccoli and stir fry 3 minutes."])
@@ -873,7 +873,7 @@ _D_BRAISE_NO_AHEAD = _dish("quick-stew", "Quick Stew", "Entrées", ["lamb", "oni
                            ["Simmer 20 minutes."], make_ahead=False)
 _D_ROAST_BAKE_TIE = _dish("tie", "Tie", "Entrées", ["pork loin"], ["Roast the loin.", "Bake the crackling."])
 _D_STEAK = _dish("steak", "Steak", "Entrées", ["ribeye steak"], ["Sear 3 minutes a side."])
-_D_BEEF_SOUP = _dish("beef-soup", "Beef Soup", "Soups", ["beef shin", "barley"], ["Simmer 3 hours."], gf=False)
+_D_BEEF_SOUP = _dish("beef-soup", "Beef Soup", "Soups & Stews", ["beef shin", "barley"], ["Simmer 3 hours."], gf=False)
 _D_FRIED_FISH = _dish("fried-fish", "Fried Fish", "Entrées", ["cod"], ["Fry until golden."])
 _D_STEAMED_MUSSELS = _dish("mussels", "Steamed Mussels", "Entrées", ["mussels", "white wine"], ["Steam 5 minutes."])
 _D_POACHED_EGG = _dish("poached-egg", "Poached Egg", "Breakfast", ["eggs"], ["Poach 3 minutes."])

@@ -260,7 +260,7 @@
             "recipe": {
               "slug": "beef-soup",
               "title": "Beef Soup",
-              "category": "Soups",
+              "category": "Soups & Stews",
               "gf": false,
               "ingredients": [
                 {
@@ -705,7 +705,7 @@
             "recipe": {
               "slug": "lentil-soup",
               "title": "Lentil Soup",
-              "category": "Soups",
+              "category": "Soups & Stews",
               "gf": true,
               "ingredients": [
                 {
@@ -1105,7 +1105,7 @@
             "recipe": {
               "slug": "lentil-soup",
               "title": "Lentil Soup",
-              "category": "Soups",
+              "category": "Soups & Stews",
               "gf": true,
               "ingredients": [
                 {

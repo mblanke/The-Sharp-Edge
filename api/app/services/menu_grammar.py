@@ -64,14 +64,16 @@ TECHNIQUES: list[tuple[str, list[str], str, bool]] = [
              "chilled", "refrigerate"], "none", True),
 ]
 
-#: Which recipe categories fit a slot. Empty means any.
+#: Which recipe categories fit a slot. Empty means any. The names are the notebook's
+#: own (`master_export.CATEGORY_ORDER`); a name that is not one of those silently
+#: matches nothing, which is how "Soups" once kept every soup out of a soup course.
 SLOT_CATEGORIES: dict[str, list[str]] = {
-    "amuse": ["Appetizers & Preserves", "Sauces, Dressings & Salsas", "Salads", "Sides", "Soups"],
-    "appetizer": ["Appetizers & Preserves", "Salads", "Soups", "Sides", "Pasta", "Sandwiches"],
-    "soup": ["Soups"],
+    "amuse": ["Appetizers & Preserves", "Sauces & Salsas", "Salads", "Sides", "Soups & Stews"],
+    "appetizer": ["Appetizers & Preserves", "Salads", "Soups & Stews", "Sides", "Pasta", "Sandwiches"],
+    "soup": ["Soups & Stews"],
     "salad": ["Salads"],
     "fish": ["Entrées", "Appetizers & Preserves", "Pasta"],
-    "intermezzo": ["Drinks", "Baking & Desserts", "Sauces, Dressings & Salsas"],
+    "intermezzo": ["Drinks", "Baking & Desserts", "Sauces & Salsas"],
     "main": ["Entrées", "Pasta", "Sandwiches"],
     "cheese": [],
     "dessert": ["Baking & Desserts", "Breakfast"],
