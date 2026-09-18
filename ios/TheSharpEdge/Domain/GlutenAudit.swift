@@ -42,7 +42,9 @@ enum GlutenAudit {
 
     static let clearedPattern = #"gluten[- ]free|\bgf\b|certified gf|tamari|rice flour|almond flour|corn flour|chickpea flour|buckwheat|potato flour|oat flour"#
 
-    private static let compiled: [(Rule, NSRegularExpression)] = rules.compactMap { rule in
+    /// Internal, not private: `ShoppingMerge.checkGluten` runs the same rules rather
+    /// than keeping a second copy of them — one vocabulary, defined once (§14).
+    static let compiledRules: [(Rule, NSRegularExpression)] = rules.compactMap { rule in
         (try? NSRegularExpression(pattern: rule.term, options: .caseInsensitive)).map { (rule, $0) }
     }
     private static let cleared = try? NSRegularExpression(pattern: clearedPattern, options: .caseInsensitive)
@@ -65,11 +67,25 @@ enum GlutenAudit {
         "\u{200b}", "\u{200c}", "\u{200d}", "\u{200e}", "\u{200f}", "\u{2060}", "\u{feff}",
     ]
 
+    /// Runs of whitespace collapse to one, and that is not cosmetic: turning an
+    /// invisible into a space is right, but when it sits *beside* a space it leaves two,
+    /// and every multi-word rule stops matching — "soy<ZWSP> sauce" became "soy  sauce",
+    /// which `soy sauce` does not find. The first invisible fix caught the single-word
+    /// case and left this one, which is the commoner shape: pasted text carries its
+    /// zero-width space at a word break.
     static func stripInvisible(_ text: String) -> String {
         var out = String.UnicodeScalarView()
+        var lastWasSpace = false
         for scalar in text.unicodeScalars {
             if scalar == softHyphen { continue }
-            out.append(invisible.contains(scalar) ? " " : scalar)
+            let isSpace = invisible.contains(scalar) || scalar.properties.isWhitespace
+            if isSpace {
+                if !lastWasSpace { out.append(" ") }
+                lastWasSpace = true
+            } else {
+                out.append(scalar)
+                lastWasSpace = false
+            }
         }
         return String(out)
     }
@@ -115,7 +131,7 @@ enum GlutenAudit {
             var seen: Set<String> = []
             for clause in clauses(stripInvisible("\(ing.name) \(ing.note ?? "")")) {
                 if let cleared, matches(cleared, clause) { continue }
-                for (rule, re) in compiled where matches(re, clause) {
+                for (rule, re) in compiledRules where matches(re, clause) {
                     if !seen.contains(rule.term) {
                         seen.insert(rule.term)
                         risks.append(Risk(ingredient: ing.name, term: rule.term, why: rule.why))

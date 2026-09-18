@@ -60,8 +60,20 @@ SOFT_HYPHEN = re.compile(r"\u00ad")
 INVISIBLE = re.compile(r"[\u200b-\u200f\u2060\ufeff]")
 
 
+#: Runs of whitespace collapse to one, and that is not cosmetic.
+#:
+#: Turning an invisible into a space is right — "wheat<ZWJ>flour" is "wheat flour" — but
+#: when the invisible sits *beside* a space it leaves two, and every multi-word rule
+#: stops matching: "soy<ZWSP> sauce" became "soy  sauce", which `soy sauce` does not
+#: find. The same for oyster sauce, bread crumbs, malt vinegar, stock cube, spice mix
+#: and wasabi paste. The first invisible-character fix caught the single-word case —
+#: "pearl barley<ZWSP>" — and left this one, which is the more common shape, because a
+#: pasted ingredient carries its zero-width space at a word break.
+SPACES = re.compile(r"\s+")
+
+
 def strip_invisible(text: str) -> str:
-    return INVISIBLE.sub(" ", SOFT_HYPHEN.sub("", text))
+    return SPACES.sub(" ", INVISIBLE.sub(" ", SOFT_HYPHEN.sub("", text)))
 
 
 #: Where one ingredient line stops describing one thing and starts describing another.

@@ -54,7 +54,13 @@ export const INVISIBLE = /[\u200b-\u200f\u2060\ufeff]/g;
  *  "barley"); every other invisible separates, so it becomes a space ("wheat<ZWJ>flour"
  *  is "wheat flour", not "wheatflour"). Both readings must find the gluten. */
 export function stripInvisible(text: string): string {
-  return text.replace(SOFT_HYPHEN, '').replace(INVISIBLE, ' ');
+  // Runs of whitespace collapse to one, and that is not cosmetic: turning an invisible
+  // into a space is right, but when it sits *beside* a space it leaves two, and every
+  // multi-word rule stops matching — "soy<ZWSP> sauce" became "soy  sauce", which
+  // `soy sauce` does not find. The first invisible fix caught the single-word case and
+  // left this one, which is the commoner shape, because pasted text carries its
+  // zero-width space at a word break.
+  return text.replace(SOFT_HYPHEN, '').replace(INVISIBLE, ' ').replace(/\s+/g, ' ');
 }
 
 /** Risky rows — cleared phrasings pass, first matching rule wins. */
