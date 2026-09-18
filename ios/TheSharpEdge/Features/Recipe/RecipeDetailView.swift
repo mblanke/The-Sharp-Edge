@@ -26,6 +26,10 @@ struct RecipeDetailView: View {
     /// accessibility text sizes, where two columns would be two narrow ones.
     private var twoColumn: Bool { hSize == .regular && !typeSize.isAccessibilitySize }
 
+    /// The Faïence tile stands in for a photograph. Recipes carry no cover yet, so
+    /// it is always shown; the flag is where a cover will switch it off.
+    var showTile = true
+
     @State private var showCook = false
     @State private var cookStep: Int?
     @State private var showEdit = false
@@ -42,9 +46,9 @@ struct RecipeDetailView: View {
             } else if let error = store.error, store.recipe == nil {
                 ErrorStateView(message: error) { Task { await store.load(env.dataSource, slug: slug) } }
             } else if let recipe = store.recipe {
-                // Crossfades in: the store assigns the recipe inside withAnimation.
+                // `settle`: the store assigns the recipe inside withAnimation.
                 content(recipe)
-                    .transition(.opacity)
+                    .transition(Motion.settleTransition)
             } else {
                 Color.clear
             }
@@ -151,6 +155,10 @@ struct RecipeDetailView: View {
             VStack(alignment: .leading, spacing: Theme.Space.xl) {
                 header(recipe)
 
+                // No photographs yet, so every recipe wears its tile. When a cover
+                // arrives this is what it replaces — same 3:2, same corner.
+                if showTile { TileHero(slug: recipe.slug) }
+
                 if !recipe.noscale {
                     CardSurface {
                         VStack(spacing: Theme.Space.m) {
@@ -237,7 +245,8 @@ struct RecipeDetailView: View {
             if isChecked { checked.remove(row.id) } else { checked.insert(row.id) }
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: Theme.Space.m) {
-                MonoQuantity(text: row.display, flashing: store.flashing)
+                MonoQuantity(text: row.display, flashing: store.flashing,
+                             index: store.rippleIndex(row))
                     .frame(minWidth: 74, alignment: .leading)
                 Text(store.displayName(row.name))
                     .font(Typography.body(16))

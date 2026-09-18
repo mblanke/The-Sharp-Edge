@@ -28,8 +28,8 @@ final class RecipeDetailStore: ObservableObject {
         error = nil
         do {
             let full = try await source.recipe(slug)
-            // The screen crossfades from its skeleton to the recipe.
-            withAnimation(.easeOut(duration: 0.25)) {
+            // `settle`: the screen fades up from its skeleton and rises into place.
+            withAnimation(Motion.settle.animation) {
                 recipe = full
                 target = full.baseYield
             }
@@ -100,6 +100,12 @@ final class RecipeDetailStore: ObservableObject {
 
     var sections: [Grouping.IngredientSection] { Grouping.sections(scaledRows) }
 
+    /// Where a row sits in the whole ingredient list — the `ripple` flash is staggered
+    /// down the page, and the sections are a view of the list, not its order.
+    func rippleIndex(_ row: ScaledRow) -> Int {
+        scaledRows.firstIndex { $0.id == row.id } ?? 0
+    }
+
     func setTarget(_ v: Int) {
         target = min(maxYield, max(1, v))
         flash()
@@ -110,7 +116,7 @@ final class RecipeDetailStore: ObservableObject {
         flashing = true
         flashTask?.cancel()
         flashTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 450_000_000)
+            try? await Task.sleep(nanoseconds: UInt64(Motion.ripple.durationMS * 1_000_000))
             await MainActor.run { self?.flashing = false }
         }
     }

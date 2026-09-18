@@ -22,7 +22,8 @@ struct TimerTrayView: View {
             .padding(.horizontal, Theme.Space.l)
             .padding(.vertical, Theme.Space.s)
             .background(Theme.paper)
-            .animation(.default, value: rows.map(\.id))
+            // `slide`: the tray is a drawer, and rows arrive and leave like one.
+            .animation(Motion.slide.animation, value: rows.map(\.id))
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Running timers")
         }
