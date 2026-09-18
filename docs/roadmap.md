@@ -15,6 +15,18 @@ firewall, unit-tested); any new kitchen arithmetic gets a `shared/fixtures/` cas
 ports (§14); local notebook mode keeps working; photos never enter `master.md`, `cards.pdf` or
 `.sharpedge`; no owner name, no editorializing in user-facing strings.
 
+## Superseded — 2026-09-18
+
+**The seven pillars below are history; `docs/roadmap-v2.md` is the live plan.** What moved:
+the organising idea is no longer "add the next act" but *everything built must reach a cook's
+hands, and the app stops guessing where it could observe*. The trigger was measuring the thing
+this file assumed: thirteen of seventeen parity-guarded features were on all three surfaces and
+**three** were reachable by a cook. The unfinished acts are absorbed there, reordered so that
+delivery comes before new capability and measurement before the conductor.
+
+Keep reading this file for the pillar reasoning and the per-act detail, which v2 references
+rather than repeats. The status below is accurate as of the day it was written.
+
 ## Status — 2026-09-18
 
 The plan below is the original. This section is what is actually true, and it is the part
