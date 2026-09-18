@@ -85,3 +85,63 @@ The scaling math in `Domain/ScalingEngine.swift` is a verbatim port of
 `api/app/services/scaling.py` and is verified against the server's `test_scaling.py`
 table (44 checks) — the server's `/recipes/{slug}/scale` remains canonical for
 shopping-list/card export.
+
+## Shipping a build
+
+The app is one universal binary: `UIDeviceFamily` is `[1, 2]`, so the same build is the
+iOS app and the iPadOS app. It embeds two more bundles — `TheSharpEdgeWidgets.appex`
+(the home-screen widget and the cook-timer Live Activity) and `TheSharpEdgeWatch.app`.
+
+```bash
+./ios/release.sh          # test, archive, upload to TestFlight
+```
+
+That script needs one secret this repo deliberately does not carry. Without it the
+archive builds but cannot be signed for distribution or uploaded:
+
+1. App Store Connect → Users and Access → Integrations → App Store Connect API →
+   generate a key with the **App Manager** role.
+2. Save it as `~/private_keys/AuthKey_<KEYID>.p8` and `chmod 600` it.
+3. Put the two ids in `ios/.asc-env` (gitignored):
+
+   ```sh
+   export ASC_KEY_ID=XXXXXXXXXX
+   export ASC_ISSUER_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+   ```
+
+The first archive also needs `-allowProvisioningUpdates` to register three bundle ids
+(`com.blanke.thesharpedge`, `.widgets`, `.watchkitapp`) and the App Group
+`group.com.blanke.thesharpedge` with Apple. `release.sh` already passes it.
+
+The build number is the current time as `yymmddHHMM`, so it always rises and never
+collides. The marketing version is `MARKETING_VERSION` in the project.
+
+### Verifying without the key
+
+Everything up to signing can be checked on any Mac with Xcode:
+
+```bash
+# the whole suite on a simulator (fixtures resolve via #filePath, so simulator only)
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild test \
+  -project ios/TheSharpEdge.xcodeproj -scheme TheSharpEdge \
+  -destination 'platform=iOS Simulator,name=iPad Pro 11-inch (M5)'
+
+# a real device Release build, unsigned
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild \
+  -project ios/TheSharpEdge.xcodeproj -scheme TheSharpEdge \
+  -destination 'generic/platform=iOS' -configuration Release \
+  build CODE_SIGNING_ALLOWED=NO
+
+# an unsigned archive, to inspect what would ship
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild \
+  -project ios/TheSharpEdge.xcodeproj -scheme TheSharpEdge \
+  -configuration Release -destination 'generic/platform=iOS' \
+  -archivePath ios/build/TheSharpEdge.xcarchive \
+  CURRENT_PROJECT_VERSION=$(date +%y%m%d%H%M) CODE_SIGNING_ALLOWED=NO archive
+```
+
+Three things a simulator cannot prove and a TestFlight build on real hardware can: the
+Live Activity actually rendering on a lock screen and in the Dynamic Island, Siri
+matching the shortcut phrases, and Handoff crossing between two devices. All three are
+covered by unit tests up to the system boundary.
+
