@@ -27,6 +27,14 @@
   let searchSeq = 0;
   let searchEl = $state<HTMLInputElement | null>(null);
 
+  let wantFocus = $state(false);
+  $effect(() => {
+    if (wantFocus && searchEl) {
+      searchEl.focus();
+      wantFocus = false;
+    }
+  });
+
   let recent = $state<RecentRecipe[]>([]);
   onMount(() => {
     const url = new URL(location.href);
@@ -36,7 +44,9 @@
       runSearch(q, 0);
     }
     if (url.searchParams.get('focus')) {
-      searchEl?.focus();
+      // ⌘K from another page lands here; the box may not be bound yet, so ask for
+      // the focus and let the effect below give it when the element exists
+      wantFocus = true;
       url.searchParams.delete('focus');
       replaceState(url, {});
     }

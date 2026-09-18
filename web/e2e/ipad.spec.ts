@@ -58,12 +58,9 @@ test('cook mode shows the ingredient panel without the drawer', async ({ page })
 });
 
 test('the regular type scale applies, and ⌘N starts a new recipe', async ({ page }) => {
-  await page.goto('/');
-  // type.json widths.regular: body 16px from 744 px up
-  const size = await page.evaluate(() =>
-    getComputedStyle(document.documentElement).getPropertyValue('--text-body').trim()
-  );
-  expect(size).toBe('16px');
+  await page.goto('/r/goulash');
+  // type.json widths.regular: body 15 → 16 px, lead 17 → 18, title 22 → 24, from 744 px
+  await expect(page.locator('.method li').first()).toHaveCSS('font-size', '16px');
 
   await page.keyboard.press('ControlOrMeta+n');
   await expect(page).toHaveURL(/\/new$/);
