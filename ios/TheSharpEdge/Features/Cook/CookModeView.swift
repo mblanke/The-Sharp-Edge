@@ -1,4 +1,3 @@
-import AVFoundation
 import SwiftUI
 
 /// Full-screen, one-step-per-screen cook mode. Keeps the screen awake, shows scaled
@@ -33,9 +32,18 @@ struct CookModeView: View {
     @ObservedObject private var speech = Speech.shared
 
     private var steps: [Step] { recipe.currentVersion.steps }
+    /// The step the cook is on, or nil when there is none to be on. A recipe with no
+    /// steps is rare but legal — an import can produce one, and the editor allows it —
+    /// and `steps[index]` on an empty array is a trap, not an error a cook could act on.
+    private var currentStep: Step? { steps.indices.contains(index) ? steps[index] : nil }
     private var scaledRows: [ScaledRow] {
         ScalingEngine.scale(recipe.currentVersion.ingredients, baseYield: recipe.baseYield, targetYield: target)
     }
+    /// Hidden gluten, on the screen a cook is actually looking at while cooking (§1).
+    /// Scanned once per cook rather than per row: the rules are regexes and the
+    /// ingredient panel re-renders on every step.
+    private var glutenRisks: [GlutenAudit.Risk] { GlutenAudit.scan(recipe.currentVersion.ingredients) }
+    private var riskyNames: Set<String> { Set(glutenRisks.map(\.ingredient)) }
     private var posKey: String { "sharpedge.cookpos.\(recipe.slug)" }
     private var currentTimerId: String { CookTimer.id(slug: recipe.slug, step: index) }
     private var twoPane: Bool { hSize == .regular && !typeSize.isAccessibilitySize }
@@ -264,6 +272,7 @@ struct CookModeView: View {
         let rest = rows.filter { !mentionedIds.contains($0.id) }
         return ScrollView {
             VStack(alignment: .leading, spacing: Theme.Space.m) {
+                GlutenRiskBanner(risks: glutenRisks)
                 SectionHeaderLabel(text: mentioned.isEmpty ? "Ingredients" : "In this step")
                 ForEach(mentioned) { row in ingredientLine(row, strong: true) }
                 if !mentioned.isEmpty && !rest.isEmpty {
@@ -288,6 +297,7 @@ struct CookModeView: View {
                 .font(Typography.body(15))
                 .foregroundStyle(strong ? Theme.ink : Theme.faint)
                 .fixedSize(horizontal: false, vertical: true)
+            if riskyNames.contains(row.name) { GlutenRiskMarker() }
         }
     }
 
@@ -327,6 +337,11 @@ struct CookModeView: View {
     private var ingredientSheet: some View {
         NavigationStack {
             List {
+                if !glutenRisks.isEmpty {
+                    GlutenRiskBanner(risks: glutenRisks)
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                }
                 ForEach(Grouping.sections(scaledRows)) { section in
                     Section(section.name ?? "Ingredients") {
                         ForEach(section.rows) { row in
@@ -334,6 +349,7 @@ struct CookModeView: View {
                                 Text(row.display).font(Typography.mono(15, weight: .semibold))
                                     .foregroundStyle(Theme.inkAccent).frame(minWidth: 70, alignment: .leading)
                                 Text(row.name).font(Typography.body(15))
+                                if riskyNames.contains(row.name) { GlutenRiskMarker() }
                             }
                         }
                     }
@@ -364,7 +380,7 @@ struct CookModeView: View {
     }
 
     private func toggleTimer() {
-        guard let seconds = steps[index].timerSeconds else { return }
+        guard let seconds = currentStep?.timerSeconds else { return }
         CookTimerView(slug: recipe.slug, title: recipe.title, step: index,
                       stepCount: steps.count, seconds: seconds)
             .toggle(in: timers)
@@ -376,7 +392,7 @@ struct CookModeView: View {
         case .back: advance(-1)
         case .repeatStep: speakStep()
         case .timerStart:
-            guard let seconds = steps[index].timerSeconds else { return }
+            guard let seconds = currentStep?.timerSeconds else { return }
             let t = timers.ensure(slug: recipe.slug, title: recipe.title, step: index,
                                   stepCount: steps.count, total: TimeInterval(seconds))
             if t.isDone(at: timers.now) { timers.reset(id: t.id) }
@@ -394,19 +410,17 @@ struct CookModeView: View {
         }
         voiceOn = true
         voiceStream = CookVoiceStream()
-        Task {
-            await recognizer.start(language: .en)
-            // dictation opens the session record-only; we also need to talk back
-            try? AVAudioSession.sharedInstance()
-                .setCategory(.playAndRecord, mode: .default, options: [.duckOthers, .defaultToSpeaker])
-        }
+        // No category patching here any more: `KitchenAudioSession` widens to
+        // `.playAndRecord` on its own the moment `Speech` also claims the session.
+        Task { await recognizer.start(language: .en) }
     }
 
     /// Read the step you are on, in the language the household dictates in — the
     /// recipe itself does not record its language (the lens only ever translates *to*
     /// English), so the capture language is the best signal there is.
     private func speakStep() {
-        let text = steps[index].text.replacingOccurrences(of: "**", with: "")
+        guard let step = currentStep else { return }
+        let text = step.text.replacingOccurrences(of: "**", with: "")
         speech.speak(text, lang: config.captureLanguage.rawValue)
     }
 }

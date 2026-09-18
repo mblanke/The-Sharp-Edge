@@ -31,6 +31,9 @@ struct RecipeDetailView: View {
     var showTile = true
 
     @State private var showCook = false
+    /// A recipe with no steps has no cook mode. An import or an edit can leave one,
+    /// and every route in here — the button, a deep link, a hand-over — has to agree.
+    private var canCook: Bool { store.recipe?.currentVersion.steps.isEmpty == false }
     @State private var cookStep: Int?
     @State private var showEdit = false
     @State private var showHistory = false
@@ -90,12 +93,12 @@ struct RecipeDetailView: View {
         .task(id: env.generation) {
             await store.load(env.dataSource, slug: slug)
             if store.recipe != nil { apply(handoff) }
-            if let cookRequest, store.recipe != nil {
+            if let cookRequest, canCook {
                 cookStep = cookRequest.stepIndex
                 showCook = true
             }
             #if DEBUG
-            if ProcessInfo.processInfo.environment["UITEST_COOK"] == "1" { showCook = true }
+            if ProcessInfo.processInfo.environment["UITEST_COOK"] == "1", canCook { showCook = true }
             if ProcessInfo.processInfo.environment["UITEST_HISTORY"] == "1" { showHistory = true }
             #endif
         }
@@ -106,7 +109,7 @@ struct RecipeDetailView: View {
         }
         // The recipe is already on screen and a link asks for cook mode on it.
         .onChange(of: cookRequest) { _, request in
-            guard let request, store.recipe != nil else { return }
+            guard let request, canCook else { return }
             cookStep = request.stepIndex
             showCook = true
         }
@@ -225,9 +228,16 @@ struct RecipeDetailView: View {
         }
     }
 
+    /// Hidden-gluten flags on the read page, not only in the editor (CLAUDE.md §1).
+    private var glutenRisks: [GlutenAudit.Risk] {
+        guard let version = store.recipe?.currentVersion else { return [] }
+        return GlutenAudit.scan(version.ingredients)
+    }
+
     private var ingredients: some View {
         VStack(alignment: .leading, spacing: Theme.Space.m) {
             Text("Ingredients").font(Typography.display(22)).foregroundStyle(Theme.ink)
+            GlutenRiskBanner(risks: glutenRisks)
             ForEach(store.sections) { section in
                 if let name = section.name {
                     SectionHeaderLabel(text: name).padding(.top, 4)
@@ -239,6 +249,10 @@ struct RecipeDetailView: View {
         }
     }
 
+    private var riskyNames: Set<String> {
+        Set(glutenRisks.map(\.ingredient))
+    }
+
     private func ingredientRow(_ row: ScaledRow) -> some View {
         let isChecked = checked.contains(row.id)
         return Button {
@@ -248,12 +262,17 @@ struct RecipeDetailView: View {
                 MonoQuantity(text: row.display, flashing: store.flashing,
                              index: store.rippleIndex(row))
                     .frame(minWidth: 74, alignment: .leading)
-                Text(store.displayName(row.name))
-                    .font(Typography.body(16))
-                    .foregroundStyle(Theme.ink)
-                    .strikethrough(isChecked, color: Theme.faint)
-                    .opacity(isChecked ? 0.45 : 1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    Text(store.displayName(row.name))
+                        .font(Typography.body(16))
+                        .foregroundStyle(Theme.ink)
+                        .strikethrough(isChecked, color: Theme.faint)
+                    if riskyNames.contains(row.name) {
+                        GlutenRiskMarker()
+                    }
+                }
+                .opacity(isChecked ? 0.45 : 1)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.vertical, 6)
             .frame(minHeight: Theme.minTouch)
@@ -336,6 +355,7 @@ struct RecipeDetailView: View {
         VStack(spacing: Theme.Space.m) {
             Button { showCook = true } label: { Label("Cook mode", systemImage: "flame") }
                 .buttonStyle(PrimaryButtonStyle())
+                .disabled(!canCook)
 
             HStack(spacing: Theme.Space.m) {
                 NavigationLink {
@@ -380,7 +400,7 @@ struct RecipeDetailView: View {
     private func apply(_ payload: HandoffPayload?) {
         guard let payload, payload.slug == slug else { return }
         store.setTarget(payload.yield)
-        guard let step = payload.step else { return }
+        guard let step = payload.step, canCook else { return }
         cookStep = step - 1
         showCook = true
     }

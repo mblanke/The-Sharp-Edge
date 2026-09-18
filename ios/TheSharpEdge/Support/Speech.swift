@@ -141,28 +141,14 @@ final class Speech: NSObject, ObservableObject {
     /// session is widened so the voice is actually audible.
     private func activateAudioSession() {
         guard configuresAudioSession else { return }
-        let session = AVAudioSession.sharedInstance()
-        do {
-            switch session.category {
-            case .playAndRecord:
-                return
-            case .record:
-                try session.setCategory(.playAndRecord, mode: .default, options: [.duckOthers, .defaultToSpeaker])
-                return
-            default:
-                try session.setCategory(.playback, mode: .default, options: [.duckOthers, .mixWithOthers])
-                try session.setActive(true)
-                ownsAudioSession = true
-            }
-        } catch {
-            // no session — the synthesiser still speaks through whatever is active
-        }
+        KitchenAudioSession.claim(.speaking)
+        ownsAudioSession = true
     }
 
     private func deactivateAudioSession() {
         guard ownsAudioSession else { return }
         ownsAudioSession = false
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        KitchenAudioSession.release(.speaking)
     }
 
     // MARK: delegate plumbing

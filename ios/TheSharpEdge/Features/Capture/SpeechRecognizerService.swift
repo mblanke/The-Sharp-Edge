@@ -79,9 +79,7 @@ final class SpeechRecognizerService: ObservableObject {
         self.request = request
 
         do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.record, mode: .measurement, options: .duckOthers)
-            try session.setActive(true, options: .notifyOthersOnDeactivation)
+            KitchenAudioSession.claim(.listening)
 
             let input = audioEngine.inputNode
             input.removeTap(onBus: 0)
@@ -172,7 +170,9 @@ final class SpeechRecognizerService: ObservableObject {
         task?.cancel()
         request = nil
         task = nil
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        // Releasing, not deactivating: this used to cut off a step that was still
+        // being read aloud, because it never asked whether anyone else was using it.
+        KitchenAudioSession.release(.listening)
         if status == .listening { status = .idle }
     }
 
