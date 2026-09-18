@@ -5,6 +5,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.diner import ConstraintIssueOut
+from app.schemas.equipment import CeilingOut, EquipmentNeed
 
 ALLOWED_UNITS = {"g", "ml", "cup", "tbsp", "tsp", "lb", "oz", ""}
 
@@ -56,11 +57,24 @@ class RecipeCard(BaseModel):
     #: `?rank=pantry` list (services/pantry.py); null otherwise.
     missing: int | None = None
     missing_names: list[str] | None = None
+    #: How many of this recipe's equipment needs the kitchen lacks — only on a
+    #: `?rank=pantry` list (services/equipment.py); null otherwise.
+    missing_equipment: int | None = None
     #: Whether the diners named by `?diners=` can eat this, and why not
     #: (services/constraints.py); null when no diners were named, and on a
     #: reference card, which is not a meal.
     verdict: Literal["ok", "warn", "fail"] | None = None
     issues: list[ConstraintIssueOut] | None = None
+
+
+class StepPhotoOut(BaseModel):
+    """A photo on one step of a version; `step_index` is 0-based into `steps`."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    step_index: int
+    url: str
+    thumb_url: str
 
 
 class VersionOut(BaseModel):
@@ -74,6 +88,11 @@ class VersionOut(BaseModel):
     notes: list[str]
     is_current: bool
     created_at: datetime
+    #: What this version needs from the batterie (services/equipment.py).
+    equipment: list[EquipmentNeed] = []
+    #: Step photos belong to the version they were taken on (a new version starts
+    #: with none), so they travel on the version payload, not the recipe.
+    step_photos: list[StepPhotoOut] = []
 
 
 class RecipeFull(RecipeCard):
@@ -109,6 +128,7 @@ class RecipeCreate(BaseModel):
     ingredients: list[Ingredient] = []
     steps: list[Step] = []
     notes: list[str] = []
+    equipment: list[EquipmentNeed] = []
     tags: list[str] = []
     pages: list[PageRef] = []
 
@@ -129,6 +149,7 @@ class RecipeUpdate(BaseModel):
     ingredients: list[Ingredient]
     steps: list[Step]
     notes: list[str] = []
+    equipment: list[EquipmentNeed] = []
     tags: list[str] | None = None  # None = leave unchanged
     pages: list[PageRef] | None = None  # None = leave unchanged
 
@@ -150,6 +171,11 @@ class CookSessionOut(BaseModel):
     #: A photo of the finished dish; null until one is attached.
     photo_url: str | None = None
     photo_thumb_url: str | None = None
+    #: The version number that was cooked; null for sessions logged before the
+    #: stamp existed, or whose version is gone.
+    version: int | None = None
+    #: The version this cook's notes became, once promoted; null until then.
+    promoted_version: int | None = None
 
 
 class ScaleRequest(BaseModel):
@@ -171,6 +197,10 @@ class ScaleResponse(BaseModel):
     target_yield: int
     yield_word: str
     ingredients: list[ScaledIngredient]
+    #: How far this recipe scales before it outgrows the largest vessel in the
+    #: batterie; null when the kitchen has no equipment with a capacity. Advisory:
+    #: the server does not clamp — the clients clamp their steppers.
+    ceiling: CeilingOut | None = None
 
 
 class FormulaRow(BaseModel):

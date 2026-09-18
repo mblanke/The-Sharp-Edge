@@ -1,4 +1,5 @@
 import io
+import uuid
 from typing import Literal
 
 import qrcode
@@ -8,6 +9,7 @@ from qrcode.constants import ERROR_CORRECT_H
 from sqlalchemy import Text, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
+from starlette.concurrency import run_in_threadpool
 
 from app.auth import require_token
 from app.config import settings
@@ -20,10 +22,13 @@ from app.models import (
     RecipeTag,
     RecipeVersion,
     Redirect,
+    StepPhoto,
     Tag,
 )
 from app.routers.diners import as_table, load_diners
+from app.routers.equipment import inventory
 from app.schemas.diner import ConstraintIssueOut, VerdictOut, known_constraints
+from app.schemas.equipment import CeilingOut, EquipmentCheckOut
 from app.schemas.recipe import (
     CookSessionCreate,
     CookSessionOut,
@@ -41,6 +46,8 @@ from app.schemas.recipe import (
 )
 from app.services.constraints import evaluate_for_diners
 from app.services.density import bakers_percent, grams_display, pan_factor, to_grams
+from app.services.equipment import cross_contamination, missing_equipment, scale_ceiling
+from app.services.images import ImageTooLarge, StoredImage, UnsupportedImage, store_image
 from app.services.pantry import rank_recipes
 from app.services.scaling import format_amount, scale_ingredients
 from app.services.versions import (
@@ -145,8 +152,15 @@ async def _ranked_by_pantry(
 ) -> list[RecipeCard]:
     """Cards in "what can I make" order (services/pantry.py). The pantry is passed
     as the cook's own names so the service derives the same keys the pantry was
-    stored under; reference cards are not meals and drop out, as the service decides."""
+    stored under; reference cards are not meals and drop out, as the service decides.
+
+    Each card also carries how much gear the kitchen lacks: "what can I make" is a
+    question about the batterie as much as the pantry — the ingredients for a
+    braise are no use without something to braise in. It does not reorder the list;
+    the pantry decides that.
+    """
     have = (await session.execute(select(PantryItem.name))).scalars().all()
+    kit = await inventory(session)
     candidates = []
     for r in recipes:
         current = next((v for v in r.versions if v.is_current), None)
@@ -159,9 +173,12 @@ async def _ranked_by_pantry(
     by_slug = {r.slug: r for r in recipes}
     out: list[RecipeCard] = []
     for row in rank_recipes(candidates, have, max_missing):
-        card = RecipeCard.model_validate(by_slug[row["slug"]])
+        recipe = by_slug[row["slug"]]
+        card = RecipeCard.model_validate(recipe)
         card.missing = row["missing"]
         card.missing_names = row["missing_names"]
+        current = next((v for v in recipe.versions if v.is_current), None)
+        card.missing_equipment = len(missing_equipment(list(current.equipment or []), kit))
         out.append(card)
     return out
 
@@ -372,6 +389,7 @@ async def create_recipe(payload: RecipeCreate, session: AsyncSession = Depends(g
         steps=[s.model_dump(exclude_none=True) for s in payload.steps],
         notes=payload.notes,
         label=payload.label,
+        equipment=[e.model_dump(exclude_none=True) for e in payload.equipment],
     )
     recipe.tag_rows = await _resolve_tags(session, payload.tags)
     recipe.pages = [NotebookPage(page_number=p.page_number, section=p.section) for p in payload.pages]
@@ -392,6 +410,7 @@ async def update_recipe(slug: str, payload: RecipeUpdate, session: AsyncSession 
         steps=[s.model_dump(exclude_none=True) for s in payload.steps],
         notes=payload.notes,
         label=payload.label,
+        equipment=[e.model_dump(exclude_none=True) for e in payload.equipment],
     )
     if payload.tags is not None:
         recipe.tag_rows = await _resolve_tags(session, payload.tags)
@@ -419,7 +438,17 @@ async def scale_recipe(slug: str, payload: ScaleRequest, session: AsyncSession =
         target_yield=payload.target_yield,
         yield_word=recipe.yield_word,
         ingredients=_with_grams(scaled),
+        ceiling=await _ceiling(session, version),
     )
+
+
+async def _ceiling(session: AsyncSession, version: RecipeVersion) -> CeilingOut | None:
+    """The scale ceiling for a version against the batterie, or None when the
+    kitchen has nothing with a capacity to measure against."""
+    kit = await inventory(session)
+    if not kit:
+        return None
+    return CeilingOut(**scale_ceiling(version.ingredients, kit))
 
 
 def _with_grams(rows: list[dict]) -> list[dict]:
@@ -450,6 +479,44 @@ async def recipe_formula(slug: str, session: AsyncSession = Depends(get_session)
         return FormulaOut(formula=None)
     version = _current_version(recipe)
     return FormulaOut(formula=bakers_percent(version.ingredients))
+
+
+@router.get("/{slug}/ceiling", response_model=CeilingOut)
+async def recipe_ceiling(slug: str, session: AsyncSession = Depends(get_session)):
+    """How far this recipe scales before it outgrows the largest vessel in the
+    batterie (services/equipment.scale_ceiling).
+
+    Advisory, never enforced: `POST /scale` still honours a target the ceiling
+    would refuse, because a cook who knows they will use two pots is right and the
+    server is not there to argue. The clients clamp their steppers and name the
+    limiting vessel.
+    """
+    recipe = await _resolve(session, slug, with_versions=True)
+    version = _current_version(recipe)
+    return CeilingOut(**scale_ceiling(version.ingredients, await inventory(session)))
+
+
+@router.get("/{slug}/equipment-check", response_model=EquipmentCheckOut)
+async def recipe_equipment_check(
+    slug: str, diners: str | None = None, session: AsyncSession = Depends(get_session)
+):
+    """What the kitchen lacks for this recipe, and — only when someone at the table
+    is celiac — which steps reach for gear that keeps gluten around.
+
+    The cross-contamination list is empty for everyone else on purpose: it is a
+    warning about a real risk to one person (CLAUDE.md §1), and shown to a table
+    with no celiac at it, it would be noise that teaches cooks to ignore it.
+    """
+    recipe = await _resolve(session, slug, with_versions=True)
+    version = _current_version(recipe)
+    needs = list(version.equipment or [])
+    kit = await inventory(session)
+    table = as_table(await load_diners(session, diners))
+    celiac = any("celiac" in (d.get("constraints") or []) for d in table)
+    return EquipmentCheckOut(
+        missing=missing_equipment(needs, kit),
+        cross_contamination=cross_contamination(needs, kit) if celiac else [],
+    )
 
 
 @router.post("/{slug}/pan-scale", response_model=PanScaleResponse)
@@ -544,7 +611,8 @@ async def parse_passage_endpoint(payload: ParsePassageRequest):
 async def list_sessions(
     slug: str, limit: int = 10, session: AsyncSession = Depends(get_session)
 ):
-    """Cook history, newest first — app-only, never exported."""
+    """Cook history, newest first — app-only, never exported. Each row carries the
+    version it was cooked from, and the version it became if it was promoted."""
     recipe = await _resolve(session, slug)
     rows = (
         (
@@ -570,12 +638,15 @@ async def list_sessions(
 async def log_session(
     slug: str, payload: CookSessionCreate, session: AsyncSession = Depends(get_session)
 ):
-    recipe = await _resolve(session, slug)
+    """Log a finished cook, stamped with the version that was on screen — so a
+    note from last time is read against the words it was written about."""
+    recipe = await _resolve(session, slug, with_versions=True)
     from app.models.recipe import utcnow
 
     finished = utcnow()
     row = CookSession(
         recipe_id=recipe.id,
+        recipe_version_id=_current_version(recipe).id,
         started_at=payload.started_at or finished,
         finished_at=finished,
         scaled_yield=payload.scaled_yield,
@@ -584,6 +655,159 @@ async def log_session(
     session.add(row)
     await session.commit()
     return CookSessionOut.model_validate(row)
+
+
+@router.post(
+    "/{slug}/sessions/{session_id}/promote",
+    response_model=RecipeFull,
+    dependencies=[Depends(require_token)],
+)
+async def promote_session(
+    slug: str, session_id: uuid.UUID, session: AsyncSession = Depends(get_session)
+):
+    """Turn what you wrote during a cook into the next version.
+
+    The body of the current version is carried over unchanged and the cook's note
+    is appended to its notes — the point is to keep the note, not to guess at the
+    method it describes. Append-only like every other write (services/versions.py),
+    so nothing is overwritten and the promotion is itself undoable by restoring.
+
+    409 when the cook left no note, and when it has already been promoted: a second
+    press would mint a version identical to the first but for the date in its label.
+    """
+    recipe = await _resolve(session, slug, with_versions=True)
+    row = await session.get(CookSession, session_id)
+    if row is None or row.recipe_id != recipe.id:
+        raise HTTPException(404, f"Recipe '{slug}' has no cook session {session_id}")
+    if row.promoted_version_id is not None:
+        raise HTTPException(409, f"That cook is already version {row.promoted_version}")
+    note = (row.notes or "").strip()
+    if not note:
+        raise HTTPException(409, "That cook has no notes to promote")
+
+    current = _current_version(recipe)
+    minted = append_version(
+        recipe,
+        ingredients=current.ingredients,
+        steps=current.steps,
+        notes=[*current.notes, note],
+        label=f"from cook {row.finished_at:%Y-%m-%d}",
+    )
+    # A new version has no photos: said out loud, so serialising it after the
+    # flush below does not go looking for them with a lazy load.
+    minted.step_photos = []
+    await session.flush()
+    row.promoted_version_id = minted.id
+    await session.commit()
+    await session.refresh(recipe, ["versions"])
+    return _full(recipe)
+
+
+# ------------------------------------------------------------------- photos
+#
+# A photo is metadata, not a version: setting or clearing one never appends a
+# recipe_version. Storage is by content hash (services/images.py), so clearing
+# leaves the file on disk — the same bytes sent again cost nothing and nothing
+# else can be pointing at it that we would break. Photos never reach master.md
+# or cards.pdf.
+
+
+async def _stored_photo(photo: UploadFile) -> StoredImage:
+    """Decode and store a multipart upload; 415 for anything Pillow cannot read,
+    413 for more bytes than the limit. The Pillow work runs off the event loop."""
+    data = await photo.read()
+    try:
+        return await run_in_threadpool(store_image, data, photo.content_type)
+    except ImageTooLarge as exc:
+        raise HTTPException(413, str(exc)) from None
+    except UnsupportedImage as exc:
+        raise HTTPException(415, str(exc)) from None
+
+
+@router.post("/{slug}/cover", response_model=RecipeFull, dependencies=[Depends(require_token)])
+async def set_cover(slug: str, photo: UploadFile, session: AsyncSession = Depends(get_session)):
+    """Set the recipe's cover photo (multipart field `photo`)."""
+    recipe = await _resolve(session, slug, with_versions=True)
+    stored = await _stored_photo(photo)
+    recipe.cover_path = stored.path
+    await session.commit()
+    return _full(recipe)
+
+
+@router.delete("/{slug}/cover", status_code=204, dependencies=[Depends(require_token)])
+async def clear_cover(slug: str, session: AsyncSession = Depends(get_session)):
+    """Clear the cover. Idempotent; the file stays on the volume."""
+    recipe = await _resolve(session, slug)
+    recipe.cover_path = None
+    await session.commit()
+    return Response(status_code=204)
+
+
+@router.post(
+    "/{slug}/sessions/{session_id}/photo",
+    response_model=CookSessionOut,
+    dependencies=[Depends(require_token)],
+)
+async def set_session_photo(
+    slug: str,
+    session_id: uuid.UUID,
+    photo: UploadFile,
+    session: AsyncSession = Depends(get_session),
+):
+    """A photo of the finished dish on one cook (multipart field `photo`)."""
+    recipe = await _resolve(session, slug)
+    row = await session.get(CookSession, session_id)
+    if row is None or row.recipe_id != recipe.id:
+        raise HTTPException(404, f"Recipe '{slug}' has no cook session {session_id}")
+    stored = await _stored_photo(photo)
+    row.photo_path = stored.path
+    await session.commit()
+    return CookSessionOut.model_validate(row)
+
+
+def _step_in_range(version: RecipeVersion, index: int) -> None:
+    if not 0 <= index < len(version.steps or []):
+        raise HTTPException(
+            404, f"Version {version.version} has no step {index} (0…{len(version.steps or []) - 1})"
+        )
+
+
+@router.put(
+    "/{slug}/steps/{index}/photo", response_model=RecipeFull, dependencies=[Depends(require_token)]
+)
+async def set_step_photo(
+    slug: str, index: int, photo: UploadFile, session: AsyncSession = Depends(get_session)
+):
+    """Put a photo on step `index` (0-based) of the current version, replacing
+    any it already has (multipart field `photo`). 404 past the last step."""
+    recipe = await _resolve(session, slug, with_versions=True)
+    current = _current_version(recipe)
+    _step_in_range(current, index)
+    stored = await _stored_photo(photo)
+    existing = next((p for p in current.step_photos if p.step_index == index), None)
+    if existing is not None:
+        existing.path = stored.path
+    else:
+        current.step_photos.append(StepPhoto(step_index=index, path=stored.path))
+    await session.commit()
+    await session.refresh(recipe, ["versions"])
+    return _full(recipe)
+
+
+@router.delete(
+    "/{slug}/steps/{index}/photo", status_code=204, dependencies=[Depends(require_token)]
+)
+async def clear_step_photo(slug: str, index: int, session: AsyncSession = Depends(get_session)):
+    """Take the photo off step `index` of the current version. 404 past the last
+    step; otherwise idempotent, and the file stays on the volume."""
+    recipe = await _resolve(session, slug, with_versions=True)
+    current = _current_version(recipe)
+    _step_in_range(current, index)
+    existing = next((p for p in current.step_photos if p.step_index == index), None)
+    if existing is not None:
+        current.step_photos.remove(existing)
+        await session.commit()
+    return Response(status_code=204)
 
 
 def _annotation_out(a) -> dict:

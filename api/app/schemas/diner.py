@@ -10,26 +10,17 @@ from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from pydantic_core import PydanticCustomError
 
 from app.services.constraints import CONSTRAINTS
 
 
 def known_constraints(values: list[str]) -> list[str]:
-    """The given names, each once, in order; raises ValueError on an unknown one.
-
-    The error is a PydanticCustomError (a ValueError) so that, raised inside a
-    validator, its context stays JSON-serialisable in the 422 problem body.
-    """
+    """The given names, each once, in order; raises ValueError on an unknown one."""
     out: list[str] = []
     for c in values:
         c = c.strip()
         if c not in CONSTRAINTS:
-            raise PydanticCustomError(
-                "unknown_constraint",
-                "unknown constraint '{constraint}'; one of {known}",
-                {"constraint": c, "known": ", ".join(CONSTRAINTS)},
-            )
+            raise ValueError(f"unknown constraint '{c}'; one of {', '.join(CONSTRAINTS)}")
         if c not in out:
             out.append(c)
     return out
@@ -46,7 +37,7 @@ class DinerIn(BaseModel):
     def _strip(cls, value: str) -> str:
         value = value.strip()
         if not value:
-            raise PydanticCustomError("blank_name", "a diner needs a name")
+            raise ValueError("a diner needs a name")
         return value
 
     @field_validator("constraints")
