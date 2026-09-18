@@ -52,3 +52,15 @@
 
   --spacing: 4px;
 }
+
+/* Regular width — a window 744 px and wider is an iPad read at arm's length, so the
+   roles that are *read* come up a step (shared/design/type.json `widths.regular`).
+   `label`, `display` and `cook` are unchanged. The @theme block above stays the
+   compact scale, which is what shared/design/check.py holds to type.json. */
+@media (min-width: 744px) {
+  :root {
+    --text-body: 16px;
+    --text-lead: 18px;
+    --text-title: 24px;
+  }
+}

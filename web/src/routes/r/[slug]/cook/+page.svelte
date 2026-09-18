@@ -396,7 +396,6 @@
       aria-haspopup="dialog"
       aria-expanded={drawerOpen}
       onclick={() => (drawerOpen = !drawerOpen)}
-      class="ingredients-button"
     >
       list
     </Button>
@@ -452,8 +451,12 @@
     {/each}
   </div>
 
-  <!-- step: `my-auto` centres when short and scrolls when tall (landscape phones) -->
-  <main class="cook-main flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pb-4">
+  <!-- step: `my-auto` centres when short and scrolls when tall (landscape phones).
+       From 900 px the step keeps the left and the scaled ingredients stand open on
+       the right, so nothing has to be summoned mid-cook. -->
+  <main
+    class="cook-main flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pb-4 wide:grid wide:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] wide:items-start wide:gap-8"
+  >
     {#if finished}
       <div class="my-auto text-center">
         <div class="font-display text-[clamp(34px,7vw,52px)] text-ink-accent">Done.</div>
@@ -515,7 +518,9 @@
         {/if}
 
         {#if stepIngredients.length}
-          <ul class="cook-step-ingredients mt-6 list-none border-t border-line p-0 pt-3">
+          <!-- below 900 px this is the only place the step's amounts appear; above it
+               the standing panel says the same thing, so it stands down -->
+          <ul class="cook-step-ingredients mt-6 list-none border-t border-line p-0 pt-3 wide:hidden">
             {#each stepIngredients as ing (ing.name)}
               <li class="flex items-baseline gap-3 py-1.5">
                 <span class="qty min-w-[6ch] shrink-0">{ing.display}</span>
@@ -525,6 +530,32 @@
           </ul>
         {/if}
       </div>
+    {/if}
+
+    {#if !finished}
+      <!-- the standing ingredient panel: only at 900 px and up, where there is room
+           for it beside the step. Narrower than that, the drawer is the answer. -->
+      <aside
+        class="hidden wide:sticky wide:top-2 wide:block wide:max-h-full wide:overflow-y-auto wide:rounded-card wide:border wide:border-line wide:bg-card wide:p-4"
+        data-testid="cook-ingredients-panel"
+        data-no-tap
+      >
+        <div class="flex items-baseline justify-between gap-2 border-b border-line pb-1">
+          <h2 class="font-mono text-label text-primary uppercase">Ingredients</h2>
+          <span class="qty text-[11px] text-faint">{data.target} {recipe.yield_word}</span>
+        </div>
+        <ul class="list-none p-0">
+          {#each scaled as ing (ing.name)}
+            {@const inThisStep = stepIngredients.some((s) => s.name === ing.name)}
+            <li class="flex items-baseline gap-2 border-b border-dashed border-line py-1.5 text-[14px]">
+              <span class="min-w-0" class:text-faint={!inThisStep}>{ing.name}</span>
+              <span class="leader-dots flex-1" aria-hidden="true"></span>
+              <span class="qty shrink-0 text-right" class:opacity-50={!inThisStep}>{ing.display}</span>
+            </li>
+          {/each}
+        </ul>
+        <p class="mt-2 text-[11.5px] text-faint">Dimmed lines are not in this step.</p>
+      </aside>
     {/if}
   </main>
 
@@ -541,7 +572,9 @@
 
   <!-- nav bar -->
   {#if !finished}
-    <footer class="flex gap-2 px-5 pb-[max(env(safe-area-inset-bottom),16px)]">
+    <footer
+      class="flex gap-2 pb-[max(env(safe-area-inset-bottom),16px)] pl-[max(20px,env(safe-area-inset-left))] pr-[max(20px,env(safe-area-inset-right))]"
+    >
       <Button
         variant="outline"
         tone="quiet"
@@ -568,7 +601,12 @@
 
   <!-- first-run hint for the tap zones -->
   {#if showHint && !finished && resumeOffer === null}
-    <div class="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-between px-4" aria-hidden="true">
+    <!-- the tap zones are a phone's story; at 900 px the right third is the
+         ingredient panel, and a keyboard is usually attached -->
+    <div
+      class="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-between px-4 wide:hidden"
+      aria-hidden="true"
+    >
       <span class="inline-flex items-center gap-1 rounded-chip border border-line bg-card px-3 py-2 font-mono text-[10.5px] text-faint uppercase tracking-widest">
         <Icon name="arrow-left" size={12} /> tap
       </span>

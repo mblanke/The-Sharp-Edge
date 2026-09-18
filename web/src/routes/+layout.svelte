@@ -18,11 +18,20 @@
   onMount(() => startTicker());
   const inCookMode = $derived(/\/cook$/.test(page.url.pathname));
 
-  // ⌘K / Ctrl+K from any page: the home search box (home handles it locally)
+  // Keyboard, for the iPad with a Magic Keyboard (docs/design-language.md):
+  // ⌘K finds a recipe from anywhere (home handles it locally), ⌘N starts a new one.
+  // Cook mode owns the rest — ← → space, T, I, Esc — while it is on screen.
   function onKey(e: KeyboardEvent) {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && page.url.pathname !== '/') {
+    if (!(e.metaKey || e.ctrlKey)) return;
+    const key = e.key.toLowerCase();
+    if (key === 'k' && page.url.pathname !== '/') {
       e.preventDefault();
       goto('/?focus=1');
+    } else if (key === 'n' && !e.shiftKey && !page.url.pathname.startsWith('/new')) {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      e.preventDefault();
+      goto('/new');
     }
   }
 

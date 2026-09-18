@@ -10,8 +10,19 @@ export default defineConfig({
     trace: 'retain-on-failure'
   },
   projects: [
-    { name: 'iphone', use: { ...devices['iPhone 13'] }, testIgnore: '**/offline.spec.ts' },
-    { name: 'ipad', use: { ...devices['iPad (gen 7) landscape'] }, testIgnore: '**/offline.spec.ts' },
+    { name: 'iphone', use: { ...devices['iPhone 13'] }, testIgnore: ['**/offline.spec.ts', '**/ipad.spec.ts'] },
+    {
+      name: 'ipad',
+      use: { ...devices['iPad (gen 7) landscape'] },
+      testIgnore: ['**/offline.spec.ts', '**/ipad.spec.ts']
+    },
+    // the counter iPad with a keyboard: 1180 × 820 is an 11" in landscape, the width
+    // where the recipe and cook pages lay out in two columns
+    {
+      name: 'ipad-landscape',
+      use: { ...devices['iPad (gen 7) landscape'], viewport: { width: 1180, height: 820 } },
+      testMatch: '**/ipad.spec.ts'
+    },
     // service workers + setOffline are only reliable in chromium
     { name: 'offline', use: { ...devices['Desktop Chrome'] }, testMatch: '**/offline.spec.ts' }
   ],

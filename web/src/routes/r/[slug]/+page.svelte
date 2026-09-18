@@ -223,7 +223,7 @@
   <title>{recipe.title} — The Sharp Edge</title>
 </svelte:head>
 
-<article class="pt-7">
+<article class="wide pt-7">
   <div class="font-mono text-label text-accent uppercase">{recipe.category}</div>
   <h2 class="font-display mt-1 text-display leading-tight">
     {shownTitle}
@@ -398,7 +398,7 @@
     </div>
   {/if}
 
-  <div class="recipe-body mt-6">
+  <div class="recipe-body mt-6" class:two-column={shown.ingredients.length > 0} data-testid="recipe-body">
     {#if shown.ingredients.length}
       <section class="ingredients">
         <div class="flex items-end justify-between border-b border-line pb-1">
@@ -584,3 +584,31 @@
     <Button variant="outline" icon="arrow-left" href="/">all recipes</Button>
   </div>
 </article>
+
+<style>
+  /* From 900 px (iPad landscape, a 13" in portrait, two-thirds Split View) the page
+     reads in two columns inside the 960 px shell: what goes in on the left, what to
+     do with it on the right, notes underneath. The ingredient list sticks, because
+     the whole point is reading it while scrolling the method.
+     docs/design-language.md — "Surfaces and widths". */
+  @media (min-width: 900px) {
+    .recipe-body.two-column {
+      display: grid;
+      grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
+      column-gap: 2.5rem;
+      align-items: start;
+    }
+    .recipe-body.two-column :global(.ingredients) {
+      position: sticky;
+      top: 0.75rem;
+    }
+    .recipe-body.two-column :global(.method) {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .recipe-body.two-column :global(.notes) {
+      grid-column: 1 / -1;
+      margin-top: 1.5rem;
+    }
+  }
+</style>

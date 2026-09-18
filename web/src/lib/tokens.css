@@ -71,6 +71,14 @@
   max-width: var(--column-max);
   margin-inline: auto;
 }
+/* A page that lays out in two columns asks for the whole shell by putting `.wide`
+   on its root; everything else keeps the 680 px measure, which is what prose wants
+   however big the window is. */
+@media (min-width: 900px) {
+  .column:has(.wide) {
+    max-width: var(--shell-max);
+  }
+}
 
 html {
   scroll-behavior: smooth;
