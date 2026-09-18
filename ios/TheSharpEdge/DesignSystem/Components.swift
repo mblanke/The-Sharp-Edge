@@ -49,15 +49,18 @@ struct MonoQuantity: View {
     var text: String
     var flashing: Bool
     var size: CGFloat = 17
+    /// Where this quantity sits in its list: the `ripple` flash is staggered down the
+    /// page rather than firing everywhere at once.
+    var index: Int = 0
 
     var body: some View {
         Text(text)
             .font(Typography.mono(size, weight: .semibold))
-            .foregroundStyle(flashing ? Theme.accent : Theme.primaryDeep)
-            .animation(.easeOut(duration: 0.45), value: flashing)
+            .foregroundStyle(flashing ? Theme.accent : Theme.inkAccent)
+            .animation(Motion.ripple(index: index), value: flashing)
             .monospacedDigit()
-            .contentTransition(.numericText())
-            .animation(.snappy, value: text)
+            .contentTransition(Motion.reduceMotion ? .identity : .numericText())
+            .animation(Motion.ripple(index: index), value: text)
     }
 }
 
@@ -92,6 +95,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity)
             .background(configuration.isPressed ? Theme.primary : Theme.primaryDeep, in: Capsule())
             .contentShape(Capsule())
+            .lift(configuration.isPressed)
             .hoverEffect(.highlight)
     }
 }
@@ -107,8 +111,8 @@ struct SecondaryButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity)
             .background(Theme.card, in: Capsule())
             .overlay(Capsule().stroke(Theme.line, lineWidth: 1))
-            .opacity(configuration.isPressed ? 0.7 : 1)
             .contentShape(Capsule())
+            .lift(configuration.isPressed)
             .hoverEffect(.highlight)
     }
 }

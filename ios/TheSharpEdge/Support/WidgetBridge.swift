@@ -32,7 +32,7 @@ enum WidgetBridge {
     static func publish(timers: [CookTimer], at now: Date, to url: URL? = WidgetBridge.snapshotURL) {
         let lines = timers.filter { !$0.isIdle(at: now) }.map {
             TimerLine(id: $0.id, slug: $0.slug, title: $0.title, step: $0.step,
-                      endAt: $0.endAt, left: $0.remaining(at: now))
+                      endAt: $0.endAt, left: $0.remaining(at: now), total: $0.span)
         }
         if WidgetSnapshot.update(at: url, { $0.timers = lines }) { reload() }
     }

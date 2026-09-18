@@ -22,7 +22,8 @@ struct TimerTrayView: View {
             .padding(.horizontal, Theme.Space.l)
             .padding(.vertical, Theme.Space.s)
             .background(Theme.paper)
-            .animation(.default, value: rows.map(\.id))
+            // `slide`: the tray is a drawer, and rows arrive and leave like one.
+            .animation(Motion.slide.animation, value: rows.map(\.id))
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Running timers")
         }
@@ -32,7 +33,7 @@ struct TimerTrayView: View {
         let done = timer.isDone(at: center.now)
         let remaining = timer.remaining(at: center.now)
         return HStack(spacing: Theme.Space.m) {
-            TimerRing(remaining: remaining, total: timer.total, done: done, lineWidth: 2)
+            TimerRing(remaining: remaining, total: timer.span, done: done, lineWidth: 2)
                 .frame(width: 20, height: 20)
 
             Button {

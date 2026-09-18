@@ -14,12 +14,27 @@ final class TimerCenterTests: XCTestCase {
         func cancel(id: String) { cancelled.append(id) }
     }
 
+    /// Records what the lock screen was told, so the banner's lifecycle is pinned
+    /// without ActivityKit ever being touched.
+    private final class SpyActivityBridge: TimerActivityBridge {
+        enum Call: Equatable {
+            case start(String)
+            case update(String)
+            case end(String, fired: Bool)
+        }
+        var calls: [Call] = []
+        func start(_ timer: CookTimer) { calls.append(.start(timer.id)) }
+        func update(_ timer: CookTimer) { calls.append(.update(timer.id)) }
+        func end(_ timer: CookTimer, fired: Bool) { calls.append(.end(timer.id, fired: fired)) }
+    }
+
     private var now = Date(timeIntervalSince1970: 1_000_000)
     private var defaults: UserDefaults!
     /// Stands in for `.standard`: the real one on this simulator may hold a list from
     /// an earlier build, which the migration would pull into every test.
     private var legacy: UserDefaults!
     private var spy: SpyNotifier!
+    private var activity: SpyActivityBridge!
     private var suites: [String] = []
 
     override func setUp() {
@@ -27,6 +42,7 @@ final class TimerCenterTests: XCTestCase {
         defaults = freshSuite()
         legacy = freshSuite()
         spy = SpyNotifier()
+        activity = SpyActivityBridge()
     }
 
     override func tearDown() {
@@ -44,7 +60,7 @@ final class TimerCenterTests: XCTestCase {
 
     private func makeCenter(snapshotURL: URL? = nil) -> TimerCenter {
         TimerCenter(clock: { self.now }, defaults: defaults, legacy: legacy, notifier: spy,
-                    snapshotURL: snapshotURL, ticking: false)
+                    activity: activity, snapshotURL: snapshotURL, ticking: false)
     }
 
     func testLoadsFromTheInjectedSuiteAndMigratesTheOldStandardKeyOnce() throws {
@@ -182,6 +198,244 @@ final class TimerCenterTests: XCTestCase {
         XCTAssertEqual(t.total, 90)
         XCTAssertNil(t.endAt)
         XCTAssertEqual(c.timers.count, 1)
+    }
+
+    // MARK: - The lock screen
+
+    func testTheLockScreenFollowsTheTimerThroughItsWholeLife() {
+        let c = makeCenter()
+        let t = c.ensure(slug: "goulash", title: "Goulash", step: 3, stepCount: 5, total: 600)
+        XCTAssertEqual(activity.calls, [], "creating a timer is not starting one")
+
+        c.start(id: t.id)
+        XCTAssertEqual(activity.calls, [.start(t.id)])
+
+        now += 60
+        c.pause(id: t.id)
+        c.start(id: t.id)
+        XCTAssertEqual(activity.calls, [.start(t.id), .update(t.id), .update(t.id)],
+                       "a resume continues the banner it paused; it does not raise a second one")
+
+        c.extend(id: t.id, by: 60)
+        XCTAssertEqual(activity.calls.last, .update(t.id))
+
+        now += 601
+        XCTAssertEqual(c.tick().map(\.id), [t.id])
+        XCTAssertEqual(activity.calls.last, .end(t.id, fired: true),
+                       "a finished timer's banner lingers saying done")
+    }
+
+    func testDismissingAndResettingTakeTheBannerDownAtOnce() {
+        let c = makeCenter()
+        let t = c.ensure(slug: "a", title: "A", step: 0, total: 300)
+        c.start(id: t.id)
+        c.reset(id: t.id)
+        XCTAssertEqual(activity.calls.last, .end(t.id, fired: false))
+
+        c.start(id: t.id)
+        c.remove(id: t.id)
+        XCTAssertEqual(activity.calls.last, .end(t.id, fired: false))
+    }
+
+    func testAFinishedTimerGivenMoreTimeGetsAFreshBanner() {
+        let c = makeCenter()
+        let t = c.ensure(slug: "a", title: "A", step: 0, total: 10)
+        c.start(id: t.id)
+        now += 11
+        c.tick()
+        XCTAssertEqual(activity.calls.last, .end(t.id, fired: true))
+
+        c.extend(id: t.id, by: 60)
+        XCTAssertEqual(activity.calls.last, .start(t.id), "the old banner is gone; this is a new one")
+        XCTAssertEqual(c.timer(id: t.id)!.remaining(at: now), 60, accuracy: 0.001)
+        XCTAssertFalse(c.timer(id: t.id)!.fired, "it will announce itself again")
+    }
+
+    // MARK: - Extending
+
+    func testExtendingARunningTimerMovesItsEndAndItsNotification() {
+        let c = makeCenter()
+        let t = c.ensure(slug: "goulash", title: "Goulash", step: 4, total: 2400)
+        c.start(id: t.id)
+        now += 400
+        c.extend(id: t.id, by: 60)
+
+        let extended = c.timer(id: t.id)!
+        XCTAssertEqual(extended.remaining(at: now), 2060, accuracy: 0.001)
+        XCTAssertEqual(extended.span, 2460, "the ring drains against the longer timer")
+        XCTAssertEqual(extended.total, 2400, "the step's own duration is unchanged")
+        XCTAssertEqual(spy.scheduled.last?.1, now.addingTimeInterval(2060),
+                       "the notification follows, or it fires a minute early")
+        XCTAssertEqual(spy.cancelled.last, t.id, "the old one is withdrawn first")
+    }
+
+    func testExtendingAPausedTimerHoldsMoreAndStaysPaused() {
+        let c = makeCenter()
+        let t = c.ensure(slug: "a", title: "A", step: 0, total: 300)
+        c.start(id: t.id)
+        now += 100
+        c.pause(id: t.id)
+        c.extend(id: t.id, by: 120)
+
+        let paused = c.timer(id: t.id)!
+        XCTAssertFalse(paused.isRunning)
+        XCTAssertEqual(paused.remaining(at: now), 320, accuracy: 0.001)
+        now += 1000
+        XCTAssertEqual(c.timer(id: t.id)!.remaining(at: now), 320, accuracy: 0.001)
+    }
+
+    func testAnExtendedTimerIsNeverMistakenForAnUntouchedOne() {
+        // `isIdle` used to be "paused with everything left", which an extension
+        // satisfies — so a timer given a minute would vanish from the tray.
+        let c = makeCenter()
+        let t = c.ensure(slug: "a", title: "A", step: 0, total: 300)
+        XCTAssertTrue(t.isIdle(at: now))
+        c.extend(id: t.id, by: 60)
+        XCTAssertFalse(c.timer(id: t.id)!.isIdle(at: now))
+        XCTAssertEqual(c.active(at: now).map(\.id), [t.id])
+
+        c.reset(id: t.id)
+        XCTAssertEqual(c.timer(id: t.id)!.extended, 0)
+        XCTAssertTrue(c.timer(id: t.id)!.isIdle(at: now), "a reset puts it back to untouched")
+    }
+
+    func testExtendingIgnoresNonsenseAndUnknownTimers() {
+        let c = makeCenter()
+        let t = c.ensure(slug: "a", title: "A", step: 0, total: 300)
+        c.extend(id: t.id, by: 0)
+        c.extend(id: t.id, by: -60)
+        c.extend(id: "nothing#0", by: 60)
+        XCTAssertEqual(c.timer(id: t.id)!.left, 300)
+        XCTAssertEqual(activity.calls, [])
+    }
+
+    func testAStepThatKnowsHowLongTheRecipeIsTellsTheLockScreen() {
+        let c = makeCenter()
+        // An older build stored no step count; opening cook mode teaches it one
+        // without replacing the running timer.
+        let t = c.ensure(slug: "goulash", title: "Goulash", step: 3, total: 600)
+        c.start(id: t.id)
+        XCTAssertEqual(c.timer(id: t.id)?.stepCount, 0)
+        let again = c.ensure(slug: "goulash", title: "Goulash", step: 3, stepCount: 5, total: 600)
+        XCTAssertEqual(again.stepCount, 5)
+        XCTAssertTrue(again.isRunning, "still the same timer")
+    }
+
+    func testATimerSavedByAnEarlierBuildStillDecodes() throws {
+        // The shipped shape had no stepCount and no extended.
+        let json = """
+        [{"slug":"goulash","title":"Goulash","step":4,"total":2400,"left":2400,"fired":false}]
+        """
+        defaults.set(Data(json.utf8), forKey: TimerCenter.storageKey)
+        let c = makeCenter()
+        let t = try XCTUnwrap(c.timer(slug: "goulash", step: 4))
+        XCTAssertEqual(t.stepCount, 0)
+        XCTAssertEqual(t.extended, 0)
+        XCTAssertEqual(t.span, 2400)
+    }
+
+    // MARK: - Adopting another device's timers
+
+    private func line(step: Int, endAt: Date? = nil, left: TimeInterval = 0,
+                      total: TimeInterval? = nil, slug: String = "goulash") -> TimerLine {
+        TimerLine(id: CookTimer.id(slug: slug, step: step), slug: slug, title: "", step: step,
+                  endAt: endAt, left: left, total: total)
+    }
+
+    func testAdoptingATimerThisDeviceHasNeverSeen() {
+        let c = makeCenter()
+        c.adopt([line(step: 3, endAt: now.addingTimeInterval(1800), total: 5400)], title: "Goulash")
+
+        let adopted = c.timer(slug: "goulash", step: 3)
+        XCTAssertEqual(adopted!.remaining(at: now), 1800, accuracy: 0.001)
+        XCTAssertEqual(adopted?.total, 5400, "so the ring drains against the braise, not against what is left of it")
+        XCTAssertEqual(adopted?.title, "Goulash", "the URL cannot carry a title; the recipe can")
+        XCTAssertTrue(adopted!.isRunning)
+        XCTAssertEqual(spy.scheduled.map(\.0), ["goulash#3"], "and it will be heard here too")
+        XCTAssertEqual(activity.calls, [.start("goulash#3")])
+    }
+
+    func testAPausedTimerArrivesPausedMidWayNotUntouched() {
+        let c = makeCenter()
+        c.adopt([line(step: 1, left: 90, total: 600)], title: "Goulash")
+
+        let adopted = c.timer(slug: "goulash", step: 1)
+        XCTAssertFalse(adopted!.isRunning)
+        XCTAssertEqual(adopted!.remaining(at: now), 90, accuracy: 0.001)
+        XCTAssertFalse(adopted!.isIdle(at: now), "it belongs in the tray")
+        XCTAssertTrue(spy.scheduled.isEmpty, "nothing is scheduled for a paused timer")
+    }
+
+    func testTheTimerThatEndsLaterWins() {
+        let c = makeCenter()
+        let mine = c.ensure(slug: "goulash", title: "Goulash", step: 3, total: 5400)
+        c.start(id: mine.id)                       // ends at now + 5400
+
+        // The other device is behind: adopting it would cut 20 minutes off a braise.
+        c.adopt([line(step: 3, endAt: now.addingTimeInterval(4200))])
+        XCTAssertEqual(c.timer(id: mine.id)!.remaining(at: now), 5400, accuracy: 0.001)
+
+        // The other device is ahead: that is the timer to believe.
+        c.adopt([line(step: 3, endAt: now.addingTimeInterval(6000))])
+        XCTAssertEqual(c.timer(id: mine.id)!.remaining(at: now), 6000, accuracy: 0.001)
+        XCTAssertEqual(spy.scheduled.last?.1, now.addingTimeInterval(6000),
+                       "the notification follows the timer that won")
+    }
+
+    func testARunningTimerIsNotStoppedByAPausedOneArriving() {
+        let c = makeCenter()
+        let mine = c.ensure(slug: "goulash", title: "Goulash", step: 3, total: 600)
+        c.start(id: mine.id)
+
+        c.adopt([line(step: 3, left: 120)])
+        XCTAssertTrue(c.timer(id: mine.id)!.isRunning, "the oven does not care that the phone was paused")
+        XCTAssertEqual(c.timer(id: mine.id)!.remaining(at: now), 600, accuracy: 0.001)
+    }
+
+    func testAPausedTimerHereTakesTheArrivingOne() {
+        let c = makeCenter()
+        let mine = c.ensure(slug: "goulash", title: "Goulash", step: 3, total: 600)
+        c.start(id: mine.id)
+        now += 100
+        c.pause(id: mine.id)                       // 500 left here
+
+        c.adopt([line(step: 3, left: 250)])        // 250 left there
+        XCTAssertEqual(c.timer(id: mine.id)!.remaining(at: now), 250, accuracy: 0.001,
+                       "between two paused timers the arriving one is the hand-over")
+        XCTAssertFalse(c.timer(id: mine.id)!.isRunning)
+    }
+
+    func testAdoptingIsWrittenOnceAndPublishesTheSnapshot() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("adopt-snapshot-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let c = makeCenter(snapshotURL: url)
+
+        c.adopt([line(step: 3, endAt: now.addingTimeInterval(600), total: 900),
+                 line(step: 5, left: 90, total: 300)], title: "Goulash")
+        let snap = try XCTUnwrap(WidgetSnapshot.read(from: url))
+        XCTAssertEqual(snap.timers.map(\.step), [3, 5])
+        XCTAssertEqual(snap.timers.first?.total, 900, "the widget's ring needs the length too")
+
+        // Adopting the same thing again changes nothing, so nothing is rewritten.
+        let before = WidgetSnapshot.read(from: url)
+        c.adopt([line(step: 5, left: 90, total: 300)])
+        XCTAssertEqual(WidgetSnapshot.read(from: url)?.timers, before?.timers)
+    }
+
+    func testTheLinesHandedOverAreTheOnesActuallyRunning() {
+        let c = makeCenter()
+        c.ensure(slug: "goulash", title: "Goulash", step: 0, total: 600)          // idle
+        c.start(id: c.ensure(slug: "goulash", title: "Goulash", step: 1, total: 600).id)
+        c.start(id: c.ensure(slug: "goulash", title: "Goulash", step: 2, total: 5).id)
+        c.start(id: c.ensure(slug: "stirfry", title: "Stir-fry", step: 0, total: 600).id)
+        now += 10
+        c.tick()                                                                  // step 2 is done
+
+        let lines = c.handoffLines(slug: "goulash")
+        XCTAssertEqual(lines.map(\.step), [1], "not the idle one, not the finished one, not another recipe's")
+        XCTAssertEqual(lines.first?.total, 600)
+        XCTAssertEqual(lines.first?.endAt, c.timer(slug: "goulash", step: 1)?.endAt)
     }
 
     func testTimeStringRoundsUpSoTheDisplayNeverShowsZeroEarly() {

@@ -13,6 +13,8 @@ struct CookRequest: Equatable {
 struct RecipeDetailView: View {
     let slug: String
     var cookRequest: CookRequest? = nil
+    /// Arrived from another device: the scale to show, and the step to cook from.
+    var handoff: HandoffPayload? = nil
     @EnvironmentObject var env: AppEnvironment
     @EnvironmentObject var config: AppConfig
     @EnvironmentObject var listStore: RecipeListStore
@@ -23,6 +25,10 @@ struct RecipeDetailView: View {
     /// Ingredients beside the method on an iPad; one column on a phone or at
     /// accessibility text sizes, where two columns would be two narrow ones.
     private var twoColumn: Bool { hSize == .regular && !typeSize.isAccessibilitySize }
+
+    /// The Faïence tile stands in for a photograph. Recipes carry no cover yet, so
+    /// it is always shown; the flag is where a cover will switch it off.
+    var showTile = true
 
     @State private var showCook = false
     @State private var cookStep: Int?
@@ -40,9 +46,9 @@ struct RecipeDetailView: View {
             } else if let error = store.error, store.recipe == nil {
                 ErrorStateView(message: error) { Task { await store.load(env.dataSource, slug: slug) } }
             } else if let recipe = store.recipe {
-                // Crossfades in: the store assigns the recipe inside withAnimation.
+                // `settle`: the store assigns the recipe inside withAnimation.
                 content(recipe)
-                    .transition(.opacity)
+                    .transition(Motion.settleTransition)
             } else {
                 Color.clear
             }
@@ -65,19 +71,25 @@ struct RecipeDetailView: View {
             }
         }
         .task(id: config.units) { store.units = config.units }
-        // Handoff: the phone can pick this recipe up from the iPad, and vice versa.
-        .userActivity(SpotlightIndex.activityType, isActive: store.recipe != nil) { activity in
+        // Handoff: the phone can pick this recipe up from the iPad at the scale it is
+        // being read at. Cook mode publishes its own, with the step and the timers,
+        // and this one stands down while that is on screen so the two do not fight.
+        .userActivity(SpotlightIndex.activityType, isActive: store.recipe != nil && !showCook) { activity in
             guard let recipe = store.recipe else { return }
-            let handoff = SpotlightIndex.activity(for: recipe, webURL: env.dataSource.qrURL(recipe.slug))
-            activity.title = handoff.title
-            activity.userInfo = handoff.userInfo
-            activity.requiredUserInfoKeys = handoff.requiredUserInfoKeys
+            let payload = HandoffPayload(slug: recipe.slug, yield: store.target)
+            let source = SpotlightIndex.activity(
+                payload, title: recipe.title,
+                webURL: payload.webURL(base: HandoffWeb.base(apiBase: config.mode == .server ? config.baseURL : nil)))
+            activity.title = source.title
+            activity.userInfo = source.userInfo
+            activity.requiredUserInfoKeys = source.requiredUserInfoKeys
             activity.isEligibleForHandoff = true
             activity.isEligibleForSearch = false
-            activity.webpageURL = handoff.webpageURL
+            activity.webpageURL = source.webpageURL
         }
         .task(id: env.generation) {
             await store.load(env.dataSource, slug: slug)
+            if store.recipe != nil { apply(handoff) }
             if let cookRequest, store.recipe != nil {
                 cookStep = cookRequest.stepIndex
                 showCook = true
@@ -86,6 +98,11 @@ struct RecipeDetailView: View {
             if ProcessInfo.processInfo.environment["UITEST_COOK"] == "1" { showCook = true }
             if ProcessInfo.processInfo.environment["UITEST_HISTORY"] == "1" { showHistory = true }
             #endif
+        }
+        // Already on screen when the hand-over lands.
+        .onChange(of: handoff) { _, payload in
+            guard store.recipe != nil else { return }
+            apply(payload)
         }
         // The recipe is already on screen and a link asks for cook mode on it.
         .onChange(of: cookRequest) { _, request in
@@ -137,6 +154,10 @@ struct RecipeDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Space.xl) {
                 header(recipe)
+
+                // No photographs yet, so every recipe wears its tile. When a cover
+                // arrives this is what it replaces — same 3:2, same corner.
+                if showTile { TileHero(slug: recipe.slug) }
 
                 if !recipe.noscale {
                     CardSurface {
@@ -224,7 +245,8 @@ struct RecipeDetailView: View {
             if isChecked { checked.remove(row.id) } else { checked.insert(row.id) }
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: Theme.Space.m) {
-                MonoQuantity(text: row.display, flashing: store.flashing)
+                MonoQuantity(text: row.display, flashing: store.flashing,
+                             index: store.rippleIndex(row))
                     .frame(minWidth: 74, alignment: .leading)
                 Text(store.displayName(row.name))
                     .font(Typography.body(16))
@@ -351,6 +373,16 @@ struct RecipeDetailView: View {
             }
         }
         .padding(.top, Theme.Space.s)
+    }
+
+    /// Land a hand-over on the loaded recipe: the scale it was being read at, and
+    /// cook mode on the step it was left on.
+    private func apply(_ payload: HandoffPayload?) {
+        guard let payload, payload.slug == slug else { return }
+        store.setTarget(payload.yield)
+        guard let step = payload.step else { return }
+        cookStep = step - 1
+        showCook = true
     }
 
     private func timeString(_ seconds: Int) -> String {

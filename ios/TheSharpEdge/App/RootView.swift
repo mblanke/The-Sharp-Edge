@@ -61,6 +61,10 @@ struct RootView: View {
     @State private var showImportPicker = false
     /// A `sharpedge://cook/...` link: open the recipe, then cook mode on that step.
     @State private var cookRequest: CookRequest?
+    /// A cook picked up from another device — see `HandoffPayload`.
+    @State private var handoff: HandoffPayload?
+    @Environment(\.scenePhase) private var scenePhase
+    @EnvironmentObject private var timers: TimerCenter
     /// Per-window: a restored or re-opened window shows what it showed, never a
     /// blank welcome beside the window that has the recipe.
     @SceneStorage("sharpedge.route") private var storedRoute = ""
@@ -96,16 +100,27 @@ struct RootView: View {
         .tint(Theme.primary)
         .onAppear(perform: applyLaunchRoute)
         .onChange(of: selection) { _, route in storedRoute = route?.storageKey ?? "" }
-        // Widgets, the Live Activity and Shortcuts all arrive as sharpedge:// URLs.
-        .onOpenURL { url in
-            if let route = Route.parse(url) { apply(route) }
+        // "Open the goulash in The Sharp Edge": an intent with `openAppWhenRun`
+        // foregrounds the app and hands it nothing, so it leaves the route behind
+        // instead. Taken on the way to the front, and taking it consumes it.
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active, let route = PendingRoute.take(from: IntentContext.defaults) else { return }
+            apply(route)
         }
-        // Spotlight result or a Handoff from another device: straight to the recipe.
+        // Widgets, the Live Activity and Shortcuts all arrive as sharpedge:// URLs —
+        // and so does the web's "Open in app" link, which carries a hand-over.
+        .onOpenURL { url in
+            if let payload = HandoffPayload.parse(url: url) { receive(payload) }
+            else if let route = Route.parse(url) { apply(route) }
+        }
+        // Spotlight has only the slug to give.
         .onContinueUserActivity(CSSearchableItemActionType) { activity in
             if let slug = SpotlightIndex.slug(from: activity) { selection = .recipe(slug) }
         }
+        // Handoff from another device: the recipe, the scale, the step, the timers.
         .onContinueUserActivity(SpotlightIndex.activityType) { activity in
-            if let slug = SpotlightIndex.slug(from: activity) { selection = .recipe(slug) }
+            if let payload = HandoffPayload.parse(activity: activity) { receive(payload) }
+            else if let slug = SpotlightIndex.slug(from: activity) { selection = .recipe(slug) }
         }
         .fullScreenCover(isPresented: Binding(
             get: { !config.setupComplete },
@@ -134,6 +149,13 @@ struct RootView: View {
     /// Where a window opens: the DEBUG screenshot hook, then the recipe a second
     /// window was asked for, then whatever this window showed last time.
     private func applyLaunchRoute() {
+        // A cold launch from an intent: the scene is already active by the time the
+        // first window renders, so there is no phase change to wait for. Whichever
+        // window gets here first takes it — `take` is destructive.
+        if let route = PendingRoute.take(from: IntentContext.defaults) {
+            apply(route)
+            return
+        }
         guard selection == nil else { return }
         #if DEBUG
         // Screenshots/tests open a specific screen via an env var: a sidebar route
@@ -154,6 +176,16 @@ struct RootView: View {
         }
     }
 
+    /// A recipe arriving from another device. The timers are adopted here, where the
+    /// store is, before the recipe screen is even built — a braise does not wait for
+    /// a view to load. The scale and the step are handed to the recipe screen, which
+    /// is the thing that knows how to show them.
+    private func receive(_ payload: HandoffPayload) {
+        timers.adopt(payload.timers)
+        handoff = payload
+        selection = .recipe(payload.slug)
+    }
+
     private func apply(_ route: Route) {
         switch route {
         case let .recipe(slug):
@@ -172,7 +204,9 @@ struct RootView: View {
     private var detailView: some View {
         switch selection {
         case let .recipe(slug):
-            RecipeDetailView(slug: slug, cookRequest: cookRequest?.slug == slug ? cookRequest : nil)
+            RecipeDetailView(slug: slug,
+                             cookRequest: cookRequest?.slug == slug ? cookRequest : nil,
+                             handoff: handoff?.slug == slug ? handoff : nil)
                 .id(slug)
         case .library:
             LibraryView()

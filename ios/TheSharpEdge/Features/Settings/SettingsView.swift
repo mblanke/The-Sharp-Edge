@@ -95,6 +95,13 @@ struct SettingsView: View {
 
             #if DEBUG
             Section("Developer") {
+                // The design system on one screen, in both schemes. A workbench, not
+                // a feature — which is why it is only here in a debug build.
+                NavigationLink {
+                    DesignGalleryView()
+                } label: {
+                    Label("Design", systemImage: "paintpalette")
+                }
                 Toggle("Use sample data (offline)", isOn: Binding(
                     get: { config.useSampleData },
                     set: { config.useSampleData = $0; env.rebuildDataSource() }

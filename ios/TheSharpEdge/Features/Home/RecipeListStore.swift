@@ -15,6 +15,10 @@ final class RecipeListStore: ObservableObject {
             allCards = cards
             applyFilter(gfOnly: gfOnly)
             SpotlightIndex.reindex(cards)
+            // What Siri and the Shortcuts picker offer while the app is not running.
+            // Unfiltered on purpose: the GF toggle is a view of the list, not a
+            // statement that the other recipes are gone.
+            RecentCards.write(cards, to: IntentContext.defaults)
         } catch {
             self.error = (error as? APIError)?.errorDescription ?? error.localizedDescription
         }

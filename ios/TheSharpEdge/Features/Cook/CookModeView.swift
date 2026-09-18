@@ -21,6 +21,9 @@ struct CookModeView: View {
     @EnvironmentObject private var config: AppConfig
 
     @State private var index: Int = 0
+    /// Which way the last move went: +1 forward, -1 back. The `advance` verb slides
+    /// the way the cook is going.
+    @State private var direction = 1
     @State private var showIngredients = false
     @State private var resumedFrom: Int? = nil
 
@@ -43,7 +46,7 @@ struct CookModeView: View {
             VStack(spacing: 0) {
                 topBar
                 TimerTrayView(exclude: currentTimerId) { timer in
-                    withAnimation { index = min(steps.count - 1, max(0, timer.step)) }
+                    go(to: min(steps.count - 1, max(0, timer.step)))
                 }
                 if let from = resumedFrom { resumeBanner(from) }
                 if voiceOn { voiceStatus }
@@ -69,7 +72,8 @@ struct CookModeView: View {
                 }
             }
         }
-        .onChange(of: index) { _, newValue in
+        .onChange(of: index) { oldValue, newValue in
+            if newValue != oldValue { direction = newValue > oldValue ? 1 : -1 }
             UserDefaults.standard.set(newValue, forKey: posKey)
             resumedFrom = nil
         }
@@ -83,6 +87,22 @@ struct CookModeView: View {
             speech.stop()
         }
         .sheet(isPresented: $showIngredients) { ingredientSheet }
+        // The whole cook travels: the scale, the step, and the timers that are
+        // running. Published while cook mode is on screen, so picking the recipe up
+        // on a phone resumes the cook rather than restarting it.
+        .userActivity(SpotlightIndex.activityType) { activity in
+            let payload = HandoffPayload(slug: recipe.slug, yield: target, step: index + 1,
+                                         timers: timers.handoffLines(slug: recipe.slug))
+            let source = SpotlightIndex.activity(
+                payload, title: recipe.title,
+                webURL: payload.webURL(base: HandoffWeb.base(apiBase: config.mode == .server ? config.baseURL : nil)))
+            activity.title = source.title
+            activity.userInfo = source.userInfo
+            activity.requiredUserInfoKeys = source.requiredUserInfoKeys
+            activity.isEligibleForHandoff = true
+            activity.isEligibleForSearch = false
+            activity.webpageURL = source.webpageURL
+        }
     }
 
     // MARK: chrome
@@ -99,8 +119,8 @@ struct CookModeView: View {
             Spacer()
             Text("\(index + 1) / \(steps.count)")
                 .font(Typography.mono(15, weight: .semibold)).foregroundStyle(Theme.faint)
-                .contentTransition(.numericText())
-                .animation(.snappy, value: index)
+                .contentTransition(Motion.reduceMotion ? .identity : .numericText())
+                .animation(Motion.advance.animation, value: index)
                 .accessibilityLabel("Step \(index + 1) of \(steps.count)")
             Spacer()
             Button { toggleVoice() } label: {
@@ -129,7 +149,7 @@ struct CookModeView: View {
             }
             // In two panes the ingredients are already on screen.
             if !twoPane {
-                Button { showIngredients = true } label: {
+                Button { withAnimation(Motion.slide.animation) { showIngredients = true } } label: {
                     Image(systemName: "list.bullet").font(Typography.symbol(18, weight: .bold))
                         .foregroundStyle(Theme.ink).frame(width: 44, height: 44)
                         .contentShape(Circle())
@@ -147,7 +167,7 @@ struct CookModeView: View {
                 .font(Typography.mono(12)).foregroundStyle(Theme.faint)
             Spacer()
             Button("Start over") {
-                withAnimation { index = 0 }
+                go(to: 0)
             }
             .buttonStyle(GhostButtonStyle())
         }
@@ -216,12 +236,15 @@ struct CookModeView: View {
             VStack(alignment: .leading, spacing: Theme.Space.xl) {
                 Text("Step \(idx + 1)")
                     .font(Typography.mono(16, weight: .semibold)).foregroundStyle(Theme.accent)
+                    .id(idx)
+                    .transition(Motion.advanceTransition(direction: direction))
                 Text(StepText.attributed(step.text))
                     .font(Typography.display(30, weight: .regular))
                     .foregroundStyle(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 if let t = step.timerSeconds {
-                    CookTimerView(slug: recipe.slug, title: recipe.title, step: idx, seconds: t)
+                    CookTimerView(slug: recipe.slug, title: recipe.title, step: idx,
+                                  stepCount: steps.count, seconds: t)
                 }
                 navButtons(idx: idx)
             }
@@ -271,7 +294,7 @@ struct CookModeView: View {
     private func navButtons(idx: Int) -> some View {
         HStack(spacing: Theme.Space.l) {
             Button {
-                withAnimation { index = max(0, idx - 1) }
+                go(to: max(0, idx - 1))
             } label: { Label("Back", systemImage: "chevron.left") }
                 .buttonStyle(SecondaryButtonStyle())
                 .disabled(idx == 0)
@@ -282,7 +305,7 @@ struct CookModeView: View {
                     UserDefaults.standard.removeObject(forKey: posKey)
                     dismiss()
                 } else {
-                    withAnimation { index = idx + 1 }
+                    go(to: idx + 1)
                 }
             } label: { Label(idx == steps.count - 1 ? "Done" : "Next",
                              systemImage: idx == steps.count - 1 ? "checkmark" : "chevron.right") }
@@ -328,12 +351,22 @@ struct CookModeView: View {
     // MARK: actions
 
     private func advance(_ delta: Int) {
-        withAnimation { index = min(steps.count - 1, max(0, index + delta)) }
+        go(to: min(steps.count - 1, max(0, index + delta)))
+    }
+
+    /// Every step change goes through here, so the `advance` verb — and the direction
+    /// it slides in — is decided in one place. A swipe on the TabView animates itself
+    /// and sets the direction after the fact, in `onChange`.
+    private func go(to step: Int) {
+        guard steps.indices.contains(step), step != index else { return }
+        direction = step > index ? 1 : -1
+        withAnimation(Motion.advance.animation) { index = step }
     }
 
     private func toggleTimer() {
         guard let seconds = steps[index].timerSeconds else { return }
-        CookTimerView(slug: recipe.slug, title: recipe.title, step: index, seconds: seconds)
+        CookTimerView(slug: recipe.slug, title: recipe.title, step: index,
+                      stepCount: steps.count, seconds: seconds)
             .toggle(in: timers)
     }
 
@@ -344,7 +377,8 @@ struct CookModeView: View {
         case .repeatStep: speakStep()
         case .timerStart:
             guard let seconds = steps[index].timerSeconds else { return }
-            let t = timers.ensure(slug: recipe.slug, title: recipe.title, step: index, total: TimeInterval(seconds))
+            let t = timers.ensure(slug: recipe.slug, title: recipe.title, step: index,
+                                  stepCount: steps.count, total: TimeInterval(seconds))
             if t.isDone(at: timers.now) { timers.reset(id: t.id) }
             timers.start(id: t.id)
         case .timerPause: timers.pause(id: currentTimerId)
@@ -385,7 +419,8 @@ private extension CookTimerView {
         if center.timer(slug: slug, step: step)?.isRunning == true {
             center.pause(id: id)
         } else {
-            let t = center.ensure(slug: slug, title: title, step: step, total: TimeInterval(seconds))
+            let t = center.ensure(slug: slug, title: title, step: step, stepCount: stepCount,
+                                  total: TimeInterval(seconds))
             if t.isDone(at: center.now) { center.reset(id: id) }
             center.start(id: id)
         }

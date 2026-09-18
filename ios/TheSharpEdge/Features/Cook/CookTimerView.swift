@@ -7,6 +7,8 @@ struct CookTimerView: View {
     let slug: String
     let title: String
     let step: Int
+    /// How many steps the recipe has — the Live Activity says "step 3 of 7".
+    var stepCount: Int = 0
     let seconds: Int
 
     private var timer: CookTimer? { center.timer(slug: slug, step: step) }
@@ -18,7 +20,10 @@ struct CookTimerView: View {
         HStack(spacing: Theme.Space.m) {
             // The ring drains around the control that started it.
             ZStack {
-                TimerRing(remaining: remaining, total: TimeInterval(seconds), done: done, lineWidth: 3)
+                // Against `span`, not the step's duration: "+1 min" lengthens the
+                // timer, and an arc drawn against the old length would sit past full.
+                TimerRing(remaining: remaining, total: timer?.span ?? TimeInterval(seconds),
+                          done: done, lineWidth: 3)
                     .frame(width: 50, height: 50)
                 Button {
                     toggle()
@@ -42,6 +47,22 @@ struct CookTimerView: View {
                 .contentTransition(.numericText(countsDown: true))
                 .animation(.snappy, value: remaining)
                 .accessibilityLabel(done ? "Timer done" : "\(Self.timeString(remaining)) remaining")
+
+            // The same "one more minute" the lock screen offers, for the cook who is
+            // looking at the pot rather than at the iPad's lock screen.
+            Button {
+                extend()
+            } label: {
+                Text("+1")
+                    .font(Typography.mono(13, weight: .semibold))
+                    .foregroundStyle(Theme.inkAccent)
+                    .frame(width: 40, height: 40)
+                    .background(Theme.card, in: Circle())
+                    .overlay(Circle().stroke(Theme.line, lineWidth: 1))
+                    .contentShape(Circle())
+            }
+            .hoverEffect(.highlight)
+            .accessibilityLabel("Add a minute")
 
             Button {
                 reset()
@@ -70,7 +91,8 @@ struct CookTimerView: View {
         if running {
             center.pause(id: id)
         } else {
-            let t = center.ensure(slug: slug, title: title, step: step, total: TimeInterval(seconds))
+            let t = center.ensure(slug: slug, title: title, step: step, stepCount: stepCount,
+                                  total: TimeInterval(seconds))
             if t.isDone(at: center.now) { center.reset(id: id) }
             center.start(id: id)
         }
@@ -80,9 +102,14 @@ struct CookTimerView: View {
         center.reset(id: CookTimer.id(slug: slug, step: step))
     }
 
-    static func timeString(_ seconds: TimeInterval) -> String {
-        let s = Int(seconds.rounded(.up))
-        if s >= 3600 { return String(format: "%d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60) }
-        return String(format: "%d:%02d", s / 60, s % 60)
+    func extend() {
+        let id = CookTimer.id(slug: slug, step: step)
+        // A step whose timer has never been touched still has one to lengthen.
+        center.ensure(slug: slug, title: title, step: step, stepCount: stepCount,
+                      total: TimeInterval(seconds))
+        center.extend(id: id, by: 60)
     }
+
+    /// The one countdown format, shared with the tray and the Live Activity.
+    static func timeString(_ seconds: TimeInterval) -> String { TimerFormat.countdown(seconds) }
 }

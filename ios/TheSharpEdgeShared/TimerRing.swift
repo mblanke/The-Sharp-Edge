@@ -13,8 +13,9 @@ struct TimerRing: View {
 
     @State private var pulse = false
 
-    /// Inside this many seconds the ring turns ochre.
-    static let lastMinute: TimeInterval = 60
+    /// Inside this many seconds the ring turns ochre — the `ring` verb's own
+    /// threshold, so the design language and the drawing cannot drift.
+    static let lastMinute: TimeInterval = Motion.ringWarnSeconds
 
     static func isUrgent(remaining: TimeInterval, done: Bool) -> Bool {
         done || remaining <= lastMinute
@@ -37,15 +38,17 @@ struct TimerRing: View {
                 .trim(from: 0, to: fraction)
                 .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-                .animation(.linear(duration: 1), value: fraction)
-                .animation(.easeOut(duration: 0.3), value: color)
+                .animation(Motion.ringDrain, value: fraction)
+                .animation(Motion.ring.animation, value: color)
         }
         .scaleEffect(pulse ? 1.15 : 1)
+        // One pulse at zero, out and back inside the verb's 600 ms.
         .onChange(of: done) { _, isDone in
-            guard isDone else { return }
-            withAnimation(.easeOut(duration: 0.15)) { pulse = true }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                withAnimation(.easeIn(duration: 0.3)) { pulse = false }
+            guard isDone, !Motion.reduceMotion else { return }
+            let half = Motion.ring.duration / 2
+            withAnimation(.easeOut(duration: half)) { pulse = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + half) {
+                withAnimation(.easeIn(duration: half)) { pulse = false }
             }
         }
         .accessibilityHidden(true)
