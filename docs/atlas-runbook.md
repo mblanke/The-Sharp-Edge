@@ -383,3 +383,22 @@ rag-api, and it only grows when somebody adds a question. Two things close that 
   `journalctl -u sharp-edge-eval` shows the per-question outcomes; a HIT that became a MISS
   fails the unit, which is the only alarm this needs. Operator action — nothing in this repo
   installs it.
+
+## Backups, and proving one (2026-09-18)
+
+Two things are not in git: `pgdata` (every recipe, version, cook, plan and list) and
+`uploads` (the cover, cook and step photos, which exist nowhere else — they are kept out
+of `master.md`, `cards.pdf` and `.sharpedge` on purpose). Until now neither had a script.
+
+```
+scripts/backup.sh [dest]              # pg_dump -Fc + a tar of the uploads volume
+scripts/restore_drill.sh <dest>       # restore into a scratch container and check it
+```
+
+The drill is the part that matters. It does not just assert `pg_restore` exited 0 — it
+reads every `recipe.cover_path`, `cook_session.photo_path` and `step_photo.path` out of
+the restored database and fails if the tar does not have that file. A backup taken while
+the API was mid-write, or a tar pulled from the wrong volume, restores perfectly and is
+missing the covers, and nobody finds out until the day it matters. It runs in its own
+container on its own port and removes itself, so it is safe against a live stack.
+
