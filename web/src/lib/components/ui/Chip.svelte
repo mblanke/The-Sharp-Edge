@@ -47,6 +47,7 @@
       size === 'sm' ? 'min-h-[36px] px-3 text-[10.5px]' : 'min-h-[44px] px-4',
       look,
       liftClass(),
+      'disabled:pointer-events-none disabled:opacity-40',
       cls
     ].join(' ')
   );

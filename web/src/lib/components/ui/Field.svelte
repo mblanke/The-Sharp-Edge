@@ -1,23 +1,25 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
-  /** A labelled control: eyebrow label, the control (slot), hint and error. The
-   *  wrapper is a <label>, so the control is named without an id; the hint and error
-   *  are wired to it through `aria-describedby` (and `aria-invalid`) on mount and on
-   *  every change, so a page never has to thread ids by hand. `as="div"` for a group
-   *  of controls (a checkbox row, a pair of inputs) — then `label` is the group name. */
+  /** A labelled control: eyebrow label, the control (the slot), hint and error.
+   *
+   *  The control keeps its own markup — a page passes an Input, a Select, or a plain
+   *  element. This wires the three parts to it: `for`/`id` so the label names it, and
+   *  `aria-describedby` (plus `aria-invalid`) so the hint and the error are read as
+   *  description rather than swallowed into the name. `as="div"` for a group of
+   *  controls — then `label` names the group. */
   let {
     label,
     hint = undefined,
     error = undefined,
-    as = 'label',
+    as = 'field',
     class: cls = '',
     children
   }: {
     label: string;
     hint?: string;
     error?: string | null;
-    as?: 'label' | 'div';
+    as?: 'field' | 'group';
     class?: string;
     children: Snippet;
   } = $props();
@@ -26,10 +28,16 @@
   const hintId = `${uid}-hint`;
   const errorId = `${uid}-error`;
   let root = $state<HTMLElement | null>(null);
+  let controlId = $state<string | undefined>(undefined);
 
   $effect(() => {
+    // re-runs when hint/error appear or go
+    void hint;
+    void error;
     const control = root?.querySelector<HTMLElement>('input, select, textarea');
     if (!control) return;
+    if (!control.id) control.id = `${uid}-control`;
+    controlId = control.id;
     const ids = [hint ? hintId : '', error ? errorId : ''].filter(Boolean).join(' ');
     if (ids) control.setAttribute('aria-describedby', ids);
     else control.removeAttribute('aria-describedby');
@@ -38,14 +46,17 @@
   });
 </script>
 
-<svelte:element
-  this={as}
+<div
   bind:this={root}
   class="grid gap-1 {cls}"
-  role={as === 'div' ? 'group' : undefined}
-  aria-labelledby={as === 'div' ? `${uid}-label` : undefined}
+  role={as === 'group' ? 'group' : undefined}
+  aria-labelledby={as === 'group' ? `${uid}-label` : undefined}
 >
-  <span id="{uid}-label" class="font-mono text-label uppercase text-primary">{label}</span>
+  {#if as === 'group'}
+    <span id="{uid}-label" class="font-mono text-label text-primary uppercase">{label}</span>
+  {:else}
+    <label id="{uid}-label" for={controlId} class="font-mono text-label text-primary uppercase">{label}</label>
+  {/if}
   {@render children()}
   {#if hint}
     <span id={hintId} class="text-[11.5px] text-faint">{hint}</span>
@@ -53,4 +64,4 @@
   {#if error}
     <span id={errorId} class="text-[12px] text-accent" role="alert">{error}</span>
   {/if}
-</svelte:element>
+</div>

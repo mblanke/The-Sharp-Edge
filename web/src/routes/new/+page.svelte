@@ -1,7 +1,12 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import RecipeForm from '$lib/components/RecipeForm.svelte';
+  import Button from '$lib/components/ui/Button.svelte';
+  import Card from '$lib/components/ui/Card.svelte';
+  import Chip from '$lib/components/ui/Chip.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import Textarea from '$lib/components/ui/Textarea.svelte';
+  import { settle } from '$lib/motion';
   import {
     CAPTURE_LANGUAGES,
     WEB_SPEECH_NOTICE,
@@ -156,7 +161,6 @@
     panelOpen = false;
   });
 
-  const labelCls = 'font-mono-label text-[10.5px] uppercase tracking-widest';
   const prompts = [
     { field: 'title' as const, prompt: "What's it called?", rows: 1 },
     { field: 'category' as const, prompt: 'What kind of recipe?', rows: 1 },
@@ -169,8 +173,11 @@
   <title>Add a recipe — The Sharp Edge</title>
 </svelte:head>
 
-<div class="pt-7 grid gap-2">
-  <a href="/drafts" class="font-mono-label inline-flex items-center gap-1 justify-self-end text-[10.5px] uppercase tracking-widest no-underline" style="color: var(--faint)">
+<div class="grid gap-2 pt-7">
+  <a
+    href="/drafts"
+    class="inline-flex items-center gap-1 justify-self-end font-mono text-[10.5px] text-faint uppercase tracking-widest no-underline"
+  >
     review drafts · import a list of links <Icon name="arrow-right" size={12} />
   </a>
   {#if data.photoImport}
@@ -189,10 +196,13 @@
       }}
     >
       <label
-        class="font-mono-label flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-full border px-4 text-[11px] uppercase tracking-widest"
-        style="border-color: var(--accent); color: var(--accent)"
+        class="lift flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-chip border border-accent px-4 font-mono text-label text-accent uppercase"
       >
-        {#if photoBusy}reading the page… (first read can take a minute){:else}<Icon name="camera" size={16} /> photograph a recipe page{/if}
+        {#if photoBusy}
+          reading the page… (first read can take a minute)
+        {:else}
+          <Icon name="camera" size={18} /> photograph a recipe page
+        {/if}
         <input
           type="file"
           name="photo"
@@ -204,10 +214,11 @@
         />
       </label>
       {#if photoBusy}
-        <button
-          type="button"
-          class="font-mono-label mt-2 min-h-[44px] w-full rounded-full border px-4 text-[11px] uppercase tracking-widest"
-          style="border-color: var(--line); color: var(--faint)"
+        <Button
+          variant="outline"
+          tone="quiet"
+          block
+          class="mt-2"
           onclick={() => {
             photoAbort?.abort();
             photoAbort = null;
@@ -215,96 +226,69 @@
           }}
         >
           cancel
-        </button>
+        </Button>
       {/if}
     </form>
   {/if}
 
-  <button
-    type="button"
-    class="font-mono-label min-h-[44px] w-full rounded-full border px-4 text-[11px] uppercase tracking-widest"
-    style="border-color: var(--primary); color: var(--primary)"
+  <Button
+    variant="outline"
+    block
+    icon={panelOpen ? 'x' : 'mic'}
     onclick={() => (panelOpen = !panelOpen)}
   >
-    {#if panelOpen}<Icon name="x" size={14} /> close dictation{:else}<Icon name="mic" size={14} /> dictate it instead{/if}
-  </button>
+    {panelOpen ? 'close dictation' : 'dictate it instead'}
+  </Button>
 
   {#if panelOpen}
-    <section
-      class="mt-3 rounded-xl border p-3"
-      style="border-color: var(--line); background: var(--card)"
-    >
-      <div class="flex flex-wrap gap-2">
-        {#each CAPTURE_LANGUAGES as l (l.code)}
-          <button
-            type="button"
-            class="font-mono-label min-h-[38px] rounded-full border px-3 text-[11px]"
-            style="border-color: {lang === l.code
-              ? 'var(--primary-deep)'
-              : 'var(--line)'}; background: {lang === l.code
-              ? 'var(--primary-deep)'
-              : 'transparent'}; color: {lang === l.code
-              ? 'var(--off-white)'
-              : 'var(--ink-accent)'}"
-            onclick={() => (lang = l.code)}
-          >
-            {l.name}
-          </button>
-        {/each}
-      </div>
-
-      {#if blocked}
-        <p
-          class="mt-2 rounded-lg border p-3 text-[12.5px]"
-          style="border-color: var(--accent); color: var(--ink); background: var(--accent-wash)"
-        >
-          {blocked}
-        </p>
-      {:else}
-        <p class="mt-2 text-[11.5px]" style="color: var(--faint)">{WEB_SPEECH_NOTICE}</p>
-      {/if}
-
-      {#each prompts as p (p.field)}
-        <div class="mt-3 grid gap-1">
-          <div class="flex items-center justify-between">
-            <span class="{labelCls}" style="color: var(--primary)">{p.prompt}</span>
-            <button
-              type="button"
-              class="font-mono-label min-h-[36px] rounded-full border px-3 text-[10.5px] uppercase tracking-widest"
-              style="border-color: {listening === p.field
-                ? 'var(--accent)'
-                : 'var(--line)'}; color: {listening === p.field
-                ? 'var(--accent)'
-                : 'var(--ink-accent)'}"
-              disabled={!supported || blocked !== null}
-              onclick={() => toggle(p.field)}
-            >
-              {#if listening === p.field}<Icon name="stop" size={12} /> stop{:else}<Icon name="mic" size={12} /> speak{/if}
-            </button>
-          </div>
-          <textarea
-            rows={p.rows}
-            class="w-full rounded-lg border px-2 py-2 text-[14px] outline-none"
-            style="border-color: var(--line); background: var(--paper)"
-            bind:value={heard[p.field]}
-          ></textarea>
+    <div transition:settle>
+      <Card class="mt-3">
+        <div class="flex flex-wrap gap-2">
+          {#each CAPTURE_LANGUAGES as l (l.code)}
+            <Chip size="sm" tone="quiet" selected={lang === l.code} onclick={() => (lang = l.code)}>{l.name}</Chip>
+          {/each}
         </div>
-      {/each}
 
-      {#if captureError}
-        <p class="mt-2 text-[12.5px]" style="color: var(--accent)">{captureError}</p>
-      {/if}
+        {#if blocked}
+          <Card tone="warning" size="sm" class="mt-2 text-[12.5px]">{blocked}</Card>
+        {:else}
+          <p class="mt-2 text-[11.5px] text-faint">{WEB_SPEECH_NOTICE}</p>
+        {/if}
 
-      <button
-        type="button"
-        disabled={building || !heard.title.trim()}
-        class="font-mono-label mt-4 min-h-[44px] w-full rounded-full px-4 text-[11px] uppercase tracking-widest disabled:opacity-60"
-        style="background: var(--primary-deep); color: var(--off-white)"
-        onclick={review}
-      >
-        {building ? 'Reading it back…' : 'Review recipe'}
-      </button>
-    </section>
+        {#each prompts as p (p.field)}
+          <div class="mt-3 grid gap-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-label text-primary uppercase">{p.prompt}</span>
+              <Button
+                variant="outline"
+                tone={listening === p.field ? 'accent' : 'default'}
+                icon={listening === p.field ? 'stop' : 'mic'}
+                disabled={!supported || blocked !== null}
+                onclick={() => toggle(p.field)}
+              >
+                {listening === p.field ? 'stop' : 'speak'}
+              </Button>
+            </div>
+            <Textarea rows={p.rows} bind:value={heard[p.field]} aria-label={p.prompt} class="bg-paper text-[14px]" />
+          </div>
+        {/each}
+
+        {#if captureError}
+          <p class="mt-2 text-[12.5px] text-accent">{captureError}</p>
+        {/if}
+
+        <Button
+          variant="primary"
+          block
+          class="mt-4"
+          loading={building}
+          disabled={!heard.title.trim()}
+          onclick={review}
+        >
+          {building ? 'Reading it back…' : 'Review recipe'}
+        </Button>
+      </Card>
+    </div>
   {/if}
 </div>
 
