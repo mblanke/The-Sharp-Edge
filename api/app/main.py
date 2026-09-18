@@ -97,6 +97,8 @@ def create_app() -> FastAPI:
     app.include_router(imports.router, prefix="/api/v1")
     app.include_router(live.router, prefix="/api/v1")
     app.include_router(menus.router, prefix="/api/v1")
+    # Menus compose; events are the ones worth keeping (routers/menus.py).
+    app.include_router(menus.events_router, prefix="/api/v1")
     app.include_router(pantry.router, prefix="/api/v1")
     app.include_router(diners.router, prefix="/api/v1")
     _mount_uploads(app)
