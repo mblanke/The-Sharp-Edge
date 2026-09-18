@@ -5,7 +5,11 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     database_url: str = "postgresql+asyncpg://sharpedge:sharpedge@localhost:5432/sharpedge"
-    base_url: str = "http://localhost:3000"
+    # What a QR code encodes (routers/recipes.qr, services/cards) — so it has to be
+    # where a phone can actually reach the web app. 3000 is the *container* port;
+    # docker-compose publishes it on the host as 3010. A printed card is permanent
+    # (CLAUDE.md §5), so the default matches the host, not the container.
+    base_url: str = "http://localhost:3010"
     api_token: str = "change-me-long-random"
     anthropic_api_key: str = ""
     # Router alias of a local multimodal model (photo-to-recipe import).
