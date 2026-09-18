@@ -73,6 +73,9 @@ class RecipeVersion(Base):
     ingredients: Mapped[list] = mapped_column(JsonCol, nullable=False, default=list)
     steps: Mapped[list] = mapped_column(JsonCol, nullable=False, default=list)
     notes: Mapped[list] = mapped_column(JsonCol, nullable=False, default=list)
+    #: What this version needs from the batterie:
+    #: `[{kind, name?, min_capacity_ml?, step_index?}]` (services/equipment.py).
+    equipment: Mapped[list] = mapped_column(JsonCol, nullable=False, default=list)
     is_current: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 

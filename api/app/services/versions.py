@@ -48,11 +48,14 @@ def append_version(
     steps: list,
     notes: list,
     label: str | None = None,
+    equipment: list | None = None,
 ) -> RecipeVersion:
     """Add the next version to `recipe` and make it the only current one.
 
     Numbering is `max + 1`, or 1 for a recipe with no versions yet. The body is
     stored as given — callers serialise their own ingredient and step shapes.
+    `equipment` is what the version needs from the batterie; a caller that does
+    not know about equipment yet leaves it out and gets an empty list.
     """
     for existing in recipe.versions:
         existing.is_current = False
@@ -63,6 +66,7 @@ def append_version(
         ingredients=ingredients,
         steps=steps,
         notes=notes,
+        equipment=list(equipment or []),
         is_current=True,
     )
     recipe.versions.append(row)

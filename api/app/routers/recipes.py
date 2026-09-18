@@ -26,7 +26,9 @@ from app.models import (
     Tag,
 )
 from app.routers.diners import as_table, load_diners
+from app.routers.equipment import inventory
 from app.schemas.diner import ConstraintIssueOut, VerdictOut, known_constraints
+from app.schemas.equipment import CeilingOut, EquipmentCheckOut
 from app.schemas.recipe import (
     CookSessionCreate,
     CookSessionOut,
@@ -44,6 +46,7 @@ from app.schemas.recipe import (
 )
 from app.services.constraints import evaluate_for_diners
 from app.services.density import bakers_percent, grams_display, pan_factor, to_grams
+from app.services.equipment import cross_contamination, missing_equipment, scale_ceiling
 from app.services.images import ImageTooLarge, StoredImage, UnsupportedImage, store_image
 from app.services.pantry import rank_recipes
 from app.services.scaling import format_amount, scale_ingredients
@@ -149,8 +152,15 @@ async def _ranked_by_pantry(
 ) -> list[RecipeCard]:
     """Cards in "what can I make" order (services/pantry.py). The pantry is passed
     as the cook's own names so the service derives the same keys the pantry was
-    stored under; reference cards are not meals and drop out, as the service decides."""
+    stored under; reference cards are not meals and drop out, as the service decides.
+
+    Each card also carries how much gear the kitchen lacks: "what can I make" is a
+    question about the batterie as much as the pantry — the ingredients for a
+    braise are no use without something to braise in. It does not reorder the list;
+    the pantry decides that.
+    """
     have = (await session.execute(select(PantryItem.name))).scalars().all()
+    kit = await inventory(session)
     candidates = []
     for r in recipes:
         current = next((v for v in r.versions if v.is_current), None)
@@ -163,9 +173,12 @@ async def _ranked_by_pantry(
     by_slug = {r.slug: r for r in recipes}
     out: list[RecipeCard] = []
     for row in rank_recipes(candidates, have, max_missing):
-        card = RecipeCard.model_validate(by_slug[row["slug"]])
+        recipe = by_slug[row["slug"]]
+        card = RecipeCard.model_validate(recipe)
         card.missing = row["missing"]
         card.missing_names = row["missing_names"]
+        current = next((v for v in recipe.versions if v.is_current), None)
+        card.missing_equipment = len(missing_equipment(list(current.equipment or []), kit))
         out.append(card)
     return out
 
@@ -376,6 +389,7 @@ async def create_recipe(payload: RecipeCreate, session: AsyncSession = Depends(g
         steps=[s.model_dump(exclude_none=True) for s in payload.steps],
         notes=payload.notes,
         label=payload.label,
+        equipment=[e.model_dump(exclude_none=True) for e in payload.equipment],
     )
     recipe.tag_rows = await _resolve_tags(session, payload.tags)
     recipe.pages = [NotebookPage(page_number=p.page_number, section=p.section) for p in payload.pages]
@@ -396,6 +410,7 @@ async def update_recipe(slug: str, payload: RecipeUpdate, session: AsyncSession 
         steps=[s.model_dump(exclude_none=True) for s in payload.steps],
         notes=payload.notes,
         label=payload.label,
+        equipment=[e.model_dump(exclude_none=True) for e in payload.equipment],
     )
     if payload.tags is not None:
         recipe.tag_rows = await _resolve_tags(session, payload.tags)
@@ -423,7 +438,17 @@ async def scale_recipe(slug: str, payload: ScaleRequest, session: AsyncSession =
         target_yield=payload.target_yield,
         yield_word=recipe.yield_word,
         ingredients=_with_grams(scaled),
+        ceiling=await _ceiling(session, version),
     )
+
+
+async def _ceiling(session: AsyncSession, version: RecipeVersion) -> CeilingOut | None:
+    """The scale ceiling for a version against the batterie, or None when the
+    kitchen has nothing with a capacity to measure against."""
+    kit = await inventory(session)
+    if not kit:
+        return None
+    return CeilingOut(**scale_ceiling(version.ingredients, kit))
 
 
 def _with_grams(rows: list[dict]) -> list[dict]:
@@ -454,6 +479,44 @@ async def recipe_formula(slug: str, session: AsyncSession = Depends(get_session)
         return FormulaOut(formula=None)
     version = _current_version(recipe)
     return FormulaOut(formula=bakers_percent(version.ingredients))
+
+
+@router.get("/{slug}/ceiling", response_model=CeilingOut)
+async def recipe_ceiling(slug: str, session: AsyncSession = Depends(get_session)):
+    """How far this recipe scales before it outgrows the largest vessel in the
+    batterie (services/equipment.scale_ceiling).
+
+    Advisory, never enforced: `POST /scale` still honours a target the ceiling
+    would refuse, because a cook who knows they will use two pots is right and the
+    server is not there to argue. The clients clamp their steppers and name the
+    limiting vessel.
+    """
+    recipe = await _resolve(session, slug, with_versions=True)
+    version = _current_version(recipe)
+    return CeilingOut(**scale_ceiling(version.ingredients, await inventory(session)))
+
+
+@router.get("/{slug}/equipment-check", response_model=EquipmentCheckOut)
+async def recipe_equipment_check(
+    slug: str, diners: str | None = None, session: AsyncSession = Depends(get_session)
+):
+    """What the kitchen lacks for this recipe, and — only when someone at the table
+    is celiac — which steps reach for gear that keeps gluten around.
+
+    The cross-contamination list is empty for everyone else on purpose: it is a
+    warning about a real risk to one person (CLAUDE.md §1), and shown to a table
+    with no celiac at it, it would be noise that teaches cooks to ignore it.
+    """
+    recipe = await _resolve(session, slug, with_versions=True)
+    version = _current_version(recipe)
+    needs = list(version.equipment or [])
+    kit = await inventory(session)
+    table = as_table(await load_diners(session, diners))
+    celiac = any("celiac" in (d.get("constraints") or []) for d in table)
+    return EquipmentCheckOut(
+        missing=missing_equipment(needs, kit),
+        cross_contamination=cross_contamination(needs, kit) if celiac else [],
+    )
 
 
 @router.post("/{slug}/pan-scale", response_model=PanScaleResponse)
