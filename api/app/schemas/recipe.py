@@ -163,6 +163,11 @@ class CookSessionOut(BaseModel):
     #: A photo of the finished dish; null until one is attached.
     photo_url: str | None = None
     photo_thumb_url: str | None = None
+    #: The version number that was cooked; null for sessions logged before the
+    #: stamp existed, or whose version is gone.
+    version: int | None = None
+    #: The version this cook's notes became, once promoted; null until then.
+    promoted_version: int | None = None
 
 
 class ScaleRequest(BaseModel):

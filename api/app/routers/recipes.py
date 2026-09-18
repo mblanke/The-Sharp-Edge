@@ -548,7 +548,8 @@ async def parse_passage_endpoint(payload: ParsePassageRequest):
 async def list_sessions(
     slug: str, limit: int = 10, session: AsyncSession = Depends(get_session)
 ):
-    """Cook history, newest first — app-only, never exported."""
+    """Cook history, newest first — app-only, never exported. Each row carries the
+    version it was cooked from, and the version it became if it was promoted."""
     recipe = await _resolve(session, slug)
     rows = (
         (
@@ -574,12 +575,15 @@ async def list_sessions(
 async def log_session(
     slug: str, payload: CookSessionCreate, session: AsyncSession = Depends(get_session)
 ):
-    recipe = await _resolve(session, slug)
+    """Log a finished cook, stamped with the version that was on screen — so a
+    note from last time is read against the words it was written about."""
+    recipe = await _resolve(session, slug, with_versions=True)
     from app.models.recipe import utcnow
 
     finished = utcnow()
     row = CookSession(
         recipe_id=recipe.id,
+        recipe_version_id=_current_version(recipe).id,
         started_at=payload.started_at or finished,
         finished_at=finished,
         scaled_yield=payload.scaled_yield,
@@ -588,6 +592,52 @@ async def log_session(
     session.add(row)
     await session.commit()
     return CookSessionOut.model_validate(row)
+
+
+@router.post(
+    "/{slug}/sessions/{session_id}/promote",
+    response_model=RecipeFull,
+    dependencies=[Depends(require_token)],
+)
+async def promote_session(
+    slug: str, session_id: uuid.UUID, session: AsyncSession = Depends(get_session)
+):
+    """Turn what you wrote during a cook into the next version.
+
+    The body of the current version is carried over unchanged and the cook's note
+    is appended to its notes — the point is to keep the note, not to guess at the
+    method it describes. Append-only like every other write (services/versions.py),
+    so nothing is overwritten and the promotion is itself undoable by restoring.
+
+    409 when the cook left no note, and when it has already been promoted: a second
+    press would mint a version identical to the first but for the date in its label.
+    """
+    recipe = await _resolve(session, slug, with_versions=True)
+    row = await session.get(CookSession, session_id)
+    if row is None or row.recipe_id != recipe.id:
+        raise HTTPException(404, f"Recipe '{slug}' has no cook session {session_id}")
+    if row.promoted_version_id is not None:
+        raise HTTPException(409, f"That cook is already version {row.promoted_version}")
+    note = (row.notes or "").strip()
+    if not note:
+        raise HTTPException(409, "That cook has no notes to promote")
+
+    current = _current_version(recipe)
+    minted = append_version(
+        recipe,
+        ingredients=current.ingredients,
+        steps=current.steps,
+        notes=[*current.notes, note],
+        label=f"from cook {row.finished_at:%Y-%m-%d}",
+    )
+    # A new version has no photos: said out loud, so serialising it after the
+    # flush below does not go looking for them with a lazy load.
+    minted.step_photos = []
+    await session.flush()
+    row.promoted_version_id = minted.id
+    await session.commit()
+    await session.refresh(recipe, ["versions"])
+    return _full(recipe)
 
 
 # ------------------------------------------------------------------- photos
