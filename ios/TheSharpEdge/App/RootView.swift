@@ -61,6 +61,7 @@ struct RootView: View {
     @State private var showImportPicker = false
     /// A `sharpedge://cook/...` link: open the recipe, then cook mode on that step.
     @State private var cookRequest: CookRequest?
+    @Environment(\.scenePhase) private var scenePhase
     /// Per-window: a restored or re-opened window shows what it showed, never a
     /// blank welcome beside the window that has the recipe.
     @SceneStorage("sharpedge.route") private var storedRoute = ""
@@ -96,6 +97,13 @@ struct RootView: View {
         .tint(Theme.primary)
         .onAppear(perform: applyLaunchRoute)
         .onChange(of: selection) { _, route in storedRoute = route?.storageKey ?? "" }
+        // "Open the goulash in The Sharp Edge": an intent with `openAppWhenRun`
+        // foregrounds the app and hands it nothing, so it leaves the route behind
+        // instead. Taken on the way to the front, and taking it consumes it.
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active, let route = PendingRoute.take(from: IntentContext.defaults) else { return }
+            apply(route)
+        }
         // Widgets, the Live Activity and Shortcuts all arrive as sharpedge:// URLs.
         .onOpenURL { url in
             if let route = Route.parse(url) { apply(route) }
@@ -134,6 +142,13 @@ struct RootView: View {
     /// Where a window opens: the DEBUG screenshot hook, then the recipe a second
     /// window was asked for, then whatever this window showed last time.
     private func applyLaunchRoute() {
+        // A cold launch from an intent: the scene is already active by the time the
+        // first window renders, so there is no phase change to wait for. Whichever
+        // window gets here first takes it — `take` is destructive.
+        if let route = PendingRoute.take(from: IntentContext.defaults) {
+            apply(route)
+            return
+        }
         guard selection == nil else { return }
         #if DEBUG
         // Screenshots/tests open a specific screen via an env var: a sidebar route

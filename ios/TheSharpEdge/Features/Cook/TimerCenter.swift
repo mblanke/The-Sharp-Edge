@@ -116,12 +116,26 @@ final class TimerCenter: ObservableObject {
     static let shared = TimerCenter()
     #endif
 
+    #if DEBUG
+    /// A scratch store for tests, so a Siri phrase under test never starts a real
+    /// timer on the simulator the app is also running on. Nothing else sets this.
+    static var forTesting: TimerCenter?
+    #endif
+
+    /// The store an intent acts on: the app's own, or a test's scratch one.
+    static var active: TimerCenter {
+        #if DEBUG
+        if let forTesting { return forTesting }
+        #endif
+        return shared
+    }
+
     /// Point the Live Activity's buttons at this store. Called once at launch; in the
     /// widget process nothing installs these and `perform` does nothing, which is
     /// correct — the system runs a `LiveActivityIntent` in the app.
     static func installIntentActions() {
-        TimerActions.toggle = { id in TimerCenter.shared.toggle(id: id) }
-        TimerActions.extend = { id, seconds in TimerCenter.shared.extend(id: id, by: seconds) }
+        TimerActions.toggle = { id in TimerCenter.active.toggle(id: id) }
+        TimerActions.extend = { id, seconds in TimerCenter.active.extend(id: id, by: seconds) }
     }
 
     private let clock: () -> Date
