@@ -106,20 +106,24 @@ The one-time provisioning that `DECISIONS.md` anticipated is **done**: the App
 Group `group.com.blanke.thesharpedge` is registered, and Store profiles now exist
 for `com.blanke.thesharpedge` and `.widgets` carrying it.
 
-### The blocker, as of 2026-09-18: a beta Xcode
+### Xcode must not be a beta
 
-`xcodebuild -version` reports **27.0 (27A5237l)**. A build number ending in a
-lowercase letter is a seed, and Apple refuses those:
+Apple refuses a build made with a seed SDK:
 
 > Unsupported SDK or Xcode version. Your app was built with an SDK or version of
 > Xcode that isn't supported.
 
-That refusal happens *server side, after the upload completes*, so it looks like a
-transfer problem and is not. Everything before it works — the archive signs, the
-`.ipa` packages, the account authenticates, the bytes go up. Installing a release
-Xcode (or the latest RC) and re-running `./ios/release.sh` is the whole remaining
-step; the SDK is baked into the binary, so the archive must be rebuilt, not just
-re-uploaded.
+The refusal arrives *server side, after the upload completes*, so it reads as a
+transfer problem and is not. `xcodebuild -version` tells you which you have: the
+App Store release is `27A266a`, a seed looks like `27A5237l` — a long number
+before the trailing letter. `release.sh` checks this and warns before spending
+the upload.
+
+This bit once, on 2026-09-18. The fix was `mas install 497799835` (the App Store
+Xcode); the seed was kept at `/Applications/Xcode-beta.app` rather than replaced.
+After switching Xcode versions, `simctl` may refuse to start with a
+`CoreSimulator version change` error — `killall -9
+com.apple.CoreSimulator.CoreSimulatorService` clears the stale one.
 
 ### Verifying without uploading
 
