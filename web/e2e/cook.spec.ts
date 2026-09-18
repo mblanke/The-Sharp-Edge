@@ -101,3 +101,19 @@ test('cook mode timer counts down and finish screen appears', async ({ page, req
   await expect(strip).toContainText('last cooked');
   await expect(strip).toContainText('extra ginger');
 });
+
+// CLAUDE.md §1: the gluten audit is load-bearing. The recipe page has warned since it
+// was written and iOS cook mode warns in both panes — this screen was silent, which is
+// the wrong way round: the recipe page is read once, cook mode is read at every step.
+test('cook mode warns about hidden gluten, in the drawer a phone uses', async ({ page }) => {
+  await page.goto('/r/pancakes/cook');
+
+  await page.getByRole('button', { name: 'Show all ingredients' }).click();
+
+  const drawer = page.getByRole('dialog');
+  await expect(drawer.getByTestId('cook-drawer-gf-risks')).toContainText(/flour/i);
+  // The marker rides the row itself, not only the banner. Scoped to the drawer: the
+  // same marker exists in the narrow list and the standing panel, and which of those
+  // is visible depends on the width.
+  await expect(drawer.getByTitle('check the label for gluten').first()).toBeVisible();
+});

@@ -10,6 +10,7 @@
   import Ring from '$lib/components/ui/Ring.svelte';
   import { advance } from '$lib/motion';
   import { formatDuration, matchIngredients } from '$lib/cook';
+  import { gfRisks } from '$lib/gf';
   import { convertDisplay, UNIT_SYSTEMS, type UnitSystem } from '$lib/scaling';
   import { isDone, isRunning, remaining, requestNotifyPermission, timerId, timerStore } from '$lib/timers';
   import { listen, parseCommand, speak, type VoiceListener } from '$lib/voice-control';
@@ -324,6 +325,12 @@
   const stepIngredients = $derived(
     finished ? [] : matchIngredients(steps[stepIndex]?.text ?? '', scaled).map((i) => scaled[i])
   );
+
+  // Hidden gluten on the screen a cook actually stares at while cooking (CLAUDE.md §1).
+  // The recipe page has warned since it was written and iOS cook mode warns in both
+  // panes; this one was silent, which is the wrong way round — the recipe page is read
+  // once and this is read at every step.
+  const risky = $derived(new Set(gfRisks(recipe.current_version.ingredients)));
 </script>
 
 
@@ -524,7 +531,15 @@
             {#each stepIngredients as ing (ing.name)}
               <li class="flex items-baseline gap-3 py-1.5">
                 <span class="qty min-w-[6ch] shrink-0">{ing.display}</span>
-                <span class="text-faint">{ing.name}</span>
+                <span class="text-faint">
+                  {ing.name}
+                  {#if risky.has(ing.name)}
+                    <span
+                      class="ml-1 font-mono text-[9.5px] text-accent uppercase tracking-widest"
+                      title="check the label for gluten">gf?</span
+                    >
+                  {/if}
+                </span>
               </li>
             {/each}
           </ul>
@@ -540,6 +555,13 @@
         data-testid="cook-ingredients-panel"
         data-no-tap
       >
+        {#if risky.size}
+          <Card tone="warning" size="sm" class="mb-2 text-[12.5px]" data-testid="cook-gf-risks">
+            <Icon name="alert" size={16} /> check the label for gluten: {[...risky]
+              .map((n) => n.split(',')[0])
+              .join(' · ')}
+          </Card>
+        {/if}
         <div class="flex items-baseline justify-between gap-2 border-b border-line pb-1">
           <h2 class="font-mono text-label text-primary uppercase">Ingredients</h2>
           <span class="qty text-[11px] text-faint">{data.target} {recipe.yield_word}</span>
@@ -548,7 +570,15 @@
           {#each scaled as ing (ing.name)}
             {@const inThisStep = stepIngredients.some((s) => s.name === ing.name)}
             <li class="flex items-baseline gap-2 border-b border-dashed border-line py-1.5 text-[14px]">
-              <span class="min-w-0" class:text-faint={!inThisStep}>{ing.name}</span>
+              <span class="min-w-0" class:text-faint={!inThisStep}>
+                {ing.name}
+                {#if risky.has(ing.name)}
+                  <span
+                    class="ml-1 font-mono text-[9.5px] text-accent uppercase tracking-widest"
+                    title="check the label for gluten">gf?</span
+                  >
+                {/if}
+              </span>
               <span class="leader-dots flex-1" aria-hidden="true"></span>
               <span class="qty shrink-0 text-right" class:opacity-50={!inThisStep}>{ing.display}</span>
             </li>
@@ -662,11 +692,28 @@
 
 <!-- ingredient drawer -->
 <Drawer bind:open={drawerOpen} title="Ingredients · {data.target} {recipe.yield_word}">
+  <!-- On a phone this drawer is the whole ingredient list: the standing panel only
+       exists from 900 px up, so the warning has to be here too or it is not on a phone. -->
+  {#if risky.size}
+    <Card tone="warning" size="sm" class="mb-3 text-[13px]" data-testid="cook-drawer-gf-risks">
+      <Icon name="alert" size={16} /> check the label for gluten: {[...risky]
+        .map((n) => n.split(',')[0])
+        .join(' · ')}
+    </Card>
+  {/if}
   <ul class="list-none p-0">
     {#each scaled as ing (ing.name)}
       <li class="flex items-baseline gap-3 border-b border-dashed border-line py-2 text-[16px]">
         <span class="qty min-w-[6ch] shrink-0">{ing.display}</span>
-        <span>{ing.name}</span>
+        <span>
+          {ing.name}
+          {#if risky.has(ing.name)}
+            <span
+              class="ml-1 font-mono text-[10px] text-accent uppercase tracking-widest"
+              title="check the label for gluten">gf?</span
+            >
+          {/if}
+        </span>
       </li>
     {/each}
   </ul>
