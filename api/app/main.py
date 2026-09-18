@@ -25,6 +25,7 @@ from app.routers import (
     plan,
     recipes,
     shopping,
+    substitutions,
 )
 
 logger = logging.getLogger("sharp-edge")
@@ -101,6 +102,7 @@ def create_app() -> FastAPI:
     app.include_router(pantry.router, prefix="/api/v1")
     app.include_router(diners.router, prefix="/api/v1")
     app.include_router(equipment.router, prefix="/api/v1")
+    app.include_router(substitutions.router, prefix="/api/v1")
     _mount_uploads(app)
 
     @app.get("/api/v1/healthz")
