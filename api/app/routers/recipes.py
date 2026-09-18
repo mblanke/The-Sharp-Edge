@@ -552,10 +552,18 @@ async def pan_scale_recipe(
 async def parse_photo_endpoint(photo: UploadFile):
     """Owner's notebook photo → structured draft for the editor (E2). Never
     auto-saves; never accepts library content. Cloud call is public-tier only."""
+    from app.services.gf_audit import scan_ingredients
     from app.services.photo_import import parse_photo
 
     draft = await parse_photo(await photo.read(), photo.content_type or "")
-    return draft
+    # The URL and passage importers both return `gf_risks` beside their draft; this one
+    # returned a bare draft, so a photographed page was the one import a cook could
+    # accept with no hidden-gluten warning at all (CLAUDE.md §1).
+    body = draft.model_dump() if hasattr(draft, "model_dump") else dict(draft)
+    body["gf_risks"] = scan_ingredients(
+        [i if isinstance(i, dict) else i.model_dump() for i in (body.get("ingredients") or [])]
+    )
+    return body
 
 
 @router.post("/translate", dependencies=[Depends(require_token)])

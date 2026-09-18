@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import require_token
 from app.db import get_session
 from app.services.batch_import import create_draft
+from app.services.gf_audit import scan_ingredients
 from app.services.import_url import import_from_url
 from app.services.llm import get_provider
 from app.services.photo_import import parse_photo
@@ -24,6 +25,12 @@ class Created(BaseModel):
     slug: str
     title: str
     source: str | None = None
+    #: Hidden-gluten terms the audit found in this draft (services/gf_audit.py). The
+    #: importer already computed these and the batch route used to drop them on the
+    #: floor: fifty links became fifty drafts and not one warning reached a human, on
+    #: the constraint CLAUDE.md §1 calls load-bearing. A draft is reviewed before it is
+    #: cooked, so the warning has to travel with it to the review.
+    gf_risks: list[dict] = []
 
 
 class Failed(BaseModel):
@@ -53,7 +60,8 @@ async def batch_urls(payload: BatchUrls, session: AsyncSession = Depends(get_ses
             recipe = await create_draft(
                 session, result["draft"], source=result.get("source"), label="imported from url"
             )
-            created.append(Created(slug=recipe.slug, title=recipe.title, source=recipe.source))
+            created.append(Created(slug=recipe.slug, title=recipe.title, source=recipe.source,
+                                   gf_risks=result.get("gf_risks") or []))
         except Exception as exc:  # one bad link must not sink the batch
             failed.append(Failed(item=url, error=_message(exc)))
     await session.commit()
@@ -69,8 +77,14 @@ async def batch_photos(photos: list[UploadFile], session: AsyncSession = Depends
         name = photo.filename or "photo"
         try:
             draft = await parse_photo(await photo.read(), photo.content_type or "")
-            recipe = await create_draft(session, _as_dict(draft), source=None, label="from photo")
-            created.append(Created(slug=recipe.slug, title=recipe.title))
+            body = _as_dict(draft)
+            recipe = await create_draft(session, body, source=None, label="from photo")
+            # A vision model transcribing a page can turn "shoyu" into anything, and the
+            # photo path scanned nothing at all: a draft reached a reviewer with no
+            # warning. The audit is downstream of the model and cannot undo a misread,
+            # but it can refuse to stay silent about what it *can* see (CLAUDE.md §1).
+            created.append(Created(slug=recipe.slug, title=recipe.title,
+                                   gf_risks=scan_ingredients(body.get("ingredients") or [])))
         except Exception as exc:
             failed.append(Failed(item=name, error=_message(exc)))
     await session.commit()
