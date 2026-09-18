@@ -14,7 +14,8 @@
    *           ghost     no border; on a fill it is the translucent `--btn-ghost` chip
    *  tone     accent    ochre — an action that changes something (edit, translate, remove)
    *           quiet     `--faint` text — cancel, print, close
-   *  size     md 44 px · lg 48 px. With no children and only an icon the button is square. */
+   *  size     md 44 px · lg 48 px · xl 56 px (the cook-mode footer, for a wet hand).
+   *           With no children and only an icon the button is square. */
   type Variant = 'primary' | 'secondary' | 'ghost' | 'outline';
   type Tone = 'default' | 'accent' | 'quiet';
 
@@ -35,7 +36,7 @@
   }: {
     variant?: Variant;
     tone?: Tone;
-    size?: 'md' | 'lg';
+    size?: 'md' | 'lg' | 'xl';
     icon?: IconName;
     iconAfter?: IconName;
     loading?: boolean;
@@ -51,7 +52,19 @@
   } & Omit<HTMLButtonAttributes, 'class' | 'disabled'> = $props();
 
   const iconOnly = $derived(!children && Boolean(icon));
-  const iconSize = $derived(size === 'lg' ? 20 : 18);
+  const iconSize = $derived(size === 'md' ? 18 : 20);
+  const height = $derived(size === 'xl' ? 'min-h-[56px] text-[12px]' : size === 'lg' ? 'min-h-[48px] text-[12px]' : 'min-h-[44px]');
+  const width = $derived(
+    iconOnly
+      ? size === 'xl'
+        ? 'min-w-[56px] px-0'
+        : size === 'lg'
+          ? 'min-w-[48px] px-0'
+          : 'min-w-[44px] px-0'
+      : size === 'md'
+        ? 'px-4'
+        : 'px-6'
+  );
 
   const look = $derived.by(() => {
     switch (variant) {
@@ -85,8 +98,8 @@
   const classes = $derived(
     [
       'btn inline-flex items-center justify-center gap-2 rounded-chip border font-mono text-label uppercase whitespace-nowrap no-underline select-none',
-      size === 'lg' ? 'min-h-[48px] text-[12px]' : 'min-h-[44px]',
-      iconOnly ? (size === 'lg' ? 'min-w-[48px] px-0' : 'min-w-[44px] px-0') : size === 'lg' ? 'px-6' : 'px-4',
+      height,
+      width,
       block ? 'flex w-full' : '',
       look,
       liftClass(),

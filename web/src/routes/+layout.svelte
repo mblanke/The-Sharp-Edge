@@ -6,6 +6,8 @@
   import OfflineBanner from '$lib/components/OfflineBanner.svelte';
   import Toast from '$lib/components/Toast.svelte';
   import TimerTray from '$lib/components/TimerTray.svelte';
+  import Button from '$lib/components/ui/Button.svelte';
+  import Chip from '$lib/components/ui/Chip.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
   import { startTicker } from '$lib/timers';
   import { applyTheme, followSystemTheme, THEME_EVENT } from '$lib/prefs';
@@ -54,7 +56,6 @@
     applyTheme(dark ? 'light' : 'dark');
   }
 
-  const pill = 'rounded-chip border border-line px-4 py-2 text-ink-accent no-underline';
   const navLinks = [
     { href: '/', label: 'Recipes', current: (p: string) => p === '/' },
     { href: '/library', label: 'Library', current: (p: string) => p.startsWith('/library') },
@@ -69,38 +70,37 @@
 
 <a
   href="#main"
-  class="font-mono-label sr-only rounded-chip border border-line bg-card px-4 py-2 text-[11px] text-ink-accent uppercase tracking-widest focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80]"
+  class="sr-only rounded-chip border border-line bg-card px-4 py-2 font-mono text-label text-ink-accent uppercase focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80]"
 >
   skip to content
 </a>
 <div class="shell">
-  <header id="top" class="border-b-2 border-ink py-6 text-center">
-    <a href="/" class="inline-block">
-      <img src="/logo.jpg" alt="The Sharp Edge — chef's recipe notebook" class="mx-auto w-40 rounded-xl" width="160" height="160" decoding="async" />
-    </a>
-    <h1 class="sr-only">The Sharp Edge</h1>
-    <p class="mx-auto mt-2 max-w-[44ch] text-sm text-faint">
-      Scan a card, land on its recipe, rescale the servings.
-    </p>
-    <nav class="font-mono-label mt-3 flex flex-wrap justify-center gap-2 text-[11px] uppercase tracking-widest">
-      {#each navLinks as link (link.href)}
-        <a href={link.href} aria-current={link.current(page.url.pathname) ? 'page' : undefined} class={pill}>{link.label}</a>
-      {/each}
-      <a
-        href="/settings"
-        aria-label="Settings"
-        aria-current={page.url.pathname.startsWith('/settings') ? 'page' : undefined}
-        class="inline-flex items-center rounded-chip border border-line px-3 py-2 text-faint no-underline"
-      >
-        <Icon name="gear" />
+  <header id="top" class="border-b-2 border-ink pt-[max(20px,env(safe-area-inset-top))] pb-4">
+    <div class="flex items-center gap-3">
+      <a href="/" class="shrink-0" aria-label="The Sharp Edge — home">
+        <img src="/logo.svg" alt="" class="h-12 w-12 rounded-[10px]" width="48" height="48" decoding="async" />
       </a>
-      <button
-        aria-label={dark ? 'Switch to daylight' : 'Switch to evening kitchen mode'}
-        class="inline-flex items-center rounded-chip border border-line px-3 py-2 text-faint"
-        onclick={toggleTheme}
-      >
-        <Icon name={dark ? 'sun' : 'moon'} />
-      </button>
+      <div class="min-w-0 flex-1">
+        <h1 class="font-display text-title leading-tight text-ink">
+          <a href="/" class="text-ink no-underline">The Sharp Edge</a>
+        </h1>
+        <p class="truncate text-[12.5px] text-faint">Scan a card, land on its recipe, rescale the servings.</p>
+      </div>
+      <span class="flex shrink-0 gap-2">
+        <Chip href="/settings" icon="gear" aria-label="Settings" selected={page.url.pathname.startsWith('/settings')} />
+        <Button
+          variant="outline"
+          tone="quiet"
+          icon={dark ? 'sun' : 'moon'}
+          aria-label={dark ? 'Switch to daylight' : 'Switch to evening kitchen mode'}
+          onclick={toggleTheme}
+        />
+      </span>
+    </div>
+    <nav class="mt-4 flex flex-wrap gap-2" aria-label="Main">
+      {#each navLinks as link (link.href)}
+        <Chip href={link.href} selected={link.current(page.url.pathname)}>{link.label}</Chip>
+      {/each}
     </nav>
     <OfflineBanner />
   </header>
@@ -112,7 +112,7 @@
   <footer class="mt-16 border-t-2 border-ink pt-4 text-[12.5px] text-faint">
     Quantities scale from each recipe's base yield · dashes mark to-taste amounts
     <br />
-    <a href="#top" class="font-mono-label mt-2 inline-flex items-center gap-1 text-[11px] text-ink-accent uppercase tracking-widest">
+    <a href="#top" class="mt-2 inline-flex items-center gap-1 font-mono text-label text-ink-accent uppercase">
       <Icon name="arrow-up" size={14} /> back to top
     </a>
   </footer>

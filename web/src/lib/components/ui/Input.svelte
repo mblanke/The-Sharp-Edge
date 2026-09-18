@@ -6,12 +6,15 @@
    *  search box or a URL bar, field for a form. */
   let {
     value = $bindable(),
+    el = $bindable(),
     mono = false,
     shape = 'field',
     class: cls = '',
     ...rest
   }: {
     value?: string | number | null;
+    /** the element, for a page that must focus it (`bind:el`) */
+    el?: HTMLInputElement | null;
     mono?: boolean;
     shape?: 'field' | 'chip';
     class?: string;
@@ -20,6 +23,7 @@
 
 <input
   bind:value
+  bind:this={el}
   class="min-h-[44px] w-full border border-line bg-card text-body text-ink outline-none placeholder:text-faint focus:border-primary disabled:opacity-60 {shape ===
   'chip'
     ? 'rounded-chip px-5'

@@ -52,10 +52,3 @@
 
   --spacing: 4px;
 }
-
-/* the nav pill for the page you are on is filled, not outlined */
-nav a[aria-current='page'] {
-  background: var(--primary-deep);
-  border-color: var(--primary-deep) !important;
-  color: var(--off-white) !important;
-}

@@ -4,8 +4,9 @@
   import { liftClass } from '$lib/motion';
 
   /** The glaze on the porcelain: `--card` on `--line`. `lift` for a pressable card
-   *  (a card that is a link lifts by default); `tone` ochre marks a card that is
-   *  stale, unreachable or a warning; `paper` sinks a panel into the page ground. */
+   *  (a card that is a link lifts by default). Tones: `accent` is an ochre border for
+   *  a card that is stale or unreachable; `warning` adds the ochre wash and ochre
+   *  text for a GF flag or a form error; `paper` sinks a panel into the page ground. */
   let {
     as = 'div',
     href = undefined,
@@ -19,7 +20,7 @@
     as?: 'div' | 'article' | 'section' | 'li' | 'aside' | 'nav';
     href?: string;
     lift?: boolean;
-    tone?: 'default' | 'accent' | 'paper';
+    tone?: 'default' | 'accent' | 'warning' | 'paper';
     size?: 'md' | 'sm';
     class?: string;
     children: Snippet;
@@ -27,13 +28,15 @@
 
   const classes = $derived(
     [
-      'block border text-ink no-underline',
+      'block border no-underline',
       size === 'sm' ? 'rounded-field p-3' : 'rounded-card p-4',
       tone === 'accent'
-        ? 'border-accent bg-card'
-        : tone === 'paper'
-          ? 'border-line bg-paper'
-          : 'border-line bg-card',
+        ? 'border-accent bg-card text-ink'
+        : tone === 'warning'
+          ? 'border-accent bg-accent-wash text-accent'
+          : tone === 'paper'
+            ? 'border-line bg-paper text-ink'
+            : 'border-line bg-card text-ink',
       liftClass(lift ?? Boolean(href)),
       cls
     ].join(' ')
