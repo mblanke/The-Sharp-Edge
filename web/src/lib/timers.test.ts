@@ -144,3 +144,41 @@ describe('adopt (handoff)', () => {
     expect(s.tick()).toEqual([]);
   });
 });
+
+describe('adopting a hand-over', () => {
+  // The bug: `total` was inferred from what was left, so a paused timer arrived with
+  // total === left, `isIdle` called that "never started", and `active()` dropped it.
+  // handoff.ts rounds `left` to whole seconds, which made the collision certain.
+  it('keeps a paused timer in the tray, with the length it had on the other device', () => {
+    const store = createTimerStore({ clock: () => 1_000_000, storage: null });
+
+    const [adopted] = store.adopt('goulash', 'Goulash', [
+      { step: 3, endAt: null, left: 540, total: 1200 }
+    ]);
+
+    expect(adopted.total).toBe(1200);
+    expect(adopted.left).toBe(540);
+    expect(isIdle(adopted, 1_000_000)).toBe(false);
+    expect(active(get(store), 1_000_000)).toHaveLength(1);
+  });
+
+  it('still adopts a link built before the shape carried a total', () => {
+    const store = createTimerStore({ clock: () => 1_000_000, storage: null });
+
+    const [adopted] = store.adopt('goulash', 'Goulash', [{ step: 3, endAt: null, left: 540 }]);
+
+    expect(adopted.left).toBe(540);
+    expect(get(store)).toHaveLength(1);
+  });
+
+  it('a running hand-over drains against the sender’s length', () => {
+    const store = createTimerStore({ clock: () => 1_000_000, storage: null });
+
+    const [adopted] = store.adopt('goulash', 'Goulash', [
+      { step: 3, endAt: 1_000_000 + 600_000, left: 0, total: 1200 }
+    ]);
+
+    expect(adopted.total).toBe(1200);
+    expect(isIdle(adopted, 1_000_000)).toBe(false);
+  });
+});

@@ -13,8 +13,12 @@ import Foundation
 ///     /r/<slug>/cook?yield=6&step=3&t=3:1726600000,5:p540
 ///
 /// `yield` is the target the stepper is on; `step` is the number a cook reads on
-/// screen (1-based, like `Route`'s); `t` lists timers as `stepIndex:endAt` in epoch
-/// seconds while running, or `stepIndex:p<left>` in seconds while paused — and those
+/// screen (1-based, like `Route`'s); `t` lists timers as `stepIndex:endAt:total` in
+/// epoch seconds while running, or `stepIndex:p<left>:total` in seconds while paused.
+/// `total` is the step's own length: without it the receiving side has to infer one
+/// from what is left, which for a paused timer makes them equal, and "paused with
+/// everything left" is how both clients spell *idle* — so the timer arrived and was
+/// then hidden. It is optional when reading, because it joined the shape later — and those
 /// step indexes are 0-based, because that is what a timer's id is built from.
 ///
 /// Everything here is pure. The only judgement is in `TimerCenter.adopt`.
@@ -44,10 +48,11 @@ struct HandoffPayload: Codable, Equatable {
         if let step { parts.append("step=\(step)") }
         if !timers.isEmpty {
             let list = timers.map { line -> String in
+                let span = line.total.map { ":\(Int($0.rounded()))" } ?? ""
                 if let endAt = line.endAt {
-                    return "\(line.step):\(Int(endAt.timeIntervalSince1970.rounded()))"
+                    return "\(line.step):\(Int(endAt.timeIntervalSince1970.rounded()))\(span)"
                 }
-                return "\(line.step):p\(Int(line.left.rounded()))"
+                return "\(line.step):p\(Int(line.left.rounded()))\(span)"
             }.joined(separator: ",")
             parts.append("t=" + Self.escape(list))
         }
@@ -142,18 +147,23 @@ struct HandoffPayload: Codable, Equatable {
     static func parseTimers(_ raw: String?, slug: String) -> [TimerLine] {
         guard let raw, !raw.isEmpty else { return [] }
         return raw.split(separator: ",").compactMap { entry -> TimerLine? in
-            let halves = entry.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false)
-            guard halves.count == 2, let step = Int(halves[0]), step >= 0 else { return nil }
-            let value = String(halves[1])
+            let parts = entry.split(separator: ":", maxSplits: 2, omittingEmptySubsequences: false)
+            guard parts.count >= 2, let step = Int(parts[0]), step >= 0 else { return nil }
+            let value = String(parts[1])
             let id = CookTimer.id(slug: slug, step: step)
+            // Absent on a link built before `total` joined the shape; a bad one is
+            // dropped on its own rather than costing the timer.
+            var total: TimeInterval?
+            if parts.count == 3, let parsed = Double(parts[2]), parsed > 0 { total = parsed }
             if value.hasPrefix("p") {
                 guard let left = Double(value.dropFirst()), left >= 0 else { return nil }
-                return TimerLine(id: id, slug: slug, title: "", step: step, endAt: nil, left: left)
+                return TimerLine(id: id, slug: slug, title: "", step: step, endAt: nil,
+                                 left: left, total: total)
             }
             guard let epoch = Double(value), epoch > 0 else { return nil }
             let endAt = Date(timeIntervalSince1970: epoch)
             return TimerLine(id: id, slug: slug, title: "", step: step, endAt: endAt,
-                             left: max(0, endAt.timeIntervalSinceNow))
+                             left: max(0, endAt.timeIntervalSinceNow), total: total)
         }
     }
 

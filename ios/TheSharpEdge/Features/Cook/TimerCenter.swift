@@ -299,9 +299,10 @@ final class TimerCenter: ObservableObject {
     /// has been counting, and must not stop it because the phone's copy was paused.
     /// Between two paused timers the arriving one wins — that is the hand-over.
     ///
-    /// A line arrives without a title (the URL cannot carry one) and, from the web,
-    /// without a length; `title` fills the first and the remaining time stands in for
-    /// the second, which only matters to how full the ring looks.
+    /// A line arrives without a title — the URL cannot carry one — and `title` fills it.
+    /// It does carry a length now (`step:endAt:total`); a link from an older build does
+    /// not, and then the remaining time stands in for it, which only changes how full
+    /// the ring looks.
     func adopt(_ lines: [TimerLine], title fallbackTitle: String? = nil) {
         let now = clock()
         var changed = false

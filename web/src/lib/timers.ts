@@ -74,9 +74,15 @@ export interface TimerStore extends Readable<CookTimer[]> {
   /** Advance the clock; returns timers that finished since the last tick (each once). */
   tick(): CookTimer[];
   /** Take over timers handed off from another device (see `handoff.ts`). A timer that
-   *  already exists here keeps its later end time; the total is kept when known and
-   *  otherwise taken from what is left. Returns the timers now held for those steps. */
-  adopt(slug: string, title: string, lines: { step: number; endAt: number | null; left: number }[]): CookTimer[];
+   *  already exists here keeps its later end time. `total` is the step's length as the
+   *  sending device knows it; without it the length has to be inferred from what is
+   *  left, which for a paused timer makes `total === left` and `isIdle` then hides the
+   *  row. Returns the timers now held for those steps. */
+  adopt(
+    slug: string,
+    title: string,
+    lines: { step: number; endAt: number | null; left: number; total?: number }[]
+  ): CookTimer[];
 }
 
 export function createTimerStore(opts: { clock?: () => number; storage?: StorageLike | null } = {}): TimerStore {
@@ -173,7 +179,10 @@ export function createTimerStore(opts: { clock?: () => number; storage?: Storage
             continue;
           }
           const leftNow = line.endAt === null ? Math.max(0, line.left) : Math.max(0, (line.endAt - t) / 1000);
-          const total = existing?.total ?? Math.max(1, Math.ceil(leftNow));
+          // The sending device's own length first. Inferring it from what is left is
+          // what used to hide a paused hand-over: it made `total === left`, which
+          // `isIdle` reads as "never started", so the tray dropped the row.
+          const total = line.total ?? existing?.total ?? Math.max(1, Math.ceil(leftNow));
           const fresh: CookTimer = {
             id,
             slug,

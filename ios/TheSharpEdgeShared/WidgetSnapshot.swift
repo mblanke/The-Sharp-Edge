@@ -22,9 +22,10 @@ struct TimerLine: Codable, Equatable {
     var endAt: Date?
     /// Seconds left at `writtenAt` (exact while paused, informative while running).
     var left: TimeInterval
-    /// The timer's full length, for the ring to drain against. Optional because the
-    /// handoff *query* cannot carry it (the web contract is `step:endAt`) and because
-    /// a snapshot written by an older build has none.
+    /// The timer's full length, for the ring to drain against. Optional because a
+    /// snapshot or a hand-over link written by an older build has none — the query does
+    /// carry it now (`step:endAt:total`), which is what stopped a paused hand-over
+    /// arriving with `total == left` and being read as idle.
     var total: TimeInterval?
 }
 

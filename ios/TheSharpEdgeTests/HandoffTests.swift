@@ -162,3 +162,43 @@ final class HandoffTests: XCTestCase {
         XCTAssertNil(HandoffWeb.base(apiBase: nil))
     }
 }
+
+/// `total` joined the query shape so a paused hand-over is not read as idle on arrival.
+extension HandoffTests {
+
+    func testAPausedTimerCarriesItsLength() {
+        let payload = HandoffPayload(
+            slug: "goulash", yield: 6, step: 4,
+            timers: [TimerLine(id: "", slug: "goulash", title: "", step: 3,
+                               endAt: nil, left: 540, total: 1200)])
+
+        let query = payload.query
+
+        // Percent-encoded because `URLSearchParams` encodes `:`, and the two sides emit
+        // the same bytes on purpose — see `escape` in Handoff.swift.
+        XCTAssertTrue(query.contains("t=3%3Ap540%3A1200"), query)
+    }
+
+    func testALengthSurvivesTheRoundTrip() {
+        let lines = HandoffPayload.parseTimers("3:p540:1200", slug: "goulash")
+
+        XCTAssertEqual(lines.count, 1)
+        XCTAssertEqual(lines.first?.left, 540)
+        XCTAssertEqual(lines.first?.total, 1200)
+    }
+
+    func testALinkFromBeforeTheLengthExistedStillOpens() {
+        let lines = HandoffPayload.parseTimers("3:p540", slug: "goulash")
+
+        XCTAssertEqual(lines.count, 1)
+        XCTAssertEqual(lines.first?.left, 540)
+        XCTAssertNil(lines.first?.total)
+    }
+
+    func testABadLengthCostsTheLengthAndNotTheTimer() {
+        let lines = HandoffPayload.parseTimers("3:p540:nonsense", slug: "goulash")
+
+        XCTAssertEqual(lines.count, 1)
+        XCTAssertNil(lines.first?.total)
+    }
+}
