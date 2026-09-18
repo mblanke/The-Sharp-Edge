@@ -34,6 +34,24 @@ the one a cook acts on. "Canonical" needs teeth.
 change a fixture case.** Regenerate, and every port that has not followed goes red on
 the exact input that moved.
 
+## What the fixtures cannot see
+
+A fixture pins the implementations that exist. It says nothing about a port that was
+never written: a module with no Swift twin has no fixture to go red, and the suite stays
+green while the iPad quietly does something else — or nothing.
+
+`shared/features.toml` closes that. Every parity-guarded feature names the file that
+carries it on each surface and the fixtures that pin it, and `shared/features_check.py`
+fails when a claim stops being true, when a fixture belongs to no feature, or when a
+feature is missing a surface without writing down why.
+
+```bash
+python shared/features_check.py          # verify (needs Python 3.11+ for tomllib)
+python shared/features_check.py --list   # the surface matrix and the recorded gaps
+```
+
+A missing port is allowed. A missing port nobody wrote a reason for is not.
+
 ## Format
 
 ```json

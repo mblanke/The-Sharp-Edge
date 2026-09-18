@@ -94,6 +94,16 @@ jobs:
       - name: Design language is in step
         run: python shared/design/check.py
 
+      # The fixtures hold three implementations to the same answers; they cannot see a
+      # feature that was never ported at all. This holds shared/features.toml to the
+      # files it claims, and fails on a fixture no feature owns.
+      - name: Feature surfaces are in step
+        run: python shared/features_check.py
+
+      - name: Surface matrix
+        if: always()
+        run: python shared/features_check.py --list
+
   ios:
     name: iOS (xcodebuild test)
     runs-on: macos-26

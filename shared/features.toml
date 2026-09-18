@@ -1,0 +1,196 @@
+# Which surface carries which feature — the parity contract at the feature level.
+#
+# `shared/fixtures/` holds the three implementations of the kitchen arithmetic to the
+# same answers, case for case (CLAUDE.md §14). It cannot say anything about a feature
+# that was never ported at all: a module with no Swift twin has no fixture to go red.
+# That is the gap this file closes. It names every parity-guarded feature, the file that
+# carries it on each surface, and the fixtures that pin it — and `features_check.py`
+# fails when a claim stops being true.
+#
+# The honest part is `parity_gap`: a feature that is not on all three surfaces must say
+# so and say why. An entry that quietly lists two surfaces reads as covered; an entry
+# with a written gap is a decision someone can argue with.
+#
+#   python shared/features_check.py
+#
+# Fields:
+#   id          stable slug
+#   title       what a cook would call it
+#   api/web/ios path to the implementation on that surface (omit where absent)
+#   fixtures    fixture names (without .json) that pin this feature
+#   parity_gap  required when a surface is missing: why, and what it costs
+
+[[feature]]
+id = "scaling"
+title = "Scale a recipe"
+why = "CLAUDE.md §8. Kitchen fractions, never raw decimals."
+api = "api/app/services/scaling.py"
+web = "web/src/lib/scaling.ts"
+ios = "ios/TheSharpEdge/Domain/ScalingEngine.swift"
+fixtures = ["scaling.format_amount", "scaling.convert_amount"]
+
+[[feature]]
+id = "merge-key"
+title = "The ingredient merge key"
+why = "One normalised name behind the shopping list, the pantry, density, substitutions and season."
+api = "api/app/services/shopping.py"
+web = "web/src/lib/names.ts"
+ios = "ios/TheSharpEdge/Domain/ShoppingMerge.swift"
+fixtures = ["shopping.normalise_name"]
+
+[[feature]]
+id = "shopping-list"
+title = "Merge a shopping list"
+why = "Two recipes' onions land on one line, with the gluten flag beside it."
+api = "api/app/services/shopping.py"
+ios = "ios/TheSharpEdge/Domain/ShoppingMerge.swift"
+fixtures = ["shopping.merge_lines", "shopping.as_text", "shopping.check_gluten"]
+parity_gap = """
+No web port. The web never merges a list client-side — it renders what the server
+returns — so a port would be a second implementation with no caller. The iPad does merge
+in local notebook mode, which is why the Swift port exists and is pinned.
+"""
+
+[[feature]]
+id = "aisles"
+title = "Walk the shop in order"
+why = "Fresh edges first, frozen last; a wrong aisle sends a cook to the wrong end."
+api = "api/app/services/aisles.py"
+ios = "ios/TheSharpEdge/Domain/Aisles.swift"
+fixtures = ["aisles.classify_aisle", "aisles.aisle_rank"]
+parity_gap = """
+No web port, for the same reason as shopping-list: the server orders the list the web
+displays. If the web ever groups a list itself, this becomes a three-surface feature.
+"""
+
+[[feature]]
+id = "ingredient-parsing"
+title = "Read an ingredient line"
+why = "Dictation, photos and pasted pages all arrive as text and must become {amount, unit, name}."
+api = "api/app/services/ingredients.py"
+ios = "ios/TheSharpEdge/Domain/IngredientParse.swift"
+fixtures = [
+  "ingredients.parse_ingredient",
+  "ingredients.normalise_spoken",
+  "ingredients.split_run_on",
+  "ingredients.strip_diacritics",
+  "ingredients.slugify",
+  "ingredients.match_category",
+]
+parity_gap = """
+No web port. Web capture posts its transcript to /parse and renders the draft; only iOS
+parses locally, because local notebook mode has no server to post to.
+"""
+
+[[feature]]
+id = "gluten-audit"
+title = "Find hidden gluten"
+why = "CLAUDE.md §1: GF is load-bearing. A missed term is a bad week, not a cosmetic bug."
+api = "api/app/services/gf_audit.py"
+web = "web/src/lib/gf.ts"
+ios = "ios/TheSharpEdge/Domain/GlutenAudit.swift"
+fixtures = ["gf_audit.scan_ingredients"]
+
+[[feature]]
+id = "constraints"
+title = "Who is eating"
+why = "Celiac, vegetarian, vegan and six more, checked per course against the table."
+api = "api/app/services/constraints.py"
+web = "web/src/lib/constraints.ts"
+ios = "ios/TheSharpEdge/Domain/Constraints.swift"
+fixtures = ["constraints.evaluate"]
+
+[[feature]]
+id = "pantry"
+title = "What can I make"
+why = "Rank recipes by what the pantry is missing."
+api = "api/app/services/pantry.py"
+ios = "ios/TheSharpEdge/Domain/Pantry.swift"
+fixtures = ["pantry.missing_ingredients", "pantry.rank_recipes"]
+parity_gap = """
+No web port by decision (DECISIONS.md, 2026-09-17): the server ranks and the web renders
+the ranking. The Swift port exists because local notebook mode has no server.
+"""
+
+[[feature]]
+id = "density"
+title = "Everything in grams"
+why = "Weight from volume or count, baker's percentages, and moving a cake between tins."
+api = "api/app/services/density.py"
+web = "web/src/lib/density.ts"
+ios = "ios/TheSharpEdge/Domain/Density.swift"
+fixtures = ["density.to_grams", "density.bakers_percent", "density.pan_factor"]
+
+[[feature]]
+id = "equipment"
+title = "The batterie"
+why = "Scale ceilings, gear the kitchen lacks, and shared gear a celiac cook should not trust."
+api = "api/app/services/equipment.py"
+web = "web/src/lib/equipment.ts"
+ios = "ios/TheSharpEdge/Domain/Equipment.swift"
+fixtures = [
+  "equipment.recipe_volume_ml",
+  "equipment.scale_ceiling",
+  "equipment.missing_equipment",
+  "equipment.cross_contamination",
+]
+
+[[feature]]
+id = "substitutions"
+title = "What to use instead"
+why = "The common swaps answered offline, each option knowing the constraints it would break."
+api = "api/app/services/substitutions.py"
+web = "web/src/lib/substitutions.ts"
+ios = "ios/TheSharpEdge/Domain/Substitutions.swift"
+fixtures = ["substitutions.lookup", "substitutions.for_constraints", "substitutions.equipment"]
+
+[[feature]]
+id = "menu-structure"
+title = "The shape of a menu"
+why = "N courses become a service in classical order, quantified per type."
+api = "api/app/services/menu_structure.py"
+web = "web/src/lib/menu-structure.ts"
+ios = "ios/TheSharpEdge/Domain/MenuStructure.swift"
+fixtures = [
+  "menu_structure.default_structure",
+  "menu_structure.portion_for",
+  "menu_structure.quantify",
+  "menu_structure.validate",
+]
+
+[[feature]]
+id = "menu-grammar"
+title = "Whether a menu holds together"
+why = "Slot fit, repeats, every diner, oven and hob contention, make-ahead ratio."
+api = "api/app/services/menu_grammar.py"
+web = "web/src/lib/menu-grammar.ts"
+ios = "ios/TheSharpEdge/Domain/MenuGrammar.swift"
+fixtures = ["menu_grammar.classify", "menu_grammar.check", "menu_grammar.servings_for"]
+
+[[feature]]
+id = "season"
+title = "What is good now"
+why = "A produce calendar the planner and the composer consult."
+api = "api/app/services/season.py"
+web = "web/src/lib/season.ts"
+ios = "ios/TheSharpEdge/Domain/Season.swift"
+fixtures = ["season.in_season", "season.score", "season.whats_good"]
+
+[[feature]]
+id = "knives"
+title = "Due for the stones"
+why = "The app is called The Sharp Edge."
+api = "api/app/services/knives.py"
+web = "web/src/lib/knives.ts"
+ios = "ios/TheSharpEdge/Domain/Knives.swift"
+fixtures = ["knives.steel_family", "knives.status"]
+
+[[feature]]
+id = "tile"
+title = "The Faïence tile"
+why = "A recipe with no photo gets a stable motif, the same one on every surface."
+api = "api/app/services/tile.py"
+web = "web/src/lib/tile.ts"
+ios = "ios/TheSharpEdge/Domain/Tile.swift"
+fixtures = ["tile.tileSeed"]
+reference = "web"

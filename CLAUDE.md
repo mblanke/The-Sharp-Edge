@@ -281,6 +281,11 @@ every port that hasn't followed then goes red on the exact input that moved. CI 
 halves (`.github/workflows/parity.yml`): `--check` fails on stale fixtures, and the pytest,
 vitest and XCTest suites all read the same files. See `shared/fixtures/README.md`.
 
+A fixture can only pin a port that exists. **`shared/features.toml` records which surface
+carries which feature**, and `shared/features_check.py` (CI, and `test_features_manifest.py`)
+fails on a claimed file that is missing, a fixture no feature owns, or a feature missing a
+surface with no written reason. A missing port is allowed; an undocumented one is not.
+
 This matters more than it used to: in **local notebook mode** (a device hosting its own
 recipes, with no server in the loop) the Swift implementation *is* the answer a cook acts on.
 GF is load-bearing (§1) — a term missing from the Swift gluten list is a bad week, not a
