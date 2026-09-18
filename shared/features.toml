@@ -27,7 +27,9 @@ why = "CLAUDE.md §8. Kitchen fractions, never raw decimals."
 api = "api/app/services/scaling.py"
 web = "web/src/lib/scaling.ts"
 ios = "ios/TheSharpEdge/Domain/ScalingEngine.swift"
-fixtures = ["scaling.format_amount", "scaling.convert_amount"]
+fixtures = ["scaling.format_amount", "scaling.format_amount_nonfinite", "scaling.convert_amount"]
+web_route = "web/src/routes/r/[slug]/+page.svelte"
+ios_view = "ios/TheSharpEdge/Features/Recipe/RecipeDetailView.swift"
 
 [[feature]]
 id = "merge-key"
@@ -37,6 +39,13 @@ api = "api/app/services/shopping.py"
 web = "web/src/lib/names.ts"
 ios = "ios/TheSharpEdge/Domain/ShoppingMerge.swift"
 fixtures = ["shopping.normalise_name"]
+ios_view = "ios/TheSharpEdge/Features/Shopping/ShoppingView.swift"
+surface_gap = """
+Reached on iOS through the shopping list, which merges locally. On the web it is
+infrastructure rather than a screen: constraints, season, density, menu-grammar,
+substitutions and equipment all import normaliseName, and none of those has a route
+yet either. It becomes reachable exactly when they do, so it carries their gap.
+"""
 
 [[feature]]
 id = "shopping-list"
@@ -50,6 +59,7 @@ No web port. The web never merges a list client-side — it renders what the ser
 returns — so a port would be a second implementation with no caller. The iPad does merge
 in local notebook mode, which is why the Swift port exists and is pinned.
 """
+ios_view = "ios/TheSharpEdge/Features/Shopping/ShoppingView.swift"
 
 [[feature]]
 id = "aisles"
@@ -62,6 +72,7 @@ parity_gap = """
 No web port, for the same reason as shopping-list: the server orders the list the web
 displays. If the web ever groups a list itself, this becomes a three-surface feature.
 """
+ios_view = "ios/TheSharpEdge/Features/Shopping/ShoppingView.swift"
 
 [[feature]]
 id = "ingredient-parsing"
@@ -81,6 +92,7 @@ parity_gap = """
 No web port. Web capture posts its transcript to /parse and renders the draft; only iOS
 parses locally, because local notebook mode has no server to post to.
 """
+ios_view = "ios/TheSharpEdge/Features/Capture/VoiceCaptureView.swift"
 
 [[feature]]
 id = "gluten-audit"
@@ -90,6 +102,8 @@ api = "api/app/services/gf_audit.py"
 web = "web/src/lib/gf.ts"
 ios = "ios/TheSharpEdge/Domain/GlutenAudit.swift"
 fixtures = ["gf_audit.scan_ingredients"]
+web_route = "web/src/routes/r/[slug]/+page.svelte"
+ios_view = "ios/TheSharpEdge/Features/Reference/GlutenRiskBanner.swift"
 
 [[feature]]
 id = "constraints"
@@ -99,6 +113,12 @@ api = "api/app/services/constraints.py"
 web = "web/src/lib/constraints.ts"
 ios = "ios/TheSharpEdge/Domain/Constraints.swift"
 fixtures = ["constraints.evaluate"]
+surface_gap = """
+Neither client asks who is eating. 'Dinner for six, two celiac' is computed by the
+server on request and no screen requests it, so a diner's constraints never reach a
+cook. Load-bearing (CLAUDE.md §1). Stage 1 of the v2 plan is exactly this backlog: the
+port is written, pinned and correct, and no screen puts it in front of a cook.
+"""
 
 [[feature]]
 id = "pantry"
@@ -111,6 +131,11 @@ parity_gap = """
 No web port by decision (DECISIONS.md, 2026-09-17): the server ranks and the web renders
 the ranking. The Swift port exists because local notebook mode has no server.
 """
+surface_gap = """
+No iOS screen, and ?rank=pantry has no client on either surface, so 'what can I make'
+cannot be asked anywhere. Stage 1 of the v2 plan is exactly this backlog: the port is
+written, pinned and correct, and no screen puts it in front of a cook.
+"""
 
 [[feature]]
 id = "density"
@@ -120,6 +145,12 @@ api = "api/app/services/density.py"
 web = "web/src/lib/density.ts"
 ios = "ios/TheSharpEdge/Domain/Density.swift"
 fixtures = ["density.to_grams", "density.bakers_percent", "density.pan_factor"]
+surface_gap = """
+No screen on either client: grams, baker's percentages and pan scaling are all computed
+and returned by the API and rendered by nothing. Stage 1 of the v2 plan is exactly this
+backlog: the port is written, pinned and correct, and no screen puts it in front of a
+cook.
+"""
 
 [[feature]]
 id = "equipment"
@@ -134,6 +165,12 @@ fixtures = [
   "equipment.missing_equipment",
   "equipment.cross_contamination",
 ]
+surface_gap = """
+No screen on either client. The scale ceiling does not clamp a stepper, missing gear is
+not shown before shopping, and cross-contamination — computed on every recipe read for a
+celiac table — is rendered nowhere. Stage 1 of the v2 plan is exactly this backlog: the
+port is written, pinned and correct, and no screen puts it in front of a cook.
+"""
 
 [[feature]]
 id = "substitutions"
@@ -143,6 +180,11 @@ api = "api/app/services/substitutions.py"
 web = "web/src/lib/substitutions.ts"
 ios = "ios/TheSharpEdge/Domain/Substitutions.swift"
 fixtures = ["substitutions.lookup", "substitutions.for_constraints", "substitutions.equipment"]
+surface_gap = """
+No screen on either client, so the swap a cook wants mid-recipe is a table only the API
+can read. Stage 1 of the v2 plan is exactly this backlog: the port is written, pinned
+and correct, and no screen puts it in front of a cook.
+"""
 
 [[feature]]
 id = "menu-structure"
@@ -157,6 +199,11 @@ fixtures = [
   "menu_structure.quantify",
   "menu_structure.validate",
 ]
+surface_gap = """
+No screen on either client: the number of courses cannot be entered anywhere, so the
+composer it feeds cannot be started. Stage 1 of the v2 plan is exactly this backlog: the
+port is written, pinned and correct, and no screen puts it in front of a cook.
+"""
 
 [[feature]]
 id = "menu-grammar"
@@ -166,6 +213,11 @@ api = "api/app/services/menu_grammar.py"
 web = "web/src/lib/menu-grammar.ts"
 ios = "ios/TheSharpEdge/Domain/MenuGrammar.swift"
 fixtures = ["menu_grammar.classify", "menu_grammar.check", "menu_grammar.servings_for"]
+surface_gap = """
+No screen on either client. It judges menus that no client can compose. Stage 1 of the
+v2 plan is exactly this backlog: the port is written, pinned and correct, and no screen
+puts it in front of a cook.
+"""
 
 [[feature]]
 id = "season"
@@ -175,6 +227,12 @@ api = "api/app/services/season.py"
 web = "web/src/lib/season.ts"
 ios = "ios/TheSharpEdge/Domain/Season.swift"
 fixtures = ["season.in_season", "season.score", "season.whats_good"]
+surface_gap = """
+No screen on either client, and no HTTP route at all — 'what's good now' exists as a
+calendar on three surfaces and is asked by nothing. Stage 1 of the v2 plan is exactly
+this backlog: the port is written, pinned and correct, and no screen puts it in front of
+a cook.
+"""
 
 [[feature]]
 id = "orchestration"
@@ -185,6 +243,13 @@ web = "web/src/lib/orchestrate.ts"
 ios = "ios/TheSharpEdge/Domain/Orchestrate.swift"
 fixtures = ["orchestrate.plan", "orchestrate.current_entry"]
 reference = "web"
+web_route = "web/src/routes/cook-together/+page.svelte"
+surface_gap = """
+No iOS screen. The iPad cannot plan two dishes onto one plating time at all, which is
+the surface most likely to be on the counter while it happens. Stage 1 of the v2 plan is
+exactly this backlog: the port is written, pinned and correct, and no screen puts it in
+front of a cook.
+"""
 
 [[feature]]
 id = "knives"
@@ -194,6 +259,12 @@ api = "api/app/services/knives.py"
 web = "web/src/lib/knives.ts"
 ios = "ios/TheSharpEdge/Domain/Knives.swift"
 fixtures = ["knives.steel_family", "knives.status"]
+surface_gap = """
+No screen on either client, and no table, router or model behind it either: the
+arithmetic for 'due for the stones' is ported three times with nothing to run it on. The
+app is called The Sharp Edge. Stage 1 of the v2 plan is exactly this backlog: the port
+is written, pinned and correct, and no screen puts it in front of a cook.
+"""
 
 [[feature]]
 id = "tile"
@@ -204,3 +275,6 @@ web = "web/src/lib/tile.ts"
 ios = "ios/TheSharpEdge/Domain/Tile.swift"
 fixtures = ["tile.tileSeed"]
 reference = "web"
+web_route = "web/src/lib/components/ui/Tile.svelte"
+ios_view = "ios/TheSharpEdge/Features/Recipe/RecipeDetailView.swift"
+

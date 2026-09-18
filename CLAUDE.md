@@ -286,6 +286,13 @@ carries which feature**, and `shared/features_check.py` (CI, and `test_features_
 fails on a claimed file that is missing, a fixture no feature owns, or a feature missing a
 surface with no written reason. A missing port is allowed; an undocumented one is not.
 
+And a port that exists is not a feature. `carries` used to be checked as "a file exists at
+this path", which is how thirteen of seventeen features could be green on all three surfaces
+while a cook could reach **three** of them: the iPad ran the whole gluten audit and told
+nobody. Each feature therefore also names `web_route` and `ios_view` — the screen that puts
+it in front of somebody — and a port no screen reaches needs a written `surface_gap` saying
+who cannot use it. `features_check.py --list` prints both columns; the gaps are the backlog.
+
 This matters more than it used to: in **local notebook mode** (a device hosting its own
 recipes, with no server in the loop) the Swift implementation *is* the answer a cook acts on.
 GF is load-bearing (§1) — a term missing from the Swift gluten list is a bad week, not a
