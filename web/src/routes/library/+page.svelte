@@ -1,5 +1,10 @@
 <script lang="ts">
+  import Button from '$lib/components/ui/Button.svelte';
+  import Card from '$lib/components/ui/Card.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import Input from '$lib/components/ui/Input.svelte';
+  import Select from '$lib/components/ui/Select.svelte';
+  import Skeleton from '$lib/components/ui/Skeleton.svelte';
 
   let { data } = $props();
 
@@ -102,18 +107,18 @@
 </svelte:head>
 
 <section class="pt-7">
-  <div class="font-mono-label text-[11px] uppercase tracking-widest" style="color: var(--accent)">
-    Culinary library
-  </div>
-  <h2 class="font-display mt-1 text-[clamp(24px,5.6vw,32px)] leading-tight">The shelf</h2>
-  <p class="mt-1 text-[13.5px]" style="color: var(--faint)">
+  <div class="font-mono text-label text-accent uppercase">Culinary library</div>
+  <h2 class="font-display mt-1 text-display leading-tight">The shelf</h2>
+  <p class="mt-1 text-[13.5px] text-faint">
     Books dropped in the Cooking folder are indexed automatically. Search the shelf, or
-    <a href="/ask" style="color: var(--ink-accent)">ask the library</a> a question.
+    <a href="/ask" class="text-ink-accent">ask the library</a> a question.
   </p>
 
   <div
-    class="font-mono-label mt-3 inline-block rounded-full border px-4 py-2 text-[11px] uppercase tracking-widest"
-    style="border-color: var(--line); color: {data.library.rag_health.ok ? 'var(--ink-accent)' : 'var(--accent)'}; background: var(--card)"
+    class="mt-3 inline-block rounded-chip border border-line bg-card px-4 py-2 font-mono text-label uppercase {data
+      .library.rag_health.ok
+      ? 'text-ink-accent'
+      : 'text-accent'}"
   >
     index: {data.library.rag_health.ok ? 'online' : 'unreachable'}
     {#if data.library.rag_health.qdrant_points}
@@ -128,83 +133,79 @@
       search();
     }}
   >
-    <input
+    <Input
       bind:value={query}
+      shape="chip"
       placeholder="search the cookbooks… (e.g. beurre blanc)"
-      class="min-h-[48px] flex-1 rounded-full border px-5 text-[15px]"
-      style="border-color: var(--line); background: var(--card); color: var(--ink)"
+      aria-label="Search the cookbooks"
+      class="min-h-[48px] flex-1"
     />
-    <button
+    <Button
       type="submit"
-      class="font-mono-label min-h-[48px] rounded-full px-6 text-[12px] uppercase tracking-widest"
-      style="background: var(--primary-deep); color: var(--off-white)"
-      disabled={searching || query.trim().length < 2}
+      variant="primary"
+      size="lg"
+      icon="search"
+      loading={searching}
+      disabled={query.trim().length < 2}
     >
-      {searching ? '…' : 'Search'}
-    </button>
+      Search
+    </Button>
   </form>
 
   {#if data.library.books.some((b: { kind: string }) => b.kind === 'file')}
     <label class="mt-2 flex items-center gap-2">
-      <span class="font-mono-label text-[11px] uppercase tracking-widest" style="color: var(--faint)">
-        In
-      </span>
-      <select
-        class="font-mono-label min-h-[44px] max-w-[70vw] rounded-full border px-4 text-[11.5px]"
-        style="border-color: {bookFilter ? 'var(--primary)' : 'var(--line)'}; background: var(--card); color: var(--ink-accent)"
+      <span class="font-mono text-label text-faint uppercase">In</span>
+      <Select
         bind:value={bookFilter}
+        shape="chip"
+        mono
+        active={Boolean(bookFilter)}
         aria-label="Restrict search to one book"
+        class="max-w-[70vw]"
         onchange={() => searched && search()}
       >
         <option value="">All books</option>
         {#each data.library.books.filter((b: { kind: string }) => b.kind === 'file') as b (b.name)}
           <option value={b.name}>{b.name}</option>
         {/each}
-      </select>
+      </Select>
     </label>
   {/if}
 
   {#if errorMsg}
-    <p class="mt-3 text-[13.5px]" style="color: var(--accent)">{errorMsg}</p>
+    <p class="mt-3 text-[13.5px] text-accent">{errorMsg}</p>
   {/if}
 
   {#if searching}
-    <div class="mt-5 grid gap-2" aria-hidden="true">
-      <div class="skeleton h-5 w-2/5"></div>
-      <div class="skeleton h-16"></div>
-      <div class="skeleton h-16"></div>
-      <div class="skeleton h-16 w-11/12"></div>
+    <div class="mt-5 grid gap-2">
+      <Skeleton class="h-5 w-2/5" />
+      <Skeleton lines={3} class="h-16" />
     </div>
   {/if}
 
-  {#if searched}
-    <h3
-      class="font-mono-label mt-6 border-b pb-1 text-xs uppercase tracking-widest"
-      style="border-color: var(--line); color: var(--primary)"
-    >
-      Results
-    </h3>
+  {#if searched && !searching}
+    <h3 class="mt-6 border-b border-line pb-1 font-mono text-label text-primary uppercase">Results</h3>
     {#if !results.length}
-      <p class="mt-2 text-[14px]" style="color: var(--faint)">
+      <p class="mt-2 text-[14px] text-faint">
         Nothing from the Cooking shelf matched — the books may still be waiting for the next index sweep.
       </p>
     {/if}
     {#each grouped as g (g.book)}
       <section class="mt-5">
-        <div class="flex items-baseline justify-between border-b pb-1" style="border-color: var(--line)">
-          <h4 class="font-display text-[17px] leading-tight" style="color: var(--ink)">{g.book}</h4>
-          <span class="font-mono-label shrink-0 text-[10.5px] uppercase tracking-widest" style="color: var(--faint)">
+        <div class="flex items-baseline justify-between border-b border-line pb-1">
+          <h4 class="font-display text-lead leading-tight text-ink">{g.book}</h4>
+          <span class="shrink-0 font-mono text-[10.5px] text-faint uppercase tracking-widest">
             {g.hits.length}
             {g.hits.length === 1 ? 'passage' : 'passages'}
           </span>
         </div>
         {#each g.hits as r, i (i)}
-          <article class="mt-2 rounded-xl border p-3.5" style="background: var(--card); border-color: var(--line)">
-            <div class="font-mono-label flex items-baseline gap-2 text-[10.5px] uppercase tracking-widest">
+          <Card as="article" size="sm" class="mt-2">
+            <div class="flex items-baseline gap-2 font-mono text-[10.5px] uppercase tracking-widest">
               {#if isMedia(r.file_type)}
                 <!-- A transcript has no pages. Whisper chunks still carry one, so this
                      used to read "p.2" and offer to open page 2 of an .mkv. -->
-                <span class="qty shrink-0 text-[12px]" style="color: var(--accent)">video</span>
+                <span class="qty shrink-0 text-[12px] text-accent">video</span>
               {:else if r.page != null}
                 <span class="qty shrink-0 text-[12px]">p.{r.page}</span>
                 {#if r.source_path}
@@ -215,15 +216,16 @@
                     target="_blank"
                     rel="noopener"
                     class="qty inline-flex shrink-0 items-center gap-1 text-[12px] no-underline"
-                    style="color: var(--ink-accent)"
-                  >open page <Icon name="external" size={12} /></a>
+                  >
+                    open page <Icon name="external" size={12} />
+                  </a>
                 {/if}
               {/if}
               {#if r.heading}
-                <span style="color: var(--accent)">{r.heading}</span>
+                <span class="text-accent">{r.heading}</span>
               {/if}
             </div>
-            <p class="mt-1.5 text-[14px]" style="color: var(--ink)">
+            <p class="mt-1.5 text-[14px] text-ink">
               {r.text.slice(0, 500)}{r.text.length > 500 ? '…' : ''}
             </p>
             <!-- passage → review-first notebook draft, marked private (out of exports) -->
@@ -231,40 +233,30 @@
               <input type="hidden" name="text" value={r.text} />
               <input type="hidden" name="source_title" value={g.book} />
               {#if r.page != null}<input type="hidden" name="page" value={r.page} />{/if}
-              <button
-                class="font-mono-label inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-[10.5px] uppercase tracking-widest"
-                style="border-color: var(--accent); color: var(--accent)"
-              >draft into notebook <Icon name="arrow-right" size={12} /></button>
+              <Button type="submit" variant="outline" tone="accent" iconAfter="arrow-right">draft into notebook</Button>
             </form>
-          </article>
+          </Card>
         {/each}
       </section>
     {/each}
   {/if}
 
-  <h3
-    class="font-mono-label mt-8 border-b pb-1 text-xs uppercase tracking-widest"
-    style="border-color: var(--line); color: var(--primary)"
-  >
-    On the shelf
-  </h3>
+  <h3 class="mt-8 border-b border-line pb-1 font-mono text-label text-primary uppercase">On the shelf</h3>
   {#if data.library.mounted}
     <ul class="list-none p-0">
       {#each data.library.books as book (book.name)}
-        <li
-          class="flex min-h-[44px] items-center justify-between gap-3 border-b border-dashed py-2 text-[14px]"
-          style="border-color: var(--line)"
-        >
+        <li class="flex min-h-[44px] items-center justify-between gap-3 border-b border-dashed border-line py-2 text-[14px]">
           <span class="min-w-0">
-            <span>{#if book.kind === 'folder'}<Icon name="chevron-right" size={12} /> {/if}{book.name}</span>
+            <span>
+              {#if book.kind === 'folder'}<Icon name="chevron-right" size={12} /> {/if}{book.name}
+            </span>
             <!-- Whether a book is actually searchable. Books had been broken here for
                  months in silence: sealed archives, a stub .txt standing in for 875 MB
                  of PDFs. A null status means the index couldn't be reached — unknown,
                  not missing — so nothing is said. -->
             {#if book.status && book.status !== 'indexed'}
               <span
-                class="font-mono-label ml-1.5 whitespace-nowrap text-[10px] uppercase tracking-widest"
-                style="color: var(--accent)"
+                class="ml-1.5 font-mono text-[10px] whitespace-nowrap text-accent uppercase tracking-widest"
                 title={book.note ?? ''}
               >{book.status === 'thin' ? '· barely indexed' : '· not indexed'}</span>
             {/if}
@@ -278,7 +270,7 @@
       {/each}
     </ul>
   {:else}
-    <p class="mt-2 text-[14px]" style="color: var(--faint)">
+    <p class="mt-2 text-[14px] text-faint">
       Book listing appears when the app runs with the Cooking folder mounted (Atlas deployment).
       The search above works regardless — it queries the index directly.
     </p>

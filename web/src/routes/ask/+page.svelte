@@ -5,7 +5,14 @@
   import { renderMd } from '$lib/md';
   import { readSse } from '$lib/sse';
   import { notify } from '$lib/toast';
+  import { settle } from '$lib/motion';
+  import Button from '$lib/components/ui/Button.svelte';
+  import Card from '$lib/components/ui/Card.svelte';
+  import Chip from '$lib/components/ui/Chip.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
+  import Input from '$lib/components/ui/Input.svelte';
+  import Select from '$lib/components/ui/Select.svelte';
+  import Skeleton from '$lib/components/ui/Skeleton.svelte';
 
   let { data } = $props();
 
@@ -55,6 +62,8 @@
   let inputEl = $state<HTMLInputElement | null>(null);
   let renaming = $state<string | null>(null);
   let renameTitle = $state('');
+  /** an earlier thread being fetched — the messages area shows its shape meanwhile */
+  let loadingThread = $state(false);
 
   const EXAMPLES = [
     'How does Keller cook short ribs sous vide?',
@@ -181,6 +190,8 @@
     if (busy) stop();
     errorMsg = '';
     followups = [];
+    messages = [];
+    loadingThread = true;
     try {
       const res = await fetch(`/api/conversations/${id}`);
       if (!res.ok) throw new Error(String(res.status));
@@ -193,6 +204,8 @@
     } catch {
       notify.error('Could not open that conversation');
       syncUrl(null);
+    } finally {
+      loadingThread = false;
     }
   }
 
@@ -227,51 +240,49 @@
 <svelte:window onkeydown={onKey} />
 
 <section class="pt-7">
-  <div class="font-mono-label text-[11px] uppercase tracking-widest" style="color: var(--accent)">
-    Culinary library
-  </div>
-  <h2 class="font-display mt-1 text-[clamp(24px,5.6vw,32px)] leading-tight">Ask the library</h2>
-  <p class="mt-1 text-[13.5px]" style="color: var(--faint)">
+  <div class="font-mono text-label text-accent uppercase">Culinary library</div>
+  <h2 class="font-display mt-1 text-display leading-tight">Ask the library</h2>
+  <p class="mt-1 text-[13.5px] text-faint">
     Answers come from the cookbooks on the shelf, cited by source and page. Local models only.
   </p>
 
   {#if data.recipeSlug}
     <div
-      class="font-mono-label mt-3 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[11px] uppercase tracking-widest"
-      style="border-color: var(--primary); color: var(--ink-accent); background: var(--card)"
+      class="mt-3 inline-flex items-center gap-2 rounded-chip border border-primary bg-card px-4 py-2 font-mono text-label text-ink-accent uppercase"
     >
       scoped to: {data.recipeTitle ?? data.recipeSlug}
-      <a href="/ask" class="inline-flex no-underline" style="color: var(--accent)" title="Clear scope" aria-label="Clear scope"><Icon name="x" size={14} /></a>
+      <a href="/ask" class="inline-flex text-accent no-underline" title="Clear scope" aria-label="Clear scope">
+        <Icon name="x" size={14} />
+      </a>
     </div>
   {/if}
 
   {#if data.books.length}
     <label class="mt-3 flex items-center gap-2">
-      <span class="font-mono-label text-[11px] uppercase tracking-widest" style="color: var(--faint)">
-        Shelf
-      </span>
-      <select
-        class="font-mono-label min-h-[44px] max-w-[70vw] rounded-full border px-4 text-[11.5px]"
-        style="border-color: {scopeBook ? 'var(--primary)' : 'var(--line)'}; background: var(--card); color: var(--ink-accent)"
+      <span class="font-mono text-label text-faint uppercase">Shelf</span>
+      <Select
         bind:value={scopeBook}
+        shape="chip"
+        mono
+        active={Boolean(scopeBook)}
         aria-label="Restrict answers to one book"
+        class="max-w-[70vw]"
       >
         <option value="">Whole library</option>
         {#each data.books as book (book)}
           <option value={book}>{book}</option>
         {/each}
-      </select>
+      </Select>
     </label>
   {/if}
 
   {#if messages.length === 0}
     <div class="mt-6" data-testid="ask-empty">
-      <p class="font-mono-label text-[10.5px] uppercase tracking-widest" style="color: var(--faint)">try asking</p>
+      <p class="font-mono text-[10.5px] text-faint uppercase tracking-widest">try asking</p>
       <div class="mt-2 flex flex-wrap gap-2">
         {#each EXAMPLES as ex (ex)}
           <button
-            class="rounded-2xl border px-4 py-2.5 text-left text-[14px]"
-            style="border-color: var(--line); background: var(--card); color: var(--ink-accent)"
+            class="lift rounded-card border border-line bg-card px-4 py-2.5 text-left text-[14px] text-ink-accent"
             onclick={() => send(ex)}
           >
             {ex}
@@ -282,18 +293,22 @@
   {/if}
 
   <div class="mt-5 flex flex-col gap-4" aria-live="polite" aria-busy={busy}>
+    {#if loadingThread}
+      <!-- an earlier conversation on its way back from the server -->
+      <div class="grid gap-4" data-testid="thread-skeleton">
+        <Skeleton class="h-10 w-2/5 justify-self-end" />
+        <Skeleton lines={4} class="h-4" />
+        <Skeleton class="h-10 w-1/3 justify-self-end" />
+      </div>
+    {/if}
     {#each messages as msg, i (i)}
       {#if msg.role === 'user'}
-        <div
-          class="self-end rounded-2xl rounded-br-sm px-4 py-2.5 text-[15px]"
-          style="background: var(--primary-deep); color: var(--off-white); max-width: 85%"
-        >
+        <div class="max-w-[85%] self-end rounded-card rounded-br-sm bg-primary-deep px-4 py-2.5 text-body text-off-white">
           {msg.content}
         </div>
       {:else}
         <div
-          class="answer self-start rounded-2xl rounded-bl-sm border px-4 py-3 text-[15px]"
-          style="background: var(--card); border-color: var(--line); max-width: 92%"
+          class="answer max-w-[92%] self-start rounded-card rounded-bl-sm border border-line bg-card px-4 py-3 text-body"
           data-testid="answer"
         >
           {#if msg.content}
@@ -303,75 +318,63 @@
               <span class="cursor" aria-hidden="true"></span>
             {/if}
           {:else if busy && i === messages.length - 1}
-            <div class="font-mono-label text-[12px]" style="color: var(--faint)">consulting the shelf…</div>
+            <div class="font-mono text-[12px] text-faint">consulting the shelf…</div>
+            <div class="mt-2"><Skeleton lines={3} class="h-3.5" /></div>
           {/if}
           {#if msg.stopped}
-            <div class="font-mono-label mt-2 text-[10.5px] uppercase tracking-widest" style="color: var(--faint)">stopped</div>
+            <div class="mt-2 font-mono text-[10.5px] text-faint uppercase tracking-widest">stopped</div>
           {/if}
           {#if msg.attribution}
             <!-- Asked about Escoffier, who isn't on this shelf, the model used to answer
                  "according to Escoffier's method" and cite the CIA. The answer is still
                  worth having — it just has to say whose book it came from. -->
-            <div
-              class="mt-3 rounded-xl border px-3 py-2 text-[13px]"
-              style="border-color: var(--accent); background: var(--accent-wash); color: var(--ink)"
-            >
-              {msg.attribution.note}
-            </div>
+            <Card tone="warning" size="sm" class="mt-3 text-[13px]">{msg.attribution.note}</Card>
           {/if}
           {#if msg.ungrounded}
-            <div
-              class="font-mono-label mt-3 inline-block rounded-full border px-3 py-1.5 text-[10.5px] uppercase tracking-widest"
-              style="border-color: var(--accent); color: var(--accent)"
-            >
+            <div class="mt-3 inline-block rounded-chip border border-accent px-3 py-1.5 font-mono text-[10.5px] text-accent uppercase tracking-widest">
               no citations — not grounded in the library
             </div>
           {/if}
           {#if msg.citations?.length}
-            <div class="mt-3 flex flex-wrap gap-2 border-t pt-3" style="border-color: var(--line)">
+            <div class="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
               {#each msg.citations as c (c.n)}
                 {#if c.n === 0}
                   <!-- [R]: the working notebook recipe — links straight to it -->
-                  <a
-                    href={c.source_path}
-                    class="font-mono-label rounded-full border px-3 py-1.5 text-[10.5px] tracking-wide no-underline"
-                    style="border-color: var(--accent); color: var(--accent)"
-                  >
-                    [R] {c.title}
-                  </a>
+                  <Chip href={c.source_path ?? '/'} size="sm" tone="accent" selected icon="book">[R] {c.title}</Chip>
                 {:else}
-                  <button
-                    class="font-mono-label min-h-[36px] rounded-full border px-3 py-1.5 text-[10.5px] tracking-wide"
-                    style="border-color: var(--primary); color: var(--ink-accent)"
+                  <Chip
+                    size="sm"
+                    selected={openSource === `${i}:${c.n}`}
                     aria-expanded={openSource === `${i}:${c.n}`}
                     onclick={() => (openSource = openSource === `${i}:${c.n}` ? null : `${i}:${c.n}`)}
                   >
                     [{c.n}] {c.title ?? bookName(c.source_path)}{c.page != null ? ` · p.${c.page}` : ''}
-                  </button>
+                  </Chip>
                 {/if}
               {/each}
             </div>
             {#if openSource?.startsWith(`${i}:`)}
               {@const src = msg.sources?.find((s) => s.n === Number(openSource?.split(':')[1]))}
               {#if src}
-                <div class="mt-2 rounded-xl border p-3 text-[13px]" style="border-color: var(--line); color: var(--faint)">
-                  <div class="font-mono-label mb-1 text-[10.5px] uppercase tracking-widest" style="color: var(--accent)">
-                    {src.source_path}{src.page != null ? ` · p.${src.page}` : ''}
-                  </div>
-                  {src.text.slice(0, 600)}{src.text.length > 600 ? '…' : ''}
-                  {#if src.text.length >= 120}
-                    <!-- the read loop closes: a cited passage can become a notebook
-                         draft (review-first; lands marked private, out of exports) -->
-                    <form method="POST" action="/new?/passage" class="mt-2">
-                      <input type="hidden" name="text" value={src.text} />
-                      <input type="hidden" name="source_title" value={src.title ?? bookName(src.source_path)} />
-                      {#if src.page != null}<input type="hidden" name="page" value={src.page} />{/if}
-                      <button
-                        class="font-mono-label inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-[10.5px] uppercase tracking-widest"
-                        style="border-color: var(--accent); color: var(--accent)"
-                      >draft into notebook <Icon name="arrow-right" size={12} /></button>
-                    </form>
-                  {/if}
+                <div transition:settle>
+                  <Card size="sm" class="mt-2 text-[13px] text-faint">
+                    <div class="mb-1 font-mono text-[10.5px] text-accent uppercase tracking-widest">
+                      {src.source_path}{src.page != null ? ` · p.${src.page}` : ''}
+                    </div>
+                    {src.text.slice(0, 600)}{src.text.length > 600 ? '…' : ''}
+                    {#if src.text.length >= 120}
+                      <!-- the read loop closes: a cited passage can become a notebook
+                           draft (review-first; lands marked private, out of exports) -->
+                      <form method="POST" action="/new?/passage" class="mt-2">
+                        <input type="hidden" name="text" value={src.text} />
+                        <input type="hidden" name="source_title" value={src.title ?? bookName(src.source_path)} />
+                        {#if src.page != null}<input type="hidden" name="page" value={src.page} />{/if}
+                        <Button type="submit" variant="outline" tone="accent" size="md" iconAfter="arrow-right">
+                          draft into notebook
+                        </Button>
+                      </form>
+                    {/if}
+                  </Card>
                 </div>
               {/if}
             {/if}
@@ -379,7 +382,7 @@
 
           {#if msg.content && !(busy && i === messages.length - 1)}
             <!-- answer tools: rate it (feeds the retrieval golden set), copy, redo -->
-            <div class="mt-3 flex flex-wrap items-center gap-1 border-t pt-2" style="border-color: var(--line)" data-print="hide">
+            <div class="mt-3 flex flex-wrap items-center gap-1 border-t border-line pt-2" data-print="hide">
               {#if msg.id && conversationId}
                 <form
                   method="POST"
@@ -401,46 +404,35 @@
                 >
                   <input type="hidden" name="conversation_id" value={conversationId} />
                   <input type="hidden" name="message_id" value={msg.id} />
-                  <button
+                  <Button
+                    type="submit"
                     name="feedback"
                     value="up"
-                    class="min-h-[36px] min-w-[36px] rounded-full border text-[13px]"
-                    style="border-color: {msg.feedback === 'up' ? 'var(--primary-deep)' : 'var(--line)'}; background: {msg.feedback === 'up' ? 'var(--primary-deep)' : 'transparent'}; color: {msg.feedback === 'up' ? 'var(--off-white)' : 'var(--faint)'}"
+                    variant={msg.feedback === 'up' ? 'primary' : 'outline'}
+                    tone={msg.feedback === 'up' ? 'default' : 'quiet'}
+                    icon="thumbs-up"
                     aria-label="Good answer"
                     aria-pressed={msg.feedback === 'up'}
                     data-testid="thumb-up"
-                  >
-                    <Icon name="thumbs-up" size={16} />
-                  </button>
-                  <button
+                  />
+                  <Button
+                    type="submit"
                     name="feedback"
                     value="down"
-                    class="min-h-[36px] min-w-[36px] rounded-full border text-[13px]"
-                    style="border-color: {msg.feedback === 'down' ? 'var(--accent)' : 'var(--line)'}; background: {msg.feedback === 'down' ? 'var(--accent)' : 'transparent'}; color: {msg.feedback === 'down' ? '#FFF' : 'var(--faint)'}"
+                    variant={msg.feedback === 'down' ? 'primary' : 'outline'}
+                    tone={msg.feedback === 'down' ? 'accent' : 'quiet'}
+                    icon="thumbs-down"
                     aria-label="Poor answer"
                     aria-pressed={msg.feedback === 'down'}
                     data-testid="thumb-down"
-                  >
-                    <Icon name="thumbs-down" size={16} />
-                  </button>
+                  />
                 </form>
               {/if}
-              <button
-                class="font-mono-label min-h-[36px] rounded-full border px-3 text-[10.5px] uppercase tracking-widest"
-                style="border-color: var(--line); color: var(--faint)"
-                onclick={() => copyAnswer(msg.content)}
-              >
-                copy
-              </button>
+              <Button variant="outline" tone="quiet" onclick={() => copyAnswer(msg.content)}>copy</Button>
               {#if i === messages.length - 1}
-                <button
-                  class="font-mono-label min-h-[36px] rounded-full border px-3 text-[10.5px] uppercase tracking-widest"
-                  style="border-color: var(--line); color: var(--faint)"
-                  onclick={regenerate}
-                  data-testid="regenerate"
-                >
+                <Button variant="outline" tone="quiet" icon="undo" onclick={regenerate} data-testid="regenerate">
                   ask again
-                </button>
+                </Button>
               {/if}
             </div>
           {/if}
@@ -452,8 +444,7 @@
       <div class="flex flex-wrap gap-2 self-start" data-testid="followups">
         {#each followups as f (f)}
           <button
-            class="inline-flex items-center gap-1.5 rounded-2xl border px-3.5 py-2 text-left text-[13.5px]"
-            style="border-color: var(--primary); background: var(--card); color: var(--ink-accent)"
+            class="lift inline-flex items-center gap-1.5 rounded-card border border-primary bg-card px-3.5 py-2 text-left text-[13.5px] text-ink-accent"
             onclick={() => send(f)}
           >
             {f} <Icon name="arrow-right" size={14} />
@@ -465,77 +456,46 @@
   </div>
 
   {#if errorMsg}
-    <p class="mt-3 flex items-center gap-3 text-[13.5px]" style="color: var(--accent)" role="alert">
+    <p class="mt-3 flex items-center gap-3 text-[13.5px] text-accent" role="alert">
       {errorMsg}
-      <button
-        class="font-mono-label min-h-[36px] rounded-full border px-3 text-[10.5px] uppercase tracking-widest"
-        style="border-color: var(--accent); color: var(--accent)"
-        onclick={regenerate}
-      >
-        try again
-      </button>
+      <Button variant="outline" tone="accent" onclick={regenerate}>try again</Button>
     </p>
   {/if}
 
   <form
-    class="sticky bottom-[max(env(safe-area-inset-bottom),8px)] mt-5 flex gap-2 rounded-full"
-    style="background: var(--paper)"
+    class="sticky bottom-[max(env(safe-area-inset-bottom),8px)] mt-5 flex gap-2 rounded-chip bg-paper"
     onsubmit={(e) => {
       e.preventDefault();
       send();
     }}
   >
-    <input
+    <Input
       bind:value={question}
-      bind:this={inputEl}
+      bind:el={inputEl}
+      shape="chip"
       placeholder={data.recipeSlug ? 'Ask about this recipe…' : 'e.g. how does Keller cook short ribs sous vide?'}
       aria-label="Your question"
-      class="min-h-[48px] flex-1 rounded-full border px-5 text-[15px]"
-      style="border-color: var(--line); background: var(--card); color: var(--ink)"
+      class="min-h-[48px] flex-1"
       disabled={busy}
     />
     {#if busy}
-      <button
-        type="button"
-        class="font-mono-label min-h-[48px] rounded-full border px-5 text-[12px] uppercase tracking-widest"
-        style="border-color: var(--accent); color: var(--accent); background: var(--card)"
-        onclick={stop}
-        data-testid="stop"
-      >
-        <Icon name="stop" size={14} /> stop
-      </button>
+      <Button variant="outline" tone="accent" size="lg" icon="stop" onclick={stop} data-testid="stop">stop</Button>
     {:else}
-      <button
-        type="submit"
-        class="font-mono-label min-h-[48px] rounded-full px-6 text-[12px] uppercase tracking-widest disabled:opacity-50"
-        style="background: var(--primary-deep); color: var(--off-white)"
-        disabled={!question.trim()}
-      >
-        Ask
-      </button>
+      <Button type="submit" variant="primary" size="lg" disabled={!question.trim()}>Ask</Button>
     {/if}
   </form>
 
   {#if messages.length}
-    <button
-      class="font-mono-label mt-3 min-h-[44px] rounded-full border px-4 py-2 text-[11px] uppercase tracking-widest"
-      style="border-color: var(--line); color: var(--faint)"
-      onclick={newConversation}
-    >
-      new conversation
-    </button>
+    <div class="mt-3">
+      <Button variant="outline" tone="quiet" icon="chat" onclick={newConversation}>new conversation</Button>
+    </div>
   {/if}
 
   {#if data.conversations.length}
-    <h3
-      class="font-mono-label mt-8 border-b pb-1 text-xs uppercase tracking-widest"
-      style="border-color: var(--line); color: var(--primary)"
-    >
-      Recent conversations
-    </h3>
+    <h3 class="mt-8 border-b border-line pb-1 font-mono text-label text-primary uppercase">Recent conversations</h3>
     <ul class="list-none p-0">
       {#each data.conversations.slice(0, 10) as conv (conv.id)}
-        <li class="flex items-center gap-2 border-b border-dashed" style="border-color: var(--line)">
+        <li class="flex items-center gap-2 border-b border-dashed border-line">
           {#if renaming === conv.id}
             <form
               method="POST"
@@ -552,30 +512,30 @@
             >
               <input type="hidden" name="id" value={conv.id} />
               <!-- svelte-ignore a11y_autofocus -->
-              <input
+              <Input
                 name="title"
                 bind:value={renameTitle}
                 autofocus
-                maxlength="120"
+                maxlength={120}
                 aria-label="New title"
-                class="min-h-[40px] min-w-0 flex-1 rounded-lg border px-3 text-[14px]"
-                style="border-color: var(--line); background: var(--card); color: var(--ink)"
+                class="min-h-[40px] flex-1 text-[14px]"
                 onkeydown={(e) => e.key === 'Escape' && (renaming = null)}
               />
-              <button class="font-mono-label min-h-[40px] rounded-full border px-3 text-[10.5px] uppercase tracking-widest" style="border-color: var(--primary-deep); color: var(--ink-accent)">save</button>
+              <Button type="submit" variant="outline">save</Button>
             </form>
           {:else}
             <button
-              class="min-h-[44px] min-w-0 flex-1 truncate py-2 text-left text-[14px]"
-              style="color: {conversationId === conv.id ? 'var(--accent)' : 'var(--ink-accent)'}"
+              class="min-h-[44px] min-w-0 flex-1 truncate py-2 text-left text-[14px] {conversationId === conv.id
+                ? 'text-accent'
+                : 'text-ink-accent'}"
               aria-current={conversationId === conv.id ? 'true' : undefined}
               onclick={() => loadConversation(conv.id)}
             >
               {conv.title ?? 'untitled'}
             </button>
-            <button
-              class="font-mono-label min-h-[40px] rounded-full px-2 text-[10.5px] uppercase tracking-widest"
-              style="color: var(--faint)"
+            <Button
+              variant="ghost"
+              tone="quiet"
               aria-label="Rename {conv.title ?? 'untitled'}"
               onclick={() => {
                 renaming = conv.id;
@@ -583,7 +543,7 @@
               }}
             >
               rename
-            </button>
+            </Button>
             <form
               method="POST"
               action="?/delete"
@@ -604,13 +564,9 @@
               }}
             >
               <input type="hidden" name="id" value={conv.id} />
-              <button
-                class="font-mono-label min-h-[40px] rounded-full px-2 text-[10.5px] uppercase tracking-widest"
-                style="color: var(--accent)"
-                aria-label="Delete {conv.title ?? 'untitled'}"
-              >
+              <Button type="submit" variant="ghost" tone="accent" aria-label="Delete {conv.title ?? 'untitled'}">
                 delete
-              </button>
+              </Button>
             </form>
           {/if}
         </li>
@@ -618,7 +574,6 @@
     </ul>
   {/if}
 </section>
-
 <style>
   .prose-answer :global(p) {
     margin: 0 0 0.6em;
