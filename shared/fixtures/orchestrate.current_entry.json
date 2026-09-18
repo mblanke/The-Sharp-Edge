@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "function": "current_entry",
+  "note": "Which entry should be underway; -1 before the first one starts.",
+  "cases": [
+    {
+      "id": "before-anything-starts",
+      "args": {
+        "recipes": [
+          {
+            "slug": "goulash",
+            "title": "Goulash",
+            "steps": [
+              {
+                "text": "Brown the beef",
+                "timer_seconds": 600
+              },
+              {
+                "text": "Simmer",
+                "timer_seconds": 7200
+              },
+              {
+                "text": "Rest",
+                "timer_seconds": 600
+              }
+            ]
+          },
+          {
+            "slug": "salad",
+            "title": "Salad",
+            "steps": [
+              {
+                "text": "Chop"
+              },
+              {
+                "text": "Dress"
+              }
+            ]
+          }
+        ],
+        "target_ms": 1000000000,
+        "now_ms": 0
+      },
+      "expect": -1
+    },
+    {
+      "id": "at-the-very-first-step",
+      "args": {
+        "recipes": [
+          {
+            "slug": "goulash",
+            "title": "Goulash",
+            "steps": [
+              {
+                "text": "Brown the beef",
+                "timer_seconds": 600
+              },
+              {
+                "text": "Simmer",
+                "timer_seconds": 7200
+              },
+              {
+                "text": "Rest",
+                "timer_seconds": 600
+              }
+            ]
+          }
+        ],
+        "target_ms": 8400000,
+        "now_ms": 0
+      },
+      "expect": 0
+    },
+    {
+      "id": "part-way-through",
+      "args": {
+        "recipes": [
+          {
+            "slug": "goulash",
+            "title": "Goulash",
+            "steps": [
+              {
+                "text": "Brown the beef",
+                "timer_seconds": 600
+              },
+              {
+                "text": "Simmer",
+                "timer_seconds": 7200
+              },
+              {
+                "text": "Rest",
+                "timer_seconds": 600
+              }
+            ]
+          },
+          {
+            "slug": "salad",
+            "title": "Salad",
+            "steps": [
+              {
+                "text": "Chop"
+              },
+              {
+                "text": "Dress"
+              }
+            ]
+          }
+        ],
+        "target_ms": 10000000,
+        "now_ms": 9000000
+      },
+      "expect": 1
+    },
+    {
+      "id": "exactly-on-a-boundary",
+      "args": {
+        "recipes": [
+          {
+            "slug": "goulash",
+            "title": "Goulash",
+            "steps": [
+              {
+                "text": "Brown the beef",
+                "timer_seconds": 600
+              },
+              {
+                "text": "Simmer",
+                "timer_seconds": 7200
+              },
+              {
+                "text": "Rest",
+                "timer_seconds": 600
+              }
+            ]
+          }
+        ],
+        "target_ms": 8400000,
+        "now_ms": 1800000
+      },
+      "expect": 1
+    },
+    {
+      "id": "after-the-plates-are-down",
+      "args": {
+        "recipes": [
+          {
+            "slug": "goulash",
+            "title": "Goulash",
+            "steps": [
+              {
+                "text": "Brown the beef",
+                "timer_seconds": 600
+              },
+              {
+                "text": "Simmer",
+                "timer_seconds": 7200
+              },
+              {
+                "text": "Rest",
+                "timer_seconds": 600
+              }
+            ]
+          },
+          {
+            "slug": "salad",
+            "title": "Salad",
+            "steps": [
+              {
+                "text": "Chop"
+              },
+              {
+                "text": "Dress"
+              }
+            ]
+          }
+        ],
+        "target_ms": 1000,
+        "now_ms": 100000000
+      },
+      "expect": 4
+    },
+    {
+      "id": "an-empty-timeline",
+      "args": {
+        "recipes": [],
+        "target_ms": 1000,
+        "now_ms": 2000
+      },
+      "expect": -1
+    }
+  ]
+}

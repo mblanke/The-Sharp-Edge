@@ -1,0 +1,623 @@
+{
+  "version": 1,
+  "function": "orchestrate",
+  "note": "Recipes end together; offsets are negative seconds before plating, sorted by start then recipe order then step.",
+  "cases": [
+    {
+      "id": "one-recipe-walks-back-from-the-table",
+      "args": {
+        "recipes": [
+          {
+            "slug": "goulash",
+            "title": "Goulash",
+            "steps": [
+              {
+                "text": "Brown the beef",
+                "timer_seconds": 600
+              },
+              {
+                "text": "Simmer",
+                "timer_seconds": 7200
+              },
+              {
+                "text": "Rest",
+                "timer_seconds": 600
+              }
+            ]
+          }
+        ],
+        "default_seconds": 180
+      },
+      "expect": {
+        "entries": [
+          {
+            "slug": "goulash",
+            "title": "Goulash",
+            "step_index": 0,
+            "text": "Brown the beef",
+            "start_offset": -8400,
+            "duration_seconds": 600,
+            "timed": true
+          },
+          {
+            "slug": "goulash",
+            "title": "Goulash",
+            "step_index": 1,
+            "text": "Simmer",
+            "start_offset": -7800,
+            "duration_seconds": 7200,
+            "timed": true
+          },
+          {
+            "slug": "goulash",
+            "title": "Goulash",
+            "step_index": 2,
+            "text": "Rest",
+            "start_offset": -600,
+            "duration_seconds": 600,
+            "timed": true
+          }
+        ],
+        "total_seconds": 8400
+      }
+    },
+    {
+      "id": "untimed-steps-take-the-default",
+      "args": {
+        "recipes": [
+          {
+            "slug": "pancakes",
+            "title": "Pancakes",
+            "steps": [
+              {
+                "text": "Whisk"
+              },
+              {
+                "text": "Rest"
+              },
+              {
+                "text": "Cook"
+              }
+            ]
+          }
+        ],
+        "default_seconds": 180
+      },
+      "expect": {
+        "entries": [
+          {
+            "slug": "pancakes",
+            "title": "Pancakes",
+            "step_index": 0,
+            "text": "Whisk",
+            "start_offset": -540,
+            "duration_seconds": 180,
+            "timed": false
+          },
+          {
+            "slug": "pancakes",
+            "title": "Pancakes",
+            "step_index": 1,
+            "text": "Rest",
+            "start_offset": -360,
+            "duration_seconds": 180,
+            "timed": false
+          },
+          {
+            "slug": "pancakes",
+            "title": "Pancakes",
+            "step_index": 2,
+            "text": "Cook",
+            "start_offset": -180,
+            "duration_seconds": 180,
+            "timed": false
+          }
+        ],
+        "total_seconds": 540
+      }
+    },
+    {
+      "id": "a-different-default-changes-untimed-steps-only",
+      "args": {
+        "recipes": [
+          {
+            "slug": "pancakes",
+            "title": "Pancakes",
+            "steps": [
+              {
+                "text": "Whisk"
+              },
+              {
+                "text": "Rest"
+              },
+              {
+                "text": "Cook"
+              }
+            ]
+          }
+        ],
+        "default_seconds": 300
+      },
+      "expect": {
+        "entries": [
+          {
+            "slug": "pancakes",
+            "title": "Pancakes",
+            "step_index": 0,
+            "text": "Whisk",
+            "start_offset": -900,
+            "duration_seconds": 300,
+            "timed": false
+          },
+          {
+            "slug": "pancakes",
+            "title": "Pancakes",
+            "step_index": 1,
+            "text": "Rest",
+            "start_offset": -600,
+            "duration_seconds": 300,
+            "timed": false
+          },
+          {
+            "slug": "pancakes",
+            "title": "Pancakes",
+            "step_index": 2,
+            "text": "Cook",
+            "start_offset": -300,
+            "duration_seconds": 300,
+            "timed": false
+          }
+        ],
+        "total_seconds": 900
+      }
+    },
+    {
+      "id": "three-recipes-interleave-and-end-together",
+      "args": {
+        "recipes": [
+          {
+            "slug": "goulash",
+            "title": "Goulash",
+            "steps": [
+              {
+                "text": "Brown the beef",
+                "timer_seconds": 600
+              },
+              {
+                "text": "Simmer",
+                "timer_seconds": 7200
+              },
+              {
+                "text": "Rest",
+                "timer_seconds": 600
+              }
+            ]
+          },
+          {
+            "slug": "rice",
+            "title": "Rice",
+            "steps": [
+              {
+                "text": "Rinse"
+              },
+              {
+                "text": "Cook",
+                "timer_seconds": 1200
+              },
+              {
+                "text": "Steam off heat",
+                "timer_seconds": 600
+              }
+            ]
+          },
+          {
+            "slug": "salad",
+            "title": "Salad",
+            "steps": [
+              {
+                "text": "Chop"
+              },
+              {
+                "text": "Dress"
+              }
+            ]
+          }
+        ],
+        "default_seconds": 180
+      },
+      "expect": {
+        "entries": [
+          {
+            "slug": "goulash",
+            "title": "Goulash",
+            "step_index": 0,
+            "text": "Brown the beef",
+            "start_offset": -8400,
+            "duration_seconds": 600,
+            "timed": true
+          },
+          {
+            "slug": "goulash",
+            "title": "Goulash",
+            "step_index": 1,
+            "text": "Simmer",
+            "start_offset": -7800,
+            "duration_seconds": 7200,
+            "timed": true
+          },
+          {
+            "slug": "rice",
+            "title": "Rice",
+            "step_index": 0,
+            "text": "Rinse",
+            "start_offset": -1980,
+            "duration_seconds": 180,
+            "timed": false
+          },
+          {
+            "slug": "rice",
+            "title": "Rice",
+            "step_index": 1,
+            "text": "Cook",
+            "start_offset": -1800,
+            "duration_seconds": 1200,
+            "timed": true
+          },
+          {
+            "slug": "goulash",
+            "title": "Goulash",
+            "step_index": 2,
+            "text": "Rest",
+            "start_offset": -600,
+            "duration_seconds": 600,
+            "timed": true
+          },
+          {
+            "slug": "rice",
+            "title": "Rice",
+            "step_index": 2,
+            "text": "Steam off heat",
+            "start_offset": -600,
+            "duration_seconds": 600,
+            "timed": true
+          },
+          {
+            "slug": "salad",
+            "title": "Salad",
+            "step_index": 0,
+            "text": "Chop",
+            "start_offset": -360,
+            "duration_seconds": 180,
+            "timed": false
+          },
+          {
+            "slug": "salad",
+            "title": "Salad",
+            "step_index": 1,
+            "text": "Dress",
+            "start_offset": -180,
+            "duration_seconds": 180,
+            "timed": false
+          }
+        ],
+        "total_seconds": 8400
+      }
+    },
+    {
+      "id": "the-longest-recipe-sets-the-total",
+      "args": {
+        "recipes": [
+          {
+            "slug": "salad",
+            "title": "Salad",
+            "steps": [
+              {
+                "text": "Chop"
+              },
+              {
+                "text": "Dress"
+              }
+            ]
+          },
+          {
+            "slug": "goulash",
+            "title": "Goulash",
+            "steps": [
+              {
+                "text": "Brown the beef",
+                "timer_seconds": 600
+              },
+              {
+                "text": "Simmer",
+                "timer_seconds": 7200
+              },
+              {
+                "text": "Rest",
+                "timer_seconds": 600
+              }
+            ]
+          }
+        ],
+        "default_seconds": 180
+      },
+      "expect": {
+        "entries": [
+          {
+            "slug": "goulash",
+            "title": "Goulash",
+            "step_index": 0,
+            "text": "Brown the beef",
+            "start_offset": -8400,
+            "duration_seconds": 600,
+            "timed": true
+          },
+          {
+            "slug": "goulash",
+            "title": "Goulash",
+            "step_index": 1,
+            "text": "Simmer",
+            "start_offset": -7800,
+            "duration_seconds": 7200,
+            "timed": true
+          },
+          {
+            "slug": "goulash",
+            "title": "Goulash",
+            "step_index": 2,
+            "text": "Rest",
+            "start_offset": -600,
+            "duration_seconds": 600,
+            "timed": true
+          },
+          {
+            "slug": "salad",
+            "title": "Salad",
+            "step_index": 0,
+            "text": "Chop",
+            "start_offset": -360,
+            "duration_seconds": 180,
+            "timed": false
+          },
+          {
+            "slug": "salad",
+            "title": "Salad",
+            "step_index": 1,
+            "text": "Dress",
+            "start_offset": -180,
+            "duration_seconds": 180,
+            "timed": false
+          }
+        ],
+        "total_seconds": 8400
+      }
+    },
+    {
+      "id": "a-zero-timer-is-timed-and-takes-no-time",
+      "args": {
+        "recipes": [
+          {
+            "slug": "zero",
+            "title": "Zero",
+            "steps": [
+              {
+                "text": "Instant",
+                "timer_seconds": 0
+              },
+              {
+                "text": "Then this",
+                "timer_seconds": 60
+              }
+            ]
+          }
+        ],
+        "default_seconds": 180
+      },
+      "expect": {
+        "entries": [
+          {
+            "slug": "zero",
+            "title": "Zero",
+            "step_index": 0,
+            "text": "Instant",
+            "start_offset": -60,
+            "duration_seconds": 0,
+            "timed": true
+          },
+          {
+            "slug": "zero",
+            "title": "Zero",
+            "step_index": 1,
+            "text": "Then this",
+            "start_offset": -60,
+            "duration_seconds": 60,
+            "timed": true
+          }
+        ],
+        "total_seconds": 60
+      }
+    },
+    {
+      "id": "a-recipe-with-no-steps-contributes-nothing",
+      "args": {
+        "recipes": [
+          {
+            "slug": "empty",
+            "title": "Empty Recipe",
+            "steps": []
+          },
+          {
+            "slug": "salad",
+            "title": "Salad",
+            "steps": [
+              {
+                "text": "Chop"
+              },
+              {
+                "text": "Dress"
+              }
+            ]
+          }
+        ],
+        "default_seconds": 180
+      },
+      "expect": {
+        "entries": [
+          {
+            "slug": "salad",
+            "title": "Salad",
+            "step_index": 0,
+            "text": "Chop",
+            "start_offset": -360,
+            "duration_seconds": 180,
+            "timed": false
+          },
+          {
+            "slug": "salad",
+            "title": "Salad",
+            "step_index": 1,
+            "text": "Dress",
+            "start_offset": -180,
+            "duration_seconds": 180,
+            "timed": false
+          }
+        ],
+        "total_seconds": 360
+      }
+    },
+    {
+      "id": "ties-break-on-the-order-the-recipes-were-given",
+      "args": {
+        "recipes": [
+          {
+            "slug": "salad",
+            "title": "Salad",
+            "steps": [
+              {
+                "text": "Chop"
+              },
+              {
+                "text": "Dress"
+              }
+            ]
+          },
+          {
+            "slug": "other",
+            "title": "Other",
+            "steps": [
+              {
+                "text": "Chop"
+              },
+              {
+                "text": "Dress"
+              }
+            ]
+          }
+        ],
+        "default_seconds": 180
+      },
+      "expect": {
+        "entries": [
+          {
+            "slug": "salad",
+            "title": "Salad",
+            "step_index": 0,
+            "text": "Chop",
+            "start_offset": -360,
+            "duration_seconds": 180,
+            "timed": false
+          },
+          {
+            "slug": "other",
+            "title": "Other",
+            "step_index": 0,
+            "text": "Chop",
+            "start_offset": -360,
+            "duration_seconds": 180,
+            "timed": false
+          },
+          {
+            "slug": "salad",
+            "title": "Salad",
+            "step_index": 1,
+            "text": "Dress",
+            "start_offset": -180,
+            "duration_seconds": 180,
+            "timed": false
+          },
+          {
+            "slug": "other",
+            "title": "Other",
+            "step_index": 1,
+            "text": "Dress",
+            "start_offset": -180,
+            "duration_seconds": 180,
+            "timed": false
+          }
+        ],
+        "total_seconds": 360
+      }
+    },
+    {
+      "id": "a-duplicate-slug-keeps-its-steps-adjacent",
+      "args": {
+        "recipes": [
+          {
+            "slug": "twin",
+            "title": "Twin A",
+            "steps": [
+              {
+                "text": "First",
+                "timer_seconds": 60
+              }
+            ]
+          },
+          {
+            "slug": "twin",
+            "title": "Twin B",
+            "steps": [
+              {
+                "text": "Second",
+                "timer_seconds": 60
+              }
+            ]
+          }
+        ],
+        "default_seconds": 180
+      },
+      "expect": {
+        "entries": [
+          {
+            "slug": "twin",
+            "title": "Twin A",
+            "step_index": 0,
+            "text": "First",
+            "start_offset": -60,
+            "duration_seconds": 60,
+            "timed": true
+          },
+          {
+            "slug": "twin",
+            "title": "Twin B",
+            "step_index": 0,
+            "text": "Second",
+            "start_offset": -60,
+            "duration_seconds": 60,
+            "timed": true
+          }
+        ],
+        "total_seconds": 60
+      }
+    },
+    {
+      "id": "nothing-to-plan",
+      "args": {
+        "recipes": [],
+        "default_seconds": 180
+      },
+      "expect": {
+        "entries": [],
+        "total_seconds": 0
+      }
+    }
+  ]
+}

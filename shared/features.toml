@@ -177,6 +177,16 @@ ios = "ios/TheSharpEdge/Domain/Season.swift"
 fixtures = ["season.in_season", "season.score", "season.whats_good"]
 
 [[feature]]
+id = "orchestration"
+title = "Two or three recipes ending together"
+why = "Every recipe walks back from one plating moment; the conductor and the prep timeline are both this."
+api = "api/app/services/orchestrate.py"
+web = "web/src/lib/orchestrate.ts"
+ios = "ios/TheSharpEdge/Domain/Orchestrate.swift"
+fixtures = ["orchestrate.plan", "orchestrate.current_entry"]
+reference = "web"
+
+[[feature]]
 id = "knives"
 title = "Due for the stones"
 why = "The app is called The Sharp Edge."

@@ -45,6 +45,7 @@ from app.services.equipment import (
 from app.services.gf_audit import scan_ingredients
 from app.services.knives import status as knife_status
 from app.services.knives import steel_family
+from app.services.orchestrate import current_entry, orchestrate
 from app.services.menu_grammar import check as check_menu
 from app.services.menu_grammar import classify, servings_for
 from app.services.pantry import missing_ingredients, rank_recipes
@@ -102,7 +103,22 @@ CONSUMED = {
     "season.whats_good",
     "knives.steel_family",
     "knives.status",
+    "orchestrate.plan",
+    "orchestrate.current_entry",
 }
+
+
+# ------------------------------------------------------------- orchestrate
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("orchestrate.plan"))
+def test_orchestrate_matches_fixture(case_id, args, expect):
+    assert orchestrate(args["recipes"], args["default_seconds"]) == expect
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("orchestrate.current_entry"))
+def test_current_entry_matches_fixture(case_id, args, expect):
+    assert current_entry(orchestrate(args["recipes"]), args["target_ms"], args["now_ms"]) == expect
 
 
 # ------------------------------------------------------------------ knives

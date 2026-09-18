@@ -55,6 +55,7 @@ from app.services.equipment import (  # noqa: E402
 )
 from app.services.gf_audit import scan_ingredients  # noqa: E402
 from app.services.knives import status as knife_status, steel_family  # noqa: E402
+from app.services.orchestrate import current_entry, orchestrate  # noqa: E402
 from app.services.menu_grammar import check as check_menu  # noqa: E402
 from app.services.menu_grammar import classify, servings_for  # noqa: E402
 from app.services.pantry import missing_ingredients, rank_recipes  # noqa: E402
@@ -627,6 +628,50 @@ CONSTRAINT_INPUTS = [
 ]
 
 
+# Orchestration (orchestrate.py): two or three recipes ending together.
+def _step(text, timer=None):
+    d = {"text": text}
+    if timer is not None:
+        d["timer_seconds"] = timer
+    return d
+
+
+def _plan(slug, title, *steps):
+    return {"slug": slug, "title": title, "steps": list(steps)}
+
+
+_BRAISE = _plan("goulash", "Goulash", _step("Brown the beef", 600), _step("Simmer", 7200), _step("Rest", 600))
+_RICE = _plan("rice", "Rice", _step("Rinse"), _step("Cook", 1200), _step("Steam off heat", 600))
+_SALAD = _plan("salad", "Salad", _step("Chop"), _step("Dress"))
+_UNTIMED = _plan("pancakes", "Pancakes", _step("Whisk"), _step("Rest"), _step("Cook"))
+_ZERO = _plan("zero", "Zero", _step("Instant", 0), _step("Then this", 60))
+_EMPTY = _plan("empty", "Empty Recipe")
+_TWIN_A = _plan("twin", "Twin A", _step("First", 60))
+_TWIN_B = _plan("twin", "Twin B", _step("Second", 60))
+
+ORCHESTRATE_INPUTS = [
+    ("one-recipe-walks-back-from-the-table", [_BRAISE], 180),
+    ("untimed-steps-take-the-default", [_UNTIMED], 180),
+    ("a-different-default-changes-untimed-steps-only", [_UNTIMED], 300),
+    ("three-recipes-interleave-and-end-together", [_BRAISE, _RICE, _SALAD], 180),
+    ("the-longest-recipe-sets-the-total", [_SALAD, _BRAISE], 180),
+    ("a-zero-timer-is-timed-and-takes-no-time", [_ZERO], 180),
+    ("a-recipe-with-no-steps-contributes-nothing", [_EMPTY, _SALAD], 180),
+    ("ties-break-on-the-order-the-recipes-were-given", [_SALAD, _plan("other", "Other", _step("Chop"), _step("Dress"))], 180),
+    ("a-duplicate-slug-keeps-its-steps-adjacent", [_TWIN_A, _TWIN_B], 180),
+    ("nothing-to-plan", [], 180),
+]
+
+CURRENT_ENTRY_INPUTS = [
+    ("before-anything-starts", [_BRAISE, _SALAD], 1_000_000_000, 0),
+    ("at-the-very-first-step", [_BRAISE], 8_400_000, 0),
+    ("part-way-through", [_BRAISE, _SALAD], 10_000_000, 9_000_000),
+    ("exactly-on-a-boundary", [_BRAISE], 8_400_000, 1_800_000),
+    ("after-the-plates-are-down", [_BRAISE, _SALAD], 1_000, 100_000_000),
+    ("an-empty-timeline", [], 1_000, 2_000),
+]
+
+
 # Knives (knives.py): when a knife is due for the stones.
 STEEL_INPUTS = [
     ("blue-2-is-carbon", "Aogami Blue #2"), ("white-1-is-carbon", "Shirogami White #1"),
@@ -1170,6 +1215,26 @@ def build() -> dict[str, dict]:
         "version": 1, "function": "as_text",
         "note": "List apps split pasted text on newlines, so one item per line is the contract.",
         "cases": text_cases,
+    }
+
+    out["orchestrate.plan"] = {
+        "version": 1, "function": "orchestrate",
+        "note": "Recipes end together; offsets are negative seconds before plating, sorted by start then recipe order then step.",
+        "cases": [
+            {"id": i, "args": {"recipes": recipes, "default_seconds": default},
+             "expect": orchestrate(recipes, default)}
+            for i, recipes, default in ORCHESTRATE_INPUTS
+        ],
+    }
+
+    out["orchestrate.current_entry"] = {
+        "version": 1, "function": "current_entry",
+        "note": "Which entry should be underway; -1 before the first one starts.",
+        "cases": [
+            {"id": i, "args": {"recipes": recipes, "target_ms": target, "now_ms": now},
+             "expect": current_entry(orchestrate(recipes), target, now)}
+            for i, recipes, target, now in CURRENT_ENTRY_INPUTS
+        ],
     }
 
     out["knives.steel_family"] = {

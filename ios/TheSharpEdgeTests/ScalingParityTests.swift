@@ -84,6 +84,8 @@ final class FixtureHygieneTests: XCTestCase {
         "season.whats_good",
         "knives.steel_family",
         "knives.status",
+        "orchestrate.plan",
+        "orchestrate.current_entry",
     ]
 
     func testFixtureDirectoryIsReachable() throws {
