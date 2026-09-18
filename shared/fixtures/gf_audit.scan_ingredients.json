@@ -611,6 +611,82 @@
         ]
       },
       "expect": []
+    },
+    {
+      "id": "an-invisible-at-a-word-break-does-not-hide-soy-sauce",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "soy​ sauce"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "soy​ sauce",
+          "term": "soy sauce",
+          "why": "usually wheat-brewed — use GF tamari"
+        }
+      ]
+    },
+    {
+      "id": "an-invisible-at-a-word-break-does-not-hide-oyster-sauce",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "oyster ​sauce"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "oyster ​sauce",
+          "term": "oyster sauce",
+          "why": "often contains wheat"
+        }
+      ]
+    },
+    {
+      "id": "an-invisible-at-a-word-break-does-not-hide-bread-crumbs",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "bread​ crumbs"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "bread​ crumbs",
+          "term": "\\bpanko\\b|breadcrumbs?|bread crumbs?",
+          "why": "wheat bread"
+        }
+      ]
+    },
+    {
+      "id": "an-invisible-at-a-word-break-does-not-hide-wasabi-paste",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "wasabi​ paste"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "wasabi​ paste",
+          "term": "wasabi (oil|paste|powder)",
+          "why": "often contains wheat — check the label"
+        }
+      ]
     }
   ]
 }

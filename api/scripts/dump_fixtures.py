@@ -185,6 +185,18 @@ CHECK_GLUTEN_INPUTS = [
     ("heavy-cream-is-safe", "heavy cream"),
     ("butter-is-safe", "unsalted butter"),
     ("garlic-is-safe", "garlic cloves"),
+    # The shopping list used to be a separate 23-term list that knew none of these, so
+    # "panko" went on the list with no flag — in the one place a cook is holding the
+    # package and can read the label. The recipe rules are the floor now.
+    ("panko-flags-in-the-shop-too", "panko breadcrumbs"),
+    ("flour-flags-in-the-shop-too", "all-purpose flour"),
+    ("barley-flags-in-the-shop-too", "pearl barley"),
+    ("beer-flags-in-the-shop-too", "lager"),
+    ("couscous-flags-in-the-shop-too", "couscous"),
+    ("seitan-flags-in-the-shop-too", "seitan"),
+    ("shoyu-flags-in-the-shop-too", "shoyu"),
+    # An invisible beside a space left two, and a two-word term stopped matching.
+    ("an-invisible-inside-soy-sauce-does-not-hide-it", "soy\u200b sauce"),
 ]
 
 CLASSIFY_AISLE_INPUTS = [
@@ -636,6 +648,14 @@ GF_SCAN_INPUTS = [
     ("a-parenthetical-is-a-qualifier-not-a-second-ingredient", [_n("soy sauce (certified GF)")]),
     ("two-gluten-terms-in-one-line-are-two-risks", [_n("flour and pearl barley")]),
     ("a-cleared-clause-of-its-own-still-passes", [_n("rice flour, sifted")]),
+    # Turning an invisible into a space left *two* spaces when it sat beside one, and
+    # every multi-word rule stopped matching. The first invisible fix caught the
+    # single-word case ("pearl barley<ZWSP>") and left the commoner shape: pasted text
+    # carries its zero-width space at a word break.
+    ("an-invisible-at-a-word-break-does-not-hide-soy-sauce", [_n("soy\u200b sauce")]),
+    ("an-invisible-at-a-word-break-does-not-hide-oyster-sauce", [_n("oyster \u200bsauce")]),
+    ("an-invisible-at-a-word-break-does-not-hide-bread-crumbs", [_n("bread\u200b crumbs")]),
+    ("an-invisible-at-a-word-break-does-not-hide-wasabi-paste", [_n("wasabi\u200b paste")]),
 ]
 
 _GOULASH_GF = {"gf": True, "ingredients": [

@@ -198,6 +198,62 @@
         "name": "garlic cloves"
       },
       "expect": false
+    },
+    {
+      "id": "panko-flags-in-the-shop-too",
+      "args": {
+        "name": "panko breadcrumbs"
+      },
+      "expect": true
+    },
+    {
+      "id": "flour-flags-in-the-shop-too",
+      "args": {
+        "name": "all-purpose flour"
+      },
+      "expect": true
+    },
+    {
+      "id": "barley-flags-in-the-shop-too",
+      "args": {
+        "name": "pearl barley"
+      },
+      "expect": true
+    },
+    {
+      "id": "beer-flags-in-the-shop-too",
+      "args": {
+        "name": "lager"
+      },
+      "expect": true
+    },
+    {
+      "id": "couscous-flags-in-the-shop-too",
+      "args": {
+        "name": "couscous"
+      },
+      "expect": true
+    },
+    {
+      "id": "seitan-flags-in-the-shop-too",
+      "args": {
+        "name": "seitan"
+      },
+      "expect": true
+    },
+    {
+      "id": "shoyu-flags-in-the-shop-too",
+      "args": {
+        "name": "shoyu"
+      },
+      "expect": true
+    },
+    {
+      "id": "an-invisible-inside-soy-sauce-does-not-hide-it",
+      "args": {
+        "name": "soy​ sauce"
+      },
+      "expect": true
     }
   ]
 }

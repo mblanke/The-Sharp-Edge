@@ -25,21 +25,32 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 
+from app.services.gf_audit import RULES as GF_RULES
+from app.services.gf_audit import strip_invisible
 from app.services.scaling import format_amount
 
-__all__ = ["ShoppingLine", "merge_lines", "normalise_name", "GLUTEN_WATCH"]
+__all__ = ["ShoppingLine", "merge_lines", "normalise_name", "SHOP_ONLY"]
 
 # Everything in a family converts to the family's base unit.
 _VOLUME = {"ml": 1.0, "tsp": 4.92892, "tbsp": 14.7868, "cup": 236.588}
 _WEIGHT = {"g": 1.0, "oz": 28.3495, "lb": 453.592}
 _FAMILIES = {"volume": _VOLUME, "weight": _WEIGHT}
 
-# Ingredients that routinely hide gluten. A shopping list that says "check this one"
-# is the difference between a safe shop and a bad week — CLAUDE.md §1 makes GF
-# load-bearing, and these are the traps the notebook's reference card already names.
-GLUTEN_WATCH = (
-    "paprika", "broth", "stock", "bouillon", "tomato paste", "soy sauce", "tamari",
-    "worcestershire", "hoisin", "oyster sauce", "miso", "malt", "vinegar", "mustard",
+# The shopping list warns about everything the recipe audit knows, and then some.
+#
+# It used to be a separate 23-term list that nothing derived from `gf_audit.RULES`, and
+# the two had drifted apart in *both* directions. The shopping list was silent on flour,
+# panko, barley, wheat, beer, couscous, seitan and wasabi — so "panko" went on the list
+# with no flag, in the one place a cook is holding the package and can read the label.
+# That is the wrong way round, and it is the same class of drift CLAUDE.md §14 exists to
+# stop: one vocabulary defined twice, neither derived from the other.
+#
+# So the rules are the floor. `SHOP_ONLY` is what a *package* adds to them: things that
+# are fine cooked from scratch and routinely hide wheat once someone has jarred them.
+# Every term here is a deliberate divergence from the recipe audit, and
+# `test_gluten_lists.py` fails on any new one.
+SHOP_ONLY = (
+    "paprika", "broth", "stock", "tomato paste", "tamari", "vinegar", "mustard",
     "curry powder", "spice blend", "seasoning", "gravy", "sausage", "bacon",
     "imitation crab", "surimi", "oats",
 )
@@ -108,8 +119,24 @@ class ShoppingLine:
 
     @property
     def check_gluten(self) -> bool:
-        probe = self.name.lower()
-        return any(term in probe for term in GLUTEN_WATCH)
+        """Whether this line needs a label read.
+
+        Deliberately blunter than `gf_audit.scan_ingredients`, in two ways.
+
+        It applies **no cleared list**: "GF tamari" still says check it, because on a
+        shopping list you are choosing between bottles and the one in your hand is not
+        yet the one the recipe assumed. Clearing belongs where the ingredient is already
+        in the kitchen.
+
+        And it does not split clauses or read a note — a shopping line is one thing you
+        buy, not a sentence. It does strip invisibles, because an OCR'd or pasted name
+        carries them and a zero-width space used to hide "soy sauce" here while the
+        recipe page still found it.
+        """
+        probe = strip_invisible(self.name).lower()
+        if any(term in probe for term in SHOP_ONLY):
+            return True
+        return any(re.search(rule.term, probe, re.I) for rule in GF_RULES)
 
 
 def _merge_pair(base: ShoppingLine, extra: ShoppingLine) -> ShoppingLine:

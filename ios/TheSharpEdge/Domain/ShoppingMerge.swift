@@ -35,12 +35,15 @@ enum ShoppingMerge {
     /// This list previously existed in a shorter, drifted form in `SampleDataSource`
     /// (14 terms against the server's 23). It is now generated-fixture-pinned; do not
     /// edit without adding a case to `shared/fixtures/shopping.check_gluten.json`.
-    static let glutenWatch = [
-        "paprika", "broth", "stock", "bouillon", "tomato paste", "soy sauce", "tamari",
-        "worcestershire", "hoisin", "oyster sauce", "miso", "malt", "vinegar", "mustard",
+    /// What a *package* adds to the recipe rules: things that are fine cooked from
+    /// scratch and routinely hide wheat once someone has jarred them. The rules
+    /// themselves are the floor — see `checkGluten`.
+    static let shopOnly = [
+        "paprika", "broth", "stock", "tomato paste", "tamari", "vinegar", "mustard",
         "curry powder", "spice blend", "seasoning", "gravy", "sausage", "bacon",
         "imitation crab", "surimi", "oats",
     ]
+
 
     /// Food words that end in 's' but are already singular. A suffix rule cannot tell
     /// "molasses" from "limes", so the exceptions are listed rather than guessed at.
@@ -102,9 +105,18 @@ enum ShoppingMerge {
             (toTaste || amount == 0) ? "to taste" : ScalingEngine.formatAmount(amount, unit: unit)
         }
 
+        /// Whether this line needs a label read.
+        ///
+        /// Deliberately blunter than `GlutenAudit.scan`: no cleared list, because on a
+        /// shopping list you are choosing between bottles and the one in your hand is
+        /// not yet the one the recipe assumed — "GF tamari" still says check it. And no
+        /// clause splitting or note, because a shopping line is one thing you buy.
         var checkGluten: Bool {
-            let probe = name.lowercased()
-            return glutenWatch.contains { probe.contains($0) }
+            let probe = GlutenAudit.stripInvisible(name).lowercased()
+            if shopOnly.contains(where: { probe.contains($0) }) { return true }
+            return GlutenAudit.compiledRules.contains { _, re in
+                re.firstMatch(in: probe, range: NSRange(probe.startIndex..., in: probe)) != nil
+            }
         }
 
         var aisle: String { Aisles.classify(name) }
