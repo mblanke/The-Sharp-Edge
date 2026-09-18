@@ -64,19 +64,51 @@ def strip_invisible(text: str) -> str:
     return INVISIBLE.sub(" ", SOFT_HYPHEN.sub("", text))
 
 
+#: Where one ingredient line stops describing one thing and starts describing another.
+#:
+#: `CLEARED` used to be tested against the whole `name + note`, so a cleared phrase
+#: *anywhere* in the row cleared every risk in it. "all-purpose flour, plus corn flour
+#: for dusting" scanned clean: "corn flour" cleared the row and the wheat flour beside
+#: it was never checked. So did "soy sauce" with the note "or use a rice flour slurry".
+#: No exotic input — a comma. All three ports were identical, because parity guarantees
+#: they are wrong together, and all 21 fixture cases tested a single clean phrase.
+#:
+#: Splitting is deliberately eager, and that asymmetry is the whole point: splitting too
+#: much reports a risk a cook then dismisses, splitting too little feeds a celiac gluten
+#: (CLAUDE.md §1). One of those is an annoyance and the other is a hospital.
+#: Note what is *not* a separator: parentheses. "soy sauce (certified GF)" is one
+#: thing described twice, the same way a note describes a name — splitting it would
+#: flag a bottle the cook has already checked, and a warning that cries wolf is how
+#: the one that matters gets ignored.
+CLAUSE = re.compile(r"[,;/]|\bor\b|\bplus\b|\band\b", re.I)
+
+
+def clauses(text: str) -> list[str]:
+    """The parts of an ingredient line that describe different things."""
+    return [part for part in (p.strip() for p in CLAUSE.split(text)) if part]
+
+
 def scan_ingredients(ingredients: list[dict]) -> list[dict]:
-    """Risky rows: [{ingredient, term, why}] — cleared phrasings pass."""
+    """Risky rows: [{ingredient, term, why}] — a cleared phrasing passes its own clause.
+
+    A note qualifies the name, so it rides along with every clause of it: "soy sauce"
+    noted "gluten-free" is cleared. But a note that offers an *alternative* is its own
+    clause, so it clears only itself.
+    """
     risks: list[dict] = []
     for ing in ingredients:
         name = str(ing.get("name", ""))
         note = str(ing.get("note") or "")
-        text = strip_invisible(f"{name} {note}")
-        if CLEARED.search(text):
-            continue
-        for rule in RULES:
-            if re.search(rule.term, text, re.I):
-                risks.append({"ingredient": name, "term": rule.term, "why": rule.why})
-                break
+        seen: set[str] = set()
+        for clause in clauses(strip_invisible(f"{name} {note}")):
+            if CLEARED.search(clause):
+                continue
+            for rule in RULES:
+                if re.search(rule.term, clause, re.I):
+                    if rule.term not in seen:
+                        seen.add(rule.term)
+                        risks.append({"ingredient": name, "term": rule.term, "why": rule.why})
+                    break
     return risks
 
 

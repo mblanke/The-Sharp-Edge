@@ -512,6 +512,105 @@
         ]
       },
       "expect": []
+    },
+    {
+      "id": "a-cleared-term-does-not-clear-the-one-beside-it",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "all-purpose flour, plus corn flour for dusting"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "all-purpose flour, plus corn flour for dusting",
+          "term": "\\bflour\\b",
+          "why": "wheat unless explicitly GF"
+        }
+      ]
+    },
+    {
+      "id": "a-note-offering-an-alternative-does-not-clear-the-name",
+      "args": {
+        "ingredients": [
+          {
+            "name": "soy sauce",
+            "note": "or use a rice flour slurry"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "soy sauce",
+          "term": "soy sauce",
+          "why": "usually wheat-brewed — use GF tamari"
+        }
+      ]
+    },
+    {
+      "id": "a-note-describing-the-name-still-clears-it",
+      "args": {
+        "ingredients": [
+          {
+            "name": "soy sauce",
+            "note": "gluten-free"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "a-parenthetical-is-a-qualifier-not-a-second-ingredient",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "soy sauce (certified GF)"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "two-gluten-terms-in-one-line-are-two-risks",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "flour and pearl barley"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "flour and pearl barley",
+          "term": "\\bflour\\b",
+          "why": "wheat unless explicitly GF"
+        },
+        {
+          "ingredient": "flour and pearl barley",
+          "term": "\\bbarley\\b",
+          "why": "gluten grain"
+        }
+      ]
+    },
+    {
+      "id": "a-cleared-clause-of-its-own-still-passes",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "rice flour, sifted"
+          }
+        ]
+      },
+      "expect": []
     }
   ]
 }

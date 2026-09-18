@@ -74,15 +74,54 @@ enum GlutenAudit {
         return String(out)
     }
 
-    /// Risky rows — cleared phrasings pass, first matching rule wins.
+    /// Where one ingredient line stops describing one thing and starts describing another.
+    ///
+    /// `cleared` used to be tested against the whole name-plus-note, so a cleared phrase
+    /// *anywhere* in the row cleared every risk in it: "all-purpose flour, plus corn flour
+    /// for dusting" scanned clean, and the wheat flour beside it was never checked. No
+    /// exotic input — a comma. Splitting is deliberately eager, because splitting too much
+    /// reports a risk a cook then dismisses and splitting too little feeds a celiac gluten
+    /// (CLAUDE.md §1): one is an annoyance, the other is a hospital.
+    ///
+    /// Not a separator: parentheses. "soy sauce (certified GF)" is one thing described
+    /// twice, the way a note describes a name.
+    static let clausePattern = #"[,;/]|\bor\b|\bplus\b|\band\b"#
+    private static let clauseRe = try? NSRegularExpression(pattern: clausePattern,
+                                                           options: .caseInsensitive)
+
+    /// The parts of an ingredient line that describe different things.
+    static func clauses(_ text: String) -> [String] {
+        guard let clauseRe else { return [text] }
+        let ns = text as NSString
+        var parts: [String] = []
+        var start = 0
+        clauseRe.enumerateMatches(in: text, range: NSRange(location: 0, length: ns.length)) { m, _, _ in
+            guard let m else { return }
+            parts.append(ns.substring(with: NSRange(location: start, length: m.range.location - start)))
+            start = m.range.location + m.range.length
+        }
+        parts.append(ns.substring(from: start))
+        return parts.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    }
+
+    /// Risky rows — a cleared phrasing passes its own clause, first matching rule per clause.
+    ///
+    /// A note qualifies the name, so it rides along with every clause of it: "soy sauce"
+    /// noted "gluten-free" is cleared. A note that offers an *alternative* becomes its own
+    /// clause and clears only itself.
     static func scan(_ ingredients: [Ingredient]) -> [Risk] {
         var risks: [Risk] = []
         for ing in ingredients {
-            let text = stripInvisible("\(ing.name) \(ing.note ?? "")")
-            if let cleared, matches(cleared, text) { continue }
-            for (rule, re) in compiled where matches(re, text) {
-                risks.append(Risk(ingredient: ing.name, term: rule.term, why: rule.why))
-                break
+            var seen: Set<String> = []
+            for clause in clauses(stripInvisible("\(ing.name) \(ing.note ?? "")")) {
+                if let cleared, matches(cleared, clause) { continue }
+                for (rule, re) in compiled where matches(re, clause) {
+                    if !seen.contains(rule.term) {
+                        seen.insert(rule.term)
+                        risks.append(Risk(ingredient: ing.name, term: rule.term, why: rule.why))
+                    }
+                    break
+                }
             }
         }
         return risks

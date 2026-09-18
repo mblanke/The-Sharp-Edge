@@ -58,16 +58,45 @@ export function stripInvisible(text: string): string {
 }
 
 /** Risky rows — cleared phrasings pass, first matching rule wins. */
+/**
+ * Where one ingredient line stops describing one thing and starts describing another.
+ *
+ * `GF_CLEARED` used to be tested against the whole `name + note`, so a cleared phrase
+ * *anywhere* in the row cleared every risk in it: "all-purpose flour, plus corn flour
+ * for dusting" scanned clean. No exotic input — a comma. Splitting is deliberately
+ * eager, because splitting too much reports a risk a cook dismisses and splitting too
+ * little feeds a celiac gluten (CLAUDE.md section 1).
+ *
+ * Not a separator: parentheses. "soy sauce (certified GF)" is one thing described
+ * twice, the way a note describes a name.
+ */
+const CLAUSE = /[,;/]|\bor\b|\bplus\b|\band\b/i;
+
+/** The parts of an ingredient line that describe different things. */
+export function clauses(text: string): string[] {
+  return text
+    .split(CLAUSE)
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0);
+}
+
 export function scanIngredients(ingredients: Pick<Ingredient, 'name' | 'note'>[]): GfRisk[] {
   const risks: GfRisk[] = [];
   for (const ing of ingredients) {
     const name = String(ing.name ?? '');
-    const text = stripInvisible(`${name} ${ing.note ?? ''}`);
-    if (GF_CLEARED.test(text)) continue;
-    for (const rule of COMPILED) {
-      if (rule.re.test(text)) {
-        risks.push({ ingredient: name, term: rule.term, why: rule.why });
-        break;
+    // The note qualifies the name, so it rides along with every clause of it; a note
+    // that offers an alternative becomes its own clause and clears only itself.
+    const seen = new Set<string>();
+    for (const clause of clauses(stripInvisible(`${name} ${ing.note ?? ''}`))) {
+      if (GF_CLEARED.test(clause)) continue;
+      for (const rule of COMPILED) {
+        if (rule.re.test(clause)) {
+          if (!seen.has(rule.term)) {
+            seen.add(rule.term);
+            risks.push({ ingredient: name, term: rule.term, why: rule.why });
+          }
+          break;
+        }
       }
     }
   }

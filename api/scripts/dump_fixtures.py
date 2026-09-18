@@ -602,6 +602,18 @@ GF_SCAN_INPUTS = [
     ("a-zero-width-joiner-between-words", [_n("wheat\u200dflour")]),
     ("a-byte-order-mark-leading-the-name", [_n("\ufeffrye bread")]),
     ("invisibles-do-not-invent-a-risk", [_n("beef\u200b chuck")]),
+    # One cleared phrase used to clear the whole row, so a perfectly ordinary recipe
+    # line hid the gluten sitting next to it. No exotic input — a comma. Every case
+    # above this point tests a single clean phrase, which is why 21 of them missed it.
+    ("a-cleared-term-does-not-clear-the-one-beside-it",
+     [_n("all-purpose flour, plus corn flour for dusting")]),
+    ("a-note-offering-an-alternative-does-not-clear-the-name",
+     [{"name": "soy sauce", "note": "or use a rice flour slurry"}]),
+    ("a-note-describing-the-name-still-clears-it",
+     [{"name": "soy sauce", "note": "gluten-free"}]),
+    ("a-parenthetical-is-a-qualifier-not-a-second-ingredient", [_n("soy sauce (certified GF)")]),
+    ("two-gluten-terms-in-one-line-are-two-risks", [_n("flour and pearl barley")]),
+    ("a-cleared-clause-of-its-own-still-passes", [_n("rice flour, sifted")]),
 ]
 
 _GOULASH_GF = {"gf": True, "ingredients": [
