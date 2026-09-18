@@ -43,12 +43,15 @@ enum SpotlightIndex {
     }
 
     /// Handoff + Spotlight continuation for an open recipe: an iPhone can pick up the
-    /// recipe the iPad is showing, and the same activity carries the web URL.
-    static func activity(for recipe: RecipeFull, webURL: URL?) -> NSUserActivity {
+    /// recipe the iPad is showing — at the scale it is showing, on the step it is on,
+    /// with the timers that are running (`HandoffPayload`). The bare `slug` stays in
+    /// `userInfo` beside the payload, so a device on an older build still gets the
+    /// recipe.
+    static func activity(_ payload: HandoffPayload, title: String, webURL: URL?) -> NSUserActivity {
         let activity = NSUserActivity(activityType: activityType)
-        activity.title = recipe.title
-        activity.userInfo = ["slug": recipe.slug]
-        activity.requiredUserInfoKeys = ["slug"]
+        activity.title = title
+        activity.userInfo = payload.userInfo
+        activity.requiredUserInfoKeys = [HandoffPayload.slugKey]
         activity.isEligibleForHandoff = true
         activity.isEligibleForSearch = true
         activity.webpageURL = webURL

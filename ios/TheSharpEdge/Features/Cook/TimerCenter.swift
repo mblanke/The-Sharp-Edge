@@ -292,6 +292,70 @@ final class TimerCenter: ObservableObject {
         if let gone { activity.end(gone, fired: false) }
     }
 
+    /// Timers handed over from another device (`HandoffPayload`).
+    ///
+    /// The rule is **the timer that ends later wins**, where a paused timer ends
+    /// never: picking the goulash up on a phone must not shorten the braise the iPad
+    /// has been counting, and must not stop it because the phone's copy was paused.
+    /// Between two paused timers the arriving one wins — that is the hand-over.
+    ///
+    /// A line arrives without a title (the URL cannot carry one) and, from the web,
+    /// without a length; `title` fills the first and the remaining time stands in for
+    /// the second, which only matters to how full the ring looks.
+    func adopt(_ lines: [TimerLine], title fallbackTitle: String? = nil) {
+        let now = clock()
+        var changed = false
+        for line in lines {
+            let id = line.id.isEmpty ? CookTimer.id(slug: line.slug, step: line.step) : line.id
+            let arriving = line.endAt ?? .distantPast
+            if let i = index(of: id) {
+                let standing = timers[i].endAt ?? .distantPast
+                // A running timer already ending later than the arriving one stays.
+                if standing > arriving { continue }
+                timers[i].endAt = line.endAt
+                if line.endAt == nil { timers[i].left = max(0, line.left) }
+                timers[i].fired = false
+                // A timer extended on the other device is still that length here.
+                if let total = line.total, total > timers[i].total {
+                    timers[i].extended = total - timers[i].total
+                }
+                notifier.cancel(id: id)
+                if let endAt = line.endAt, endAt > now {
+                    notifier.requestAuthorization()
+                    notifier.schedule(timers[i], at: endAt)
+                }
+                activity.update(timers[i])
+            } else {
+                let remaining = line.endAt.map { max(0, $0.timeIntervalSince(now)) } ?? max(0, line.left)
+                // `left` is what a paused timer holds, so it must be the remaining
+                // time — a timer arriving paused mid-way has to read as paused
+                // mid-way, not as one that was never started.
+                let fresh = CookTimer(slug: line.slug,
+                                      title: line.title.isEmpty ? (fallbackTitle ?? line.slug) : line.title,
+                                      step: line.step, total: line.total ?? max(remaining, 1),
+                                      endAt: line.endAt, left: remaining)
+                timers.append(fresh)
+                if let endAt = line.endAt, endAt > now {
+                    notifier.requestAuthorization()
+                    notifier.schedule(fresh, at: endAt)
+                    activity.start(fresh)
+                }
+            }
+            changed = true
+        }
+        if changed { save() }
+    }
+
+    /// The timers worth handing to another device with this recipe: the ones that are
+    /// actually on, not every step that has ever been opened.
+    func handoffLines(slug: String) -> [TimerLine] {
+        let now = clock()
+        return timers
+            .filter { $0.slug == slug && !$0.isIdle(at: now) && !$0.isDone(at: now) }
+            .map { TimerLine(id: $0.id, slug: $0.slug, title: $0.title, step: $0.step,
+                             endAt: $0.endAt, left: $0.remaining(at: now), total: $0.span) }
+    }
+
     /// Advance the clock; announce each completion exactly once.
     @discardableResult
     func tick() -> [CookTimer] {

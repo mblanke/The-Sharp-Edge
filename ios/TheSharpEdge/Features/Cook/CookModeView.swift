@@ -83,6 +83,22 @@ struct CookModeView: View {
             speech.stop()
         }
         .sheet(isPresented: $showIngredients) { ingredientSheet }
+        // The whole cook travels: the scale, the step, and the timers that are
+        // running. Published while cook mode is on screen, so picking the recipe up
+        // on a phone resumes the cook rather than restarting it.
+        .userActivity(SpotlightIndex.activityType) { activity in
+            let payload = HandoffPayload(slug: recipe.slug, yield: target, step: index + 1,
+                                         timers: timers.handoffLines(slug: recipe.slug))
+            let source = SpotlightIndex.activity(
+                payload, title: recipe.title,
+                webURL: payload.webURL(base: HandoffWeb.base(apiBase: config.mode == .server ? config.baseURL : nil)))
+            activity.title = source.title
+            activity.userInfo = source.userInfo
+            activity.requiredUserInfoKeys = source.requiredUserInfoKeys
+            activity.isEligibleForHandoff = true
+            activity.isEligibleForSearch = false
+            activity.webpageURL = source.webpageURL
+        }
     }
 
     // MARK: chrome
