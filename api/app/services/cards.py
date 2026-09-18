@@ -13,8 +13,10 @@ from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas as rl_canvas
 
 from app.config import settings
+from app.services.constraints import LABELS as CONSTRAINT_LABELS
 from app.services.fonts import register_card_fonts
 from app.services.master_export import category_rank
+from app.services.menu_structure import COURSE_LABELS
 from app.services.scaling import format_amount
 
 # geometry (points)
@@ -221,6 +223,49 @@ def _recipe_card(card: _Card, recipe, version):
     if pages:
         card.footer_left(f"notebook p. {pages}")
     card.qr(recipe.slug)
+
+
+def _menu_card(card: _Card, title: str, courses: list[dict], *, at=None,
+               occasion: str | None = None, constraints: list[str] | None = None):
+    """One evening on one card: the courses in service order, nothing else.
+
+    What a guest reads at the table — the slot in small caps and the dish under it.
+    The cook's own reasons, the servings and the grammar's warnings belong to the
+    composer's screen, not to the table.
+    """
+    card.eyebrow("The Sharp Edge · Menu")
+    card.title(title, size=16)
+    bits = [occasion] if occasion else []
+    if at is not None:
+        bits.append(at.strftime("%-d %B %Y") if hasattr(at, "strftime") else str(at))
+    if bits:
+        card.meta(" · ".join(bits))
+    card.rule()
+
+    for course in courses:
+        slot = course.get("slot") or {}
+        label = slot.get("label") or COURSE_LABELS.get(slot.get("type", ""), slot.get("type", ""))
+        card.section(label)
+        dish = course.get("title")
+        # An unfilled slot prints as an em dash, the way an amount of nothing does.
+        card.line(dish or "—", font=F["Fraunces-Display"], size=10.5)
+        card.y -= 4
+
+    if constraints:
+        names = ", ".join(CONSTRAINT_LABELS.get(c, c) for c in constraints)
+        card.footer_left(f"Cooked for: {names}")
+
+
+def build_menu_card(title: str, courses: list[dict], *, at=None, occasion: str | None = None,
+                    constraints: list[str] | None = None) -> bytes:
+    """A single tasting-menu card (4.5 × 6.75), one page, for the table."""
+    _ensure_fonts()
+    buf = io.BytesIO()
+    c = rl_canvas.Canvas(buf, pagesize=(CARD_W, CARD_H))
+    _menu_card(_Card(c), title, courses, at=at, occasion=occasion, constraints=constraints)
+    c.showPage()
+    c.save()
+    return buf.getvalue()
 
 
 def build_card_pages(recipes) -> bytes:

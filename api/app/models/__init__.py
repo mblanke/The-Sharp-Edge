@@ -2,6 +2,7 @@ from app.models.annotation import RecipeAnnotation
 from app.models.chat import Conversation, Message
 from app.models.diner import Diner
 from app.models.equipment import Equipment
+from app.models.event import Event
 from app.models.events import KitchenEvent
 from app.models.pantry import PantryItem
 from app.models.photo import StepPhoto
@@ -36,4 +37,5 @@ __all__ = [
     "PantryItem",
     "Diner",
     "Equipment",
+    "Event",
 ]
