@@ -63,6 +63,16 @@ class RecipeCard(BaseModel):
     issues: list[ConstraintIssueOut] | None = None
 
 
+class StepPhotoOut(BaseModel):
+    """A photo on one step of a version; `step_index` is 0-based into `steps`."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    step_index: int
+    url: str
+    thumb_url: str
+
+
 class VersionOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -74,6 +84,9 @@ class VersionOut(BaseModel):
     notes: list[str]
     is_current: bool
     created_at: datetime
+    #: Step photos belong to the version they were taken on (a new version starts
+    #: with none), so they travel on the version payload, not the recipe.
+    step_photos: list[StepPhotoOut] = []
 
 
 class RecipeFull(RecipeCard):

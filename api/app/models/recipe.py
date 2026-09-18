@@ -77,6 +77,11 @@ class RecipeVersion(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     recipe: Mapped[Recipe] = relationship(back_populates="versions")
+    # selectin: loaded with the version, so a version payload carries its step
+    # photos on every existing query path (models/photo.py)
+    step_photos: Mapped[list["StepPhoto"]] = relationship(  # noqa: F821
+        order_by="StepPhoto.step_index", cascade="all, delete-orphan", lazy="selectin"
+    )
 
 
 class Tag(Base):

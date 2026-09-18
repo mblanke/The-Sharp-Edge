@@ -1,4 +1,5 @@
 import io
+import uuid
 from typing import Literal
 
 import qrcode
@@ -8,6 +9,7 @@ from qrcode.constants import ERROR_CORRECT_H
 from sqlalchemy import Text, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
+from starlette.concurrency import run_in_threadpool
 
 from app.auth import require_token
 from app.config import settings
@@ -20,6 +22,7 @@ from app.models import (
     RecipeTag,
     RecipeVersion,
     Redirect,
+    StepPhoto,
     Tag,
 )
 from app.routers.diners import as_table, load_diners
@@ -41,6 +44,7 @@ from app.schemas.recipe import (
 )
 from app.services.constraints import evaluate_for_diners
 from app.services.density import bakers_percent, grams_display, pan_factor, to_grams
+from app.services.images import ImageTooLarge, StoredImage, UnsupportedImage, store_image
 from app.services.pantry import rank_recipes
 from app.services.scaling import format_amount, scale_ingredients
 from app.services.versions import (
@@ -584,6 +588,113 @@ async def log_session(
     session.add(row)
     await session.commit()
     return CookSessionOut.model_validate(row)
+
+
+# ------------------------------------------------------------------- photos
+#
+# A photo is metadata, not a version: setting or clearing one never appends a
+# recipe_version. Storage is by content hash (services/images.py), so clearing
+# leaves the file on disk — the same bytes sent again cost nothing and nothing
+# else can be pointing at it that we would break. Photos never reach master.md
+# or cards.pdf.
+
+
+async def _stored_photo(photo: UploadFile) -> StoredImage:
+    """Decode and store a multipart upload; 415 for anything Pillow cannot read,
+    413 for more bytes than the limit. The Pillow work runs off the event loop."""
+    data = await photo.read()
+    try:
+        return await run_in_threadpool(store_image, data, photo.content_type)
+    except ImageTooLarge as exc:
+        raise HTTPException(413, str(exc)) from None
+    except UnsupportedImage as exc:
+        raise HTTPException(415, str(exc)) from None
+
+
+@router.post("/{slug}/cover", response_model=RecipeFull, dependencies=[Depends(require_token)])
+async def set_cover(slug: str, photo: UploadFile, session: AsyncSession = Depends(get_session)):
+    """Set the recipe's cover photo (multipart field `photo`)."""
+    recipe = await _resolve(session, slug, with_versions=True)
+    stored = await _stored_photo(photo)
+    recipe.cover_path = stored.path
+    await session.commit()
+    return _full(recipe)
+
+
+@router.delete("/{slug}/cover", status_code=204, dependencies=[Depends(require_token)])
+async def clear_cover(slug: str, session: AsyncSession = Depends(get_session)):
+    """Clear the cover. Idempotent; the file stays on the volume."""
+    recipe = await _resolve(session, slug)
+    recipe.cover_path = None
+    await session.commit()
+    return Response(status_code=204)
+
+
+@router.post(
+    "/{slug}/sessions/{session_id}/photo",
+    response_model=CookSessionOut,
+    dependencies=[Depends(require_token)],
+)
+async def set_session_photo(
+    slug: str,
+    session_id: uuid.UUID,
+    photo: UploadFile,
+    session: AsyncSession = Depends(get_session),
+):
+    """A photo of the finished dish on one cook (multipart field `photo`)."""
+    recipe = await _resolve(session, slug)
+    row = await session.get(CookSession, session_id)
+    if row is None or row.recipe_id != recipe.id:
+        raise HTTPException(404, f"Recipe '{slug}' has no cook session {session_id}")
+    stored = await _stored_photo(photo)
+    row.photo_path = stored.path
+    await session.commit()
+    return CookSessionOut.model_validate(row)
+
+
+def _step_in_range(version: RecipeVersion, index: int) -> None:
+    if not 0 <= index < len(version.steps or []):
+        raise HTTPException(
+            404, f"Version {version.version} has no step {index} (0…{len(version.steps or []) - 1})"
+        )
+
+
+@router.put(
+    "/{slug}/steps/{index}/photo", response_model=RecipeFull, dependencies=[Depends(require_token)]
+)
+async def set_step_photo(
+    slug: str, index: int, photo: UploadFile, session: AsyncSession = Depends(get_session)
+):
+    """Put a photo on step `index` (0-based) of the current version, replacing
+    any it already has (multipart field `photo`). 404 past the last step."""
+    recipe = await _resolve(session, slug, with_versions=True)
+    current = _current_version(recipe)
+    _step_in_range(current, index)
+    stored = await _stored_photo(photo)
+    existing = next((p for p in current.step_photos if p.step_index == index), None)
+    if existing is not None:
+        existing.path = stored.path
+    else:
+        current.step_photos.append(StepPhoto(step_index=index, path=stored.path))
+    await session.commit()
+    await session.refresh(recipe, ["versions"])
+    return _full(recipe)
+
+
+@router.delete(
+    "/{slug}/steps/{index}/photo", status_code=204, dependencies=[Depends(require_token)]
+)
+async def clear_step_photo(slug: str, index: int, session: AsyncSession = Depends(get_session)):
+    """Take the photo off step `index` of the current version. 404 past the last
+    step; otherwise idempotent, and the file stays on the volume."""
+    recipe = await _resolve(session, slug, with_versions=True)
+    current = _current_version(recipe)
+    _step_in_range(current, index)
+    existing = next((p for p in current.step_photos if p.step_index == index), None)
+    if existing is not None:
+        current.step_photos.remove(existing)
+        await session.commit()
+    return Response(status_code=204)
 
 
 def _annotation_out(a) -> dict:
