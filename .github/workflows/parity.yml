@@ -15,17 +15,26 @@ on:
     paths:
       - "shared/fixtures/**"
       - "shared/design/**"
+      - "shared/features.toml"
+      - "shared/features_check.py"
+      - "seed/**"
       - "api/**"
       - "web/**"
       - "ios/**"
       - ".github/workflows/parity.yml"
   pull_request:
+    # Identical to the push filter, including this file: a PR that changes CI
+    # could not run CI, so a workflow edit was only ever tested after merging.
     paths:
       - "shared/fixtures/**"
       - "shared/design/**"
+      - "shared/features.toml"
+      - "shared/features_check.py"
+      - "seed/**"
       - "api/**"
       - "web/**"
       - "ios/**"
+      - ".github/workflows/parity.yml"
 
 concurrency:
   group: parity-${{ github.ref }}
@@ -78,6 +87,43 @@ jobs:
 
       - working-directory: web
         run: npm test
+
+  e2e:
+    name: Web (playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - working-directory: web
+        run: npm ci
+
+      # playwright.config.ts starts two servers, and one of them is the API
+      # (`uv run ... scripts/e2e_server.py`), so this job needs Python and uv as well
+      # as Node. That second server is why these specs never ran here.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+
+      # Twelve spec files existed and none of them had ever run here: `npm test` is
+      # vitest alone. Cook mode, offline, the iPad layouts, the theme toggle and the
+      # design gallery are all only covered end to end.
+      - working-directory: web
+        run: npx playwright install --with-deps chromium
+      - working-directory: web
+        run: npx playwright test
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: web/playwright-report/
+          retention-days: 7
 
   design:
     name: Design language (check.py)

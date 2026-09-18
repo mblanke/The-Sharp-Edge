@@ -6,6 +6,12 @@ export default defineConfig({
   snapshotPathTemplate: 'e2e/__screenshots__/{arg}{ext}',
   timeout: 30_000,
   retries: process.env.CI ? 2 : 0,
+  // One worker, deliberately. Every project shares the *same* seeded FastAPI process
+  // and its one sqlite file, so specs that write — settings, the plan, a new version —
+  // race each other across workers. Run in parallel it failed a different spec on each
+  // of two runs and none serially. 36 s serial is a fair price for a suite that is
+  // about to run in CI for the first time, where a flaky debut gets a job switched off.
+  workers: 1,
   use: {
     baseURL: 'http://127.0.0.1:4173',
     trace: 'retain-on-failure'
