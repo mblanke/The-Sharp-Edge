@@ -43,6 +43,8 @@ from app.services.equipment import (
     scale_ceiling,
 )
 from app.services.gf_audit import scan_ingredients
+from app.services.knives import status as knife_status
+from app.services.knives import steel_family
 from app.services.menu_grammar import check as check_menu
 from app.services.menu_grammar import classify, servings_for
 from app.services.pantry import missing_ingredients, rank_recipes
@@ -98,7 +100,23 @@ CONSUMED = {
     "season.in_season",
     "season.score",
     "season.whats_good",
+    "knives.steel_family",
+    "knives.status",
 }
+
+
+# ------------------------------------------------------------------ knives
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("knives.steel_family"))
+def test_steel_family_matches_fixture(case_id, args, expect):
+    assert steel_family(args["steel"]) == expect
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("knives.status"))
+def test_knife_status_matches_fixture(case_id, args, expect):
+    got = knife_status(args["knife"], args["sessions"], args["today"], args["cooks_since_sharpen"])
+    assert {k: v for k, v in got.items() if k != "reason"} == expect
 
 
 # ------------------------------------------------------------------ season

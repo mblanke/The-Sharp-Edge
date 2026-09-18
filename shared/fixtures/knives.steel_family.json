@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "function": "steel_family",
+  "note": "Free-text steel to a family that sets the sharpening interval.",
+  "cases": [
+    {
+      "id": "blue-2-is-carbon",
+      "args": {
+        "steel": "Aogami Blue #2"
+      },
+      "expect": "carbon"
+    },
+    {
+      "id": "white-1-is-carbon",
+      "args": {
+        "steel": "Shirogami White #1"
+      },
+      "expect": "carbon"
+    },
+    {
+      "id": "vg10-is-stainless",
+      "args": {
+        "steel": "VG-10"
+      },
+      "expect": "stainless"
+    },
+    {
+      "id": "sg2-is-powder",
+      "args": {
+        "steel": "SG2 / R2"
+      },
+      "expect": "powder"
+    },
+    {
+      "id": "zdp-is-powder",
+      "args": {
+        "steel": "ZDP-189"
+      },
+      "expect": "powder"
+    },
+    {
+      "id": "magnacut-is-powder",
+      "args": {
+        "steel": "MagnaCut"
+      },
+      "expect": "powder"
+    },
+    {
+      "id": "ginsan-is-stainless",
+      "args": {
+        "steel": "Ginsan (Silver 3)"
+      },
+      "expect": "stainless"
+    },
+    {
+      "id": "ceramic",
+      "args": {
+        "steel": "Kyocera ceramic"
+      },
+      "expect": "ceramic"
+    },
+    {
+      "id": "unknown",
+      "args": {
+        "steel": "mystery steel"
+      },
+      "expect": "unknown"
+    },
+    {
+      "id": "empty",
+      "args": {
+        "steel": ""
+      },
+      "expect": "unknown"
+    }
+  ]
+}

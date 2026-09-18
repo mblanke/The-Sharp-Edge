@@ -54,6 +54,7 @@ from app.services.equipment import (  # noqa: E402
     scale_ceiling,
 )
 from app.services.gf_audit import scan_ingredients  # noqa: E402
+from app.services.knives import status as knife_status, steel_family  # noqa: E402
 from app.services.menu_grammar import check as check_menu  # noqa: E402
 from app.services.menu_grammar import classify, servings_for  # noqa: E402
 from app.services.pantry import missing_ingredients, rank_recipes  # noqa: E402
@@ -626,6 +627,29 @@ CONSTRAINT_INPUTS = [
 ]
 
 
+# Knives (knives.py): when a knife is due for the stones.
+STEEL_INPUTS = [
+    ("blue-2-is-carbon", "Aogami Blue #2"), ("white-1-is-carbon", "Shirogami White #1"),
+    ("vg10-is-stainless", "VG-10"), ("sg2-is-powder", "SG2 / R2"), ("zdp-is-powder", "ZDP-189"),
+    ("magnacut-is-powder", "MagnaCut"), ("ginsan-is-stainless", "Ginsan (Silver 3)"),
+    ("ceramic", "Kyocera ceramic"), ("unknown", "mystery steel"), ("empty", ""),
+]
+
+_SESS = lambda *pairs: [{"at": a, "kind": k} for a, k in pairs]  # noqa: E731
+KNIFE_STATUS_INPUTS = [
+    ("never-sharpened", {"steel": "VG-10"}, [], "2026-09-18", 0),
+    ("fresh-from-the-stones", {"steel": "VG-10"}, _SESS(("2026-09-10", "sharpen")), "2026-09-18", 3),
+    ("carbon-due-at-ninety-days", {"steel": "Blue #2"}, _SESS(("2026-06-20", "sharpen")), "2026-09-18", 10),
+    ("stainless-not-yet-at-ninety-days", {"steel": "VG-10"}, _SESS(("2026-06-20", "sharpen")), "2026-09-18", 10),
+    ("hone-due-after-two-weeks", {"steel": "VG-10"}, _SESS(("2026-08-01", "sharpen"), ("2026-08-30", "hone")), "2026-09-18", 12),
+    ("a-strop-counts-as-a-hone", {"steel": "VG-10"}, _SESS(("2026-08-01", "sharpen"), ("2026-09-10", "strop")), "2026-09-18", 12),
+    ("forty-cooks-bring-it-forward", {"steel": "SG2"}, _SESS(("2026-08-01", "sharpen"), ("2026-09-15", "hone")), "2026-09-18", 40),
+    ("powder-steel-goes-half-a-year", {"steel": "SG2"}, _SESS(("2026-04-01", "sharpen")), "2026-09-18", 5),
+    ("unknown-steel-takes-the-default", {"steel": None}, _SESS(("2026-05-20", "sharpen")), "2026-09-18", 0),
+    ("bad-dates-are-ignored", {"steel": "VG-10"}, _SESS(("not a date", "sharpen"), ("2026-09-01", "sharpen")), "2026-09-18", 0),
+]
+
+
 # Season (season.py): a produce calendar for the planner and the composer.
 IN_SEASON_INPUTS = [
     ("asparagus-in-may", "asparagus", 5, "northern-temperate"),
@@ -1146,6 +1170,22 @@ def build() -> dict[str, dict]:
         "version": 1, "function": "as_text",
         "note": "List apps split pasted text on newlines, so one item per line is the contract.",
         "cases": text_cases,
+    }
+
+    out["knives.steel_family"] = {
+        "version": 1, "function": "steel_family",
+        "note": "Free-text steel to a family that sets the sharpening interval.",
+        "cases": [{"id": i, "args": {"steel": s}, "expect": steel_family(s)} for i, s in STEEL_INPUTS],
+    }
+
+    out["knives.status"] = {
+        "version": 1, "function": "status",
+        "note": "Stones by steel interval or cook count; a hone every fortnight; strops count as hones. Reason strings are UI text and not pinned.",
+        "cases": [
+            {"id": i, "args": {"knife": k, "sessions": s, "today": t, "cooks_since_sharpen": c},
+             "expect": {kk: v for kk, v in knife_status(k, s, t, c).items() if kk != "reason"}}
+            for i, k, s, t, c in KNIFE_STATUS_INPUTS
+        ],
     }
 
     out["season.in_season"] = {

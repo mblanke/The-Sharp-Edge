@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "function": "status",
+  "note": "Stones by steel interval or cook count; a hone every fortnight; strops count as hones. Reason strings are UI text and not pinned.",
+  "cases": [
+    {
+      "id": "never-sharpened",
+      "args": {
+        "knife": {
+          "steel": "VG-10"
+        },
+        "sessions": [],
+        "today": "2026-09-18",
+        "cooks_since_sharpen": 0
+      },
+      "expect": {
+        "family": "stainless",
+        "interval_days": 120,
+        "sharpen_due": true,
+        "hone_due": false,
+        "days_since_sharpen": null,
+        "days_since_hone": null,
+        "next_sharpen_in_days": null
+      }
+    },
+    {
+      "id": "fresh-from-the-stones",
+      "args": {
+        "knife": {
+          "steel": "VG-10"
+        },
+        "sessions": [
+          {
+            "at": "2026-09-10",
+            "kind": "sharpen"
+          }
+        ],
+        "today": "2026-09-18",
+        "cooks_since_sharpen": 3
+      },
+      "expect": {
+        "family": "stainless",
+        "interval_days": 120,
+        "sharpen_due": false,
+        "hone_due": false,
+        "days_since_sharpen": 8,
+        "days_since_hone": 8,
+        "next_sharpen_in_days": 37
+      }
+    },
+    {
+      "id": "carbon-due-at-ninety-days",
+      "args": {
+        "knife": {
+          "steel": "Blue #2"
+        },
+        "sessions": [
+          {
+            "at": "2026-06-20",
+            "kind": "sharpen"
+          }
+        ],
+        "today": "2026-09-18",
+        "cooks_since_sharpen": 10
+      },
+      "expect": {
+        "family": "carbon",
+        "interval_days": 90,
+        "sharpen_due": true,
+        "hone_due": false,
+        "days_since_sharpen": 90,
+        "days_since_hone": 90,
+        "next_sharpen_in_days": 0
+      }
+    },
+    {
+      "id": "stainless-not-yet-at-ninety-days",
+      "args": {
+        "knife": {
+          "steel": "VG-10"
+        },
+        "sessions": [
+          {
+            "at": "2026-06-20",
+            "kind": "sharpen"
+          }
+        ],
+        "today": "2026-09-18",
+        "cooks_since_sharpen": 10
+      },
+      "expect": {
+        "family": "stainless",
+        "interval_days": 120,
+        "sharpen_due": false,
+        "hone_due": true,
+        "days_since_sharpen": 90,
+        "days_since_hone": 90,
+        "next_sharpen_in_days": 30
+      }
+    },
+    {
+      "id": "hone-due-after-two-weeks",
+      "args": {
+        "knife": {
+          "steel": "VG-10"
+        },
+        "sessions": [
+          {
+            "at": "2026-08-01",
+            "kind": "sharpen"
+          },
+          {
+            "at": "2026-08-30",
+            "kind": "hone"
+          }
+        ],
+        "today": "2026-09-18",
+        "cooks_since_sharpen": 12
+      },
+      "expect": {
+        "family": "stainless",
+        "interval_days": 120,
+        "sharpen_due": false,
+        "hone_due": true,
+        "days_since_sharpen": 48,
+        "days_since_hone": 19,
+        "next_sharpen_in_days": 28
+      }
+    },
+    {
+      "id": "a-strop-counts-as-a-hone",
+      "args": {
+        "knife": {
+          "steel": "VG-10"
+        },
+        "sessions": [
+          {
+            "at": "2026-08-01",
+            "kind": "sharpen"
+          },
+          {
+            "at": "2026-09-10",
+            "kind": "strop"
+          }
+        ],
+        "today": "2026-09-18",
+        "cooks_since_sharpen": 12
+      },
+      "expect": {
+        "family": "stainless",
+        "interval_days": 120,
+        "sharpen_due": false,
+        "hone_due": false,
+        "days_since_sharpen": 48,
+        "days_since_hone": 8,
+        "next_sharpen_in_days": 28
+      }
+    },
+    {
+      "id": "forty-cooks-bring-it-forward",
+      "args": {
+        "knife": {
+          "steel": "SG2"
+        },
+        "sessions": [
+          {
+            "at": "2026-08-01",
+            "kind": "sharpen"
+          },
+          {
+            "at": "2026-09-15",
+            "kind": "hone"
+          }
+        ],
+        "today": "2026-09-18",
+        "cooks_since_sharpen": 40
+      },
+      "expect": {
+        "family": "powder",
+        "interval_days": 180,
+        "sharpen_due": true,
+        "hone_due": false,
+        "days_since_sharpen": 48,
+        "days_since_hone": 3,
+        "next_sharpen_in_days": 0
+      }
+    },
+    {
+      "id": "powder-steel-goes-half-a-year",
+      "args": {
+        "knife": {
+          "steel": "SG2"
+        },
+        "sessions": [
+          {
+            "at": "2026-04-01",
+            "kind": "sharpen"
+          }
+        ],
+        "today": "2026-09-18",
+        "cooks_since_sharpen": 5
+      },
+      "expect": {
+        "family": "powder",
+        "interval_days": 180,
+        "sharpen_due": false,
+        "hone_due": true,
+        "days_since_sharpen": 170,
+        "days_since_hone": 170,
+        "next_sharpen_in_days": 10
+      }
+    },
+    {
+      "id": "unknown-steel-takes-the-default",
+      "args": {
+        "knife": {
+          "steel": null
+        },
+        "sessions": [
+          {
+            "at": "2026-05-20",
+            "kind": "sharpen"
+          }
+        ],
+        "today": "2026-09-18",
+        "cooks_since_sharpen": 0
+      },
+      "expect": {
+        "family": "unknown",
+        "interval_days": 120,
+        "sharpen_due": true,
+        "hone_due": false,
+        "days_since_sharpen": 121,
+        "days_since_hone": 121,
+        "next_sharpen_in_days": 0
+      }
+    },
+    {
+      "id": "bad-dates-are-ignored",
+      "args": {
+        "knife": {
+          "steel": "VG-10"
+        },
+        "sessions": [
+          {
+            "at": "not a date",
+            "kind": "sharpen"
+          },
+          {
+            "at": "2026-09-01",
+            "kind": "sharpen"
+          }
+        ],
+        "today": "2026-09-18",
+        "cooks_since_sharpen": 0
+      },
+      "expect": {
+        "family": "stainless",
+        "interval_days": 120,
+        "sharpen_due": false,
+        "hone_due": true,
+        "days_since_sharpen": 17,
+        "days_since_hone": 17,
+        "next_sharpen_in_days": 103
+      }
+    }
+  ]
+}
