@@ -15,6 +15,46 @@ firewall, unit-tested); any new kitchen arithmetic gets a `shared/fixtures/` cas
 ports (§14); local notebook mode keeps working; photos never enter `master.md`, `cards.pdf` or
 `.sharpedge`; no owner name, no editorializing in user-facing strings.
 
+## Status — 2026-09-18
+
+The plan below is the original. This section is what is actually true, and it is the part
+to trust when the two disagree.
+
+**Foundations: done.** The version service, the kitchen event log with a websocket and SSE
+hub, the uploads volume with an image service, the iOS App Group with widget and watch
+targets, the iOS design-system pass, the Faïence retint with the first-paint fix and a
+Tailwind `@theme`, the design language as a checked file, on-device speech on both clients,
+and the spec reconciliation.
+
+**The kitchen arithmetic is now sixteen features, not four.** Each landed as Python plus the
+ports it needs, with generated fixtures, in one commit — never as a server-only feature with
+ports "to follow": menu structure, menu grammar, pantry, density (grams, baker's percentages,
+pan scaling), diner constraints, the pinned gluten audit, the batterie, substitutions, the
+season calendar, knives, and the tile seed. `shared/features.toml` records which surface
+carries which, and CI fails on a claim that stops being true. Twelve of the sixteen are on all
+three surfaces; the four that are not now say why.
+
+**Over HTTP:** menu structure, the pantry with `?rank=pantry`, diners and `?diners=`, grams on
+scale plus the baker's formula and pan scaling, cover / cook / step photos, cook history that
+knows its version with promote-to-version, the batterie with a scale ceiling and a
+cross-contamination check, and substitutions. Migrations 0010–0015.
+
+**The eval loop is a package.** `evalkit` imports no app code, so CI now exercises the
+classification, the ratchet, the clustering and the promotion rule against fakes — all of it
+was previously gated behind a tailnet — and the same ratchet can be pointed at another corpus
+by writing three adapters.
+
+**In flight:** the iOS Live Activity, App Intents and richer Handoff (Act 1); the web component
+layer, iPad two-column layouts and the design gallery (Craft); the menu composer with its
+event row and tasting-menu card (Act 4). The web half of the handoff contract
+(`web/src/lib/handoff.ts` and `timerStore.adopt`) is already on main and pins the URL shape
+both clients must speak.
+
+**Not started:** cook rooms and the conductor, the kitchen display, the watch app beyond its
+scaffold, house announcements, pantry-from-a-photo, the notebook memory, the technique graph,
+Ask proposing edits, GF conversion, plan-my-week, dinner-party mode, the notebook map, the
+commonplace book, sync, the journal, and the nightly eval dashboard.
+
 ## Verified starting state
 
 - API head migration `0009_message_feedback`; `RecipeVersion(` built inline at
