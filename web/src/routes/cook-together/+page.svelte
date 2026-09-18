@@ -3,6 +3,8 @@
   import { onDestroy, onMount } from 'svelte';
   import { clockLabel, currentEntry, orchestrate } from '$lib/orchestrate';
   import { keepAwake, type WakeLockHandle } from '$lib/wakelock';
+  import Chip from '$lib/components/ui/Chip.svelte';
+  import Input from '$lib/components/ui/Input.svelte';
 
   let { data } = $props();
 
@@ -53,13 +55,14 @@
     goto(`/cook-together?slugs=${next.join(',')}`, { invalidateAll: true, noScroll: true });
   }
 
-  const recipeHue: Record<string, string> = {};
-  const HUES = ['var(--ink-accent)', 'var(--accent)', 'var(--primary)'];
-  $effect(() => {
-    data.selected.forEach((r, i) => (recipeHue[r.slug] = HUES[i % HUES.length]));
-  });
-
-  const labelCls = 'font-mono-label text-[10.5px] uppercase tracking-widest';
+  // one colour per dish so a glance down the timeline tells them apart; three is the
+  // maximum a cook can hold, and three is what the palette has to spare
+  const HUES = ['text-ink-accent', 'text-accent', 'text-primary'];
+  const hueOf = $derived(
+    new Map(data.selected.map((r, i) => [r.slug, HUES[i % HUES.length]]))
+  );
+  const hueClass = (slug: string) => hueOf.get(slug) ?? 'text-faint';
+  const labelCls = 'font-mono text-[10.5px] uppercase tracking-widest';
 </script>
 
 <svelte:head>
@@ -67,9 +70,9 @@
 </svelte:head>
 
 <section class="pt-7 pb-16">
-  <div class={labelCls} style="color: var(--accent)">Orchestrated cook</div>
-  <h2 class="font-display mt-1 text-[clamp(24px,5.6vw,32px)] leading-tight">Cook together</h2>
-  <p class="mt-1 text-[13.5px]" style="color: var(--faint)">
+  <div class="{labelCls} text-accent">Orchestrated cook</div>
+  <h2 class="font-display mt-1 text-display leading-tight">Cook together</h2>
+  <p class="mt-1 text-[13.5px] text-faint">
     Pick up to three dishes and a plating time — one interleaved timeline walks everything
     backward so it all lands together.
   </p>
@@ -78,36 +81,23 @@
   <div class="mt-4 flex flex-wrap gap-2">
     {#each data.recipes as r (r.slug)}
       {@const on = data.selected.some((s) => s.slug === r.slug)}
-      <button
-        class="font-mono-label min-h-[44px] rounded-full border px-4 text-[11px] uppercase tracking-widest"
-        style={on
-          ? 'background: var(--primary-deep); border-color: var(--primary-deep); color: var(--off-white)'
-          : 'border-color: var(--line); color: var(--faint)'}
-        onclick={() => toggleSlug(r.slug)}
-      >
-        {r.title}
-      </button>
+      <Chip tone="quiet" selected={on} onclick={() => toggleSlug(r.slug)}>{r.title}</Chip>
     {/each}
   </div>
 
   {#if data.selected.length >= 2}
     <label class="mt-5 flex items-center gap-3">
-      <span class={labelCls} style="color: var(--primary)">Plates hit the table at</span>
-      <input
-        type="time"
-        bind:value={targetInput}
-        class="qty min-h-[44px] rounded-xl border px-3 text-[16px]"
-        style="border-color: var(--line); background: var(--card); color: var(--ink)"
-      />
+      <span class="{labelCls} text-primary">Plates hit the table at</span>
+      <Input type="time" bind:value={targetInput} mono class="w-auto text-[16px]" />
     </label>
 
-    <ol class="mt-5 list-none border-l-2 p-0 pl-0" style="border-color: var(--line)" data-testid="timeline">
+    <ol class="mt-5 list-none border-l-2 border-line p-0 pl-0" data-testid="timeline">
       {#each timeline.entries as entry, i (i)}
         {@const done = checked.has(i)}
         {@const live = i === nowIndex}
         <li
-          class="relative mb-1 ml-[-2px] border-l-2 py-2 pl-4"
-          style="border-color: {live ? 'var(--accent)' : 'transparent'}; opacity: {done ? 0.45 : 1}"
+          class="relative mb-1 ml-[-2px] border-l-2 py-2 pl-4 {live ? 'border-accent' : 'border-transparent'}"
+          class:opacity-45={done}
         >
           <button
             class="flex w-full items-baseline gap-3 text-left"
@@ -118,17 +108,17 @@
               checked = next;
             }}
           >
-            <span class="qty min-w-[7ch] shrink-0 text-[13px]" style="color: {live ? 'var(--accent)' : 'var(--faint)'}">
+            <span class="qty min-w-[7ch] shrink-0 text-[13px] {live ? 'text-accent' : 'text-faint'}">
               {clockLabel(targetMs, entry.startOffset)}
             </span>
             <span class="min-w-0 flex-1">
-              <span class={labelCls} style="color: {recipeHue[entry.slug]}">{entry.title}</span>
-              <span class="block text-[14.5px]" style="color: var(--ink); text-decoration: {done ? 'line-through' : 'none'}">
+              <span class="{labelCls} {hueClass(entry.slug)}">{entry.title}</span>
+              <span class="block text-[14.5px] text-ink" class:line-through={done}>
                 {entry.text.replace(/\*\*/g, '')}
               </span>
             </span>
             {#if entry.timed}
-              <span class="qty shrink-0 text-[11px]" style="color: var(--faint)">
+              <span class="qty shrink-0 text-[11px] text-faint">
                 {Math.round(entry.durationSeconds / 60)} min
               </span>
             {/if}
@@ -136,10 +126,10 @@
         </li>
       {/each}
     </ol>
-    <p class="mt-2 text-[12.5px]" style="color: var(--faint)">
+    <p class="mt-2 text-[12.5px] text-faint">
       Untimed steps are estimated at 3 minutes — the ochre line tracks where you should be.
     </p>
   {:else}
-    <p class="mt-5 text-[13.5px]" style="color: var(--faint)">Pick at least two dishes to build a timeline.</p>
+    <p class="mt-5 text-[13.5px] text-faint">Pick at least two dishes to build a timeline.</p>
   {/if}
 </section>

@@ -5,7 +5,13 @@
 /* Tailwind v4 theme — utilities (bg-paper, text-ink-accent, rounded-chip, text-label…)
    resolve to the Faïence tokens in tokens.css, so a utility and an inline var() are the
    same colour in both schemes. The type scale is the one in shared/design/type.json;
-   shared/design/check.py holds this block to it. */
+   shared/design/check.py holds this block to it.
+
+   `inline`: a utility carries the token's own `var(--paper)` rather than a copy of
+   whatever it resolved to at :root, so a subtree that sets `data-theme` retints — the
+   style guide shows both schemes side by side, and a sheet could be dark over a light
+   page. The cost is that the type sizes are baked into the utilities, so the
+   regular-width scale is a media query over the classes, further down. */
 @theme inline {
   --color-paper: var(--paper);
   --color-ink: var(--ink);
@@ -18,6 +24,12 @@
   --color-line: var(--line);
   --color-card: var(--card);
   --color-off-white: var(--off-white);
+  --color-tile: var(--tile);
+
+  /* the two widths docs/design-language.md names: an iPad reading at arm's length,
+     and an iPad with room for two columns */
+  --breakpoint-regular: 744px;
+  --breakpoint-wide: 900px;
 
   --font-display: 'Fraunces', Georgia, serif;
   --font-body: 'Work Sans', system-ui, sans-serif;
@@ -45,9 +57,22 @@
   --spacing: 4px;
 }
 
-/* the nav pill for the page you are on is filled, not outlined */
-nav a[aria-current='page'] {
-  background: var(--primary-deep);
-  border-color: var(--primary-deep) !important;
-  color: var(--off-white) !important;
+/* Regular width — a window 744 px and wider is an iPad read at arm's length, so the
+   roles that are *read* come up a step (shared/design/type.json `widths.regular`).
+   `label`, `display` and `cook` are unchanged. The @theme block above stays the
+   compact scale, which is what shared/design/check.py holds to type.json; these
+   rules are unlayered, so they win over the utilities without !important. */
+@media (min-width: 744px) {
+  .text-body {
+    font-size: 16px;
+  }
+  .text-lead {
+    font-size: 18px;
+  }
+  .text-title {
+    font-size: 24px;
+  }
+  body {
+    font-size: 16px;
+  }
 }

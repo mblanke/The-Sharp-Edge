@@ -1,6 +1,10 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import { notify } from '$lib/toast';
+  import Button from '$lib/components/ui/Button.svelte';
+  import Card from '$lib/components/ui/Card.svelte';
+  import Field from '$lib/components/ui/Field.svelte';
+  import Textarea from '$lib/components/ui/Textarea.svelte';
 
   let { data, form } = $props();
   let importing = $state(false);
@@ -11,9 +15,9 @@
 <svelte:head><title>Drafts — The Sharp Edge</title></svelte:head>
 
 <section class="pt-7 pb-10">
-  <div class="font-mono-label text-[11px] uppercase tracking-widest" style="color: var(--accent)">Review queue</div>
-  <h2 class="font-display mt-1 text-[clamp(24px,5.6vw,32px)] leading-tight">Drafts</h2>
-  <p class="mt-1 text-[13.5px]" style="color: var(--faint)">
+  <div class="font-mono text-label text-accent uppercase">Review queue</div>
+  <h2 class="font-display mt-1 text-display leading-tight">Drafts</h2>
+  <p class="mt-1 text-[13.5px] text-faint">
     Imported and half-finished recipes wait here, out of the index and the exports, until you open one and save it without the draft flag.
   </p>
 
@@ -38,51 +42,47 @@
       };
     }}
   >
-    <label class="font-mono-label text-[10.5px] uppercase tracking-widest" style="color: var(--primary)" for="urls">
-      Import a list of links
-    </label>
-    <textarea
-      id="urls"
-      name="urls"
-      bind:value={urls}
-      rows="4"
-      placeholder="https://… one recipe page per line (up to 50)"
-      class="w-full rounded-xl border px-4 py-3 text-[14px]"
-      style="border-color: var(--line); background: var(--card); color: var(--ink)"
-      disabled={importing}
-    ></textarea>
-    <button
-      class="font-mono-label min-h-[48px] justify-self-start rounded-full px-6 text-[12px] uppercase tracking-widest disabled:opacity-60"
-      style="background: var(--primary-deep); color: var(--off-white)"
-      disabled={importing || !urls.trim()}
-      data-testid="batch-import"
-    >
-      {importing ? 'importing… (a few seconds per link)' : 'import as drafts'}
-    </button>
+    <Field label="Import a list of links" hint="one recipe page per line, up to 50">
+      <Textarea
+        id="urls"
+        name="urls"
+        bind:value={urls}
+        rows={4}
+        placeholder="https://…"
+        disabled={importing}
+      />
+    </Field>
+    <div>
+      <Button type="submit" variant="primary" size="lg" loading={importing} disabled={!urls.trim()} data-testid="batch-import">
+        {importing ? 'importing… (a few seconds per link)' : 'import as drafts'}
+      </Button>
+    </div>
   </form>
 
   {#if result?.failed.length}
-    <ul class="mt-3 list-none rounded-xl border p-3 text-[13px]" style="border-color: var(--accent); background: var(--accent-wash); color: var(--accent)" data-testid="import-failed">
-      {#each result.failed as f (f.item)}
-        <li class="py-0.5"><span class="qty">{f.item}</span> — {f.error}</li>
-      {/each}
-    </ul>
+    <Card tone="warning" size="sm" class="mt-3 text-[13px]" data-testid="import-failed">
+      <ul class="list-none p-0">
+        {#each result.failed as f (f.item)}
+          <li class="py-0.5"><span class="qty">{f.item}</span> — {f.error}</li>
+        {/each}
+      </ul>
+    </Card>
   {/if}
 
-  <h3 class="font-mono-label mt-8 border-b pb-1 text-xs uppercase tracking-widest" style="border-color: var(--line); color: var(--primary)">
+  <h3 class="mt-8 border-b border-line pb-1 font-mono text-label text-primary uppercase">
     Waiting for review · {data.drafts.length}
   </h3>
   {#if data.drafts.length === 0}
-    <p class="mt-4 text-[14.5px]" style="color: var(--faint)" data-testid="drafts-empty">Nothing to review.</p>
+    <p class="mt-4 text-[14.5px] text-faint" data-testid="drafts-empty">Nothing to review.</p>
   {:else}
     <ul class="list-none p-0" data-testid="drafts-list">
       {#each data.drafts as d (d.slug)}
-        <li class="flex min-h-[52px] items-center gap-3 border-b border-dashed" style="border-color: var(--line)">
+        <li class="flex min-h-[52px] items-center gap-3 border-b border-dashed border-line">
           <a href="/r/{d.slug}/edit" class="min-w-0 flex-1 py-3 no-underline">
-            <span class="font-display text-lg leading-tight" style="color: var(--ink)">{d.title}</span>
-            <span class="block text-[13px]" style="color: var(--faint)">{d.category}{d.meta ? ` · ${d.meta}` : ''}</span>
+            <span class="font-display text-lg leading-tight text-ink">{d.title}</span>
+            <span class="block text-[13px] text-faint">{d.category}{d.meta ? ` · ${d.meta}` : ''}</span>
           </a>
-          <a href="/r/{d.slug}/edit" class="font-mono-label min-h-[44px] rounded-full border px-4 py-2.5 text-[11px] uppercase tracking-widest no-underline" style="border-color: var(--accent); color: var(--accent)">review</a>
+          <Button variant="outline" tone="accent" icon="edit" href="/r/{d.slug}/edit">review</Button>
         </li>
       {/each}
     </ul>

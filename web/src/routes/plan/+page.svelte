@@ -3,6 +3,10 @@
   import { goto, invalidateAll } from '$app/navigation';
   import type { PlanEntry } from '$lib/api';
   import { notify } from '$lib/toast';
+  import Button from '$lib/components/ui/Button.svelte';
+  import Card from '$lib/components/ui/Card.svelte';
+  import Icon from '$lib/components/ui/Icon.svelte';
+  import Input from '$lib/components/ui/Input.svelte';
 
   let { data, form } = $props();
 
@@ -64,7 +68,7 @@
     await invalidateAll();
   }
 
-  const labelCls = 'font-mono-label text-[10.5px] uppercase tracking-widest';
+  const labelCls = 'font-mono text-[10.5px] uppercase tracking-widest';
 </script>
 
 <svelte:head>
@@ -72,37 +76,40 @@
 </svelte:head>
 
 <section class="pt-7 pb-16">
-  <div class={labelCls} style="color: var(--accent)">Week of</div>
+  <div class="{labelCls} text-accent">Week of</div>
   <div class="mt-1 flex items-center gap-3">
-    <h2 class="font-display text-[clamp(24px,5.6vw,32px)] leading-tight">
+    <h2 class="font-display text-display leading-tight">
       {new Date(`${plan.week}T00:00:00`).toLocaleDateString('en-CA', { month: 'long', day: 'numeric' })}
     </h2>
     <div class="ml-auto flex gap-1">
-      <button aria-label="Previous week" class="h-11 w-11 rounded-xl border disabled:opacity-50" style="border-color: var(--line); color: var(--ink-accent)" disabled={shifting} onclick={() => shiftWeek(-1)}>←</button>
-      <button aria-label="Next week" class="h-11 w-11 rounded-xl border disabled:opacity-50" style="border-color: var(--line); color: var(--ink-accent)" disabled={shifting} onclick={() => shiftWeek(1)}>→</button>
+      <Button
+        variant="outline"
+        icon="arrow-left"
+        aria-label="Previous week"
+        disabled={shifting}
+        onclick={() => shiftWeek(-1)}
+      />
+      <Button variant="outline" icon="arrow-right" aria-label="Next week" disabled={shifting} onclick={() => shiftWeek(1)} />
     </div>
   </div>
 
   {#if form?.message}
-    <p class="mt-3 rounded-lg border px-3 py-2 text-[13.5px]" style="border-color: var(--accent); color: var(--accent); background: var(--accent-wash)">
-      {form.message}
-    </p>
+    <Card tone="warning" size="sm" class="mt-3 text-[13.5px]">{form.message}</Card>
   {/if}
 
   <!-- week grid -->
   <div class="mt-5 grid gap-2">
     {#each days as day (iso(day))}
       {@const dayEntries = plan.entries.filter((e) => e.date === iso(day))}
-      <div class="rounded-2xl border p-3" style="border-color: var(--line); background: var(--card)">
+      <Card size="sm">
         <div class="flex items-baseline gap-2">
-          <div class={labelCls} style="color: var(--primary)">{dayLabel(day)}</div>
+          <div class="{labelCls} text-primary">{dayLabel(day)}</div>
           {#if dayEntries.length >= 2}
             <a
               href="/cook-together?slugs={dayEntries.map((e) => e.recipe_slug).join(',')}"
-              class="{labelCls} ml-auto no-underline"
-              style="color: var(--accent)"
+              class="{labelCls} ml-auto inline-flex items-center gap-1 text-accent no-underline"
             >
-              cook together →
+              cook together <Icon name="arrow-right" size={12} />
             </a>
           {/if}
         </div>
@@ -110,14 +117,14 @@
           {#each MEALS as meal (meal)}
             {@const entry = entryFor(day, meal)}
             {#if entry}
-              <div class="flex min-h-[44px] items-center gap-2 rounded-xl px-3 py-1.5" style="background: var(--paper)">
-                <span class="{labelCls} w-[4.6rem] shrink-0" style="color: var(--faint)">{meal}</span>
-                <a href="/r/{entry.recipe_slug}" class="min-w-0 flex-1 truncate text-[14.5px] no-underline" style="color: var(--ink-accent)">
+              <div class="flex min-h-[44px] items-center gap-2 rounded-field bg-paper px-3 py-1.5">
+                <span class="{labelCls} w-[4.6rem] shrink-0 text-faint">{meal}</span>
+                <a href="/r/{entry.recipe_slug}" class="min-w-0 flex-1 truncate text-[14.5px] text-ink-accent no-underline">
                   {entry.recipe_title}
                 </a>
-                <span class="qty text-[12px]" style="color: var(--faint)">×{entry.scaled_yield}</span>
+                <span class="qty text-[12px] text-faint">×{entry.scaled_yield}</span>
                 {#if entry.gf}
-                  <span class="font-mono-label rounded-full px-2 py-0.5 text-[9.5px] uppercase" style="background: var(--primary); color: var(--off-white)">GF</span>
+                  <span class="rounded-chip bg-primary px-2 py-0.5 font-mono text-[9.5px] text-off-white uppercase">GF</span>
                 {/if}
                 <form
                   method="POST"
@@ -137,25 +144,24 @@
                   }}
                 >
                   <input type="hidden" name="entry_id" value={entry.id} />
-                  <button
+                  <Button
+                    type="submit"
+                    variant="ghost"
+                    tone="accent"
+                    icon="x"
                     aria-label="Remove {entry.recipe_title}"
-                    class="h-11 w-11 rounded-lg disabled:opacity-50"
-                    style="color: var(--accent)"
                     disabled={pending === entry.id}
-                  >
-                    ✕
-                  </button>
+                  />
                 </form>
               </div>
             {:else if pending === `${iso(day)}:${meal}`}
-              <div class="flex min-h-[44px] items-center gap-2 rounded-xl px-3 py-1.5" style="background: var(--paper)">
-                <span class="{labelCls} w-[4.6rem] shrink-0" style="color: var(--faint)">{meal}</span>
-                <span class="text-[14.5px]" style="color: var(--faint)">adding…</span>
+              <div class="flex min-h-[44px] items-center gap-2 rounded-field bg-paper px-3 py-1.5">
+                <span class="{labelCls} w-[4.6rem] shrink-0 text-faint">{meal}</span>
+                <span class="text-[14.5px] text-faint">adding…</span>
               </div>
             {:else if meal === 'dinner' || picker?.date === iso(day)}
               <button
-                class="font-mono-label flex min-h-[44px] items-center gap-2 rounded-xl border border-dashed px-3 text-[11px] uppercase tracking-widest"
-                style="border-color: var(--line); color: var(--faint)"
+                class="flex min-h-[44px] items-center gap-2 rounded-field border border-dashed border-line px-3 font-mono text-label text-faint uppercase"
                 onclick={() => {
                   picker = picker?.date === iso(day) && picker.meal === meal ? null : { date: iso(day), meal };
                   pickerQuery = '';
@@ -167,8 +173,7 @@
           {/each}
           {#if !picker || picker.date !== iso(day)}
             <button
-              class="{labelCls} justify-self-start px-3 py-1"
-              style="color: var(--faint)"
+              class="{labelCls} justify-self-start px-3 py-1 text-faint"
               onclick={() => {
                 picker = { date: iso(day), meal: 'breakfast' };
                 pickerQuery = '';
@@ -180,22 +185,21 @@
         </div>
 
         {#if picker?.date === iso(day)}
-          <div class="mt-2 max-h-[40vh] overflow-y-auto rounded-xl border p-2" style="border-color: var(--primary); background: var(--paper)">
-            <div class="{labelCls} px-2 pb-1" style="color: var(--accent)">
+          <div class="mt-2 max-h-[40vh] overflow-y-auto rounded-field border border-primary bg-paper p-2">
+            <div class="{labelCls} px-2 pb-1 text-accent">
               add to {picker.meal} · {dayLabel(day)}
             </div>
             <!-- svelte-ignore a11y_autofocus -->
-            <input
+            <Input
               type="search"
               bind:value={pickerQuery}
               placeholder="find a recipe…"
               aria-label="Find a recipe to add"
               autofocus
-              class="mb-1 min-h-[44px] w-full rounded-lg border px-3 text-[14px]"
-              style="border-color: var(--line); background: var(--card); color: var(--ink)"
+              class="mb-1 text-[14px]"
             />
             {#if pickable.length === 0}
-              <p class="px-2 py-3 text-[13px]" style="color: var(--faint)">No recipe matches “{pickerQuery}”.</p>
+              <p class="px-2 py-3 text-[13px] text-faint">No recipe matches “{pickerQuery}”.</p>
             {/if}
             {#each pickable as r (r.slug)}
               {@const slot = `${picker.date}:${picker.meal}`}
@@ -219,33 +223,28 @@
                 <input type="hidden" name="date" value={picker.date} />
                 <input type="hidden" name="meal" value={picker.meal} />
                 <input type="hidden" name="recipe_slug" value={r.slug} />
-                <button class="flex min-h-[44px] w-full items-center gap-2 rounded-lg px-2 text-left text-[14px] hover:bg-[var(--card)] disabled:opacity-50" disabled={pending === slot}>
+                <button
+                  class="flex min-h-[44px] w-full items-center gap-2 rounded-field px-2 text-left text-[14px] hover:bg-card disabled:opacity-50"
+                  disabled={pending === slot}
+                >
                   <span class="min-w-0 flex-1 truncate">{r.title}</span>
                   {#if r.gf}
-                    <span class="font-mono-label rounded-full px-2 py-0.5 text-[9.5px] uppercase" style="background: var(--primary); color: var(--off-white)">GF</span>
+                    <span class="rounded-chip bg-primary px-2 py-0.5 font-mono text-[9.5px] text-off-white uppercase">GF</span>
                   {/if}
                 </button>
               </form>
             {/each}
           </div>
         {/if}
-      </div>
+      </Card>
     {/each}
   </div>
 
   <!-- shopping hand-off: one running list, shared with the iPad app -->
-  <div class="mt-8 flex items-center justify-between border-b pb-1" style="border-color: var(--line)">
-    <h3 class="font-mono-label text-xs uppercase tracking-widest" style="color: var(--primary)">
-      Shopping
-    </h3>
+  <div class="mt-8 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-1">
+    <h3 class="font-mono text-label text-primary uppercase">Shopping</h3>
     <div class="flex items-center gap-2">
-      <a
-        href="/shopping"
-        class="font-mono-label min-h-[44px] rounded-full border px-4 py-2.5 text-[11px] uppercase tracking-widest no-underline"
-        style="border-color: var(--line); color: var(--ink-accent)"
-      >
-        open the list
-      </a>
+      <Button variant="outline" icon="cart" href="/shopping">open the list</Button>
       <form
         method="POST"
         action="?/generate"
@@ -259,18 +258,19 @@
         }}
       >
         <input type="hidden" name="week" value={plan.week} />
-        <button
-          class="font-mono-label min-h-[44px] rounded-full px-5 text-[11px] uppercase tracking-widest disabled:opacity-60"
-          style="background: var(--primary-deep); color: var(--off-white)"
-          disabled={pending === 'generate' || plan.entries.length === 0}
+        <Button
+          type="submit"
+          variant="primary"
+          loading={pending === 'generate'}
+          disabled={plan.entries.length === 0}
           data-testid="generate-list"
         >
           {pending === 'generate' ? 'adding…' : 'add week to list'}
-        </button>
+        </Button>
       </form>
     </div>
   </div>
-  <p class="mt-2 text-[12.5px]" style="color: var(--faint)">
+  <p class="mt-2 text-[12.5px] text-faint">
     Adds every planned recipe at its scale to the running list — quantities merge into
     existing lines, and the same list shows up in the iPad app.
   </p>

@@ -4,6 +4,13 @@
   import { categoryRank } from '$lib/types';
   import type { RecipeCard } from '$lib/types';
   import { readRecent, type RecentRecipe } from '$lib/prefs';
+  import Button from '$lib/components/ui/Button.svelte';
+  import Card from '$lib/components/ui/Card.svelte';
+  import Chip from '$lib/components/ui/Chip.svelte';
+  import Icon from '$lib/components/ui/Icon.svelte';
+  import Input from '$lib/components/ui/Input.svelte';
+  import Skeleton from '$lib/components/ui/Skeleton.svelte';
+  import Tile from '$lib/components/ui/Tile.svelte';
 
   let { data } = $props();
 
@@ -20,6 +27,14 @@
   let searchSeq = 0;
   let searchEl = $state<HTMLInputElement | null>(null);
 
+  let wantFocus = $state(false);
+  $effect(() => {
+    if (wantFocus && searchEl) {
+      searchEl.focus();
+      wantFocus = false;
+    }
+  });
+
   let recent = $state<RecentRecipe[]>([]);
   onMount(() => {
     const url = new URL(location.href);
@@ -29,7 +44,9 @@
       runSearch(q, 0);
     }
     if (url.searchParams.get('focus')) {
-      searchEl?.focus();
+      // ⌘K from another page lands here; the box may not be bound yet, so ask for
+      // the focus and let the effect below give it when the element exists
+      wantFocus = true;
       url.searchParams.delete('focus');
       replaceState(url, {});
     }
@@ -113,10 +130,9 @@
   );
 
   const filtered = $derived(searchHits !== null || gfOnly || tagFilter !== null);
-
-  // the quiet outline button — one class set, used by every "undo a filter" action
-  const outline =
-    'font-mono-label min-h-[44px] rounded-chip border border-line px-5 text-[11px] text-ink-accent uppercase tracking-widest';
+  // the very first search (a ?q= link or a reload) has nothing to show yet; later
+  // keystrokes keep the previous list on screen rather than flashing a skeleton
+  const initialSearch = $derived(searching && searchHits === null);
 </script>
 
 <svelte:head>
@@ -126,24 +142,21 @@
 <svelte:window onkeydown={onKey} />
 
 <search class="relative pt-5">
-  <input
+  <Input
     type="search"
+    shape="chip"
     bind:value={search}
-    bind:this={searchEl}
+    bind:el={searchEl}
     oninput={() => runSearch(search)}
     placeholder="what can I make? — search titles, ingredients, tags…"
     aria-label="Search recipes"
     aria-keyshortcuts="Meta+K Control+K"
-    class="min-h-[48px] w-full rounded-chip border border-line bg-card pr-12 pl-5 text-body text-ink"
+    class="min-h-[48px] pr-14"
   />
   {#if search}
-    <button
-      class="absolute top-5 right-1 grid h-[48px] w-[44px] place-items-center rounded-chip text-body text-faint"
-      aria-label="Clear search"
-      onclick={clearSearch}
-    >
-      ✕
-    </button>
+    <span class="absolute top-5 right-1">
+      <Button variant="ghost" tone="quiet" icon="x" aria-label="Clear search" onclick={clearSearch} class="min-h-[48px]" />
+    </span>
   {/if}
 </search>
 
@@ -157,66 +170,40 @@
   {/if}
 </p>
 
-<nav aria-label="Filters" class="flex items-center gap-3 pt-3">
-  <span class="font-mono-label text-[11px] text-faint uppercase tracking-widest">Show</span>
-  <div class="flex overflow-hidden rounded-chip border border-primary-deep">
-    <button
-      class="min-h-[44px] px-5 text-sm font-medium {gfOnly ? 'bg-transparent text-ink-accent' : 'bg-primary-deep text-off-white'}"
-      aria-pressed={!gfOnly}
-      onclick={() => (gfOnly = false)}
-    >
-      All
-    </button>
-    <button
-      class="min-h-[44px] px-5 text-sm font-medium {gfOnly ? 'bg-primary-deep text-off-white' : 'bg-transparent text-ink-accent'}"
-      aria-pressed={gfOnly}
-      onclick={() => (gfOnly = true)}
-    >
-      GF only
-    </button>
-  </div>
+<nav aria-label="Filters" class="flex flex-wrap items-center gap-2 pt-3">
+  <span class="mr-1 font-mono text-label text-faint uppercase">Show</span>
+  <Chip selected={!gfOnly} onclick={() => (gfOnly = false)}>All</Chip>
+  <Chip selected={gfOnly} onclick={() => (gfOnly = true)}>GF only</Chip>
   {#if tagFilter}
-    <button
-      class="font-mono-label min-h-[44px] rounded-chip border border-accent px-4 text-[11px] text-accent uppercase tracking-widest"
-      onclick={() => (tagFilter = null)}
-    >
-      tag: {tagFilter} ✕
-    </button>
+    <Chip tone="accent" selected onclick={() => (tagFilter = null)}>
+      tag: {tagFilter} <Icon name="x" size={14} />
+    </Chip>
   {/if}
 </nav>
 
 <nav aria-label="Categories" class="flex flex-wrap gap-2 pt-5">
   {#each categories as cat (cat)}
-    <a
-      href="#cat-{cat}"
-      class="font-mono-label rounded-chip border border-line bg-card px-4 py-2 text-[11px] text-ink-accent uppercase tracking-widest no-underline"
-    >
-      {cat}
-    </a>
+    <Chip href="#cat-{cat}" aria-current={undefined}>{cat}</Chip>
   {/each}
 </nav>
 
 {#if data.drafts && !filtered}
-  <a
-    href="/drafts"
-    class="font-mono-label mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-chip border border-accent bg-card px-4 text-[11px] text-accent uppercase tracking-widest no-underline"
-    data-testid="drafts-link"
-  >
-    ✎ {data.drafts} {data.drafts === 1 ? 'draft' : 'drafts'} to review
-  </a>
+  <div class="pt-5">
+    <Chip href="/drafts" tone="accent" selected icon="edit" data-testid="drafts-link">
+      {data.drafts} {data.drafts === 1 ? 'draft' : 'drafts'} to review
+    </Chip>
+  </div>
 {/if}
 
 {#if recent.length && !filtered}
   <nav aria-label="Recently viewed" class="pt-5" data-testid="recent">
-    <span class="font-mono-label text-[11px] text-faint uppercase tracking-widest">Recently viewed</span>
-    <div class="mt-2 flex gap-2 overflow-x-auto pb-1" style="scrollbar-width: none">
+    <span class="font-mono text-label text-faint uppercase">Recently viewed</span>
+    <div class="mt-2 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
       {#each recent as r (r.slug)}
-        <a
-          href="/r/{r.slug}"
-          class="font-display max-w-[16rem] shrink-0 truncate rounded-card border border-line bg-card px-4 py-2.5 text-body text-ink no-underline"
-        >
-          {r.title}
-        </a>
+        <Card href="/r/{r.slug}" size="sm" class="flex max-w-[18rem] shrink-0 items-center gap-3">
+          <span class="h-8 w-12 shrink-0 overflow-hidden rounded-[6px]"><Tile slug={r.slug} /></span>
+          <span class="font-display truncate text-body text-ink">{r.title}</span>
+        </Card>
       {/each}
     </div>
   </nav>
@@ -224,23 +211,29 @@
 
 <main>
   {#if data.unavailable}
-    <div class="mt-10 rounded-card border border-accent bg-card p-6 text-center" data-testid="api-down">
+    <Card tone="accent" class="mt-10 p-6 text-center" data-testid="api-down">
       <p class="font-display text-title text-ink">The server is not answering.</p>
       <p class="mt-2 text-[14px] text-faint">
         Recipes you have opened before still cook offline — scan a card or use the address bar.
       </p>
-      <button class="{outline} mt-4" onclick={() => location.reload()}>try again</button>
-    </div>
+      <div class="mt-4">
+        <Button onclick={() => location.reload()}>try again</Button>
+      </div>
+    </Card>
   {:else if data.recipes.length === 0}
     <div class="mt-10 text-center" data-testid="empty-notebook">
       <p class="font-display text-title text-ink">An empty notebook.</p>
       <p class="mt-2 text-[14px] text-faint">Add the first recipe — typed, dictated, or photographed.</p>
-      <a
-        href="/new"
-        class="font-mono-label mt-4 inline-block min-h-[44px] rounded-chip bg-primary-deep px-5 py-2.5 text-[11px] text-off-white uppercase tracking-widest no-underline"
-      >
-        + add a recipe
-      </a>
+      <div class="mt-4">
+        <Button variant="primary" href="/new">+ add a recipe</Button>
+      </div>
+    </div>
+  {:else if initialSearch}
+    <div class="mt-9" aria-hidden="true">
+      <Skeleton class="h-4 w-24" />
+      <div class="mt-3">
+        <Skeleton lines={4} class="h-12" />
+      </div>
     </div>
   {:else if visible.length === 0 && filtered && !searching}
     <div class="mt-10 text-center" data-testid="no-results">
@@ -252,65 +245,71 @@
       </p>
       <div class="mt-4 flex flex-wrap justify-center gap-2">
         {#if searchHits !== null}
-          <button class={outline} onclick={clearSearch}>clear search</button>
+          <Button onclick={clearSearch}>clear search</Button>
         {/if}
         {#if gfOnly}
-          <button class={outline} onclick={() => (gfOnly = false)}>show all</button>
+          <Button onclick={() => (gfOnly = false)}>show all</Button>
         {/if}
         {#if tagFilter}
-          <button class={outline} onclick={() => (tagFilter = null)}>drop tag</button>
+          <Button onclick={() => (tagFilter = null)}>drop tag</Button>
         {/if}
       </div>
     </div>
   {/if}
 
-  {#each categories as cat (cat)}
-    <section id="cat-{cat}" class="mt-9 scroll-mt-4 border-l-2 border-primary pl-3">
-      <h2 class="font-mono-label sticky top-0 z-10 border-b border-line bg-paper pb-1 pt-1 text-[11px] text-primary uppercase tracking-widest">
-        {cat}
-      </h2>
-      <ul class="mt-2 list-none p-0">
-        {#each byCategory.get(cat) ?? [] as r (r.slug)}
-          <li class="lift flex min-h-[52px] flex-wrap items-center gap-x-3 border-b border-dashed border-line">
-            <a href="/r/{r.slug}" class="min-w-0 flex-1 py-3 no-underline">
-              <span class="font-display text-lg leading-tight text-ink">{r.title}</span>
-              {#if r.meta}
-                <span class="block text-[13px] text-faint">{r.meta}</span>
-              {/if}
-            </a>
-            <span class="flex shrink-0 items-center gap-2">
-              {#each r.tags ?? [] as tag (tag)}
-                <button
-                  class="font-mono-label hidden min-h-[32px] rounded-chip border px-2.5 py-1 text-[10.5px] uppercase tracking-widest sm:inline-block {tagFilter === tag ? 'border-accent text-accent' : 'border-line text-faint'}"
-                  aria-pressed={tagFilter === tag}
-                  onclick={() => (tagFilter = tagFilter === tag ? null : tag)}
-                >
-                  {tag}
-                </button>
-              {/each}
-              {#if r.gf}
-                <span class="font-mono-label rounded-chip bg-primary px-2.5 py-1 text-[10.5px] text-off-white uppercase tracking-widest">
-                  GF
+  {#if !initialSearch}
+    {#each categories as cat (cat)}
+      <section id="cat-{cat}" class="mt-9 scroll-mt-4 border-l-2 border-primary pl-3">
+        <h2 class="sticky top-0 z-10 border-b border-line bg-paper pt-1 pb-1 font-mono text-label text-primary uppercase">
+          {cat}
+        </h2>
+        <ul class="mt-2 list-none p-0">
+          {#each byCategory.get(cat) ?? [] as r (r.slug)}
+            <li class="flex min-h-[52px] flex-wrap items-center gap-x-3 border-b border-dashed border-line">
+              <a href="/r/{r.slug}" class="min-w-0 flex-1 py-3 no-underline">
+                <span class="font-display text-lg leading-tight text-ink">{r.title}</span>
+                {#if r.meta}
+                  <span class="block text-[13px] text-faint">{r.meta}</span>
+                {/if}
+              </a>
+              <span class="flex shrink-0 items-center gap-2">
+                {#each r.tags ?? [] as tag (tag)}
+                  <span class="hidden sm:inline-flex">
+                    <Chip
+                      size="sm"
+                      tone="accent"
+                      selected={tagFilter === tag}
+                      onclick={() => (tagFilter = tagFilter === tag ? null : tag)}
+                    >
+                      {tag}
+                    </Chip>
+                  </span>
+                {/each}
+                {#if r.gf}
+                  <span class="rounded-chip bg-primary px-2.5 py-1 font-mono text-[10.5px] text-off-white uppercase tracking-widest">
+                    GF
+                  </span>
+                {/if}
+              </span>
+              {#if r.tags?.length}
+                <!-- tags are reachable on a phone too: a row under the title, tap to filter -->
+                <span class="flex basis-full flex-wrap gap-1.5 pb-2 sm:hidden">
+                  {#each r.tags.slice(0, 3) as tag (tag)}
+                    <Chip
+                      size="sm"
+                      tone="accent"
+                      selected={tagFilter === tag}
+                      onclick={() => (tagFilter = tagFilter === tag ? null : tag)}
+                    >
+                      {tag}
+                    </Chip>
+                  {/each}
                 </span>
               {/if}
-            </span>
-            {#if r.tags?.length}
-              <!-- tags are reachable on a phone too: a row under the title, tap to filter -->
-              <span class="flex basis-full flex-wrap gap-1.5 pb-2 sm:hidden">
-                {#each r.tags.slice(0, 3) as tag (tag)}
-                  <button
-                    class="font-mono-label min-h-[32px] rounded-chip border px-2.5 text-[10px] uppercase tracking-widest {tagFilter === tag ? 'border-accent text-accent' : 'border-line text-faint'}"
-                    aria-pressed={tagFilter === tag}
-                    onclick={() => (tagFilter = tagFilter === tag ? null : tag)}
-                  >
-                    {tag}
-                  </button>
-                {/each}
-              </span>
-            {/if}
-          </li>
-        {/each}
-      </ul>
-    </section>
-  {/each}
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/each}
+  {/if}
 </main>

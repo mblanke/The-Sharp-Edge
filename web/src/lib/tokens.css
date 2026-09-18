@@ -4,8 +4,12 @@
 
    --primary-deep is a FILL and carries --off-white text.
    --ink-accent is that same blue used AS text.
-   They are identical in light and diverge in dark, so a `color:` never uses --primary-deep. */
-:root {
+   They are identical in light and diverge in dark, so a `color:` never uses --primary-deep.
+
+   The scheme is set by `data-theme` on <html>; a nested `data-theme` wrapper (the style
+   guide's side-by-side columns) switches the tokens for its subtree the same way. */
+:root,
+[data-theme='light'] {
   color-scheme: light;
   --paper: #f2f3f5;
   --ink: #14161c;
@@ -21,10 +25,12 @@
   --btn-ghost: rgba(255, 255, 255, 0.14);
   --btn-outline: rgba(255, 255, 255, 0.4);
   --scrim: rgba(20, 22, 28, 0.35);
+  /* the Faïence tile motif is drawn in currentColor: blue by day, the text blue at night */
+  --tile: var(--primary);
 }
 
 /* Evening kitchen — same tile, lights down. Ochre stays the only warm thing. */
-:root[data-theme='dark'] {
+[data-theme='dark'] {
   color-scheme: dark;
   --paper: #101319;
   --ink: #e6e9ee;
@@ -38,6 +44,7 @@
   --card: #171b22;
   --off-white: #e6e9ee;
   --scrim: rgba(0, 0, 0, 0.55);
+  --tile: var(--ink-accent);
 }
 
 /* Layout: the shell is one 680 px column on a phone and on an iPad in portrait.
@@ -63,6 +70,14 @@
 .column {
   max-width: var(--column-max);
   margin-inline: auto;
+}
+/* A page that lays out in two columns asks for the whole shell by putting `.wide`
+   on its root; everything else keeps the 680 px measure, which is what prose wants
+   however big the window is. */
+@media (min-width: 900px) {
+  .column:has(.wide) {
+    max-width: var(--shell-max);
+  }
 }
 
 html {
@@ -98,21 +113,29 @@ body::before {
 }
 
 /* Quantities are always mono — the app's signature. A scale change flashes them
-   ochre and lets the colour settle back (the "ripple" verb, shared/design/motion.json). */
+   ochre and lets the colour settle back (the "ripple" verb, shared/design/motion.json).
+   The sweep is a per-row --ripple-delay (lib/motion.ts rippleDelays): the flash lands
+   after the delay with no duration, and the settle-back runs the same delay later. */
 .qty {
   font-family: 'Spline Sans Mono', ui-monospace, monospace;
   font-weight: 500;
   color: var(--ink-accent);
   transition: color 450ms ease; /* verb:ripple */
+  transition-delay: var(--ripple-delay, 0ms);
 }
 
 .qty.flash {
   color: var(--accent);
-  transition: none;
+  transition-duration: 0s;
 }
 
+/* The focus ring is ochre — one of the five things ochre is for. */
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -133,14 +156,37 @@ button:focus-visible {
   transform: translateY(-4px);
 }
 
-/* Card lift — quiet, tactile; real on an iPad with a trackpad (the "lift" verb) */
+/* Lift — press or hover on any pressable surface (the "lift" verb). Hover is real on
+   an iPad with a trackpad and guarded so a finger never leaves a stuck hover. The
+   component layer (lib/components/ui) adds this class; pages don't. */
 .lift {
-  transition: transform 120ms ease, box-shadow 120ms ease; /* verb:lift */
+  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease; /* verb:lift */
 }
-.lift:hover,
+@media (hover: hover) {
+  .lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 3px 10px rgba(20, 22, 28, 0.08);
+  }
+}
 .lift:active {
   transform: translateY(-2px);
   box-shadow: 0 3px 10px rgba(20, 22, 28, 0.08);
+}
+
+/* Ring — a running timer's arc (the "ring" verb). The arc drains on the wall clock:
+   between one-second ticks it slides; done is one pulse and the ochre. */
+.ring-arc {
+  transition: stroke-dasharray 1s linear;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.ring-done .ring-arc {
+  animation: ring-pulse 600ms ease-in-out 1; /* verb:ring */
+}
+@keyframes ring-pulse {
+  50% {
+    transform: scale(1.06);
+  }
 }
 
 /* Skeleton shimmer for loading states */
@@ -189,9 +235,25 @@ button:focus-visible {
     scroll-behavior: auto;
   }
   .lift,
-  .lift:hover {
+  .lift:hover,
+  .lift:active {
     transition: none;
     transform: none;
+    box-shadow: none;
+  }
+  /* the border darkens instead */
+  .lift:hover,
+  .lift:active {
+    border-color: var(--faint);
+  }
+  .qty {
+    transition-delay: 0ms; /* the flash stays; the sweep goes */
+  }
+  .ring-arc {
+    transition: none; /* the arc steps once a second */
+  }
+  .ring-done .ring-arc {
+    animation: none;
   }
   .skeleton::after {
     animation: none;
