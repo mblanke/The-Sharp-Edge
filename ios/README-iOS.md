@@ -96,27 +96,32 @@ iOS app and the iPadOS app. It embeds two more bundles — `TheSharpEdgeWidgets.
 ./ios/release.sh          # test, archive, upload to TestFlight
 ```
 
-That script needs one secret this repo deliberately does not carry. Without it the
-archive builds but cannot be signed for distribution or uploaded:
+Credentials are already in place on this Mac: Xcode is signed in, and
+`-allowProvisioningUpdates` uses that account. No App Store Connect API key is
+needed here. The script still accepts one — `~/private_keys/AuthKey_<KEYID>.p8`
+plus its two ids in the gitignored `ios/.asc-env` — for a machine with no Xcode
+account, and picks whichever it finds.
 
-1. App Store Connect → Users and Access → Integrations → App Store Connect API →
-   generate a key with the **App Manager** role.
-2. Save it as `~/private_keys/AuthKey_<KEYID>.p8` and `chmod 600` it.
-3. Put the two ids in `ios/.asc-env` (gitignored):
+The one-time provisioning that `DECISIONS.md` anticipated is **done**: the App
+Group `group.com.blanke.thesharpedge` is registered, and Store profiles now exist
+for `com.blanke.thesharpedge` and `.widgets` carrying it.
 
-   ```sh
-   export ASC_KEY_ID=XXXXXXXXXX
-   export ASC_ISSUER_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-   ```
+### The blocker, as of 2026-09-18: a beta Xcode
 
-The first archive also needs `-allowProvisioningUpdates` to register three bundle ids
-(`com.blanke.thesharpedge`, `.widgets`, `.watchkitapp`) and the App Group
-`group.com.blanke.thesharpedge` with Apple. `release.sh` already passes it.
+`xcodebuild -version` reports **27.0 (27A5237l)**. A build number ending in a
+lowercase letter is a seed, and Apple refuses those:
 
-The build number is the current time as `yymmddHHMM`, so it always rises and never
-collides. The marketing version is `MARKETING_VERSION` in the project.
+> Unsupported SDK or Xcode version. Your app was built with an SDK or version of
+> Xcode that isn't supported.
 
-### Verifying without the key
+That refusal happens *server side, after the upload completes*, so it looks like a
+transfer problem and is not. Everything before it works — the archive signs, the
+`.ipa` packages, the account authenticates, the bytes go up. Installing a release
+Xcode (or the latest RC) and re-running `./ios/release.sh` is the whole remaining
+step; the SDK is baked into the binary, so the archive must be rebuilt, not just
+re-uploaded.
+
+### Verifying without uploading
 
 Everything up to signing can be checked on any Mac with Xcode:
 
