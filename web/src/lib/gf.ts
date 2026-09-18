@@ -43,12 +43,26 @@ const COMPILED = GF_RULES.map((r) => ({ ...r, re: new RegExp(r.term, 'i') }));
 export const GF_CLEARED =
   /gluten[- ]free|\bgf\b|certified gf|tamari|rice flour|almond flour|corn flour|chickpea flour|buckwheat|potato flour|oat flour/i;
 
+/** Invisible characters that a word boundary must not see. Text pasted from a web page
+ *  or an OCR'd label carries zero-width spaces and soft hyphens, and they land between
+ *  the letters of a gluten word — where ICU (the Swift port) suppresses the boundary
+ *  entirely. Stripping them first means all three ports see the same letters. */
+export const SOFT_HYPHEN = /\u00ad/g;
+export const INVISIBLE = /[\u200b-\u200f\u2060\ufeff]/g;
+
+/** A soft hyphen is a hyphenation point inside a word, so it closes up ("bar-ley" is
+ *  "barley"); every other invisible separates, so it becomes a space ("wheat<ZWJ>flour"
+ *  is "wheat flour", not "wheatflour"). Both readings must find the gluten. */
+export function stripInvisible(text: string): string {
+  return text.replace(SOFT_HYPHEN, '').replace(INVISIBLE, ' ');
+}
+
 /** Risky rows — cleared phrasings pass, first matching rule wins. */
 export function scanIngredients(ingredients: Pick<Ingredient, 'name' | 'note'>[]): GfRisk[] {
   const risks: GfRisk[] = [];
   for (const ing of ingredients) {
     const name = String(ing.name ?? '');
-    const text = `${name} ${ing.note ?? ''}`;
+    const text = stripInvisible(`${name} ${ing.note ?? ''}`);
     if (GF_CLEARED.test(text)) continue;
     for (const rule of COMPILED) {
       if (rule.re.test(text)) {

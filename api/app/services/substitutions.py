@@ -136,7 +136,8 @@ TABLE: list[tuple[str, list[dict]]] = [
         _o("coconut aminos", "1:1", "sweeter, less salt; soy-free"),
     ]),
     ("worcestershire", [
-        _o("gluten-free Worcestershire", "1:1", "check the label; Lea & Perrins Canada is GF"),
+        _o("gluten-free Worcestershire", "1:1", "check the label; Lea & Perrins Canada is GF",
+           ("vegetarian", "vegan")),
         _o("tamari + vinegar + pinch of sugar", "1:1", "no anchovy"),
     ]),
     ("hoisin", [_o("tamari + honey + rice vinegar", "2:1:1", "gluten-free", ("vegan",)),
@@ -168,7 +169,7 @@ TABLE: list[tuple[str, list[dict]]] = [
         _o("verjus", "1:1", "alcohol-free"),
     ]),
     ("beer", [
-        _o("gluten-free beer", "1:1"),
+        _o("gluten-free beer", "1:1", "", ("alcohol_free",)),
         _o("stock + sparkling water", "½ + ½", "alcohol-free; loses the malt note"),
     ]),
     ("honey", [
@@ -199,7 +200,7 @@ TABLE: list[tuple[str, list[dict]]] = [
     ]),
     ("chicken stock", [
         _o("vegetable stock", "1:1", "vegetarian"),
-        _o("water + bouillon", "1 cup + 1 tsp", "check the bouillon is gluten-free"),
+        _o("water + gluten-free bouillon", "1 cup + 1 tsp", "most cubes hide wheat — check the label"),
     ]),
     ("beef stock", [
         _o("mushroom stock", "1:1", "vegetarian; deep"),

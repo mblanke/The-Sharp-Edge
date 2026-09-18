@@ -52,10 +52,19 @@ const DAIRY_CLEARED = [
   'coconut milk', 'almond milk', 'oat milk', 'soy milk', 'rice milk', 'cashew milk',
   'nut milk', 'coconut cream', 'cashew cream', 'cocoa butter', 'peanut butter',
   'almond butter', 'cashew butter', 'apple butter', 'vegan butter', 'vegan cheese',
-  'dairy free', 'coconut yogurt', 'soy yogurt'
+  'dairy free', 'coconut yogurt', 'soy yogurt',
+  // Named after a dairy thing without being one. Without these the app tells a vegan
+  // that cream of tartar is dairy, which is how a cook learns to ignore the warnings.
+  'cream of tartar', 'sunflower seed butter', 'seed butter', 'plant based butter',
+  'tofu ricotta', 'vegan ricotta', 'cashew ricotta', 'shea butter', 'body butter',
+  'vegan sour cream', 'coconut butter'
 ];
 const EGG_TERMS = ['egg', 'mayonnaise', 'mayo', 'meringue', 'aioli', 'custard'];
-const EGG_CLEARED = ['egg free', 'vegan mayonnaise', 'vegan mayo'];
+const EGG_CLEARED = [
+  'egg free', 'vegan mayonnaise', 'vegan mayo',
+  // The standard egg replacers are named after the egg they replace.
+  'flax egg', 'chia egg', 'egg replacer', 'egg substitute', 'vegan egg'
+];
 const NUT_TERMS = [
   'almond', 'walnut', 'pecan', 'cashew', 'pistachio', 'hazelnut', 'macadamia', 'pine nut',
   'peanut', 'nut', 'nuts', 'marzipan', 'praline', 'nutella', 'brazil nut', 'frangipane'

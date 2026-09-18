@@ -38,3 +38,31 @@ def test_constraints_drop_unsafe_options_only():
 def test_equipment_swaps():
     assert equipment_lookup("6 L Dutch oven")["term"] == "dutch oven"
     assert equipment_lookup("salad spinner") is None
+
+
+def test_no_option_breaks_a_constraint_its_avoid_list_does_not_declare():
+    """The table audited by the app's own rule engines.
+
+    An option is a thing a cook will put in the pot, so it is an ingredient, so the
+    gluten rules and the constraint rules can read it. If they say it breaks something,
+    `avoid` has to say so too — otherwise `for_constraints` hands a celiac a bouillon
+    cube or an alcohol-free diner a beer. Eyeballing a table of 119 options cannot hold
+    this; the engines can.
+    """
+    from app.services.constraints import CONSTRAINTS, evaluate
+    from app.services.gf_audit import scan_ingredients
+
+    undeclared: list[str] = []
+    for term, options in TABLE:
+        for option in options:
+            name = option["name"]
+            avoid = set(option["avoid"])
+            if scan_ingredients([{"name": name}]) and "celiac" not in avoid:
+                undeclared.append(f"{term} -> {name!r} is risky for a celiac")
+            for c in CONSTRAINTS:
+                if c == "celiac" or c in avoid:
+                    continue
+                verdict = evaluate({"gf": True, "ingredients": [{"name": name}]}, [c])
+                if verdict["verdict"] == "fail":
+                    undeclared.append(f"{term} -> {name!r} breaks {c}")
+    assert not undeclared, "options missing a constraint from their avoid list:\n  " + "\n  ".join(undeclared)

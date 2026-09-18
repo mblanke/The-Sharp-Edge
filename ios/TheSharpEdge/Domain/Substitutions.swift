@@ -139,7 +139,7 @@ enum Substitutions {
             o("coconut aminos", "1:1", "sweeter, less salt; soy-free"),
         ]),
         ("worcestershire", [
-            o("gluten-free Worcestershire", "1:1", "check the label; Lea & Perrins Canada is GF"),
+            o("gluten-free Worcestershire", "1:1", "check the label; Lea & Perrins Canada is GF", ["vegetarian", "vegan"]),
             o("tamari + vinegar + pinch of sugar", "1:1", "no anchovy"),
         ]),
         ("hoisin", [
@@ -173,7 +173,7 @@ enum Substitutions {
             o("verjus", "1:1", "alcohol-free"),
         ]),
         ("beer", [
-            o("gluten-free beer", "1:1"),
+            o("gluten-free beer", "1:1", "", ["alcohol_free"]),
             o("stock + sparkling water", "½ + ½", "alcohol-free; loses the malt note"),
         ]),
         ("honey", [
@@ -204,7 +204,7 @@ enum Substitutions {
         ]),
         ("chicken stock", [
             o("vegetable stock", "1:1", "vegetarian"),
-            o("water + bouillon", "1 cup + 1 tsp", "check the bouillon is gluten-free"),
+            o("water + gluten-free bouillon", "1 cup + 1 tsp", "most cubes hide wheat — check the label"),
         ]),
         ("beef stock", [
             o("mushroom stock", "1:1", "vegetarian; deep"),

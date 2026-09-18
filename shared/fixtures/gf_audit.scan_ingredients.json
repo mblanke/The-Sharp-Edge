@@ -423,6 +423,95 @@
           "why": "commonly thickened with wheat"
         }
       ]
+    },
+    {
+      "id": "a-zero-width-space-does-not-hide-barley",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "pearl barley​"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "pearl barley​",
+          "term": "\\bbarley\\b",
+          "why": "gluten grain"
+        }
+      ]
+    },
+    {
+      "id": "a-soft-hyphen-inside-the-word",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "bar­ley"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "bar­ley",
+          "term": "\\bbarley\\b",
+          "why": "gluten grain"
+        }
+      ]
+    },
+    {
+      "id": "a-zero-width-joiner-between-words",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "wheat‍flour"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "wheat‍flour",
+          "term": "\\bwheat\\b",
+          "why": "gluten grain"
+        }
+      ]
+    },
+    {
+      "id": "a-byte-order-mark-leading-the-name",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "﻿rye bread"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "﻿rye bread",
+          "term": "\\brye\\b",
+          "why": "gluten grain"
+        }
+      ]
+    },
+    {
+      "id": "invisibles-do-not-invent-a-risk",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "beef​ chuck"
+          }
+        ]
+      },
+      "expect": []
     }
   ]
 }

@@ -595,6 +595,13 @@ GF_SCAN_INPUTS = [
     ("first-rule-wins", [_n("wheat flour")]),
     ("clean-recipe", [_n("beef chuck"), _n("onions"), _n("sweet paprika"), _n("tomato paste")]),
     ("worcestershire-and-oyster-sauce", [_n("Worcestershire sauce"), _n("oyster sauce"), _n("hoisin")]),
+    # Pasted and OCR'd text carries invisible characters. ICU suppresses a word boundary
+    # next to one, so these read as safe on the iPad until all three ports stripped them.
+    ("a-zero-width-space-does-not-hide-barley", [_n("pearl barley\u200b")]),
+    ("a-soft-hyphen-inside-the-word", [_n("bar\u00adley")]),
+    ("a-zero-width-joiner-between-words", [_n("wheat\u200dflour")]),
+    ("a-byte-order-mark-leading-the-name", [_n("\ufeffrye bread")]),
+    ("invisibles-do-not-invent-a-risk", [_n("beef\u200b chuck")]),
 ]
 
 _GOULASH_GF = {"gf": True, "ingredients": [

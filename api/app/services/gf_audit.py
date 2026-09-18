@@ -46,13 +46,31 @@ CLEARED = re.compile(
 )
 
 
+#: Invisible characters that a word boundary must not see. Text pasted from a web page
+#: or an OCR'd label carries zero-width spaces and soft hyphens, and they land between
+#: the letters of a gluten word. Python's `re` treats them as non-word (so `\bbarley\b`
+#: still matches), but ICU — which the Swift port uses — suppresses the boundary
+#: entirely, so "pearl barley<ZWSP>" read as safe on the iPad and risky on the server.
+#: Stripping them first means all three ports see the same letters. GF is load-bearing
+#: (CLAUDE.md §1): a term that is only invisible is still gluten.
+#: A soft hyphen is a hyphenation point *inside* a word, so it closes up: "bar-ley"
+#: is "barley". Every other invisible separates, so it becomes a space: "wheat<ZWJ>flour"
+#: is "wheat flour", not "wheatflour". Both readings must find the gluten.
+SOFT_HYPHEN = re.compile(r"\u00ad")
+INVISIBLE = re.compile(r"[\u200b-\u200f\u2060\ufeff]")
+
+
+def strip_invisible(text: str) -> str:
+    return INVISIBLE.sub(" ", SOFT_HYPHEN.sub("", text))
+
+
 def scan_ingredients(ingredients: list[dict]) -> list[dict]:
     """Risky rows: [{ingredient, term, why}] — cleared phrasings pass."""
     risks: list[dict] = []
     for ing in ingredients:
         name = str(ing.get("name", ""))
         note = str(ing.get("note") or "")
-        text = f"{name} {note}"
+        text = strip_invisible(f"{name} {note}")
         if CLEARED.search(text):
             continue
         for rule in RULES:
