@@ -44,16 +44,35 @@ classification, the ratchet, the clustering and the promotion rule against fakes
 was previously gated behind a tailnet — and the same ratchet can be pointed at another corpus
 by writing three adapters.
 
+**Shipped since:** the iOS Live Activity for cook timers with lock-screen Pause and +1 min,
+App Intents for Siri and Shortcuts (start a timer, open a recipe, add to the list), Handoff
+carrying the scale, the step and the running timers in one URL shape all four ways, and the six
+motion verbs with the tile and a DEBUG design gallery. On the web: the inline SVG icon set, the
+component layer with the same six verbs, the iPad two-column recipe and cook mode, the living
+style guide at /admin/design, and the edit page collapsed onto RecipeForm. Plus the menu
+composer, the event row and the tasting-menu card; photos, cook history with promote-to-version,
+the batterie and substitutions over HTTP; `evalkit`; and `shared/features.toml`.
+
 **In flight:** the iOS Live Activity, App Intents and richer Handoff (Act 1); the web component
 layer, iPad two-column layouts and the design gallery (Craft); the menu composer with its
 event row and tasting-menu card (Act 4). The web half of the handoff contract
 (`web/src/lib/handoff.ts` and `timerStore.adopt`) is already on main and pins the URL shape
 both clients must speak.
 
-**Not started:** cook rooms and the conductor, the kitchen display, the watch app beyond its
-scaffold, house announcements, pantry-from-a-photo, the notebook memory, the technique graph,
-Ask proposing edits, GF conversion, plan-my-week, dinner-party mode, the notebook map, the
-commonplace book, sync, the journal, and the nightly eval dashboard.
+**Not started:** cook rooms and the conductor (the arithmetic is ready — `orchestrate` is now on
+all three surfaces), the kitchen display, the watch app beyond its scaffold, house announcements,
+pantry-from-a-photo, the notebook memory, the technique graph, Ask proposing edits, GF
+conversion, plan-my-week, dinner-party mode, the notebook map, the commonplace book, sync, the
+journal, and the nightly eval dashboard.
+
+**Known, from the adversarial review (2026-09-18).** Fixed: the two GF findings, the slot-category
+drift. Outstanding and worth a session: `Ingredient.amount` accepts NaN and Infinity, which
+persist and then permanently 500 scale, formula and both exports; `Speech` deactivates the shared
+audio session out from under cook mode's recogniser; cook mode subscripts `steps` unguarded so a
+zero-step recipe crashes it; `timerStore.adopt` gives a paused handoff `total == left`, which
+`isIdle` hides from the tray; migrations 0013 and 0015 declare `created_at` nullable where the
+models say NOT NULL; `parity.yml` does not run Playwright and its path filter omits `seed/`; and
+eight settings added to `config.py` have no `.env.example` entry.
 
 ## Verified starting state
 
