@@ -256,3 +256,34 @@ final class ImportExportTests: XCTestCase {
         XCTAssertEqual(many.suggestedFileName, "recipes.sharpedge")
     }
 }
+
+/// `onOpenURL` fires for every URL the app is handed, and both the import coordinator
+/// and `RootView` are listening. Once the app gained a `sharpedge://` scheme, every
+/// widget tap, Shortcut, Live Activity button and web hand-over reached the importer
+/// too — which tried to read the deep link as a file and put "Couldn't import" on
+/// screen over the recipe it had just correctly opened.
+final class ImportURLFilterTests: XCTestCase {
+
+    func testOnlyFileURLsAreImportable() {
+        XCTAssertTrue(ImportCoordinator.canImport(URL(fileURLWithPath: "/tmp/notebook.sharpedge")))
+        XCTAssertTrue(ImportCoordinator.canImport(URL(fileURLWithPath: "/tmp/recipes.json")))
+    }
+
+    func testEveryDeepLinkTheAppNowSendsItselfIsNotAnImport() {
+        for link in [
+            "sharpedge://r/goulash",
+            "sharpedge://r/goulash?yield=12",
+            "sharpedge://cook/goulash?yield=8&step=3&t=3:1790000000",
+            "sharpedge://plan",
+            "sharpedge://shopping",
+        ] {
+            let url = try? XCTUnwrap(URL(string: link))
+            XCTAssertFalse(ImportCoordinator.canImport(url!), link)
+        }
+    }
+
+    func testAWebOrMailURLIsNotAnImportEither() {
+        XCTAssertFalse(ImportCoordinator.canImport(URL(string: "https://example.com/r/goulash")!))
+        XCTAssertFalse(ImportCoordinator.canImport(URL(string: "mailto:someone@example.com")!))
+    }
+}

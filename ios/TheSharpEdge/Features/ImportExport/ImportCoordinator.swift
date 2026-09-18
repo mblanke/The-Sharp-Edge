@@ -13,7 +13,19 @@ final class ImportCoordinator: ObservableObject {
     @Published var error: String?
     @Published var confirmation: String?
 
+    /// True when a URL is something this coordinator could possibly import.
+    ///
+    /// `onOpenURL` fires for *every* URL the app is handed, and since the app gained a
+    /// `sharpedge://` scheme that includes widget taps, Shortcuts, the Live Activity
+    /// and the web's "Open in app" hand-over — which `RootView` routes. SwiftUI
+    /// delivers each of those to both handlers, so without this guard every deep link
+    /// also raised "Couldn't import", on top of the recipe it had just opened
+    /// correctly. Every real import is a file: the Files picker, a tapped attachment,
+    /// or AirDrop.
+    nonisolated static func canImport(_ url: URL) -> Bool { url.isFileURL }
+
     func open(_ url: URL, store: LocalStore) async {
+        guard Self.canImport(url) else { return }
         do {
             plan = try await ImportService.plan(for: url, into: store)
         } catch {
