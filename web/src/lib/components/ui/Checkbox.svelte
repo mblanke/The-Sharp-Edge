@@ -8,17 +8,27 @@
   let {
     checked = $bindable(false),
     label = undefined,
+    submitOnChange = false,
     class: cls = '',
     ...rest
-  }: { checked?: boolean; label?: string; class?: string } & Omit<
-    HTMLInputAttributes,
-    'class' | 'checked' | 'type'
-  > = $props();
+  }: {
+    checked?: boolean;
+    label?: string;
+    /** submit the surrounding form when it is ticked — a list that saves itself */
+    submitOnChange?: boolean;
+    class?: string;
+  } & Omit<HTMLInputAttributes, 'class' | 'checked' | 'type'> = $props();
 </script>
 
 <label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2 select-none {cls}">
   <span class="grid h-11 w-11 shrink-0 place-items-center">
-    <input type="checkbox" class="peer sr-only" bind:checked {...rest} />
+    <input
+      type="checkbox"
+      class="peer sr-only"
+      bind:checked
+      onchange={submitOnChange ? (e) => e.currentTarget.form?.requestSubmit() : undefined}
+      {...rest}
+    />
     <span
       class="grid h-6 w-6 place-items-center rounded-md border bg-card peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent peer-disabled:opacity-50 {checked
         ? 'border-accent'

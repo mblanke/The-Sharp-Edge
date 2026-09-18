@@ -5,7 +5,10 @@
   import type { PageData } from './$types';
   import type { ShoppingItem } from '$lib/types';
   import { notify } from '$lib/toast';
-  import Icon from '$lib/components/ui/Icon.svelte';
+  import Button from '$lib/components/ui/Button.svelte';
+  import Card from '$lib/components/ui/Card.svelte';
+  import Checkbox from '$lib/components/ui/Checkbox.svelte';
+  import Textarea from '$lib/components/ui/Textarea.svelte';
 
   let { data }: { data: PageData } = $props();
 
@@ -75,40 +78,28 @@
 
 <section class="pt-6">
   <div class="flex items-baseline justify-between">
-    <h2 class="font-display text-[26px]" style="color: var(--ink)">Shopping list</h2>
-    <span class="font-mono-label text-[12px]" style="color: var(--faint)" aria-live="polite">
-      {remaining} to buy
-    </span>
+    <h2 class="font-display text-display text-ink">Shopping list</h2>
+    <span class="qty text-[12px] text-faint" aria-live="polite">{remaining} to buy</span>
   </div>
 
   {#if items.length === 0}
     <div class="mt-8 text-center" data-testid="empty-list">
-      <p class="font-display text-[22px]" style="color: var(--ink)">Nothing to buy.</p>
-      <p class="mx-auto mt-2 max-w-[40ch] text-[14.5px]" style="color: var(--faint)">
+      <p class="font-display text-title text-ink">Nothing to buy.</p>
+      <p class="mx-auto mt-2 max-w-[40ch] text-[14.5px] text-faint">
         Open a recipe and add it, or plan a week — quantities merge into any line already here.
       </p>
       <div class="mt-4 flex flex-wrap justify-center gap-2">
-        <a href="/" class="font-mono-label inline-block min-h-[44px] rounded-full px-5 py-2.5 text-[11px] uppercase tracking-widest no-underline" style="background: var(--primary-deep); color: var(--off-white)">recipes</a>
-        <a href="/plan" class="font-mono-label inline-block min-h-[44px] rounded-full border px-5 py-2.5 text-[11px] uppercase tracking-widest no-underline" style="border-color: var(--line); color: var(--ink-accent)">plan a week</a>
+        <Button variant="primary" href="/">recipes</Button>
+        <Button variant="outline" href="/plan">plan a week</Button>
       </div>
     </div>
   {:else}
     <div class="mt-3 flex flex-wrap gap-2">
-      <button
-        onclick={copyList}
-        class="font-mono-label min-h-[44px] rounded-full border px-4 py-2 text-[11px] uppercase tracking-widest"
-        style="border-color: var(--line); color: var(--ink-accent)"
-      >
+      <Button variant="outline" icon={copied ? 'check' : 'list'} onclick={copyList}>
         {copied ? 'Copied' : 'Copy for Notes / AnyList'}
-      </button>
+      </Button>
       {#if canShare}
-        <button
-          onclick={shareList}
-          class="font-mono-label min-h-[44px] rounded-full border px-4 py-2 text-[11px] uppercase tracking-widest"
-          style="border-color: var(--line); color: var(--ink-accent)"
-        >
-          Share
-        </button>
+        <Button variant="outline" icon="share" onclick={shareList}>Share</Button>
       {/if}
       {#if ticked > 0}
         {#if confirmClear}
@@ -127,50 +118,37 @@
             }}
           >
             <input type="hidden" name="scope" value="checked" />
-            <button
-              class="font-mono-label min-h-[44px] rounded-full px-4 py-2 text-[11px] uppercase tracking-widest disabled:opacity-60"
-              style="background: var(--accent); color: #FFF"
-              disabled={clearing}
-              data-testid="clear-confirm"
-            >
+            <Button type="submit" variant="primary" tone="accent" loading={clearing} data-testid="clear-confirm">
               {clearing ? 'clearing…' : `remove ${ticked} ticked`}
-            </button>
+            </Button>
           </form>
-          <button
-            class="font-mono-label min-h-[44px] rounded-full border px-4 py-2 text-[11px] uppercase tracking-widest"
-            style="border-color: var(--line); color: var(--faint)"
-            onclick={() => (confirmClear = false)}
-          >
-            keep
-          </button>
+          <Button variant="outline" tone="quiet" onclick={() => (confirmClear = false)}>keep</Button>
         {:else}
-          <button
-            class="font-mono-label min-h-[44px] rounded-full border px-4 py-2 text-[11px] uppercase tracking-widest"
-            style="border-color: var(--line); color: var(--ink-accent)"
-            onclick={() => (confirmClear = true)}
-          >
-            Clear what's ticked
-          </button>
+          <Button variant="outline" onclick={() => (confirmClear = true)}>Clear what's ticked</Button>
         {/if}
       {/if}
     </div>
 
     {#if showText}
-      <div class="mt-3 rounded-xl border p-3" style="border-color: var(--line); background: var(--card)">
-        <p class="font-mono-label mb-1 text-[10.5px] uppercase tracking-widest" style="color: var(--faint)">
+      <Card size="sm" class="mt-3">
+        <p class="mb-1 font-mono text-[10.5px] text-faint uppercase tracking-widest">
           copy needs https — select the text instead
         </p>
-        <textarea readonly rows="8" class="qty w-full text-[13px]" style="background: transparent; color: var(--ink)" onfocus={(e) => e.currentTarget.select()}>{data.text}</textarea>
-      </div>
+        <Textarea
+          readonly
+          rows={8}
+          value={data.text}
+          class="qty border-0 bg-transparent px-0 text-[13px]"
+          onfocus={(e) => e.currentTarget.select()}
+        />
+      </Card>
     {/if}
 
     {#each groups as group (group.aisle)}
-      <h3 class="font-mono-label mt-7 text-[11px] uppercase tracking-widest" style="color: var(--accent)">
-        {group.aisle}
-      </h3>
-      <ul class="mt-2 divide-y" style="border-color: var(--line)">
+      <h3 class="mt-7 font-mono text-label text-accent uppercase">{group.aisle}</h3>
+      <ul class="mt-2 list-none divide-y divide-line p-0">
         {#each group.items as item (item.id)}
-          <li class="flex items-start gap-3 py-2">
+          <li class="flex items-start gap-1 py-2">
             <form
               method="POST"
               action="?/toggle"
@@ -189,35 +167,22 @@
             >
               <input type="hidden" name="id" value={item.id} />
               <input type="hidden" name="checked" value={String(!item.checked)} />
-              <button
+              <Checkbox
+                checked={item.checked}
+                submitOnChange
                 aria-label={item.checked ? `Untick ${item.name}` : `Tick ${item.name}`}
-                aria-pressed={item.checked}
-                class="grid h-11 w-11 place-items-center rounded-xl"
-              >
-                <span
-                  class="grid h-6 w-6 place-items-center rounded-md border"
-                  style="border-color: var(--line); background: {item.checked ? 'var(--primary)' : 'transparent'}"
-                >
-                  {#if item.checked}<Icon name="check" size={16} class="text-off-white" />{/if}
-                </span>
-              </button>
+              />
             </form>
-            <div class="min-w-0 flex-1 pt-2" style="opacity: {item.checked ? 0.45 : 1}">
+            <div class="min-w-0 flex-1 pt-2" class:opacity-45={item.checked}>
               <div class="flex flex-wrap items-baseline gap-2">
-                <span class="font-mono-label text-[14px]" style="color: var(--ink)">{item.display}</span>
-                <span class="text-[15px]" style="color: var(--ink); text-decoration: {item.checked ? 'line-through' : 'none'}">
-                  {item.name}
-                </span>
+                <span class="qty text-[14px]">{item.display}</span>
+                <span class="text-body text-ink" class:line-through={item.checked}>{item.name}</span>
               </div>
               {#if item.check_gluten}
-                <p class="font-mono-label mt-1 text-[11px]" style="color: var(--accent)">
-                  check the label for gluten
-                </p>
+                <p class="mt-1 font-mono text-[11px] text-accent">check the label for gluten</p>
               {/if}
               {#if item.recipes.length}
-                <p class="mt-1 text-[12px]" style="color: var(--faint)">
-                  for {item.recipes.join(', ')}
-                </p>
+                <p class="mt-1 text-[12px] text-faint">for {item.recipes.join(', ')}</p>
               {/if}
             </div>
           </li>
