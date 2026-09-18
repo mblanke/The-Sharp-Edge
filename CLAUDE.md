@@ -75,6 +75,7 @@ sharp-edge/
 │   │       ├── llm.py         # provider abstraction + tier firewall
 │   │       └── citations.py
 │   ├── alembic/
+│   ├── evalkit/              # the eval harness as a package + CLI; imports no app code
 │   └── tests/
 ├── shared/
 │   ├── fixtures/              # kitchen arithmetic expectations, read by pytest, vitest, XCTest (§14)
