@@ -6,12 +6,15 @@
     {
       "id": "nothing-to-check-is-not-nothing-found",
       "args": {
-        "ingredients": []
+        "ingredients": [],
+        "steps": []
       },
       "expect": {
         "rules": 27,
         "checked": 0,
-        "risks": []
+        "risks": [],
+        "steps_checked": 0,
+        "method_risks": []
       }
     },
     {
@@ -28,12 +31,22 @@
             "unit": "",
             "name": ""
           }
+        ],
+        "steps": [
+          {
+            "text": " "
+          },
+          {
+            "text": ""
+          }
         ]
       },
       "expect": {
         "rules": 27,
         "checked": 0,
-        "risks": []
+        "risks": [],
+        "steps_checked": 0,
+        "method_risks": []
       }
     },
     {
@@ -55,12 +68,19 @@
             "unit": "",
             "name": "sweet paprika"
           }
+        ],
+        "steps": [
+          {
+            "text": "Brown the beef."
+          }
         ]
       },
       "expect": {
         "rules": 27,
         "checked": 3,
-        "risks": []
+        "risks": [],
+        "steps_checked": 1,
+        "method_risks": []
       }
     },
     {
@@ -77,7 +97,8 @@
             "unit": "",
             "name": "onions"
           }
-        ]
+        ],
+        "steps": []
       },
       "expect": {
         "rules": 27,
@@ -88,7 +109,9 @@
             "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
             "why": "usually wheat-brewed — use GF tamari"
           }
-        ]
+        ],
+        "steps_checked": 0,
+        "method_risks": []
       }
     },
     {
@@ -105,12 +128,112 @@
             "unit": "",
             "name": "rice"
           }
+        ],
+        "steps": []
+      },
+      "expect": {
+        "rules": 27,
+        "checked": 2,
+        "risks": [],
+        "steps_checked": 0,
+        "method_risks": []
+      }
+    },
+    {
+      "id": "the-method-is-read-too",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "beef chuck"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "onions"
+          }
+        ],
+        "steps": [
+          {
+            "text": "Dredge the beef in flour and brown it."
+          },
+          {
+            "text": "Simmer for two hours."
+          }
         ]
       },
       "expect": {
         "rules": 27,
         "checked": 2,
-        "risks": []
+        "risks": [],
+        "steps_checked": 2,
+        "method_risks": [
+          {
+            "step": 0,
+            "text": "Dredge the beef in flour and brown it.",
+            "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+            "why": "wheat unless explicitly GF"
+          }
+        ]
+      }
+    },
+    {
+      "id": "a-cleared-method-step-passes-like-any-other",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "beef chuck"
+          }
+        ],
+        "steps": [
+          {
+            "text": "Dust with rice flour."
+          },
+          {
+            "text": "Thicken with a roux."
+          }
+        ]
+      },
+      "expect": {
+        "rules": 27,
+        "checked": 1,
+        "risks": [],
+        "steps_checked": 2,
+        "method_risks": [
+          {
+            "step": 1,
+            "text": "Thicken with a roux.",
+            "term": "\\broux\\b",
+            "why": "a roux is flour and fat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "a-method-with-nothing-in-it-is-still-counted",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "beef chuck"
+          }
+        ],
+        "steps": [
+          {
+            "text": "Season and rest."
+          }
+        ]
+      },
+      "expect": {
+        "rules": 27,
+        "checked": 1,
+        "risks": [],
+        "steps_checked": 1,
+        "method_risks": []
       }
     }
   ]

@@ -86,15 +86,50 @@ struct GlutenRiskMarker: View {
 struct GlutenCheckedNote: View {
     let scanned: GlutenAudit.Scanned
 
+    private var steps: String {
+        scanned.stepsChecked > 0 ? " · \(scanned.stepsChecked) steps" : ""
+    }
+
     var body: some View {
-        if scanned.risks.isEmpty && scanned.checked > 0 {
-            Text("\(scanned.rules) hidden-gluten rules · \(scanned.checked) ingredients · nothing found")
+        if scanned.risks.isEmpty && scanned.methodRisks.isEmpty && scanned.checked > 0 {
+            Text("\(scanned.rules) hidden-gluten rules · \(scanned.checked) ingredients"
+                 + "\(steps) · nothing found")
                 .font(Typography.mono(10, weight: .semibold))
                 .tracking(0.6)
                 .foregroundStyle(Theme.faint)
                 .accessibilityLabel(
-                    "Checked \(scanned.checked) ingredients against \(scanned.rules) "
-                    + "hidden-gluten rules. Nothing found.")
+                    "Checked \(scanned.checked) ingredients and \(scanned.stepsChecked) "
+                    + "steps against \(scanned.rules) hidden-gluten rules. Nothing found.")
+        }
+    }
+}
+
+/// Gluten the method names, which the ingredient list does not.
+///
+/// The audit read ingredient rows and nothing else, so a recipe that dredges the beef
+/// in flour had a clean list and the note above said so (CLAUDE.md §1).
+struct GlutenMethodBanner: View {
+    let risks: [GlutenAudit.MethodRisk]
+
+    static func spoken(_ risks: [GlutenAudit.MethodRisk]) -> String {
+        let parts = risks.map { "step \($0.step + 1), \($0.why)" }
+        return "Gluten in the method: " + parts.joined(separator: "; ")
+    }
+
+    var body: some View {
+        if !risks.isEmpty {
+            VStack(alignment: .leading, spacing: 2) {
+                ForEach(risks, id: \.step) { risk in
+                    Text("Step \(risk.step + 1) — \(risk.why)")
+                        .font(Typography.mono(11, weight: .semibold))
+                }
+            }
+            .padding(Theme.Space.s)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.accentWash)
+            .foregroundStyle(Theme.ink)
+            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.sm))
+            .accessibilityLabel(Self.spoken(risks))
         }
     }
 }

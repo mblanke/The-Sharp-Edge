@@ -119,7 +119,9 @@
   // empty for no recipe at all, so a page that only renders risks says the same
   // nothing for both. Never the word "safe" — eighteen regexes over the words a
   // cook typed do not know what is in the jar (CLAUDE.md §1).
-  const gfChecked = $derived(scanned(shown.ingredients));
+  // The method too: the audit read ingredient rows and nothing else, so a recipe that
+  // dredges the beef in flour had a clean list and this line said so.
+  const gfChecked = $derived(scanned(shown.ingredients, shown.steps));
 
   // --- stepper: hold to repeat, tap the number to type, ½× / 2× presets
   let holdTimer: ReturnType<typeof setTimeout> | undefined;
@@ -425,18 +427,27 @@
             </button>
           {/if}
         </div>
-        {#if !risky.size && gfChecked.checked > 0}
+        {#if !risky.size && !gfChecked.methodRisks.length && gfChecked.checked > 0}
           <p
             class="mt-2 font-mono text-[10px] tracking-widest text-faint uppercase"
             data-testid="gf-checked"
           >
-            {gfChecked.rules} hidden-gluten rules · {gfChecked.checked} ingredients · nothing found
+            {gfChecked.rules} hidden-gluten rules · {gfChecked.checked} ingredients{gfChecked.stepsChecked
+              ? ` · ${gfChecked.stepsChecked} steps`
+              : ''} · nothing found
           </p>
         {/if}
         {#if risky.size}
           <Card tone="warning" size="sm" class="mt-2 text-[12.5px]" data-testid="gf-risks">
             <Icon name="alert" size={16} /> check the label for gluten: {[...risky]
               .map((n) => n.split(',')[0])
+              .join(' · ')}
+          </Card>
+        {/if}
+        {#if gfChecked.methodRisks.length}
+          <Card tone="warning" size="sm" class="mt-2 text-[12.5px]" data-testid="gf-method-risks">
+            <Icon name="alert" size={16} /> gluten in the method: {gfChecked.methodRisks
+              .map((r) => `step ${r.step + 1} — ${r.why}`)
               .join(' · ')}
           </Card>
         {/if}

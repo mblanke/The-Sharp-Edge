@@ -109,10 +109,13 @@ test('settings persist units and theme on this device, and home remembers what y
   await expect(recent).toBeVisible();
   await expect(recent.getByRole('link', { name: /Goulash/ })).toBeVisible();
 
-  // ⌘K from another page lands in the search box
+  // ⌘K from another page lands in the search box.
+  // The URL is `/?focus=1` for as long as it takes home to focus the box and strip the
+  // parameter back off, so asserting a bare `/` was a race: it passed when the suite ran
+  // this spec alone and failed in a full run, where the machine is busier.
   await page.goto('/shopping');
   await page.keyboard.press('ControlOrMeta+k');
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/(\?focus=1)?$/);
   await expect(page.getByRole('searchbox', { name: 'Search recipes' })).toBeFocused();
 
   await page.goto('/settings');

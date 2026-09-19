@@ -829,12 +829,26 @@ GF_SCAN_INPUTS = [
      [_n("soy\u001csauce"), _n("soy\u001fsauce"), _n("pearl\u0085barley")]),
 ]
 
+def _s(text):
+    return {"text": text}
+
+
 GF_SCANNED_INPUTS = [
-    ("nothing-to-check-is-not-nothing-found", []),
-    ("blank-rows-are-not-rows", [_n("  "), _n("")]),
-    ("a-clean-recipe-says-what-it-checked", [_n("beef chuck"), _n("onions"), _n("sweet paprika")]),
-    ("a-risky-recipe-says-both", [_n("soy sauce"), _n("onions")]),
-    ("a-cleared-row-still-counts-as-checked", [_n("GF tamari"), _n("rice")]),
+    ("nothing-to-check-is-not-nothing-found", [], []),
+    ("blank-rows-are-not-rows", [_n("  "), _n("")], [_s(" "), _s("")]),
+    ("a-clean-recipe-says-what-it-checked",
+     [_n("beef chuck"), _n("onions"), _n("sweet paprika")], [_s("Brown the beef.")]),
+    ("a-risky-recipe-says-both", [_n("soy sauce"), _n("onions")], []),
+    ("a-cleared-row-still-counts-as-checked", [_n("GF tamari"), _n("rice")], []),
+    # The audit read ingredient rows and nothing else, so a clean list over a method
+    # that dredges the beef in flour reported every rule run and nothing found.
+    ("the-method-is-read-too",
+     [_n("beef chuck"), _n("onions")],
+     [_s("Dredge the beef in flour and brown it."), _s("Simmer for two hours.")]),
+    ("a-cleared-method-step-passes-like-any-other",
+     [_n("beef chuck")], [_s("Dust with rice flour."), _s("Thicken with a roux.")]),
+    ("a-method-with-nothing-in-it-is-still-counted",
+     [_n("beef chuck")], [_s("Season and rest.")]),
 ]
 
 
@@ -1096,6 +1110,13 @@ CROSS_INPUTS = [
     ("a-dedicated-grill-is-not",
      [{"kind": "appliance", "name": "grill", "step_index": 2}],
      [{"kind": "appliance", "name": "gas grill", "count": 1, "gf_dedicated": True}]),
+    # The list is compared against a *normalised* key, which singularises, and "tongs"
+    # was stored as the plural — so the one term naming the classic double-dip utensil
+    # never matched its own name. "grill tongs" warned, because "grill" is on the list
+    # too, so the gap only ever showed on the bare word.
+    ("shared-tongs-are-a-risk",
+     [{"kind": "tool", "name": "tongs", "step_index": 1}],
+     [{"kind": "tool", "name": "tongs", "count": 1}]),
 ]
 
 
@@ -1700,8 +1721,9 @@ def build() -> dict[str, dict]:
                  "for a clean recipe and [] for no recipe at all; a screen cannot tell "
                  "\"eighteen rules over eleven rows, nothing found\" from \"nothing ran\"."),
         "cases": [
-            {"id": i, "args": {"ingredients": ings}, "expect": scanned(ings)}
-            for i, ings in GF_SCANNED_INPUTS
+            {"id": i, "args": {"ingredients": ings, "steps": steps},
+             "expect": scanned(ings, steps)}
+            for i, ings, steps in GF_SCANNED_INPUTS
         ],
     }
 

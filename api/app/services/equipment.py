@@ -31,6 +31,12 @@ VESSEL_KINDS = ("pot", "pan", "appliance")
 #: or use foil if breaded/marinated gluten food was cooked on them" and "Serving utensils:
 #: keep separate so gluten-eating guests don't double-dip GF dishes", and neither grill nor
 #: serving gear appeared here at all.
+#: Written the way a cook says them and stored the way `normalise_name` reads them —
+#: the list is compared against a *normalised* key, so a term that does not survive
+#: normalisation is dead. Exactly one did not: "tongs" singularises to "tong", so the
+#: one term on this list that names the classic double-dip utensil never matched its own
+#: name. "grill tongs" warned, because "grill" is also on the list, and bare "tongs"
+#: did not. `test_equipment.py` now asserts every term matches itself.
 GF_SHARED_TERMS = [
     "toaster", "colander", "strainer", "sieve", "sifter", "cutting board", "chopping board",
     "board", "wooden spoon", "fryer", "deep fryer", "waffle iron", "pasta pot", "bread machine",
@@ -138,9 +144,13 @@ def missing_equipment(needs: list[dict], inventory: list[dict]) -> list[dict]:
     return [need for need in needs if not any(_satisfies(need, item) for item in inventory)]
 
 
+#: The same terms as the key they will be compared against.
+GF_SHARED_KEYS = [normalise_name(t) or t for t in GF_SHARED_TERMS]
+
+
 def _shared_risk(name: str) -> bool:
     key = normalise_name(name)
-    return bool(key) and any(has_term(key, t) for t in GF_SHARED_TERMS)
+    return bool(key) and any(has_term(key, t) for t in GF_SHARED_KEYS)
 
 
 def cross_contamination(needs: list[dict], inventory: list[dict]) -> list[dict]:

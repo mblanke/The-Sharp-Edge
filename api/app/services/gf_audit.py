@@ -490,7 +490,31 @@ def scan_ingredients(ingredients: list[dict]) -> list[dict]:
     return risks
 
 
-def scanned(ingredients: list[dict]) -> dict:
+def scan_steps(steps: list[dict]) -> list[dict]:
+    """Risky method steps: `[{step, text, term, why}]`, one entry per rule per step.
+
+    The audit read ingredient rows and nothing else, so a recipe that dredges beef in
+    flour, thickens with a roux or finishes with a splash of soy sauce — all of them
+    written in the method, where a cook writes what happens rather than what to buy —
+    scanned clean, and `scanned()` reported every rule run over every row and nothing
+    found. A gluten-free ingredient list is not a gluten-free dish (CLAUDE.md §1).
+
+    Kept apart from `scan_ingredients` rather than folded into it: a step is prose, so
+    it is likelier to mention a food without putting it in the pot ("also good on cold
+    noodles"), and a surface should be able to say *where* it found the thing. Same
+    rules, same clearing, different question.
+    """
+    risks: list[dict] = []
+    for index, step in enumerate(steps):
+        text = str(step.get("text") or "")
+        if not text.strip():
+            continue
+        for hit in scan_ingredients([{"name": text}]):
+            risks.append({"step": index, "text": text, "term": hit["term"], "why": hit["why"]})
+    return risks
+
+
+def scanned(ingredients: list[dict], steps: list[dict] | None = None) -> dict:
     """`{rules, checked, risks}` — what ran, over how much, and what it found.
 
     `scan_ingredients` returns `[]` for a clean recipe and `[]` for no recipe at all, so
@@ -502,7 +526,16 @@ def scanned(ingredients: list[dict]) -> dict:
     the surfaces that want to say what they checked ask for this instead.
     """
     rows = [i for i in ingredients if str(i.get("name") or "").strip()]
-    return {"rules": len(RULES), "checked": len(rows), "risks": scan_ingredients(rows)}
+    lines = [s for s in (steps or []) if str(s.get("text") or "").strip()]
+    return {
+        "rules": len(RULES),
+        "checked": len(rows),
+        "risks": scan_ingredients(rows),
+        # What the method said, counted separately, because "nothing found" over eleven
+        # ingredients is a different statement from "nothing found" over the dish.
+        "steps_checked": len(lines),
+        "method_risks": scan_steps(lines),
+    }
 
 
 def audit(recipes) -> list[dict]:

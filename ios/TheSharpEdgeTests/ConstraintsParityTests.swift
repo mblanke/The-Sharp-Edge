@@ -68,20 +68,35 @@ final class ConstraintsParityTests: XCTestCase {
         XCTAssertEqual(r.issues.first { $0.constraint == "vegetarian" }?.diners, ["B"])
     }
 
+    struct MethodRiskOut: Decodable, Equatable {
+        let step: Int; let text: String; let term: String; let why: String
+    }
     struct ScannedExpect: Decodable, Equatable {
         let rules: Int
         let checked: Int
         let risks: [RiskOut]
+        let steps_checked: Int
+        let method_risks: [MethodRiskOut]
     }
+    struct ScannedArgs: Decodable { let ingredients: [Ingredient]; let steps: [Step] }
 
     /// "Nothing ran" and "nothing found" are different statements, and a cook with
-    /// celiac should not be shown the same thing for both.
+    /// celiac should not be shown the same thing for both. Nor is "nothing found" over
+    /// eleven ingredients the same statement as "nothing found" over the dish.
     func testScannedSaysWhatItChecked() {
-        forEachCase("gf_audit.scanned") { (id, args: IngredientsArg, expect: ScannedExpect, _) in
-            let got = GlutenAudit.scanned(args.ingredients)
+        forEachCase("gf_audit.scanned") { (id, args: ScannedArgs, expect: ScannedExpect, _) in
+            let got = GlutenAudit.scanned(args.ingredients, args.steps)
             XCTAssertEqual(got.rules, expect.rules, id)
             XCTAssertEqual(got.checked, expect.checked, id)
-            XCTAssertEqual(got.risks.map(\.ingredient), expect.risks.map(\.ingredient), id)
+            // The whole risk, not just its name: the old assertion compared `ingredient`
+            // only, so a port could have disagreed about the rule it matched or the
+            // reason it gave and still passed.
+            XCTAssertEqual(got.risks.map { RiskOut(ingredient: $0.ingredient, term: $0.term,
+                                                   why: $0.why) }, expect.risks, id)
+            XCTAssertEqual(got.stepsChecked, expect.steps_checked, id)
+            XCTAssertEqual(got.methodRisks.map { MethodRiskOut(step: $0.step, text: $0.text,
+                                                               term: $0.term, why: $0.why) },
+                           expect.method_risks, id)
         }
     }
 

@@ -9,12 +9,15 @@ import type { Ingredient } from './types';
 describe('scanned parity', () => {
   for (const c of fixture.cases) {
     it(c.id, () => {
-      const got = scanned(c.args.ingredients as unknown as Ingredient[]);
+      const got = scanned(c.args.ingredients as unknown as Ingredient[], c.args.steps);
       expect(got.rules).toBe(c.expect.rules);
       expect(got.checked).toBe(c.expect.checked);
-      expect(got.risks.map((r) => r.ingredient)).toEqual(
-        c.expect.risks.map((r: { ingredient: string }) => r.ingredient)
-      );
+      // The whole risk, not just its name: the old assertion compared `ingredient` only,
+      // so a port could have disagreed about the rule it matched or the reason it gave
+      // and still passed.
+      expect(got.risks).toEqual(c.expect.risks);
+      expect(got.stepsChecked).toBe(c.expect.steps_checked);
+      expect(got.methodRisks).toEqual(c.expect.method_risks);
     });
   }
 });

@@ -238,6 +238,7 @@ struct RecipeDetailView: View {
         VStack(alignment: .leading, spacing: Theme.Space.m) {
             Text("Ingredients").font(Typography.display(22)).foregroundStyle(Theme.ink)
             GlutenRiskBanner(risks: glutenRisks)
+            GlutenMethodBanner(risks: glutenScanned.methodRisks)
             GlutenCheckedNote(scanned: glutenScanned)
             ForEach(store.sections) { section in
                 if let name = section.name {
@@ -252,7 +253,8 @@ struct RecipeDetailView: View {
 
     /// The same scan, reported as what ran rather than only what it found.
     private var glutenScanned: GlutenAudit.Scanned {
-        GlutenAudit.scanned(store.recipe?.currentVersion.ingredients ?? [])
+        GlutenAudit.scanned(store.recipe?.currentVersion.ingredients ?? [],
+                            store.recipe?.currentVersion.steps ?? [])
     }
 
     private var riskyNames: Set<String> {

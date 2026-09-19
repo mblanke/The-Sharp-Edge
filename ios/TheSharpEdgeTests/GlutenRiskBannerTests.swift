@@ -45,3 +45,34 @@ final class GlutenRiskBannerTests: XCTestCase {
         XCTAssertEqual(GlutenRiskBanner.shortNames(risks), ["pearl barley"])
     }
 }
+
+extension GlutenRiskBannerTests {
+
+    /// The audit read ingredient rows and nothing else, so a recipe whose gluten is in
+    /// the method — dredged in flour, thickened with a roux — had a clean ingredient
+    /// list and the page said "nothing found" over it (CLAUDE.md §1).
+    func testTheMethodIsScannedAndSpoken() {
+        let scanned = GlutenAudit.scanned(
+            [Ingredient(amount: 1, unit: "", name: "beef chuck")],
+            [Step(text: "Dredge the beef in flour and brown it."),
+             Step(text: "Simmer for two hours.")])
+
+        XCTAssertTrue(scanned.risks.isEmpty, "the ingredient list really is clean")
+        XCTAssertEqual(scanned.stepsChecked, 2)
+        XCTAssertEqual(scanned.methodRisks.count, 1)
+        XCTAssertEqual(scanned.methodRisks.first?.step, 0)
+
+        let spoken = GlutenMethodBanner.spoken(scanned.methodRisks)
+        XCTAssertTrue(spoken.contains("step 1"), spoken)
+        XCTAssertFalse(spoken.lowercased().contains("safe"), "never the word safe")
+    }
+
+    /// And the quiet half still has to stay quiet when there is genuinely nothing.
+    func testACleanMethodDoesNotWarn() {
+        let scanned = GlutenAudit.scanned(
+            [Ingredient(amount: 1, unit: "", name: "beef chuck")],
+            [Step(text: "Season and rest.")])
+        XCTAssertTrue(scanned.methodRisks.isEmpty)
+        XCTAssertEqual(scanned.stepsChecked, 1)
+    }
+}

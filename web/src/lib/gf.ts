@@ -337,10 +337,44 @@ export function gfRisks(ingredients: Ingredient[]): string[] {
   return scanIngredients(ingredients).map((r) => r.ingredient);
 }
 
+export interface GfMethodRisk {
+  step: number;
+  text: string;
+  term: string;
+  why: string;
+}
+
 export interface GfScanned {
   rules: number;
   checked: number;
   risks: GfRisk[];
+  stepsChecked: number;
+  methodRisks: GfMethodRisk[];
+}
+
+/**
+ * Risky method steps — one entry per rule per step.
+ *
+ * The audit read ingredient rows and nothing else, so a recipe that dredges beef in
+ * flour, thickens with a roux or finishes with a splash of soy sauce — all written in
+ * the method, where a cook writes what happens rather than what to buy — scanned clean,
+ * and `scanned()` reported every rule run over every row and nothing found. A
+ * gluten-free ingredient list is not a gluten-free dish (CLAUDE.md section 1).
+ *
+ * Kept apart from `scanIngredients` rather than folded into it: a step is prose, so it
+ * is likelier to mention a food without putting it in the pot ("also good on cold
+ * noodles"), and a surface should be able to say *where* it found the thing.
+ */
+export function scanSteps(steps: { text?: string }[]): GfMethodRisk[] {
+  const risks: GfMethodRisk[] = [];
+  steps.forEach((step, index) => {
+    const text = String(step.text ?? '');
+    if (!text.trim()) return;
+    for (const hit of scanIngredients([{ name: text } as never])) {
+      risks.push({ step: index, text, term: hit.term, why: hit.why });
+    }
+  });
+  return risks;
 }
 
 /**
@@ -348,7 +382,19 @@ export interface GfScanned {
  * `scanIngredients` returns [] for a clean recipe and [] for no recipe at all, so a screen cannot tell "eighteen rules over eleven rows, nothing found" from "nothing ran".
  * Those are not the same statement, and a cook with celiac should not be shown the same thing for both.
  */
-export function scanned(ingredients: Pick<Ingredient, 'name' | 'note'>[]): GfScanned {
+export function scanned(
+  ingredients: Pick<Ingredient, 'name' | 'note'>[],
+  steps: { text?: string }[] = []
+): GfScanned {
   const rows = ingredients.filter((i) => String(i.name ?? '').trim().length > 0);
-  return { rules: GF_RULES.length, checked: rows.length, risks: scanIngredients(rows) };
+  const lines = steps.filter((s) => String(s.text ?? '').trim().length > 0);
+  return {
+    rules: GF_RULES.length,
+    checked: rows.length,
+    risks: scanIngredients(rows),
+    // What the method said, counted separately, because "nothing found" over eleven
+    // ingredients is a different statement from "nothing found" over the dish.
+    stepsChecked: lines.length,
+    methodRisks: scanSteps(lines)
+  };
 }

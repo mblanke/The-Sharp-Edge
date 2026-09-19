@@ -283,6 +283,32 @@
         ]
       },
       "expect": []
+    },
+    {
+      "id": "shared-tongs-are-a-risk",
+      "args": {
+        "needs": [
+          {
+            "kind": "tool",
+            "name": "tongs",
+            "step_index": 1
+          }
+        ],
+        "inventory": [
+          {
+            "kind": "tool",
+            "name": "tongs",
+            "count": 1
+          }
+        ]
+      },
+      "expect": [
+        {
+          "step_index": 1,
+          "kind": "tool",
+          "name": "tongs"
+        }
+      ]
     }
   ]
 }

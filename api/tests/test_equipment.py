@@ -61,3 +61,18 @@ def test_cross_contamination_flags_shared_crumb_keepers_only():
              {"kind": "pot", "name": "dutch oven", "step_index": 3},
              {"kind": "tool", "name": "sieve", "step_index": 5}]
     assert cross_contamination(needs, kit) == [{"step_index": 2, "kind": "appliance", "name": "toaster"}]
+
+
+def test_every_shared_gear_term_matches_its_own_name():
+    """A list compared against a normalised key has to be normalised itself.
+
+    `_shared_risk` normalises the gear's name — which singularises it — and then looks
+    for a term in it. The terms were written as a cook says them, so "tongs" was stored
+    as a plural and the key was always "tong": the one term on this list that names the
+    classic double-dip utensil could never match its own name. "grill tongs" warned,
+    because "grill" is also on the list, so the gap only showed on the bare word.
+    """
+    from app.services.equipment import GF_SHARED_TERMS, _shared_risk
+
+    dead = [term for term in GF_SHARED_TERMS if not _shared_risk(term)]
+    assert not dead, f"these shared-gear terms cannot match their own name: {dead}"

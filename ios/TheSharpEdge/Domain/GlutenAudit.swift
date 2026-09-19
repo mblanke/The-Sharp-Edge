@@ -392,18 +392,54 @@ enum GlutenAudit {
         return risks
     }
 
+    struct MethodRisk: Equatable {
+        let step: Int
+        let text: String
+        let term: String
+        let why: String
+    }
+
     struct Scanned: Equatable {
         let rules: Int
         let checked: Int
         let risks: [Risk]
+        let stepsChecked: Int
+        let methodRisks: [MethodRisk]
+    }
+
+    /// Risky method steps — one entry per rule per step.
+    ///
+    /// The audit read ingredient rows and nothing else, so a recipe that dredges beef in
+    /// flour, thickens with a roux or finishes with a splash of soy sauce — all written
+    /// in the method, where a cook writes what happens rather than what to buy — scanned
+    /// clean, and `scanned()` reported every rule run over every row and nothing found.
+    /// A gluten-free ingredient list is not a gluten-free dish (CLAUDE.md §1).
+    ///
+    /// Kept apart from `scan` rather than folded into it: a step is prose, so it is
+    /// likelier to mention a food without putting it in the pot ("also good on cold
+    /// noodles"), and a surface should be able to say *where* it found the thing.
+    static func scanSteps(_ steps: [Step]) -> [MethodRisk] {
+        var risks: [MethodRisk] = []
+        for (index, step) in steps.enumerated()
+        where !step.text.trimmingCharacters(in: .whitespaces).isEmpty {
+            for hit in scan([Ingredient(amount: 1, unit: "", name: step.text)]) {
+                risks.append(MethodRisk(step: index, text: step.text,
+                                        term: hit.term, why: hit.why))
+            }
+        }
+        return risks
     }
 
     /// What ran, over how much, and what it found.
     /// `scanIngredients` returns [] for a clean recipe and [] for no recipe at all, so a screen cannot tell "eighteen rules over eleven rows, nothing found" from "nothing ran".
     /// Those are not the same statement, and a cook with celiac should not be shown the same thing for both.
-    static func scanned(_ ingredients: [Ingredient]) -> Scanned {
+    static func scanned(_ ingredients: [Ingredient], _ steps: [Step] = []) -> Scanned {
         let rows = ingredients.filter { !$0.name.trimmingCharacters(in: .whitespaces).isEmpty }
-        return Scanned(rules: rules.count, checked: rows.count, risks: scan(rows))
+        let lines = steps.filter { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }
+        // The method is counted separately, because "nothing found" over eleven
+        // ingredients is a different statement from "nothing found" over the dish.
+        return Scanned(rules: rules.count, checked: rows.count, risks: scan(rows),
+                       stepsChecked: lines.count, methodRisks: scanSteps(lines))
     }
 
 }

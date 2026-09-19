@@ -124,9 +124,21 @@ enum Equipment {
         needs.filter { need in !inventory.contains { satisfies(need, $0) } }
     }
 
+    /// The same terms as the key they will be compared against.
+    ///
+    /// The list is written the way a cook says them and compared against a *normalised*
+    /// key, so a term that does not survive normalisation is dead. Exactly one did not:
+    /// "tongs" singularises to "tong", so the one term naming the classic double-dip
+    /// utensil never matched its own name. "grill tongs" warned, because "grill" is
+    /// also on the list.
+    static let gfSharedKeys: [String] = gfSharedTerms.map {
+        let key = ShoppingMerge.normaliseName($0)
+        return key.isEmpty ? $0 : key
+    }
+
     private static func sharedRisk(_ name: String) -> Bool {
         let key = ShoppingMerge.normaliseName(name)
-        return !key.isEmpty && gfSharedTerms.contains { Density.hasTerm(key, $0) }
+        return !key.isEmpty && gfSharedKeys.contains { Density.hasTerm(key, $0) }
     }
 
     /// Needs met only by shared gear that keeps gluten around, with their step.

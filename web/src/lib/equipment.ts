@@ -150,9 +150,19 @@ export function missingEquipment(needs: Need[], inventory: InventoryItem[]): Nee
   return needs.filter((need) => !inventory.some((item) => satisfies(need, item)));
 }
 
+/**
+ * The same terms as the key they will be compared against.
+ *
+ * The list is written the way a cook says them and compared against a *normalised* key,
+ * so a term that does not survive normalisation is dead. Exactly one did not: "tongs"
+ * singularises to "tong", so the one term naming the classic double-dip utensil never
+ * matched its own name. "grill tongs" warned, because "grill" is also on the list.
+ */
+export const GF_SHARED_KEYS = GF_SHARED_TERMS.map((t) => normaliseName(t) || t);
+
 function sharedRisk(name: string): boolean {
   const key = normaliseName(name);
-  return Boolean(key) && GF_SHARED_TERMS.some((t) => hasTerm(key, t));
+  return Boolean(key) && GF_SHARED_KEYS.some((t) => hasTerm(key, t));
 }
 
 /** Needs met only by shared gear that keeps gluten around, with their step. */

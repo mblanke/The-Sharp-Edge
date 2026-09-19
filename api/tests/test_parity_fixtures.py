@@ -469,4 +469,4 @@ def test_committed_fixtures_are_not_stale():
 
 @pytest.mark.parametrize("case_id,args,expect", cases("gf_audit.scanned"))
 def test_scanned_matches_fixture(case_id, args, expect):
-    assert scanned(args["ingredients"]) == expect
+    assert scanned(args["ingredients"], args["steps"]) == expect
