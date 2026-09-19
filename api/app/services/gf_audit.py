@@ -542,18 +542,23 @@ def audit(recipes) -> list[dict]:
     """One row per recipe: verdict 'warning' (gf=true but risky), 'candidate'
     (not flagged gf and nothing risky), 'reference' (a card, not a meal), or 'ok'.
 
-    A reference card is reported rather than skipped. `noscale` marks the notebook's
-    reference pages — the hidden-gluten card itself is one, and scanning it would flag
-    every term it exists to list — but dropping them silently meant any recipe marked
-    `noscale` left the audit without saying so. A row that says "not audited, and why"
-    is the difference between a decision and a disappearance.
+    A reference card is reported rather than skipped: the hidden-gluten card itself is
+    one, and scanning it would flag every term it exists to list, but dropping it
+    silently meant a recipe left the audit without saying so. A row that says "not
+    audited, and why" is the difference between a decision and a disappearance.
+
+    What marks one is `category == "Reference"`, not `noscale`. `noscale` was standing in
+    for it, and the two are different statements: "Reference" means this is a card rather
+    than a meal, and `noscale` means the arithmetic does not apply — a single omelette, a
+    bake that cannot be doubled. Ticking "Doesn't scale" on a real dinner took it out of
+    the celiac sweep and printed the all-clear tick beside it (CLAUDE.md §1).
     """
     out: list[dict] = []
     for recipe in recipes:
         current = next((v for v in recipe.versions if v.is_current), None)
         if current is None:
             continue
-        if recipe.noscale:
+        if str(getattr(recipe, "category", "") or "").strip().lower() == "reference":
             out.append({"slug": recipe.slug, "title": recipe.title, "gf": recipe.gf,
                         "risks": [], "verdict": "reference"})
             continue

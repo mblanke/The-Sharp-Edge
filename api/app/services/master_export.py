@@ -53,6 +53,16 @@ def _ingredient_line(ing: dict) -> str:
     amount = ing.get("amount", 0) or 0
     unit = ing.get("unit", "") or ""
     name = ing.get("name", "")
+    # The note goes out with the name. It was dropped outright, in a file this module's
+    # own docstring says "re-parses identically" — so an export and re-import deleted
+    # every ingredient note in the notebook, and with them half of what the gluten audit
+    # reads: "stock" noted "with a splash of soy sauce" came back as "stock"
+    # (CLAUDE.md §1). `parse_ingredient` has no note channel to write into, so the note
+    # rides in the name as a bracketed aside, which is exactly how the audit reads a
+    # bracket: its claim qualifies the name and its products do not.
+    note = str(ing.get("note") or "").strip()
+    if note and f"({note})" not in name:
+        name = f"{name} ({note})"
     # master.md is re-parsed by the importer, so a corrupt amount is written as no
     # amount rather than as a token `_num` would fold into the ingredient name.
     if not math.isfinite(amount) or amount < 0:

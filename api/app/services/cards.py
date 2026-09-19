@@ -108,6 +108,15 @@ class _Card:
         self.y -= 9
 
     def section(self, text: str):
+        """A heading only prints if there is room for a line under it.
+
+        `line` checked `_room` and `section` did not, so a card that ran out of space
+        printed the heading and lost everything under it. A "check the label" heading
+        over a QR code and nothing else is the worst version of that (CLAUDE.md §1).
+        """
+        if self.y - 10 < self.BOTTOM:
+            self._room()
+            return
         self.y -= 2
         self.c.setFont(F["SplineSansMono-Medium"], 7)
         self.c.setFillColor(PRIMARY)
@@ -198,6 +207,28 @@ def _recipe_card(card: _Card, recipe, version):
     if recipe.meta:
         bits.insert(0, recipe.meta)
     card.meta(" · ".join(bits))
+
+    # A printed card outlives the software, and it is read at a counter with no app to
+    # ask. The eyebrow prints "GF" from the owner's own flag; if the ingredients still
+    # carry a hidden-gluten risk, the card has to say which — otherwise the one surface
+    # that will still be here in ten years is the one that asserts GF and explains
+    # nothing (CLAUDE.md §1, §10). Four of this notebook's sixteen GF recipes are in
+    # exactly that state, and every one names soy sauce.
+    #
+    # It is printed **first**, directly under the claim it qualifies. It used to be
+    # last, after the ingredients, the method and the notes — so on a long recipe it
+    # was the first thing overflow took, and the card that most needed it was the
+    # card least likely to carry it. Nothing else on a card is load-bearing this way.
+    risks = scan_ingredients(version.ingredients or [])
+    if risks:
+        named = []
+        for r in risks:
+            short = r["ingredient"].split(",")[0].strip()
+            if short and short not in named:
+                named.append(short)
+        card.section("Check the label")
+        card.line("– " + " · ".join(named), size=6.8, color=ACCENT)
+
     card.rule()
 
     if version.ingredients:
@@ -219,22 +250,6 @@ def _recipe_card(card: _Card, recipe, version):
         card.section("Notes")
         for note in version.notes:
             card.line(f"– {note.replace('**', '')}", size=6.8, color=FAINT)
-
-    # A printed card outlives the software, and it is read at a counter with no app to
-    # ask. The eyebrow prints "GF" from the owner's own flag; if the ingredients still
-    # carry a hidden-gluten risk, the card has to say which — otherwise the one surface
-    # that will still be here in ten years is the one that asserts GF and explains
-    # nothing (CLAUDE.md §1, §10). Four of this notebook's sixteen GF recipes are in
-    # exactly that state, and every one names soy sauce.
-    risks = scan_ingredients(version.ingredients or [])
-    if risks:
-        named = []
-        for r in risks:
-            short = r["ingredient"].split(",")[0].strip()
-            if short and short not in named:
-                named.append(short)
-        card.section("Check the label")
-        card.line("– " + " · ".join(named), size=6.8, color=ACCENT)
 
     pages = ", ".join(str(p.page_number) for p in recipe.pages)
     if pages:
