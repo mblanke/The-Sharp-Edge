@@ -724,6 +724,17 @@ GF_SCAN_INPUTS = [
     # An invisible inside a word splits it, exactly as a hyphen does. Both readings.
     ("an-invisible-inside-a-word-is-still-the-word",
      [_n("bar\u200bley"), _n("whe\u200bat"), _n("flo\u200bur"), _n("pan\u200bko")]),
+    # The splitter spoke English while the rules speak four languages, so the clearing
+    # defect this module was rewritten for was still live wherever the joining word was
+    # not English: "Mehl und Reismehl" was one clause and the cleared flour cleared the
+    # wheat flour beside it.
+    ("conjunctions-in-the-other-languages-split-too",
+     [_n("Mehl und Reismehl"), _n("farine et farine de riz"),
+      _n("faina si faina de orez"), _n("sos de soia sau tamari")]),
+    # Seven format characters were listed by hand; there are 170, and U+180E hid soy
+    # sauce outright.
+    ("the-whole-format-category-is-stripped",
+     [_n("soy\u180e sauce"), _n("pearl\u2061 barley"), _n("whe\u061cat")]),
 ]
 
 GF_SCANNED_INPUTS = [

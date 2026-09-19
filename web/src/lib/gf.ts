@@ -110,7 +110,10 @@ export function stripInvisible(text: string): string {
   // `soy sauce` does not find. The first invisible fix caught the single-word case and
   // left this one, which is the commoner shape, because pasted text carries its
   // zero-width space at a word break.
-  return fold(text.replace(SOFT_HYPHEN, '')).replace(INVISIBLE, ' ').replace(/\s+/g, ' ');
+  // Every Unicode format character, not a hand-picked seven: there are 170, and
+  // U+180E hid "soy sauce" outright. `\p{Cf}` is the category Python tests for
+  // with `unicodedata.category` and Swift with `generalCategory == .format`.
+  return fold(text.replace(SOFT_HYPHEN, '')).replace(/\p{Cf}/gu, ' ').replace(/\s+/g, ' ');
 }
 
 /** Risky rows — cleared phrasings pass, first matching rule wins. */
@@ -126,7 +129,7 @@ export function stripInvisible(text: string): string {
  * Not a separator: parentheses. "soy sauce (certified GF)" is one thing described
  * twice, the way a note describes a name.
  */
-const CLAUSE = /[,;/]|\bor\b|\bplus\b|\band\b/i;
+const CLAUSE = /[,;\/]|\bor\b|\bplus\b|\band\b|\bund\b|\boder\b|\bet\b|\bou\b|\bsi\b|\bsau\b/i;
 
 /** The parts of an ingredient line that describe different things. */
 export function clauses(text: string): string[] {

@@ -133,7 +133,10 @@ enum GlutenAudit {
         var lastWasSpace = false
         for scalar in text.unicodeScalars {
             if scalar == softHyphen { continue }
-            let isSpace = invisible.contains(scalar) || scalar.properties.isWhitespace
+            // Every Unicode format character, not a hand-picked seven: there are 170,
+            // and U+180E hid "soy sauce" outright.
+            let isSpace = scalar.properties.generalCategory == .format
+                || scalar.properties.isWhitespace
             if isSpace {
                 if !lastWasSpace { out.append(" ") }
                 lastWasSpace = true
@@ -156,7 +159,7 @@ enum GlutenAudit {
     ///
     /// Not a separator: parentheses. "soy sauce (certified GF)" is one thing described
     /// twice, the way a note describes a name.
-    static let clausePattern = #"[,;/]|\bor\b|\bplus\b|\band\b"#
+    static let clausePattern = #"[,;/]|\bor\b|\bplus\b|\band\b|\bund\b|\boder\b|\bet\b|\bou\b|\bsi\b|\bsau\b"#
     private static let clauseRe = try? NSRegularExpression(pattern: clausePattern,
                                                            options: .caseInsensitive)
 

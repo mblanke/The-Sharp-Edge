@@ -1455,6 +1455,94 @@
           "why": "wheat bread"
         }
       ]
+    },
+    {
+      "id": "conjunctions-in-the-other-languages-split-too",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Mehl und Reismehl"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "farine et farine de riz"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "faina si faina de orez"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "sos de soia sau tamari"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "Mehl und Reismehl",
+          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "why": "wheat unless explicitly GF"
+        },
+        {
+          "ingredient": "farine et farine de riz",
+          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "why": "wheat unless explicitly GF"
+        },
+        {
+          "ingredient": "faina si faina de orez",
+          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "why": "wheat unless explicitly GF"
+        },
+        {
+          "ingredient": "sos de soia sau tamari",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        }
+      ]
+    },
+    {
+      "id": "the-whole-format-category-is-stripped",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "soy᠎ sauce"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "pearl⁡ barley"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "whe؜at"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "soy᠎ sauce",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "pearl⁡ barley",
+          "term": "\\bbarley\\b|\\bgerste|\\borge\\b|\\borz\\b",
+          "why": "gluten grain"
+        },
+        {
+          "ingredient": "whe؜at",
+          "term": "\\bwheat\\b|\\bweizen|\\bble\\b|\\bgrau\\b",
+          "why": "gluten grain"
+        }
+      ]
     }
   ]
 }

@@ -8,6 +8,7 @@ reworded. Update both together; test_gf_audit.py pins the load-bearing terms.
 """
 
 import re
+import unicodedata
 from dataclasses import dataclass
 
 from app.services.ingredients import strip_diacritics
@@ -183,7 +184,13 @@ def clears(clause: str) -> bool:
 #: is "barley". Every other invisible separates, so it becomes a space: "wheat<ZWJ>flour"
 #: is "wheat flour", not "wheatflour". Both readings must find the gluten.
 SOFT_HYPHEN = re.compile(r"\u00ad")
-INVISIBLE = re.compile(r"[\u200b-\u200f\u2060\ufeff]")
+#: Every Unicode *format* character, not the seven somebody listed. There are 170,
+#: and the seven covered missed U+180E, which hid "soy sauce" outright. The ports
+#: use their own category test rather than this class — `\p{Cf}` in JavaScript,
+#: `generalCategory == .format` in Swift — because Python's `re` has no `\p{}`.
+#: Same set, three spellings, proved identical by the fixtures.
+def _is_format(ch: str) -> bool:
+    return unicodedata.category(ch) == "Cf"
 
 
 #: Runs of whitespace collapse to one, and that is not cosmetic.
@@ -210,7 +217,8 @@ def strip_invisible(text: str) -> str:
     notebook's existing folder, pinned by its own fixture and ported to both clients.
     """
     text = strip_diacritics(SOFT_HYPHEN.sub("", text))
-    return SPACES.sub(" ", INVISIBLE.sub(" ", text))
+    text = "".join(" " if _is_format(c) else c for c in text)
+    return SPACES.sub(" ", text)
 
 
 #: Where one ingredient line stops describing one thing and starts describing another.
@@ -229,7 +237,14 @@ def strip_invisible(text: str) -> str:
 #: thing described twice, the same way a note describes a name — splitting it would
 #: flag a bottle the cook has already checked, and a warning that cries wolf is how
 #: the one that matters gets ignored.
-CLAUSE = re.compile(r"[,;/]|\bor\b|\bplus\b|\band\b", re.I)
+#: The conjunctions of all four languages. The splitter spoke English only, so
+#: "Mehl und Reismehl" was one clause and the cleared "reismehl" cleared the wheat
+#: flour beside it — the exact defect this whole module was rewritten for, still
+#: live in German, French and Romanian because the joining word was not English.
+CLAUSE = re.compile(
+    r"[,;/]|\bor\b|\bplus\b|\band\b|\bund\b|\boder\b|\bet\b|\bou\b|\bsi\b|\bsau\b",
+    re.I,
+)
 
 
 def clauses(text: str) -> list[str]:
