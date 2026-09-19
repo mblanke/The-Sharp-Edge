@@ -96,6 +96,20 @@ The three laws are enforced. Fourteen commits. Everything below was live.
 | **A `noscale` recipe left the sweep silently** | Reported as `reference` now. |
 | **The card and the code had diverged** | Grill grates, serving utensils, coleslaw dressing and BBQ sauce were named by the owner's own reference card and known to no list. |
 
+**Then an adversarial sweep found twelve more**, and the two worst were things the fixes above
+had created or left:
+
+| | |
+|---|---|
+| **The safety annotation was the suppressor** | `CLEARED` was one substring test run *before* the rules, so `"not GF"`, `"need a GF sub"`, `"nicht glutenfrei"` all silenced the warning. `evaluate` then returned `ok` and `scanned()` — added hours earlier to distinguish "nothing ran" from "nothing found" — affirmatively certified it. |
+| **The splitter spoke English** | So the headline clearing fix was **still live** in the other three languages: `"Mehl und Reismehl"` was one clause. Teaching the rules a language and not the splitter is not a finished fix. |
+| **The rules knew "flour" and not "bread"** | `bread`, `pasta`, `noodles`, `pastry`, `croutons`, `roux`, `crackers`, `pita`, `bulgur` — and `soya sauce` and `Worcester sauce`, the Commonwealth names. |
+| **A hyphen, and an invisible inside a word** | `soy-sauce` and `bar<ZWSP>ley` both scanned clean. Same ambiguity, same answer: read both ways. |
+| **Seven format characters, of 170** | `U+180E` hid soy sauce outright. |
+| **The printed card asserted GF and explained nothing** | On the surface that outlives the software. |
+| **Five screens lost or crashed on what they were given** | Printing hid every ingredient row; a repeated ingredient name crashed cook mode; restore and promote dropped the equipment; `/cook-together` and iOS version history scanned nothing. |
+| **Three readers saw less than the scanner** | The note was never rendered; the English lens mapped the current version onto an older one; `.sharpedge` import kept the local GF flag over incoming ingredients. |
+
 Three things are worth carrying forward past this phase:
 
 1. **The fixtures passed green over four real divergences.** The Swift shopping port, the
@@ -108,6 +122,13 @@ Three things are worth carrying forward past this phase:
 3. **I shipped four false claims into the reachability manifest** in the commit whose purpose was
    to stop false claims, because my grep searched `Features/` for a word-boundary module name.
    A checked claim is only as good as the check.
+4. **Every fix in this phase needed a second pass, and the second pass was found by a machine
+   attacking the first.** The clearing fix left three languages broken. The invisible fix was the
+   fourth in a series, each one a hand-written enumeration of something Unicode already defines.
+   `scanned()` was built to stop a silence reading as reassurance and immediately certified the
+   worst bug in the phase. None of that is an argument against the fixes; it is an argument that
+   **a safety path needs an adversary, not a reviewer** — and that the highest-defect code in any
+   session is the code written in that session.
 
 ---
 
