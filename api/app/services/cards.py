@@ -17,6 +17,7 @@ from app.services.constraints import LABELS as CONSTRAINT_LABELS
 from app.services.fonts import register_card_fonts
 from app.services.master_export import category_rank
 from app.services.menu_structure import COURSE_LABELS
+from app.services.gf_audit import scan_ingredients
 from app.services.scaling import format_amount
 
 # geometry (points)
@@ -218,6 +219,22 @@ def _recipe_card(card: _Card, recipe, version):
         card.section("Notes")
         for note in version.notes:
             card.line(f"– {note.replace('**', '')}", size=6.8, color=FAINT)
+
+    # A printed card outlives the software, and it is read at a counter with no app to
+    # ask. The eyebrow prints "GF" from the owner's own flag; if the ingredients still
+    # carry a hidden-gluten risk, the card has to say which — otherwise the one surface
+    # that will still be here in ten years is the one that asserts GF and explains
+    # nothing (CLAUDE.md §1, §10). Four of this notebook's sixteen GF recipes are in
+    # exactly that state, and every one names soy sauce.
+    risks = scan_ingredients(version.ingredients or [])
+    if risks:
+        named = []
+        for r in risks:
+            short = r["ingredient"].split(",")[0].strip()
+            if short and short not in named:
+                named.append(short)
+        card.section("Check the label")
+        card.line("– " + " · ".join(named), size=6.8, color=ACCENT)
 
     pages = ", ".join(str(p.page_number) for p in recipe.pages)
     if pages:

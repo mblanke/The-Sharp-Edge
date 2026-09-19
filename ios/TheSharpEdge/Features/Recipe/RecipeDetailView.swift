@@ -276,6 +276,14 @@ struct RecipeDetailView: View {
                     if riskyNames.contains(row.name) {
                         GlutenRiskMarker()
                     }
+                    // The note is read by the gluten audit — it can clear a risk or be
+                    // the warning — and no surface showed it, so a cook could not see
+                    // what the scan had seen.
+                    if let note = row.note, !note.isEmpty {
+                        Text("— \(note)")
+                            .font(Typography.body(13))
+                            .foregroundStyle(Theme.faint)
+                    }
                 }
                 .opacity(isChecked ? 0.45 : 1)
                 .frame(maxWidth: .infinity, alignment: .leading)

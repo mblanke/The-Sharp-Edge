@@ -33,7 +33,14 @@
   // the notebook holds.
   let readEnglish = $state(false);
   let translating = $state(false);
-  const english = $derived(data.english);
+  // Only for the version it was made of. The translation is keyed on `recipe_version_id`
+  // server-side — its model says so in as many words — but the page maps it onto `shown`
+  // by index, and `shown` follows the version switcher. Reading v1 in English rendered
+  // v2's ingredient names against v1's amounts, while the gluten banner correctly named
+  // the real ones: a row and its warning disagreeing is worse than no translation.
+  const english = $derived(
+    shown.id === recipe.current_version.id ? data.english : null
+  );
   const shownTitle = $derived(readEnglish && english ? english.title : recipe.title);
   const shownMeta = $derived(readEnglish && english ? english.meta : recipe.meta);
   const shownNotes = $derived(readEnglish && english ? english.notes : shown.notes);
@@ -455,6 +462,14 @@
                     <span
                       class="ml-1 font-mono text-[9.5px] text-accent uppercase tracking-widest"
                       title="check the label for gluten">gf?</span
+                    >
+                  {/if}
+                  {#if ing.note}
+                    <!-- The note is read by the gluten audit — it can clear a risk or be
+                         the warning — and no surface showed it, so a cook could not see
+                         what the scan had seen. -->
+                    <span class="text-[12.5px] text-faint" data-testid="ingredient-note"
+                      >— {ing.note}</span
                     >
                   {/if}
                 </span>

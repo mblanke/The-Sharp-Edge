@@ -287,3 +287,43 @@ final class ImportURLFilterTests: XCTestCase {
         XCTAssertFalse(ImportCoordinator.canImport(URL(string: "mailto:someone@example.com")!))
     }
 }
+
+extension ImportExportTests {
+
+    /// A gluten-free flag describes a body, so importing a body has to bring it.
+    ///
+    /// "Add as a new version" grafted the incoming ingredients onto the local recipe and
+    /// kept the *local* flag, so a notebook holding a gluten-free Pancakes, handed
+    /// someone else's wheat-flour Pancakes, ended up with wheat flour under `gf: true`
+    /// (CLAUDE.md §1).
+    func testAddingAVersionBringsTheIncomingGlutenFlag() async throws {
+        let mine = LocalRecipe(
+            slug: "pancakes", title: "Pancakes", category: "Breakfast", meta: nil,
+            baseYield: 4, yieldWord: "servings", gf: true, noscale: false,
+            status: "active", source: nil,
+            versions: [VersionOut(id: UUID(), version: 1, label: nil,
+                                  ingredients: [Ingredient(amount: 200, unit: "g", name: "rice flour")],
+                                  steps: [Step(text: "Mix.")], notes: [], isCurrent: true,
+                                  createdAt: Date())],
+            createdAt: Date(), updatedAt: Date())
+        await store.save(mine)
+
+        var theirs = mine
+        theirs.gf = false
+        theirs.versions = [VersionOut(id: UUID(), version: 1, label: "theirs",
+                                      ingredients: [Ingredient(amount: 200, unit: "g", name: "all-purpose flour")],
+                                      steps: [Step(text: "Mix.")], notes: [], isCurrent: true,
+                                      createdAt: Date())]
+
+        let plan = ImportService.Plan(rows: [
+            ImportService.Row(incoming: theirs, existingTitle: "Pancakes",
+                              freeSlug: "pancakes-2", resolution: .addVersion,
+                              options: [.addVersion])
+        ], exportedAt: Date())
+        _ = await ImportService.apply(plan, to: store)
+
+        let after = try await store.recipe("pancakes")
+        XCTAssertEqual(after.current?.ingredients.first?.name, "all-purpose flour")
+        XCTAssertFalse(after.gf, "wheat flour landed under the local gluten-free flag")
+    }
+}

@@ -124,7 +124,14 @@ enum ImportService {
                 // Append-only, like every other write: nothing existing is touched, so an
                 // unwanted import is undone by restoring the previous version.
                 guard let body = row.incoming.current else { continue }
+                // The gluten-free flag describes *this* body, so it travels with it.
+                // Omitted, the incoming ingredients landed under the local flag: a
+                // notebook holding a gluten-free Pancakes, handed someone else's
+                // wheat-flour Pancakes and told to add it as a version, kept its own
+                // `gf: true` over their ingredients (CLAUDE.md §1).
                 _ = try? await store.update(row.incoming.slug, RecipeUpdate(
+                    gf: row.incoming.gf,
+                    noscale: row.incoming.noscale,
                     label: body.label ?? "imported",
                     ingredients: body.ingredients, steps: body.steps, notes: body.notes))
                 written += 1

@@ -54,3 +54,34 @@ def test_card_order_is_glue_in_order():
     assert category_rank("Sauces & Salsas") < category_rank("Marinades")
     assert category_rank("Drinks") < category_rank("Reference")
     assert category_rank("Unknown Category") > category_rank("Reference")
+
+
+def test_a_gf_card_that_still_carries_a_risk_prints_the_check():
+    """A printed card outlives the software and is read with no app to ask.
+
+    The eyebrow prints "GF" from the owner's own flag. Four of this notebook's sixteen
+    GF recipes still name soy sauce, and the card used to assert GF and explain nothing —
+    on the one surface that will still be here in ten years (CLAUDE.md §1, §10).
+    """
+    from types import SimpleNamespace
+
+    from pypdf import PdfReader
+
+    from app.services.cards import build_cards_pdf
+
+    version = SimpleNamespace(
+        ingredients=[{"amount": 2, "unit": "tbsp", "name": "tamari or soy sauce"},
+                     {"amount": 1, "unit": "", "name": "cucumber"}],
+        steps=[{"text": "Whisk."}], notes=[], is_current=True,
+    )
+    recipe = SimpleNamespace(
+        slug="check-card", title="Cucumber Dressing", category="Sauces & Salsas",
+        meta=None, base_yield=2, yield_word="cucumbers", gf=True, noscale=False,
+        private=False, status="active", pages=[], versions=[version],
+    )
+    text = "".join(page.extract_text() for page in PdfReader(io.BytesIO(build_cards_pdf([recipe]))).pages)
+
+    # `card.section` sets small caps, so compare case-insensitively.
+    assert "GF" in text, "the owner's own flag still prints"
+    assert "check the label" in text.lower(), "a GF card carrying a risk must name it"
+    assert "soy sauce" in text
