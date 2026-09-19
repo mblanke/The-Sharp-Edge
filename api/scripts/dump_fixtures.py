@@ -656,6 +656,26 @@ GF_SCAN_INPUTS = [
     ("an-invisible-at-a-word-break-does-not-hide-oyster-sauce", [_n("oyster \u200bsauce")]),
     ("an-invisible-at-a-word-break-does-not-hide-bread-crumbs", [_n("bread\u200b crumbs")]),
     ("an-invisible-at-a-word-break-does-not-hide-wasabi-paste", [_n("wasabi\u200b paste")]),
+    # `services/ingredients.py` parses en, fr, de and ro, and these rules were English
+    # only — so a recipe captured in the language the household actually cooks in was
+    # the one guaranteed to scan clean. This notebook already holds a German recipe and
+    # a Romanian one.
+    ("german-gluten-words", [_n("Sojasauce"), _n("Weizenmehl"), _n("Gerste"),
+                             _n("Paniermehl"), _n("Bier"), _n("Malzessig")]),
+    ("french-gluten-words", [_n("sauce soja"), _n("farine de blé"), _n("orge"),
+                             _n("chapelure"), _n("bière"), _n("seigle")]),
+    ("romanian-gluten-words", [_n("sos de soia"), _n("făină de grâu"), _n("orz"),
+                               _n("pesmet"), _n("bere")]),
+    # German compounds, so the stems match without a trailing boundary — which means
+    # buckwheat contains "weizen" and rice flour contains "mehl". The cleared list is
+    # checked first, per clause, and has to catch both.
+    ("buchweizen-is-not-weizen", [_n("Buchweizen"), _n("Buchweizenmehl")]),
+    ("reismehl-is-not-mehl", [_n("Reismehl"), _n("Maismehl")]),
+    ("gluten-free-in-each-language-clears", [_n("glutenfreie Sojasauce"),
+                                             _n("sauce soja sans gluten"),
+                                             _n("sos de soia fără gluten")]),
+    ("french-and-romanian-gf-flours-clear", [_n("farine de riz"), _n("făină de orez"),
+                                             _n("hrișcă"), _n("sarrasin")]),
 ]
 
 _GOULASH_GF = {"gf": True, "ingredients": [

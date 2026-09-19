@@ -574,11 +574,23 @@ async def parse_photo_endpoint(photo: UploadFile):
 async def translate_endpoint(payload: TranslateRequest):
     """Translate a draft or recipe into another language, review-first like every
     other import: the caller shows the result and the cook decides."""
+    from app.services.gf_audit import scan_ingredients
     from app.services.translate import translate_recipe
 
-    return await translate_recipe(
-        payload.model_dump(exclude={"target"}), payload.target
-    )
+    body = payload.model_dump(exclude={"target"})
+    # Scanned *before* the model runs, and returned beside the translation.
+    #
+    # `apply_lines` replaces every ingredient name with the model's words, so the audit
+    # run afterwards reads the model's vocabulary, not the recipe's. "Sojasauce" coming
+    # back as "umami sauce" or "dark sauce" removes the risk and nothing notices — a
+    # model silently lowering a gluten warning, which is the one thing it must never do
+    # (CLAUDE.md §1). The rules cannot un-paraphrase a name, so the risks that travel
+    # with a translation are the ones found in the original, and the editor shows those.
+    risks = scan_ingredients([dict(i) for i in (body.get("ingredients") or [])])
+
+    translated = await translate_recipe(body, payload.target)
+    translated["gf_risks"] = risks
+    return translated
 
 
 @router.post("/import-url", dependencies=[Depends(require_token)])

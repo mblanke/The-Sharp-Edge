@@ -118,7 +118,7 @@
           {
             "constraint": "celiac",
             "ingredient": "all-purpose flour",
-            "term": "\\bflour\\b",
+            "term": "\\bflour\\b|\\bmehl\\b|\\bfarine\\b|\\bfaina\\b",
             "reason": "wheat unless explicitly GF",
             "severity": "fail"
           }
@@ -661,7 +661,7 @@
           {
             "constraint": "celiac",
             "ingredient": "ginger ale",
-            "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b",
+            "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
             "reason": "barley malt",
             "severity": "swap"
           }

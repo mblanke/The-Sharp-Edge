@@ -17,31 +17,41 @@ export interface GfRisk {
 }
 
 /** An ingredient matching a rule is risky unless it also matches CLEARED. */
+/**
+ * The rules speak the four languages the app captures in (en/fr/de/ro).
+ * They were English only, so a recipe captured in German, French or Romanian scanned clean whatever was in it.
+ * German compounds, so the stems match without a trailing boundary — which is why buchweizen and reismehl are in the cleared list, checked first and per clause.
+ */
+/**
+ * The rules speak the four languages the app captures in (en/fr/de/ro).
+ * They were English only, so a recipe captured in German, French or Romanian scanned clean whatever was in it.
+ * They are ASCII because the text is diacritic-folded first: JavaScript's word boundary is ASCII-only, so an accented term matches in Python and ICU and not in the browser.
+ */
 export const GF_RULES: GfRule[] = [
-  { term: 'soy sauce', why: 'usually wheat-brewed — use GF tamari' },
-  { term: '\\bshoyu\\b', why: 'wheat-brewed soy sauce' },
-  { term: 'worcestershire', why: 'often contains malt vinegar (US); Lea & Perrins Canada is GF' },
-  { term: '\\bmalt(ed)?\\b|malt vinegar|malt extract', why: 'malt is barley' },
-  { term: '\\bbarley\\b', why: 'gluten grain' },
-  { term: '\\brye\\b', why: 'gluten grain' },
-  { term: '\\bwheat\\b', why: 'gluten grain' },
-  { term: '\\bflour\\b', why: 'wheat unless explicitly GF' },
-  { term: '\\bpanko\\b|breadcrumbs?|bread crumbs?', why: 'wheat bread' },
-  { term: '\\bcouscous\\b|\\bsemolina\\b|\\bfarro\\b|\\bspelt\\b|\\borzo\\b', why: 'wheat product' },
-  { term: 'hoisin', why: 'commonly thickened with wheat' },
-  { term: 'oyster sauce', why: 'often contains wheat' },
-  { term: '\\bmiso\\b', why: 'some miso is barley-based' },
-  { term: '\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b', why: 'barley malt' },
-  { term: '\\bseitan\\b', why: 'is wheat gluten' },
-  { term: 'bouillon|broth base|stock cube', why: 'cheap bases can hide wheat' },
-  { term: '\\bpaprika blend\\b|spice mix|seasoning mix', why: 'anti-caking agents can be wheat' },
-  { term: 'wasabi (oil|paste|powder)', why: 'often contains wheat — check the label' }
+  { term: "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia", why: "usually wheat-brewed — use GF tamari" },
+  { term: "\\bshoyu\\b", why: "wheat-brewed soy sauce" },
+  { term: "worcestershire", why: "often contains malt vinegar (US); Lea & Perrins Canada is GF" },
+  { term: "\\bmalt(ed)?\\b|malt vinegar|malt extract|\\bmalz", why: "malt is barley" },
+  { term: "\\bbarley\\b|\\bgerste|\\borge\\b|\\borz\\b", why: "gluten grain" },
+  { term: "\\brye\\b|\\broggen|\\bseigle\\b|\\bsecara\\b", why: "gluten grain" },
+  { term: "\\bwheat\\b|\\bweizen|\\bble\\b|\\bgrau\\b", why: "gluten grain" },
+  { term: "\\bflour\\b|\\bmehl\\b|\\bfarine\\b|\\bfaina\\b", why: "wheat unless explicitly GF" },
+  { term: "\\bpanko\\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|\\bchapelure\\b|\\bpesmet\\b", why: "wheat bread" },
+  { term: "\\bcouscous\\b|\\bsemolina\\b|\\bfarro\\b|\\bspelt\\b|\\borzo\\b|\\bgriess\\b|\\bsemoule\\b|\\bgris\\b|\\bdinkel|\\bepeautre\\b", why: "wheat product" },
+  { term: "hoisin", why: "commonly thickened with wheat" },
+  { term: "oyster sauce|austernso(ss|s)e|sauce d.huitre", why: "often contains wheat" },
+  { term: "\\bmiso\\b", why: "some miso is barley-based" },
+  { term: "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b", why: "barley malt" },
+  { term: "\\bseitan\\b", why: "is wheat gluten" },
+  { term: "bouillon|broth base|stock cube|bruhwurfel|\\bbruhe\\b", why: "cheap bases can hide wheat" },
+  { term: "\\bpaprika blend\\b|spice mix|seasoning mix|gewurzmischung|melange d.epices", why: "anti-caking agents can be wheat" },
+  { term: "wasabi (oil|paste|powder)", why: "often contains wheat — check the label" },
 ];
 
 const COMPILED = GF_RULES.map((r) => ({ ...r, re: new RegExp(r.term, 'i') }));
 
 export const GF_CLEARED =
-  /gluten[- ]free|\bgf\b|certified gf|tamari|rice flour|almond flour|corn flour|chickpea flour|buckwheat|potato flour|oat flour/i;
+  /gluten[- ]free|glutenfrei|sans gluten|fara gluten|\bgf\b|certified gf|tamari|rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|farine de riz|farine d.amande|farine de mais|farine de pois chiche|faina de orez|faina de porumb|buckwheat|buchweizen|sarrasin|hrisca/i;
 
 /** Invisible characters that a word boundary must not see. Text pasted from a web page
  *  or an OCR'd label carries zero-width spaces and soft hyphens, and they land between
@@ -53,6 +63,19 @@ export const INVISIBLE = /[\u200b-\u200f\u2060\ufeff]/g;
 /** A soft hyphen is a hyphenation point inside a word, so it closes up ("bar-ley" is
  *  "barley"); every other invisible separates, so it becomes a space ("wheat<ZWJ>flour"
  *  is "wheat flour", not "wheatflour"). Both readings must find the gluten. */
+/** `ș`/`ț` written with a cedilla instead of a comma — the same map Python uses. */
+const CEDILLA: Record<string, string> = { 'ş': 'ș', 'Ş': 'Ș', 'ţ': 'ț', 'Ţ': 'Ț' };
+
+/**
+ * `services/ingredients.strip_diacritics`: "Vișinată" -> "Visinata", and ß -> ss, which
+ * NFKD leaves alone. Local to this module rather than a full ingredients port, and
+ * pinned end-to-end by the multilingual cases in gf_audit.scan_ingredients.json.
+ */
+function fold(text: string): string {
+  const mapped = [...text].map((c) => CEDILLA[c] ?? c).join('');
+  return mapped.replace(/ß/g, 'ss').replace(/ẞ/g, 'SS').normalize('NFKD').replace(/\p{M}/gu, '');
+}
+
 export function stripInvisible(text: string): string {
   // Runs of whitespace collapse to one, and that is not cosmetic: turning an invisible
   // into a space is right, but when it sits *beside* a space it leaves two, and every
@@ -60,7 +83,7 @@ export function stripInvisible(text: string): string {
   // `soy sauce` does not find. The first invisible fix caught the single-word case and
   // left this one, which is the commoner shape, because pasted text carries its
   // zero-width space at a word break.
-  return text.replace(SOFT_HYPHEN, '').replace(INVISIBLE, ' ').replace(/\s+/g, ' ');
+  return fold(text.replace(SOFT_HYPHEN, '')).replace(INVISIBLE, ' ').replace(/\s+/g, ' ');
 }
 
 /** Risky rows — cleared phrasings pass, first matching rule wins. */

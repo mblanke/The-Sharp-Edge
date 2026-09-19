@@ -10,6 +10,8 @@ reworded. Update both together; test_gf_audit.py pins the load-bearing terms.
 import re
 from dataclasses import dataclass
 
+from app.services.ingredients import strip_diacritics
+
 
 @dataclass(frozen=True)
 class Rule:
@@ -18,30 +20,60 @@ class Rule:
 
 
 # An ingredient matching a rule is risky unless it also matches CLEARED.
+#: The rules speak the four languages the app captures in.
+#:
+#: `services/ingredients.py` parses en, fr, de and ro — dictation, photo import, the
+#: whole capture path — and these rules were English only. Every German, French and
+#: Romanian ingredient scanned clean: Sojasauce, Weizenmehl, Gerste, Paniermehl, Bier,
+#: sauce soja, farine de blé, orge, chapelure, sos de soia, făină de grâu. This notebook
+#: already holds a German recipe and a Romanian one. A recipe captured in the language
+#: the household actually cooks in was the one guaranteed to pass (CLAUDE.md §1).
+#:
+#: Two things the other languages force that English did not. German compounds, so the
+#: stems match without a trailing boundary — `weizen` has to find *Weizenmehl* — which
+#: is why `buchweizen` (buckwheat) and `reismehl` (rice flour) are in `CLEARED`: the
+#: cleared list is checked first, per clause, and catches the compound that is fine.
+#: And diacritics, spelled as character classes (`bl[ée]`, `f[ăa]in[ăa]`, `bi[èe]re`)
+#: rather than folded, so nothing about how the existing English rules match changes.
 RULES: list[Rule] = [
-    Rule(r"soy sauce", "usually wheat-brewed — use GF tamari"),
+    Rule(r"soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+         "usually wheat-brewed — use GF tamari"),
     Rule(r"\bshoyu\b", "wheat-brewed soy sauce"),
     Rule(r"worcestershire", "often contains malt vinegar (US); Lea & Perrins Canada is GF"),
-    Rule(r"\bmalt(ed)?\b|malt vinegar|malt extract", "malt is barley"),
-    Rule(r"\bbarley\b", "gluten grain"),
-    Rule(r"\brye\b", "gluten grain"),
-    Rule(r"\bwheat\b", "gluten grain"),
-    Rule(r"\bflour\b", "wheat unless explicitly GF"),
-    Rule(r"\bpanko\b|breadcrumbs?|bread crumbs?", "wheat bread"),
-    Rule(r"\bcouscous\b|\bsemolina\b|\bfarro\b|\bspelt\b|\borzo\b", "wheat product"),
+    Rule(r"\bmalt(ed)?\b|malt vinegar|malt extract|\bmalz",
+         "malt is barley"),
+    Rule(r"\bbarley\b|\bgerste|\borge\b|\borz\b", "gluten grain"),
+    Rule(r"\brye\b|\broggen|\bseigle\b|\bsecara\b", "gluten grain"),
+    Rule(r"\bwheat\b|\bweizen|\bble\b|\bgrau\b", "gluten grain"),
+    Rule(r"\bflour\b|\bmehl\b|\bfarine\b|\bfaina\b", "wheat unless explicitly GF"),
+    Rule(r"\bpanko\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|"
+         r"\bchapelure\b|\bpesmet\b",
+         "wheat bread"),
+    Rule(r"\bcouscous\b|\bsemolina\b|\bfarro\b|\bspelt\b|\borzo\b|"
+         r"\bgriess\b|\bsemoule\b|\bgris\b|\bdinkel|\bepeautre\b",
+         "wheat product"),
     Rule(r"hoisin", "commonly thickened with wheat"),
-    Rule(r"oyster sauce", "often contains wheat"),
+    Rule(r"oyster sauce|austernso(ss|s)e|sauce d.huitre", "often contains wheat"),
     Rule(r"\bmiso\b", "some miso is barley-based"),
-    Rule(r"\bbeer\b|\blager\b|\bstout\b|\bale\b", "barley malt"),
+    Rule(r"\bbeer\b|\blager\b|\bstout\b|\bale\b|\bbier\b|\bbiere\b|\bbere\b",
+         "barley malt"),
     Rule(r"\bseitan\b", "is wheat gluten"),
-    Rule(r"bouillon|broth base|stock cube", "cheap bases can hide wheat"),
-    Rule(r"\bpaprika blend\b|spice mix|seasoning mix", "anti-caking agents can be wheat"),
+    Rule(r"bouillon|broth base|stock cube|bruhwurfel|\bbruhe\b",
+         "cheap bases can hide wheat"),
+    Rule(r"\bpaprika blend\b|spice mix|seasoning mix|gewurzmischung|"
+         r"melange d.epices",
+         "anti-caking agents can be wheat"),
     Rule(r"wasabi (oil|paste|powder)", "often contains wheat — check the label"),
 ]
 
 CLEARED = re.compile(
-    r"gluten[- ]free|\bgf\b|certified gf|tamari|rice flour|almond flour|corn flour|"
-    r"chickpea flour|buckwheat|potato flour|oat flour",
+    r"gluten[- ]free|glutenfrei|sans gluten|fara gluten|"
+    r"\bgf\b|certified gf|tamari|"
+    r"rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|"
+    r"reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|"
+    r"farine de riz|farine d.amande|farine de mais|farine de pois chiche|"
+    r"faina de orez|faina de porumb|"
+    r"buckwheat|buchweizen|sarrasin|hrisca",
     re.I,
 )
 
@@ -73,7 +105,18 @@ SPACES = re.compile(r"\s+")
 
 
 def strip_invisible(text: str) -> str:
-    return SPACES.sub(" ", INVISIBLE.sub(" ", SOFT_HYPHEN.sub("", text)))
+    """Everything that must happen before a rule can match: invisibles, whitespace runs,
+    and diacritics.
+
+    Folding is the third thing the three engines forced. JavaScript's `\\b` and `\\w` are
+    ASCII-only, so `\\bbl[ee]\\b` with an accent matches in Python and in ICU and *not* in
+    the browser — the same shape as the ICU-versus-Python boundary bug that hid gluten on
+    the iPad once already. Rather than write seven regexes that three engines happen to
+    agree on, the text is folded and the rules are ASCII. `strip_diacritics` is the
+    notebook's existing folder, pinned by its own fixture and ported to both clients.
+    """
+    text = strip_diacritics(SOFT_HYPHEN.sub("", text))
+    return SPACES.sub(" ", INVISIBLE.sub(" ", text))
 
 
 #: Where one ingredient line stops describing one thing and starts describing another.

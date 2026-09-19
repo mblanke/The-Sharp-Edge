@@ -27,10 +27,21 @@ RISKY = [
     "stock cube", "cajun spice mix", "wasabi paste",
 ]
 
+#: The same laws in the other three languages the app captures in. These were added
+#: after the rules stopped being English-only; before that every one of them scanned
+#: clean, so the laws below had nothing to hold in a German or Romanian recipe.
+RISKY += [
+    "Sojasauce", "Weizenmehl", "Gerste", "Roggenbrot", "Paniermehl", "Bier", "Malzessig",
+    "sauce soja", "farine de blé", "orge", "chapelure", "bière", "seigle", "épeautre",
+    "sos de soia", "făină de grâu", "orz", "pesmet", "bere", "secară",
+]
+
 #: Phrases that legitimately clear a risk.
 CLEARING = [
     "gluten-free", "GF", "certified GF", "tamari", "rice flour", "almond flour",
     "corn flour", "chickpea flour", "buckwheat", "potato flour", "oat flour",
+    "glutenfrei", "sans gluten", "fără gluten", "Reismehl", "Buchweizen",
+    "farine de riz", "făină de orez", "hrișcă",
 ]
 
 #: Things a cook writes that carry no gluten and clear nothing.

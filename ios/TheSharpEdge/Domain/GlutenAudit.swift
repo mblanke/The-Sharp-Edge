@@ -19,28 +19,34 @@ enum GlutenAudit {
     }
 
     /// An ingredient matching a rule is risky unless it also matches `cleared`.
+    /// The rules speak the four languages the app captures in (en/fr/de/ro).
+    /// They were English only, so a recipe captured in German, French or Romanian scanned clean whatever was in it.
+    /// German compounds, so the stems match without a trailing boundary — which is why buchweizen and reismehl are in the cleared list, checked first and per clause.
+    /// The rules speak the four languages the app captures in (en/fr/de/ro).
+    /// They were English only, so a recipe captured in German, French or Romanian scanned clean whatever was in it.
+    /// They are ASCII because the text is diacritic-folded first: JavaScript's word boundary is ASCII-only, so an accented term matches in Python and ICU and not in the browser.
     static let rules: [Rule] = [
-        Rule(term: #"soy sauce"#, why: "usually wheat-brewed — use GF tamari"),
+        Rule(term: #"soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia"#, why: "usually wheat-brewed — use GF tamari"),
         Rule(term: #"\bshoyu\b"#, why: "wheat-brewed soy sauce"),
         Rule(term: #"worcestershire"#, why: "often contains malt vinegar (US); Lea & Perrins Canada is GF"),
-        Rule(term: #"\bmalt(ed)?\b|malt vinegar|malt extract"#, why: "malt is barley"),
-        Rule(term: #"\bbarley\b"#, why: "gluten grain"),
-        Rule(term: #"\brye\b"#, why: "gluten grain"),
-        Rule(term: #"\bwheat\b"#, why: "gluten grain"),
-        Rule(term: #"\bflour\b"#, why: "wheat unless explicitly GF"),
-        Rule(term: #"\bpanko\b|breadcrumbs?|bread crumbs?"#, why: "wheat bread"),
-        Rule(term: #"\bcouscous\b|\bsemolina\b|\bfarro\b|\bspelt\b|\borzo\b"#, why: "wheat product"),
+        Rule(term: #"\bmalt(ed)?\b|malt vinegar|malt extract|\bmalz"#, why: "malt is barley"),
+        Rule(term: #"\bbarley\b|\bgerste|\borge\b|\borz\b"#, why: "gluten grain"),
+        Rule(term: #"\brye\b|\broggen|\bseigle\b|\bsecara\b"#, why: "gluten grain"),
+        Rule(term: #"\bwheat\b|\bweizen|\bble\b|\bgrau\b"#, why: "gluten grain"),
+        Rule(term: #"\bflour\b|\bmehl\b|\bfarine\b|\bfaina\b"#, why: "wheat unless explicitly GF"),
+        Rule(term: #"\bpanko\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|\bchapelure\b|\bpesmet\b"#, why: "wheat bread"),
+        Rule(term: #"\bcouscous\b|\bsemolina\b|\bfarro\b|\bspelt\b|\borzo\b|\bgriess\b|\bsemoule\b|\bgris\b|\bdinkel|\bepeautre\b"#, why: "wheat product"),
         Rule(term: #"hoisin"#, why: "commonly thickened with wheat"),
-        Rule(term: #"oyster sauce"#, why: "often contains wheat"),
+        Rule(term: #"oyster sauce|austernso(ss|s)e|sauce d.huitre"#, why: "often contains wheat"),
         Rule(term: #"\bmiso\b"#, why: "some miso is barley-based"),
-        Rule(term: #"\bbeer\b|\blager\b|\bstout\b|\bale\b"#, why: "barley malt"),
+        Rule(term: #"\bbeer\b|\blager\b|\bstout\b|\bale\b|\bbier\b|\bbiere\b|\bbere\b"#, why: "barley malt"),
         Rule(term: #"\bseitan\b"#, why: "is wheat gluten"),
-        Rule(term: #"bouillon|broth base|stock cube"#, why: "cheap bases can hide wheat"),
-        Rule(term: #"\bpaprika blend\b|spice mix|seasoning mix"#, why: "anti-caking agents can be wheat"),
+        Rule(term: #"bouillon|broth base|stock cube|bruhwurfel|\bbruhe\b"#, why: "cheap bases can hide wheat"),
+        Rule(term: #"\bpaprika blend\b|spice mix|seasoning mix|gewurzmischung|melange d.epices"#, why: "anti-caking agents can be wheat"),
         Rule(term: #"wasabi (oil|paste|powder)"#, why: "often contains wheat — check the label"),
     ]
 
-    static let clearedPattern = #"gluten[- ]free|\bgf\b|certified gf|tamari|rice flour|almond flour|corn flour|chickpea flour|buckwheat|potato flour|oat flour"#
+    static let clearedPattern = #"gluten[- ]free|glutenfrei|sans gluten|fara gluten|\bgf\b|certified gf|tamari|rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|farine de riz|farine d.amande|farine de mais|farine de pois chiche|faina de orez|faina de porumb|buckwheat|buchweizen|sarrasin|hrisca"#
 
     /// Internal, not private: `ShoppingMerge.checkGluten` runs the same rules rather
     /// than keeping a second copy of them — one vocabulary, defined once (§14).
@@ -74,6 +80,10 @@ enum GlutenAudit {
     /// case and left this one, which is the commoner shape: pasted text carries its
     /// zero-width space at a word break.
     static func stripInvisible(_ text: String) -> String {
+        // `IngredientParse.stripDiacritics` is the notebook's folder and is already
+        // fixture-pinned: cedilla map, ß -> ss, NFKD. The rules are ASCII because
+        // JavaScript's word boundary is, so folding is what keeps all three agreeing.
+        let text = IngredientParse.stripDiacritics(text)
         var out = String.UnicodeScalarView()
         var lastWasSpace = false
         for scalar in text.unicodeScalars {

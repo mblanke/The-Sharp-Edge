@@ -17,7 +17,7 @@
       "expect": [
         {
           "ingredient": "soy sauce",
-          "term": "soy sauce",
+          "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
           "why": "usually wheat-brewed — use GF tamari"
         }
       ]
@@ -63,7 +63,7 @@
       "expect": [
         {
           "ingredient": "all-purpose flour",
-          "term": "\\bflour\\b",
+          "term": "\\bflour\\b|\\bmehl\\b|\\bfarine\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         }
       ]
@@ -100,12 +100,12 @@
       "expect": [
         {
           "ingredient": "panko",
-          "term": "\\bpanko\\b|breadcrumbs?|bread crumbs?",
+          "term": "\\bpanko\\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|\\bchapelure\\b|\\bpesmet\\b",
           "why": "wheat bread"
         },
         {
           "ingredient": "bread crumbs",
-          "term": "\\bpanko\\b|breadcrumbs?|bread crumbs?",
+          "term": "\\bpanko\\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|\\bchapelure\\b|\\bpesmet\\b",
           "why": "wheat bread"
         }
       ]
@@ -134,17 +134,17 @@
       "expect": [
         {
           "ingredient": "couscous",
-          "term": "\\bcouscous\\b|\\bsemolina\\b|\\bfarro\\b|\\bspelt\\b|\\borzo\\b",
+          "term": "\\bcouscous\\b|\\bsemolina\\b|\\bfarro\\b|\\bspelt\\b|\\borzo\\b|\\bgriess\\b|\\bsemoule\\b|\\bgris\\b|\\bdinkel|\\bepeautre\\b",
           "why": "wheat product"
         },
         {
           "ingredient": "farro",
-          "term": "\\bcouscous\\b|\\bsemolina\\b|\\bfarro\\b|\\bspelt\\b|\\borzo\\b",
+          "term": "\\bcouscous\\b|\\bsemolina\\b|\\bfarro\\b|\\bspelt\\b|\\borzo\\b|\\bgriess\\b|\\bsemoule\\b|\\bgris\\b|\\bdinkel|\\bepeautre\\b",
           "why": "wheat product"
         },
         {
           "ingredient": "orzo",
-          "term": "\\bcouscous\\b|\\bsemolina\\b|\\bfarro\\b|\\bspelt\\b|\\borzo\\b",
+          "term": "\\bcouscous\\b|\\bsemolina\\b|\\bfarro\\b|\\bspelt\\b|\\borzo\\b|\\bgriess\\b|\\bsemoule\\b|\\bgris\\b|\\bdinkel|\\bepeautre\\b",
           "why": "wheat product"
         }
       ]
@@ -178,22 +178,22 @@
       "expect": [
         {
           "ingredient": "lager",
-          "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b",
+          "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
           "why": "barley malt"
         },
         {
           "ingredient": "stout",
-          "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b",
+          "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
           "why": "barley malt"
         },
         {
           "ingredient": "pale ale",
-          "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b",
+          "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
           "why": "barley malt"
         },
         {
           "ingredient": "beer",
-          "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b",
+          "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
           "why": "barley malt"
         }
       ]
@@ -217,12 +217,12 @@
       "expect": [
         {
           "ingredient": "malt vinegar",
-          "term": "\\bmalt(ed)?\\b|malt vinegar|malt extract",
+          "term": "\\bmalt(ed)?\\b|malt vinegar|malt extract|\\bmalz",
           "why": "malt is barley"
         },
         {
           "ingredient": "malted milk powder",
-          "term": "\\bmalt(ed)?\\b|malt vinegar|malt extract",
+          "term": "\\bmalt(ed)?\\b|malt vinegar|malt extract|\\bmalz",
           "why": "malt is barley"
         }
       ]
@@ -246,12 +246,12 @@
       "expect": [
         {
           "ingredient": "chicken bouillon",
-          "term": "bouillon|broth base|stock cube",
+          "term": "bouillon|broth base|stock cube|bruhwurfel|\\bbruhe\\b",
           "why": "cheap bases can hide wheat"
         },
         {
           "ingredient": "stock cube",
-          "term": "bouillon|broth base|stock cube",
+          "term": "bouillon|broth base|stock cube|bruhwurfel|\\bbruhe\\b",
           "why": "cheap bases can hide wheat"
         }
       ]
@@ -275,12 +275,12 @@
       "expect": [
         {
           "ingredient": "cajun spice mix",
-          "term": "\\bpaprika blend\\b|spice mix|seasoning mix",
+          "term": "\\bpaprika blend\\b|spice mix|seasoning mix|gewurzmischung|melange d.epices",
           "why": "anti-caking agents can be wheat"
         },
         {
           "ingredient": "paprika blend",
-          "term": "\\bpaprika blend\\b|spice mix|seasoning mix",
+          "term": "\\bpaprika blend\\b|spice mix|seasoning mix|gewurzmischung|melange d.epices",
           "why": "anti-caking agents can be wheat"
         }
       ]
@@ -352,7 +352,7 @@
       "expect": [
         {
           "ingredient": "wheat flour",
-          "term": "\\bwheat\\b",
+          "term": "\\bwheat\\b|\\bweizen|\\bble\\b|\\bgrau\\b",
           "why": "gluten grain"
         }
       ]
@@ -414,7 +414,7 @@
         },
         {
           "ingredient": "oyster sauce",
-          "term": "oyster sauce",
+          "term": "oyster sauce|austernso(ss|s)e|sauce d.huitre",
           "why": "often contains wheat"
         },
         {
@@ -438,7 +438,7 @@
       "expect": [
         {
           "ingredient": "pearl barley​",
-          "term": "\\bbarley\\b",
+          "term": "\\bbarley\\b|\\bgerste|\\borge\\b|\\borz\\b",
           "why": "gluten grain"
         }
       ]
@@ -457,7 +457,7 @@
       "expect": [
         {
           "ingredient": "bar­ley",
-          "term": "\\bbarley\\b",
+          "term": "\\bbarley\\b|\\bgerste|\\borge\\b|\\borz\\b",
           "why": "gluten grain"
         }
       ]
@@ -476,7 +476,7 @@
       "expect": [
         {
           "ingredient": "wheat‍flour",
-          "term": "\\bwheat\\b",
+          "term": "\\bwheat\\b|\\bweizen|\\bble\\b|\\bgrau\\b",
           "why": "gluten grain"
         }
       ]
@@ -495,7 +495,7 @@
       "expect": [
         {
           "ingredient": "﻿rye bread",
-          "term": "\\brye\\b",
+          "term": "\\brye\\b|\\broggen|\\bseigle\\b|\\bsecara\\b",
           "why": "gluten grain"
         }
       ]
@@ -527,7 +527,7 @@
       "expect": [
         {
           "ingredient": "all-purpose flour, plus corn flour for dusting",
-          "term": "\\bflour\\b",
+          "term": "\\bflour\\b|\\bmehl\\b|\\bfarine\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         }
       ]
@@ -545,7 +545,7 @@
       "expect": [
         {
           "ingredient": "soy sauce",
-          "term": "soy sauce",
+          "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
           "why": "usually wheat-brewed — use GF tamari"
         }
       ]
@@ -589,12 +589,12 @@
       "expect": [
         {
           "ingredient": "flour and pearl barley",
-          "term": "\\bflour\\b",
+          "term": "\\bflour\\b|\\bmehl\\b|\\bfarine\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         },
         {
           "ingredient": "flour and pearl barley",
-          "term": "\\bbarley\\b",
+          "term": "\\bbarley\\b|\\bgerste|\\borge\\b|\\borz\\b",
           "why": "gluten grain"
         }
       ]
@@ -626,7 +626,7 @@
       "expect": [
         {
           "ingredient": "soy​ sauce",
-          "term": "soy sauce",
+          "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
           "why": "usually wheat-brewed — use GF tamari"
         }
       ]
@@ -645,7 +645,7 @@
       "expect": [
         {
           "ingredient": "oyster ​sauce",
-          "term": "oyster sauce",
+          "term": "oyster sauce|austernso(ss|s)e|sauce d.huitre",
           "why": "often contains wheat"
         }
       ]
@@ -664,7 +664,7 @@
       "expect": [
         {
           "ingredient": "bread​ crumbs",
-          "term": "\\bpanko\\b|breadcrumbs?|bread crumbs?",
+          "term": "\\bpanko\\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|\\bchapelure\\b|\\bpesmet\\b",
           "why": "wheat bread"
         }
       ]
@@ -687,6 +687,290 @@
           "why": "often contains wheat — check the label"
         }
       ]
+    },
+    {
+      "id": "german-gluten-words",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Sojasauce"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Weizenmehl"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Gerste"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Paniermehl"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Bier"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Malzessig"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "Sojasauce",
+          "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "Weizenmehl",
+          "term": "\\bwheat\\b|\\bweizen|\\bble\\b|\\bgrau\\b",
+          "why": "gluten grain"
+        },
+        {
+          "ingredient": "Gerste",
+          "term": "\\bbarley\\b|\\bgerste|\\borge\\b|\\borz\\b",
+          "why": "gluten grain"
+        },
+        {
+          "ingredient": "Paniermehl",
+          "term": "\\bpanko\\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|\\bchapelure\\b|\\bpesmet\\b",
+          "why": "wheat bread"
+        },
+        {
+          "ingredient": "Bier",
+          "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "why": "barley malt"
+        },
+        {
+          "ingredient": "Malzessig",
+          "term": "\\bmalt(ed)?\\b|malt vinegar|malt extract|\\bmalz",
+          "why": "malt is barley"
+        }
+      ]
+    },
+    {
+      "id": "french-gluten-words",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "sauce soja"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "farine de blé"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "orge"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "chapelure"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "bière"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "seigle"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "sauce soja",
+          "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "farine de blé",
+          "term": "\\bwheat\\b|\\bweizen|\\bble\\b|\\bgrau\\b",
+          "why": "gluten grain"
+        },
+        {
+          "ingredient": "orge",
+          "term": "\\bbarley\\b|\\bgerste|\\borge\\b|\\borz\\b",
+          "why": "gluten grain"
+        },
+        {
+          "ingredient": "chapelure",
+          "term": "\\bpanko\\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|\\bchapelure\\b|\\bpesmet\\b",
+          "why": "wheat bread"
+        },
+        {
+          "ingredient": "bière",
+          "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "why": "barley malt"
+        },
+        {
+          "ingredient": "seigle",
+          "term": "\\brye\\b|\\broggen|\\bseigle\\b|\\bsecara\\b",
+          "why": "gluten grain"
+        }
+      ]
+    },
+    {
+      "id": "romanian-gluten-words",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "sos de soia"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "făină de grâu"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "orz"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "pesmet"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "bere"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "sos de soia",
+          "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "făină de grâu",
+          "term": "\\bwheat\\b|\\bweizen|\\bble\\b|\\bgrau\\b",
+          "why": "gluten grain"
+        },
+        {
+          "ingredient": "orz",
+          "term": "\\bbarley\\b|\\bgerste|\\borge\\b|\\borz\\b",
+          "why": "gluten grain"
+        },
+        {
+          "ingredient": "pesmet",
+          "term": "\\bpanko\\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|\\bchapelure\\b|\\bpesmet\\b",
+          "why": "wheat bread"
+        },
+        {
+          "ingredient": "bere",
+          "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "why": "barley malt"
+        }
+      ]
+    },
+    {
+      "id": "buchweizen-is-not-weizen",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Buchweizen"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Buchweizenmehl"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "reismehl-is-not-mehl",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Reismehl"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Maismehl"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "gluten-free-in-each-language-clears",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "glutenfreie Sojasauce"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "sauce soja sans gluten"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "sos de soia fără gluten"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "french-and-romanian-gf-flours-clear",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "farine de riz"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "făină de orez"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "hrișcă"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "sarrasin"
+          }
+        ]
+      },
+      "expect": []
     }
   ]
 }
