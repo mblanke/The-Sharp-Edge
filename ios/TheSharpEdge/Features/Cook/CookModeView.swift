@@ -254,6 +254,12 @@ struct CookModeView: View {
                     CookTimerView(slug: recipe.slug, title: recipe.title, step: idx,
                                   stepCount: steps.count, seconds: t)
                 }
+                // In one column the ingredients pane is not on screen, and the pane is
+                // where the gluten banner lived — so raising the text size to an
+                // accessibility size, which turns `twoPane` off, took the warning off
+                // the cook screen entirely, on an iPad wide enough to show it. The only
+                // other copy was inside the sheet, which a cook has to open. §1.
+                if !twoPane { GlutenRiskBanner(risks: glutenRisks) }
                 navButtons(idx: idx)
             }
             .padding(Theme.Space.xxl)

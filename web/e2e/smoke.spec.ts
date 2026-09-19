@@ -110,12 +110,19 @@ test('settings persist units and theme on this device, and home remembers what y
   await expect(recent.getByRole('link', { name: /Goulash/ })).toBeVisible();
 
   // ⌘K from another page lands in the search box.
-  // The URL is `/?focus=1` for as long as it takes home to focus the box and strip the
-  // parameter back off, so asserting a bare `/` was a race: it passed when the suite ran
-  // this spec alone and failed in a full run, where the machine is busier.
+  //
+  // Pressed inside `toPass` because the shortcut lives on `<svelte:window onkeydown>` in
+  // the layout, so it does not exist until the page hydrates. `goto` resolves on load,
+  // which is earlier than that — the press went nowhere and the URL stayed on
+  // /shopping. It passed when this spec ran alone and failed about one full run in two,
+  // because a full run has just built a 22-line shopping list and the machine is busier.
+  // The URL settles at `/`, via `/?focus=1` while home focuses the box and strips the
+  // parameter back off.
   await page.goto('/shopping');
-  await page.keyboard.press('ControlOrMeta+k');
-  await expect(page).toHaveURL(/\/(\?focus=1)?$/);
+  await expect(async () => {
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(page).toHaveURL(/\/(\?focus=1)?$/, { timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
   await expect(page.getByRole('searchbox', { name: 'Search recipes' })).toBeFocused();
 
   await page.goto('/settings');

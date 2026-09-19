@@ -115,6 +115,11 @@
   // with soy sauce in it showed nothing at all, which is the moment it was most worth
   // saying something.
   const risks = $derived(gfRisks(ingredients));
+  // …and the same answer per row. The warning sits under the title fields, about
+  // fourteen hundred pixels above the ingredient that caused it on a filled-in recipe,
+  // and named the ingredient in prose. A cook scrolling the rows saw nothing on the row
+  // itself, which is where the decision is actually made (CLAUDE.md §1).
+  const riskyNames = $derived(new Set(risks));
 
   // --- slug (new only) ---
   // The server owns slug generation so web and iOS produce identical slugs, and it
@@ -437,8 +442,11 @@
 
     {#if risks.length}
       <Card tone="warning" size="sm" class="text-[13.5px]" data-testid="gf-warning">
-        Marked GF but these may hide gluten: {risks.join(' · ')}. Check labels or swap
-        (soy sauce → GF tamari).
+        <!-- The gate came off this warning so it would appear while the recipe is being
+             typed rather than only after the box is ticked — and the sentence stayed as
+             it was, so an unticked recipe was told it was "marked GF". -->
+        {gf ? 'Marked GF but these' : 'These'} may hide gluten: {risks.join(' · ')}. Check
+        labels or swap (soy sauce → GF tamari).
       </Card>
     {/if}
 
@@ -547,6 +555,13 @@
               {/each}
             </Select>
             <Input aria-label="Name" placeholder="ingredient" bind:value={ing.name} class="min-w-0 flex-1" />
+            {#if riskyNames.has(ing.name)}
+              <span
+                class="shrink-0 self-center font-mono text-[10px] tracking-widest text-accent uppercase"
+                data-testid="gf-row-marker"
+                title="check the label for gluten">gf?</span
+              >
+            {/if}
           </div>
           <div class="mt-2 flex flex-wrap gap-2">
             <Input

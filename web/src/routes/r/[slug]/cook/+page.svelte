@@ -524,6 +524,25 @@
           </div>
         {/if}
 
+        <!-- The gluten warning below 900 px, which is every phone, every iPad in
+             portrait and every Split View — the widths a cook actually holds while
+             cooking. The banner lived only in the standing panel, which is
+             `hidden wide:block`, so the one screen §1 is about showed nothing unless
+             the cook happened to open the drawer. The panel keeps its copy for the
+             wide layout; this is the same card for the narrow one. -->
+        {#if risky.size}
+          <Card
+            tone="warning"
+            size="sm"
+            class="mt-6 text-[12.5px] wide:hidden"
+            data-testid="cook-narrow-gf-risks"
+          >
+            <Icon name="alert" size={16} /> check the label for gluten: {[...risky]
+              .map((n) => n.split(',')[0])
+              .join(' · ')}
+          </Card>
+        {/if}
+
         {#if stepIngredients.length}
           <!-- below 900 px this is the only place the step's amounts appear; above it
                the standing panel says the same thing, so it stands down -->

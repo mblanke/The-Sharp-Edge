@@ -1,0 +1,39 @@
+import { expect, test } from '@playwright/test';
+
+// A warning that is computed and not shown is the disease this whole phase is about.
+// Both of these were live: the cook-mode banner lived only in the standing ingredient
+// panel, which is `hidden wide:block`, so every phone, every iPad in portrait and every
+// Split View cooked in silence; and the editor's warning sits under the title fields,
+// about fourteen hundred pixels above the row that caused it, with nothing on the row.
+// (CLAUDE.md §1.)
+
+test('cook mode warns about gluten on a phone, not only on a wide screen', async ({
+  page
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'iphone', 'this is the narrow layout');
+
+  await page.goto('/r/stirfry/cook');
+  await expect(page.getByTestId('cook-step')).toBeVisible();
+
+  const banner = page.getByTestId('cook-narrow-gf-risks');
+  await expect(banner).toBeVisible();
+  await expect(banner).toContainText(/check the label for gluten/i);
+  // The standing panel's copy is the wide layout's, and must stay hidden here.
+  await expect(page.getByTestId('cook-gf-risks')).toBeHidden();
+  await expect(page.locator('body')).not.toContainText(/is safe|safe to eat/i);
+});
+
+test('the editor marks the ingredient row itself, not only the banner', async ({
+  page
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'ipad', 'edits a recipe; run once');
+
+  await page.goto('/r/stirfry/edit');
+  await expect(page.getByTestId('gf-warning')).toBeVisible();
+
+  const markers = page.getByTestId('gf-row-marker');
+  await expect(markers.first()).toBeVisible();
+  // The marker sits in the same row as the name it is about.
+  const row = page.locator('li', { has: markers.first() });
+  await expect(row.getByLabel('Name')).toHaveValue(/soy sauce|tamari|hoisin|oyster/i);
+});

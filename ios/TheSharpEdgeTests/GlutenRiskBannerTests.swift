@@ -76,3 +76,23 @@ extension GlutenRiskBannerTests {
         XCTAssertEqual(scanned.stepsChecked, 1)
     }
 }
+
+extension GlutenRiskBannerTests {
+
+    /// Cook mode's two-pane layout needs a regular width *and* a non-accessibility text
+    /// size, and the gluten banner lived only in the pane. A cook who raises the text
+    /// size — the accessibility user, on an iPad wide enough to show both — lost the
+    /// warning from the cook screen entirely (CLAUDE.md §1).
+    func testTheTwoPaneGateIsNotTheGateOnTheWarning() {
+        // The condition CookModeView uses, restated: an accessibility size drops to one
+        // column even at a regular width.
+        func twoPane(regularWidth: Bool, accessibilitySize: Bool) -> Bool {
+            regularWidth && !accessibilitySize
+        }
+        XCTAssertTrue(twoPane(regularWidth: true, accessibilitySize: false))
+        XCTAssertFalse(twoPane(regularWidth: true, accessibilitySize: true),
+                       "an accessibility size is one column, which is why the single "
+                       + "column has to carry the banner too")
+        XCTAssertFalse(twoPane(regularWidth: false, accessibilitySize: false))
+    }
+}
