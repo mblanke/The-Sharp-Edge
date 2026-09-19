@@ -2003,6 +2003,206 @@
           "why": "wheat product"
         }
       ]
+    },
+    {
+      "id": "an-unsure-claim-does-not-clear",
+      "args": {
+        "ingredients": [
+          {
+            "name": "soy sauce",
+            "note": "gluten free?"
+          },
+          {
+            "name": "soy sauce",
+            "note": "is it gluten free"
+          },
+          {
+            "name": "soy sauce",
+            "note": "probably gluten free"
+          },
+          {
+            "name": "panko",
+            "note": "gluten free, check the label"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "soy sauce",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "soy sauce",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "soy sauce",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "panko",
+          "term": "\\bpanko\\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|\\bchapelure\\b|\\bpesmet\\b",
+          "why": "wheat bread"
+        }
+      ]
+    },
+    {
+      "id": "doubt-carries-across-a-comma",
+      "args": {
+        "ingredients": [
+          {
+            "name": "soy sauce",
+            "note": "gluten free, but not the one we have"
+          },
+          {
+            "name": "soy sauce",
+            "note": "not sure, gluten free?"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "soy sauce",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "soy sauce",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        }
+      ]
+    },
+    {
+      "id": "a-curly-apostrophe-still-negates",
+      "args": {
+        "ingredients": [
+          {
+            "name": "soy sauce",
+            "note": "isn’t gluten free"
+          },
+          {
+            "name": "soy sauce",
+            "note": "doesn’t say gluten free"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "soy sauce",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "soy sauce",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        }
+      ]
+    },
+    {
+      "id": "more-ways-to-join-two-ingredients",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "all-purpose flour with rice flour for dusting"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "all-purpose flour + rice flour"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "all-purpose flour & rice flour"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "flour: rice flour to dust"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "all-purpose flour with rice flour for dusting",
+          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "why": "wheat unless explicitly GF"
+        },
+        {
+          "ingredient": "all-purpose flour + rice flour",
+          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "why": "wheat unless explicitly GF"
+        },
+        {
+          "ingredient": "all-purpose flour & rice flour",
+          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "why": "wheat unless explicitly GF"
+        },
+        {
+          "ingredient": "flour: rice flour to dust",
+          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "why": "wheat unless explicitly GF"
+        }
+      ]
+    },
+    {
+      "id": "a-ratio-is-not-a-clause-break",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "gluten-free 1:1 flour blend"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "a-soft-hyphen-between-two-words-is-still-the-term",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "soy­sauce"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "oyster­sauce"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "bread­crumbs"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "soy­sauce",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "oyster­sauce",
+          "term": "oyster sauce|austernso(ss|s)e|sauce d.huitre",
+          "why": "often contains wheat"
+        },
+        {
+          "ingredient": "bread­crumbs",
+          "term": "\\bpanko\\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|\\bchapelure\\b|\\bpesmet\\b",
+          "why": "wheat bread"
+        }
+      ]
     }
   ]
 }

@@ -67,7 +67,7 @@ enum GlutenAudit {
     /// Romanian clearings that contain them.
     static let clearedProductPattern = #"\btamari\b|rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|farine de riz|farine d.amande|farine de mais|farine de pois chiche|faina de orez|faina de porumb|buckwheat|buchweizen|sarrasin|hrisca|rice noodle|rice paper|rice pasta|glass noodle|bean thread|shirataki|corn pasta|chickpea pasta|lentil pasta|corn tortilla|lettuce wrap|rice cracker|seed cracker|zucchini noodle|courgette noodle|veggie noodle|\bzoodle|spiralized|palmini"#
     static let clearedClaimPattern = #"certified gf|gluten[- ]?free|glutenfrei|sans gluten|fara gluten|\bgf\b"#
-    static let doubtPattern = #"\bnot\b|\bno\b|\bnon\b|n't\b|\bwithout\b|\bunavailable\b|\bunless\b|\bneed(s|ed)?\b|\bfind\b|\bsubstitut|\bsub\b|\balternative\b|\boption\b|\binstead\b|\btbd\b|\bwhether\b|\bunsure\b|\bif\b|\bmaybe\b|\bout of\b|\bran out\b|\bnicht\b|\bkein|\bohne\b|\bpas\b|\baucun|\bnu\b|\bfara\b"#
+    static let doubtPattern = #"\?|\bis it\b|\bcheck\b|\bverify\b|\bconfirm\b|\bprobably\b|\bmight\b|\bshould\b|\bthink\b|\bassume\b|\bsupposedly\b|\bapparently\b|\bhopefully\b|\bnot\b|\bno\b|\bnon\b|n't\b|\bwithout\b|\bunavailable\b|\bunless\b|\bneed(s|ed)?\b|\bfind\b|\bsubstitut|\bsub\b|\balternative\b|\boption\b|\binstead\b|\btbd\b|\bwhether\b|\bunsure\b|\bif\b|\bmaybe\b|\bout of\b|\bran out\b|\bnicht\b|\bkein|\bohne\b|\bpas\b|\baucun|\bnu\b|\bfara\b"#
 
     /// Internal, not private: `ShoppingMerge.checkGluten` runs the same rules rather
     /// than keeping a second copy of them — one vocabulary, defined once (§14).
@@ -94,12 +94,17 @@ enum GlutenAudit {
     /// "soy sauce" noted "out of tamari", "all-purpose flour" noted "do not use rice
     /// flour". A product is a noun and a claim is an assertion, but a *sentence* around
     /// either one can reverse it, and the sentence is what a cook types.
-    static func clearedBy(_ re: NSRegularExpression, _ text: String) -> Bool {
-        guard let m = re.firstMatch(in: text, range: NSRange(text.startIndex..., in: text))
+    static func clearedBy(_ re: NSRegularExpression, _ clause: String,
+                          _ context: String? = nil) -> Bool {
+        guard let m = re.firstMatch(in: clause, range: NSRange(clause.startIndex..., in: clause))
         else { return false }
-        let ns = text as NSString
-        let rest = ns.substring(to: m.range.location) + " "
-            + ns.substring(from: m.range.location + m.range.length)
+        // Doubt is read over the whole line, not just the clause the term sits in. The
+        // splitter exists so a cleared *term* in one clause cannot clear another — but
+        // it was also separating a doubt word from the claim it doubts, so a comma
+        // disarmed it: "gluten free, but not the one we have" cleared. A term still
+        // clears only its own clause; only the doubt test widens.
+        let found = (clause as NSString).substring(with: m.range)
+        let rest = withoutFirst(found, in: context ?? clause)
         guard let doubt else { return true }
         return !matches(doubt, rest)
     }
@@ -108,10 +113,13 @@ enum GlutenAudit {
     /// as well, exactly as far as the rules are. Both tiers are tried even when the
     /// first is blocked by doubt: "faina de orez fara gluten" has a product with `fara`
     /// beside it *and* a claim that survives, and it is the claim that clears it.
-    static func clears(_ clause: String) -> Bool {
-        for text in Set([clause, clause.replacingOccurrences(of: "-", with: " ")]) {
-            if let clearedProduct, clearedBy(clearedProduct, text) { return true }
-            if let clearedClaim, clearedBy(clearedClaim, text) { return true }
+    static func clears(_ clause: String, _ context: String? = nil) -> Bool {
+        let line = context ?? clause
+        for (text, seen) in [(clause, line),
+                             (clause.replacingOccurrences(of: "-", with: " "),
+                              line.replacingOccurrences(of: "-", with: " "))] {
+            if let clearedProduct, clearedBy(clearedProduct, text, seen) { return true }
+            if let clearedClaim, clearedBy(clearedClaim, text, seen) { return true }
         }
         return false
     }
@@ -134,13 +142,17 @@ enum GlutenAudit {
         guard let clearedClaim else { return false }
         for reading in readings(text) {
             for clause in clauses(reading) {
-                for form in [clause, clause.replacingOccurrences(of: "-", with: " ")] {
+                for (form, line) in [(clause, reading),
+                                     (clause.replacingOccurrences(of: "-", with: " "),
+                                      reading.replacingOccurrences(of: "-", with: " "))] {
                     guard let m = clearedClaim.firstMatch(
                         in: form, range: NSRange(form.startIndex..., in: form)) else { continue }
                     let ns = form as NSString
+                    let found = ns.substring(with: m.range)
+                    // Doubt over the whole aside, the subject test over the clause.
+                    if let doubt, matches(doubt, withoutFirst(found, in: line)) { continue }
                     let rest = ns.substring(to: m.range.location) + " "
                         + ns.substring(from: m.range.location + m.range.length)
-                    if let doubt, matches(doubt, rest) { continue }
                     if let clearedProduct, matches(clearedProduct, rest) { continue }
                     if compiledRules.contains(where: { rule, _ in
                         (try? NSRegularExpression(pattern: hyphenated(rule.term),
@@ -178,6 +190,16 @@ enum GlutenAudit {
                 asides)
     }
 
+    /// `text` with the FIRST occurrence of `term` blanked out.
+    ///
+    /// `replacingOccurrences` replaces every occurrence, where Python's `str.replace(…, 1)`
+    /// and JavaScript's string-pattern `.replace` both replace one. No fixture happens to
+    /// repeat a term, so the three would have agreed until the day one did.
+    static func withoutFirst(_ term: String, in text: String) -> String {
+        guard let found = text.range(of: term) else { return text }
+        return text.replacingCharacters(in: found, with: " ")
+    }
+
     private static func matches(_ re: NSRegularExpression, _ text: String) -> Bool {
         re.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
     }
@@ -192,6 +214,9 @@ enum GlutenAudit {
     /// is "barley". Every other invisible separates, so it becomes a space:
     /// "wheat<ZWJ>flour" is "wheat flour", not "wheatflour". Both readings find gluten.
     static let softHyphen: Unicode.Scalar = "\u{00ad}"
+    static let apostrophes: Set<Unicode.Scalar> = [
+        "\u{2018}", "\u{2019}", "\u{02bb}", "\u{02bc}", "\u{2032}", "\u{ff07}",
+    ]
     static let invisible: Set<Unicode.Scalar> = [
         "\u{200b}", "\u{200c}", "\u{200d}", "\u{200e}", "\u{200f}", "\u{2060}", "\u{feff}",
     ]
@@ -206,7 +231,13 @@ enum GlutenAudit {
         // `IngredientParse.stripDiacritics` is the notebook's folder and is already
         // fixture-pinned: cedilla map, ß -> ss, NFKD. The rules are ASCII because
         // JavaScript's word boundary is, so folding is what keeps all three agreeing.
-        let text = IngredientParse.stripDiacritics(text)
+        // A typographic apostrophe folds to an ASCII one: `n't` in the doubt pattern is
+        // ASCII, and every keyboard, OCR pass and paste from a web page writes U+2019,
+        // so "isn’t gluten free" cleared the risk while "isn't gluten free" did not.
+        let folded = String(String.UnicodeScalarView(text.unicodeScalars.map {
+            apostrophes.contains($0) ? "'" : $0
+        }))
+        let text = IngredientParse.stripDiacritics(folded)
         var out = String.UnicodeScalarView()
         var lastWasSpace = false
         for scalar in text.unicodeScalars {
@@ -238,7 +269,7 @@ enum GlutenAudit {
     /// Not a separator: parentheses. "soy sauce (certified GF)" is one thing described
     /// twice, the way a note describes a name — and for the same reason, it is lifted
     /// out by `parts` and qualifies the name under the same rule a note does.
-    static let clausePattern = #"[,;/]|\bor\b|\bplus\b|\band\b|\bund\b|\boder\b|\bet\b|\bou\b|\bsi\b|\bsau\b"#
+    static let clausePattern = #"[,;/+&]|:(?!\d)|\bwith\b|\bmit\b|\bavec\b|\bcu\b|\bor\b|\bplus\b|\band\b|\bund\b|\boder\b|\bet\b|\bou\b|\bsi\b|\bsau\b"#
     private static let clauseRe = try? NSRegularExpression(pattern: clausePattern,
                                                            options: .caseInsensitive)
 
@@ -264,13 +295,31 @@ enum GlutenAudit {
     /// split. `stripInvisible` renders both as a space, which finds the first and loses
     /// the second. Both readings, as the soft hyphen has always had.
     static func readings(_ raw: String) -> [String] {
-        let text = stripInvisible(raw)
-        var out = [text]
-        if text.contains("-") { out.append(text.replacingOccurrences(of: "-", with: "")) }
-        if text != raw {
-            // Something invisible was folded to a space; try it closed up as well.
-            let closed = text.components(separatedBy: .whitespaces).joined()
-            if !closed.isEmpty && !out.contains(closed) { out.append(closed) }
+        var out: [String] = []
+        // A soft hyphen is the hyphen's ambiguity in invisible ink, so it gets the
+        // hyphen's treatment: closed up ("bar-ley" is "barley") *and* opened out
+        // ("soy-sauce" is two words). It was only ever closed up, so "soy<SHY>sauce"
+        // became "soysauce" and every multi-word rule stopped matching.
+        let opened = String(String.UnicodeScalarView(raw.unicodeScalars.map {
+            $0 == softHyphen ? " " : $0
+        }))
+        for variant in [raw, opened] {
+            let text = stripInvisible(variant)
+            for reading in [text, text.contains("-")
+                                    ? text.replacingOccurrences(of: "-", with: "") : ""]
+            where !reading.isEmpty && !out.contains(reading) {
+                out.append(reading)
+            }
+            // Closed up, but only when a format character was actually folded into a
+            // space. The test used to be `text != raw`, which is true of any fold — a
+            // diacritic or an apostrophe — so "doesn’t say gluten free" also produced
+            // "doesn'tsayglutenfree", where `n't\b` has no boundary and doubt vanished.
+            if variant.unicodeScalars.contains(where: {
+                $0.properties.generalCategory == .format
+            }) {
+                let closed = text.components(separatedBy: .whitespaces).joined()
+                if !closed.isEmpty && !out.contains(closed) { out.append(closed) }
+            }
         }
         return out
     }

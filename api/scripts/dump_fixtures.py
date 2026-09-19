@@ -788,6 +788,34 @@ GF_SCAN_INPUTS = [
      [_n("soy sauce with tamarind"), _n("tamarind paste"), _n("GF tamari")]),
     # Romanian semolina folds to "gris" and collides with French grey salt.
     ("sel-gris-is-salt", [_n("sel gris"), _n("fleur de sel"), _n("gris de porumb")]),
+    # DOUBT knew negation and want, and not uncertainty. A question is not an assertion
+    # however it is phrased, and "check the label" is the label not yet having been read.
+    ("an-unsure-claim-does-not-clear",
+     [{"name": "soy sauce", "note": "gluten free?"},
+      {"name": "soy sauce", "note": "is it gluten free"},
+      {"name": "soy sauce", "note": "probably gluten free"},
+      {"name": "panko", "note": "gluten free, check the label"}]),
+    # The splitter ran before the doubt test, so a comma separated a doubt word from the
+    # claim it doubts and the claim cleared. A term clears its own clause; doubt is read
+    # over the whole line.
+    ("doubt-carries-across-a-comma",
+     [{"name": "soy sauce", "note": "gluten free, but not the one we have"},
+      {"name": "soy sauce", "note": "not sure, gluten free?"}]),
+    # `n't` is ASCII and every keyboard writes U+2019.
+    ("a-curly-apostrophe-still-negates",
+     [{"name": "soy sauce", "note": "isn\u2019t gluten free"},
+      {"name": "soy sauce", "note": "doesn\u2019t say gluten free"}]),
+    # "with", "+", "&" and ":" join two ingredients as readily as a comma.
+    ("more-ways-to-join-two-ingredients",
+     [_n("all-purpose flour with rice flour for dusting"), _n("all-purpose flour + rice flour"),
+      _n("all-purpose flour & rice flour"), _n("flour: rice flour to dust")]),
+    # …but "1:1" is a ratio, and splitting it made the substitutions table's own
+    # "gluten-free 1:1 flour blend" a wheat warning.
+    ("a-ratio-is-not-a-clause-break", [_n("gluten-free 1:1 flour blend")]),
+    # The soft hyphen was only ever closed up, so it hid every multi-word term — the
+    # same defect as "soy<ZWSP> sauce", in the invisible that was handled first.
+    ("a-soft-hyphen-between-two-words-is-still-the-term",
+     [_n("soy\u00adsauce"), _n("oyster\u00adsauce"), _n("bread\u00adcrumbs")]),
 ]
 
 GF_SCANNED_INPUTS = [

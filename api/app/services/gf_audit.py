@@ -147,7 +147,13 @@ CLEARED_CLAIM = re.compile(
 #: Words that turn a gluten-free claim into a question, a want, or its opposite. Checked
 #: against the clause with the claim itself removed, so "sans" and "fara" can appear here
 #: without disarming the clearings they are part of.
+#: A question mark is structural and not a word: "gluten free?" is a question, and a
+#: question is not an assertion however it is phrased. It leads the list because every
+#: lexical entry after it is a guess at how somebody might have phrased one.
 DOUBT = re.compile(
+    r"\?|\bis it\b|"
+    r"\bcheck\b|\bverify\b|\bconfirm\b|\bprobably\b|\bmight\b|\bshould\b|"
+    r"\bthink\b|\bassume\b|\bsupposedly\b|\bapparently\b|\bhopefully\b|"
     r"\bnot\b|\bno\b|\bnon\b|n't\b|\bwithout\b|\bunavailable\b|\bunless\b|"
     r"\bneed(s|ed)?\b|\bfind\b|\bsubstitut|\bsub\b|\balternative\b|\boption\b|"
     r"\binstead\b|\btbd\b|\bwhether\b|\bunsure\b|\bif\b|\bmaybe\b|"
@@ -163,7 +169,7 @@ def hyphenated(term: str) -> str:
     return term.replace(" ", "[ -]")
 
 
-def cleared_by(pattern: re.Pattern, text: str) -> bool:
+def cleared_by(pattern: re.Pattern, clause: str, context: str | None = None) -> bool:
     """Whether `pattern` clears `text`: the term is there, and nothing around it doubts it.
 
     The doubt test used to guard the claim tier only — `CLEARED_PRODUCT` returned True on
@@ -176,14 +182,19 @@ def cleared_by(pattern: re.Pattern, text: str) -> bool:
     A product is a noun and a claim is an assertion, but a *sentence* around either one can
     reverse it, and the sentence is what a cook actually types. One test, both tiers.
     """
-    found = pattern.search(text)
+    found = pattern.search(clause)
     if found is None:
         return False
-    rest = text[: found.start()] + " " + text[found.end() :]
+    # Doubt is read over the whole line, not just the clause the term sits in. The
+    # splitter exists so a cleared *term* in one clause cannot clear another — but it
+    # was also separating a doubt word from the claim it doubts, so a comma disarmed
+    # it: "gluten free, but not the one we have" and "not sure, gluten free?" both
+    # cleared. A term still clears only its own clause; only the doubt test widens.
+    rest = (clause if context is None else context).replace(found.group(0), " ", 1)
     return DOUBT.search(rest) is None
 
 
-def clears(clause: str) -> bool:
+def clears(clause: str, context: str | None = None) -> bool:
     """Whether this clause takes a risk off the table.
 
     Read with the hyphen as a space as well, for the same reason the rules are: a cook
@@ -195,8 +206,9 @@ def clears(clause: str) -> bool:
     gluten" has a product with `fara` beside it *and* a claim that survives, and it is the
     claim that clears it.
     """
-    for text in ({clause, clause.replace("-", " ")}):
-        if cleared_by(CLEARED_PRODUCT, text) or cleared_by(CLEARED_CLAIM, text):
+    line = clause if context is None else context
+    for text, seen in ((clause, line), (clause.replace("-", " "), line.replace("-", " "))):
+        if cleared_by(CLEARED_PRODUCT, text, seen) or cleared_by(CLEARED_CLAIM, text, seen):
             return True
     return False
 
@@ -227,12 +239,18 @@ def qualifies(text: str) -> bool:
     """
     for reading in readings(text):
         for clause in clauses(reading):
-            for form in (clause, clause.replace("-", " ")):
+            for form, line in ((clause, reading),
+                               (clause.replace("-", " "), reading.replace("-", " "))):
                 found = CLEARED_CLAIM.search(form)
                 if found is None:
                     continue
+                # Doubt over the whole aside, the subject test over the clause: "gluten
+                # free, check the label" is one line doubting itself across a comma,
+                # while "rice flour, gluten free" is two clauses about two things.
+                if DOUBT.search(line.replace(found.group(0), " ", 1)):
+                    continue
                 rest = form[: found.start()] + " " + form[found.end() :]
-                if DOUBT.search(rest) or CLEARED_PRODUCT.search(rest):
+                if CLEARED_PRODUCT.search(rest):
                     continue
                 if any(re.search(hyphenated(r.term), rest, re.I) for r in RULES):
                     continue
@@ -269,6 +287,11 @@ def parts(field: str) -> tuple[str, list[str]]:
 #: A soft hyphen is a hyphenation point *inside* a word, so it closes up: "bar-ley"
 #: is "barley". Every other invisible separates, so it becomes a space: "wheat<ZWJ>flour"
 #: is "wheat flour", not "wheatflour". Both readings must find the gluten.
+#: A typographic apostrophe folds to an ASCII one. `n't` in DOUBT is ASCII, and every
+#: keyboard, every OCR pass and every paste from a web page writes U+2019 — so
+#: "isn’t gluten free" cleared the risk while "isn't gluten free" did not. The same
+#: shape as the cedilla map inside `strip_diacritics`: one character, two spellings.
+APOSTROPHE = re.compile("[" + "\u2018\u2019\u02bb\u02bc\u2032\uff07" + "]")
 SOFT_HYPHEN = re.compile(r"\u00ad")
 #: Every Unicode *format* character, not the seven somebody listed. There are 170,
 #: and the seven covered missed U+180E, which hid "soy sauce" outright. The ports
@@ -302,7 +325,7 @@ def strip_invisible(text: str) -> str:
     agree on, the text is folded and the rules are ASCII. `strip_diacritics` is the
     notebook's existing folder, pinned by its own fixture and ported to both clients.
     """
-    text = strip_diacritics(SOFT_HYPHEN.sub("", text))
+    text = strip_diacritics(APOSTROPHE.sub("'", SOFT_HYPHEN.sub("", text)))
     text = "".join(" " if _is_format(c) else c for c in text)
     return SPACES.sub(" ", text)
 
@@ -327,8 +350,14 @@ def strip_invisible(text: str) -> str:
 #: "Mehl und Reismehl" was one clause and the cleared "reismehl" cleared the wheat
 #: flour beside it — the exact defect this whole module was rewritten for, still
 #: live in German, French and Romanian because the joining word was not English.
+#: `with`, `+`, `&` and `:` join two ingredients as readily as a comma, and none of
+#: them was a separator: "all-purpose flour with rice flour for dusting" was one clause
+#: and the rice flour cleared the wheat flour beside it. The colon excludes a following
+#: digit, because "1:1" is a ratio and splitting it turned the substitutions table's own
+#: "gluten-free 1:1 flour blend" into a wheat warning.
 CLAUSE = re.compile(
-    r"[,;/]|\bor\b|\bplus\b|\band\b|\bund\b|\boder\b|\bet\b|\bou\b|\bsi\b|\bsau\b",
+    r"[,;/+&]|:(?!\d)|\bwith\b|\bmit\b|\bavec\b|\bcu\b|"
+    r"\bor\b|\bplus\b|\band\b|\bund\b|\boder\b|\bet\b|\bou\b|\bsi\b|\bsau\b",
     re.I,
 )
 
@@ -347,15 +376,27 @@ def readings(raw: str) -> list[str]:
     second — "bar<ZWSP>ley" became "bar ley" and matched nothing. Both readings, as the
     soft hyphen has always had.
     """
-    text = strip_invisible(raw)
-    out = [text]
-    if "-" in text:
-        out.append(text.replace("-", ""))
-    if text != raw:
-        # Something invisible was folded to a space; try it closed up as well.
-        closed = SPACES.sub("", text)
-        if closed and closed not in out:
-            out.append(closed)
+    out: list[str] = []
+    # A soft hyphen is the hyphen's ambiguity in invisible ink, so it gets the hyphen's
+    # treatment: closed up ("bar-ley" is "barley") *and* opened out ("soy-sauce" is two
+    # words). It was only ever closed up, so "soy<SHY>sauce" became "soysauce" and every
+    # multi-word rule stopped matching — the same shape as the "soy<ZWSP> sauce" defect,
+    # in the one invisible that had been handled first and never revisited.
+    for variant in (raw, SOFT_HYPHEN.sub(" ", raw)):
+        text = strip_invisible(variant)
+        for reading in (text, text.replace("-", "") if "-" in text else ""):
+            if reading and reading not in out:
+                out.append(reading)
+        # Closed up, but only when a format character was actually folded into a space.
+        # The test used to be `text != raw`, which is true of any fold — a diacritic or
+        # an apostrophe — so "doesn’t say gluten free" also produced the space-free
+        # reading "doesn'tsayglutenfree", where `n't\b` has no boundary to match and the
+        # doubt vanished. It is also the same test in all three ports, which `!= raw`
+        # was not: each one folds slightly differently.
+        if any(_is_format(c) for c in variant):
+            closed = SPACES.sub("", text)
+            if closed and closed not in out:
+                out.append(closed)
     return out
 
 

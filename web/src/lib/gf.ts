@@ -67,7 +67,7 @@ const COMPILED = GF_RULES.map((r) => ({ ...r, re: new RegExp(r.term, 'i') }));
  */
 export const GF_CLEARED_PRODUCT = /\btamari\b|rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|farine de riz|farine d.amande|farine de mais|farine de pois chiche|faina de orez|faina de porumb|buckwheat|buchweizen|sarrasin|hrisca|rice noodle|rice paper|rice pasta|glass noodle|bean thread|shirataki|corn pasta|chickpea pasta|lentil pasta|corn tortilla|lettuce wrap|rice cracker|seed cracker|zucchini noodle|courgette noodle|veggie noodle|\bzoodle|spiralized|palmini/i;
 export const GF_CLEARED_CLAIM = /certified gf|gluten[- ]?free|glutenfrei|sans gluten|fara gluten|\bgf\b/i;
-export const GF_DOUBT = /\bnot\b|\bno\b|\bnon\b|n't\b|\bwithout\b|\bunavailable\b|\bunless\b|\bneed(s|ed)?\b|\bfind\b|\bsubstitut|\bsub\b|\balternative\b|\boption\b|\binstead\b|\btbd\b|\bwhether\b|\bunsure\b|\bif\b|\bmaybe\b|\bout of\b|\bran out\b|\bnicht\b|\bkein|\bohne\b|\bpas\b|\baucun|\bnu\b|\bfara\b/i;
+export const GF_DOUBT = /\?|\bis it\b|\bcheck\b|\bverify\b|\bconfirm\b|\bprobably\b|\bmight\b|\bshould\b|\bthink\b|\bassume\b|\bsupposedly\b|\bapparently\b|\bhopefully\b|\bnot\b|\bno\b|\bnon\b|n't\b|\bwithout\b|\bunavailable\b|\bunless\b|\bneed(s|ed)?\b|\bfind\b|\bsubstitut|\bsub\b|\balternative\b|\boption\b|\binstead\b|\btbd\b|\bwhether\b|\bunsure\b|\bif\b|\bmaybe\b|\bout of\b|\bran out\b|\bnicht\b|\bkein|\bohne\b|\bpas\b|\baucun|\bnu\b|\bfara\b/i;
 
 /**
  * Whether `pattern` clears `text`: the term is there, and nothing around it doubts it.
@@ -79,20 +79,28 @@ export const GF_DOUBT = /\bnot\b|\bno\b|\bnon\b|n't\b|\bwithout\b|\bunavailable\
  * a noun and a claim is an assertion, but a *sentence* around either one can reverse it,
  * and the sentence is what a cook types. One test, both tiers.
  */
-export function clearedBy(pattern: RegExp, text: string): boolean {
-  const found = pattern.exec(text);
+export function clearedBy(pattern: RegExp, clause: string, context?: string): boolean {
+  const found = pattern.exec(clause);
   if (found === null) return false;
-  const rest = text.slice(0, found.index) + ' ' + text.slice(found.index + found[0].length);
+  // Doubt is read over the whole line, not just the clause the term sits in. The
+  // splitter exists so a cleared *term* in one clause cannot clear another — but it was
+  // also separating a doubt word from the claim it doubts, so a comma disarmed it:
+  // "gluten free, but not the one we have" cleared. A term still clears only its own
+  // clause; only the doubt test widens.
+  const rest = (context ?? clause).replace(found[0], ' ');
   return !GF_DOUBT.test(rest);
 }
 
 /** Whether this clause takes a risk off the table. */
-export function clears(clause: string): boolean {
+export function clears(clause: string, context?: string): boolean {
   // Read with the hyphen as a space too, exactly as far as the rules are. Both tiers are
   // tried even when the first is blocked by doubt: "faina de orez fara gluten" has a
   // product with `fara` beside it *and* a claim that survives, and the claim clears it.
-  for (const text of new Set([clause, clause.replace(/-/g, ' ')])) {
-    if (clearedBy(GF_CLEARED_PRODUCT, text) || clearedBy(GF_CLEARED_CLAIM, text)) return true;
+  const line = context ?? clause;
+  for (const [text, seen] of [[clause, line], [clause.replace(/-/g, ' '), line.replace(/-/g, ' ')]]) {
+    if (clearedBy(GF_CLEARED_PRODUCT, text, seen) || clearedBy(GF_CLEARED_CLAIM, text, seen)) {
+      return true;
+    }
   }
   return false;
 }
@@ -116,11 +124,14 @@ export function clears(clause: string): boolean {
 export function qualifies(text: string): boolean {
   for (const reading of readings(text)) {
     for (const clause of clauses(reading)) {
-      for (const form of [clause, clause.replace(/-/g, ' ')]) {
+      for (const [form, line] of [[clause, reading],
+                                  [clause.replace(/-/g, ' '), reading.replace(/-/g, ' ')]]) {
         const found = GF_CLEARED_CLAIM.exec(form);
         if (found === null) continue;
+        // Doubt over the whole aside, the subject test over the clause.
+        if (GF_DOUBT.test(line.replace(found[0], ' '))) continue;
         const rest = form.slice(0, found.index) + ' ' + form.slice(found.index + found[0].length);
-        if (GF_DOUBT.test(rest) || GF_CLEARED_PRODUCT.test(rest)) continue;
+        if (GF_CLEARED_PRODUCT.test(rest)) continue;
         if (COMPILED.some((r) => new RegExp(hyphenated(r.term), 'i').test(rest))) continue;
         return true;
       }
@@ -167,7 +178,15 @@ const CEDILLA: Record<string, string> = { 'ş': 'ș', 'Ş': 'Ș', 'ţ': 'ț', '�
  */
 function fold(text: string): string {
   const mapped = [...text].map((c) => CEDILLA[c] ?? c).join('');
-  return mapped.replace(/ß/g, 'ss').replace(/ẞ/g, 'SS').normalize('NFKD').replace(/\p{M}/gu, '');
+  return mapped
+    .replace(/ß/g, 'ss')
+    .replace(/ẞ/g, 'SS')
+    // A typographic apostrophe folds to an ASCII one: `n't` in GF_DOUBT is ASCII, and
+    // every keyboard, OCR pass and paste from a web page writes U+2019, so
+    // "isn’t gluten free" cleared the risk while "isn't gluten free" did not.
+    .replace(/[\u2018\u2019\u02bb\u02bc\u2032\uff07]/g, "'")
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '');
 }
 
 export function stripInvisible(text: string): string {
@@ -195,7 +214,7 @@ export function stripInvisible(text: string): string {
  * Not a separator: parentheses. "soy sauce (certified GF)" is one thing described
  * twice, the way a note describes a name.
  */
-const CLAUSE = /[,;\/]|\bor\b|\bplus\b|\band\b|\bund\b|\boder\b|\bet\b|\bou\b|\bsi\b|\bsau\b/i;
+const CLAUSE = /[,;\/+&]|:(?!\d)|\bwith\b|\bmit\b|\bavec\b|\bcu\b|\bor\b|\bplus\b|\band\b|\bund\b|\boder\b|\bet\b|\bou\b|\bsi\b|\bsau\b/i;
 
 /** The parts of an ingredient line that describe different things. */
 export function clauses(text: string): string[] {
@@ -219,13 +238,24 @@ function hyphenated(term: string): string {
  * second. Both readings, as the soft hyphen has always had.
  */
 export function readings(raw: string): string[] {
-  const text = stripInvisible(raw);
-  const out = [text];
-  if (text.includes('-')) out.push(text.replace(/-/g, ''));
-  if (text !== raw) {
-    // Something invisible was folded to a space; try it closed up as well.
-    const closed = text.replace(/\s+/g, '');
-    if (closed && !out.includes(closed)) out.push(closed);
+  const out: string[] = [];
+  // A soft hyphen is the hyphen's ambiguity in invisible ink, so it gets the hyphen's
+  // treatment: closed up ("bar-ley" is "barley") *and* opened out ("soy-sauce" is two
+  // words). It was only ever closed up, so "soy<SHY>sauce" became "soysauce" and every
+  // multi-word rule stopped matching.
+  for (const variant of [raw, raw.replace(SOFT_HYPHEN, ' ')]) {
+    const text = stripInvisible(variant);
+    for (const reading of [text, text.includes('-') ? text.replace(/-/g, '') : '']) {
+      if (reading && !out.includes(reading)) out.push(reading);
+    }
+    // Closed up, but only when a format character was actually folded into a space. The
+    // test used to be `text !== raw`, which is true of any fold — a diacritic or an
+    // apostrophe — so "doesn’t say gluten free" also produced "doesn'tsayglutenfree",
+    // where `n't\b` has no boundary to match and the doubt vanished.
+    if (/\p{Cf}/u.test(variant)) {
+      const closed = text.replace(/\s+/g, '');
+      if (closed && !out.includes(closed)) out.push(closed);
+    }
   }
   return out;
 }
