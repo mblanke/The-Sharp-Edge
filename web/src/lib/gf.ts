@@ -28,14 +28,14 @@ export interface GfRisk {
  * They are ASCII because the text is diacritic-folded first: JavaScript's word boundary is ASCII-only, so an accented term matches in Python and ICU and not in the browser.
  */
 export const GF_RULES: GfRule[] = [
-  { term: "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia", why: "usually wheat-brewed — use GF tamari" },
+  { term: "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia", why: "usually wheat-brewed — use GF tamari" },
   { term: "\\bshoyu\\b", why: "wheat-brewed soy sauce" },
-  { term: "worcestershire", why: "often contains malt vinegar (US); Lea & Perrins Canada is GF" },
+  { term: "worcesters?(hire)? sauce|worcestershire", why: "often contains malt vinegar (US); Lea & Perrins Canada is GF" },
   { term: "\\bmalt(ed)?\\b|malt vinegar|malt extract|\\bmalz", why: "malt is barley" },
   { term: "\\bbarley\\b|\\bgerste|\\borge\\b|\\borz\\b", why: "gluten grain" },
   { term: "\\brye\\b|\\broggen|\\bseigle\\b|\\bsecara\\b", why: "gluten grain" },
   { term: "\\bwheat\\b|\\bweizen|\\bble\\b|\\bgrau\\b", why: "gluten grain" },
-  { term: "\\bflour\\b|\\bmehl\\b|\\bfarine\\b|\\bfaina\\b", why: "wheat unless explicitly GF" },
+  { term: "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b", why: "wheat unless explicitly GF" },
   { term: "\\bpanko\\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|\\bchapelure\\b|\\bpesmet\\b", why: "wheat bread" },
   { term: "\\bcouscous\\b|\\bsemolina\\b|\\bfarro\\b|\\bspelt\\b|\\borzo\\b|\\bgriess\\b|\\bsemoule\\b|\\bgris\\b|\\bdinkel|\\bepeautre\\b", why: "wheat product" },
   { term: "hoisin", why: "commonly thickened with wheat" },
@@ -46,6 +46,13 @@ export const GF_RULES: GfRule[] = [
   { term: "bouillon|broth base|stock cube|bruhwurfel|\\bbruhe\\b", why: "cheap bases can hide wheat" },
   { term: "\\bpaprika blend\\b|spice mix|seasoning mix|gewurzmischung|melange d.epices", why: "anti-caking agents can be wheat" },
   { term: "wasabi (oil|paste|powder)", why: "often contains wheat — check the label" },
+  { term: "\\bbread\\b|breadstick|\\bbrioche\\b|\\bbaguette\\b|\\bcrouton|\\bcrumpet|\\bbrot\\b|\\bpain\\b|\\bpaine\\b", why: "wheat bread unless explicitly GF" },
+  { term: "\\bpasta\\b(?!\\s*sauce)|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellini|\\bnoodle|\\budon\\b|\\bramen\\b|\\bnudel|paste fainoase", why: "wheat pasta unless explicitly GF" },
+  { term: "\\bpastry\\b|\\bphyllo\\b|\\bfilo\\b|pie crust|\\bdough\\b|\\bcroissant|\\bteig\\b", why: "wheat pastry unless explicitly GF" },
+  { term: "\\broux\\b", why: "a roux is flour and fat" },
+  { term: "\\bcracker|\\bpretzel|\\bmatzo|\\bmatzah\\b|\\brusk\\b", why: "wheat" },
+  { term: "\\bpita\\b|\\bnaan\\b|chapati|\\bflour tortilla|\\bwrap\\b|\\bdumpling|\\bwonton|\\bgyoza\\b", why: "wheat flatbread or wrapper unless explicitly GF" },
+  { term: "\\bbulgur\\b|\\bfreekeh\\b|\\beinkorn\\b|\\bemmer\\b|\\bkamut\\b|triticale|\\bdurum\\b|\\bgraham\\b|\\bvollkorn", why: "wheat grain" },
 ];
 
 const COMPILED = GF_RULES.map((r) => ({ ...r, re: new RegExp(r.term, 'i') }));
@@ -56,7 +63,7 @@ const COMPILED = GF_RULES.map((r) => ({ ...r, re: new RegExp(r.term, 'i') }));
  * A gluten-free *claim* can be reversed, and the whole list used to be one bare substring test run before the rules, so "not GF", "need a GF sub" and "nicht glutenfrei" all silenced the warning — the note a celiac household writes to mark the dangerous bottle was the suppressor.
  * The claim is removed from the clause and what is left is checked for doubt, which is what lets sans and fara count as doubt without disarming the French and Romanian clearings that contain them.
  */
-export const GF_CLEARED_PRODUCT = /tamari|rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|farine de riz|farine d.amande|farine de mais|farine de pois chiche|faina de orez|faina de porumb|buckwheat|buchweizen|sarrasin|hrisca/i;
+export const GF_CLEARED_PRODUCT = /tamari|rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|farine de riz|farine d.amande|farine de mais|farine de pois chiche|faina de orez|faina de porumb|buckwheat|buchweizen|sarrasin|hrisca|rice noodle|rice paper|rice pasta|glass noodle|bean thread|shirataki|corn pasta|chickpea pasta|lentil pasta|corn tortilla|lettuce wrap|rice cracker|seed cracker|zucchini noodle|courgette noodle|veggie noodle|zoodle|spiralized|palmini/i;
 export const GF_CLEARED_CLAIM = /certified gf|gluten[- ]?free|glutenfrei|sans gluten|fara gluten|\bgf\b/i;
 export const GF_DOUBT = /\bnot\b|\bno\b|\bnon\b|n't\b|\bwithout\b|\bunavailable\b|\bunless\b|\bneed(s|ed)?\b|\bfind\b|\bsubstitut|\bsub\b|\balternative\b|\boption\b|\binstead\b|\btbd\b|\bwhether\b|\bunsure\b|\bif\b|\bmaybe\b|\bnicht\b|\bkein|\bohne\b|\bpas\b|\baucun|\bnu\b|\bfara\b/i;
 
@@ -144,7 +151,16 @@ export function scanIngredients(ingredients: Pick<Ingredient, 'name' | 'note'>[]
     const text = stripInvisible(`${name} ${ing.note ?? ''}`);
     // A hyphen means two things and both of them hid gluten: "soy-sauce" is two
     // words joined, "bar-ley" is one word a line break split. Read both.
-    const readings = text.includes('-') ? [text, text.replace(/-/g, '')] : [text];
+    // A hyphen and a zero-width character are the same ambiguity: "soy-sauce" and
+    // "soy<ZWSP>sauce" are two words joined; "bar-ley" and "bar<ZWSP>ley" are one word
+    // split. stripInvisible renders both as a space, which finds the first and loses
+    // the second. Both readings, as the soft hyphen has always had.
+    const readings = [text];
+    if (text.includes('-')) readings.push(text.replace(/-/g, ''));
+    if (text !== `${name} ${ing.note ?? ''}`) {
+      const closed = stripInvisible(`${name}${ing.note ?? ''}`).replace(/\s+/g, '');
+      if (closed && !readings.includes(closed)) readings.push(closed);
+    }
     for (const clause of readings.flatMap((r) => clauses(r))) {
       if (clears(clause)) continue;
       for (const rule of COMPILED) {

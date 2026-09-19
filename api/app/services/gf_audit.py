@@ -36,16 +36,17 @@ class Rule:
 #: And diacritics, spelled as character classes (`bl[ée]`, `f[ăa]in[ăa]`, `bi[èe]re`)
 #: rather than folded, so nothing about how the existing English rules match changes.
 RULES: list[Rule] = [
-    Rule(r"soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+    Rule(r"soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
          "usually wheat-brewed — use GF tamari"),
     Rule(r"\bshoyu\b", "wheat-brewed soy sauce"),
-    Rule(r"worcestershire", "often contains malt vinegar (US); Lea & Perrins Canada is GF"),
+    Rule(r"worcesters?(hire)? sauce|worcestershire",
+         "often contains malt vinegar (US); Lea & Perrins Canada is GF"),
     Rule(r"\bmalt(ed)?\b|malt vinegar|malt extract|\bmalz",
          "malt is barley"),
     Rule(r"\bbarley\b|\bgerste|\borge\b|\borz\b", "gluten grain"),
     Rule(r"\brye\b|\broggen|\bseigle\b|\bsecara\b", "gluten grain"),
     Rule(r"\bwheat\b|\bweizen|\bble\b|\bgrau\b", "gluten grain"),
-    Rule(r"\bflour\b|\bmehl\b|\bfarine\b|\bfaina\b", "wheat unless explicitly GF"),
+    Rule(r"\bflour\b|mehl\b|\bfarine\b|\bfaina\b", "wheat unless explicitly GF"),
     Rule(r"\bpanko\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|"
          r"\bchapelure\b|\bpesmet\b",
          "wheat bread"),
@@ -64,6 +65,29 @@ RULES: list[Rule] = [
          r"melange d.epices",
          "anti-caking agents can be wheat"),
     Rule(r"wasabi (oil|paste|powder)", "often contains wheat — check the label"),
+    # Wheat foods under their own names. The rules knew "all-purpose flour" and not
+    # "bread", so an ingredient list naming the finished thing rather than the flour it
+    # was made from scanned clean — which is how most of them are written.
+    Rule(r"\bbread\b|breadstick|\bbrioche\b|\bbaguette\b|\bcrouton|\bcrumpet|"
+         r"\bbrot\b|\bpain\b|\bpaine\b",
+         "wheat bread unless explicitly GF"),
+    # `sauce` after the shape means the jar, not the pasta: "spaghetti sauce" and
+    # "pasta sauce" are sauces. And Romanian pasta is "paste fainoase" — bare
+    # `paste` collides with tomato paste, curry paste and wasabi paste.
+    Rule(r"\bpasta\b(?!\s*sauce)|\bspaghetti\b(?!\s*sauce)|linguine|fettuccin|"
+         r"\bpenne\b|macaroni|lasagn|ravioli|tortellini|\bnoodle|\budon\b|\bramen\b|"
+         r"\bnudel|paste fainoase",
+         "wheat pasta unless explicitly GF"),
+    Rule(r"\bpastry\b|\bphyllo\b|\bfilo\b|pie crust|\bdough\b|\bcroissant|\bteig\b",
+         "wheat pastry unless explicitly GF"),
+    Rule(r"\broux\b", "a roux is flour and fat"),
+    Rule(r"\bcracker|\bpretzel|\bmatzo|\bmatzah\b|\brusk\b", "wheat"),
+    Rule(r"\bpita\b|\bnaan\b|chapati|\bflour tortilla|\bwrap\b|\bdumpling|"
+         r"\bwonton|\bgyoza\b",
+         "wheat flatbread or wrapper unless explicitly GF"),
+    Rule(r"\bbulgur\b|\bfreekeh\b|\beinkorn\b|\bemmer\b|\bkamut\b|triticale|"
+         r"\bdurum\b|\bgraham\b|\bvollkorn",
+         "wheat grain"),
 ]
 
 #: Clearing has two tiers, because one of them can be negated and the other cannot.
@@ -94,7 +118,14 @@ CLEARED_PRODUCT = re.compile(
     r"reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|"
     r"farine de riz|farine d.amande|farine de mais|farine de pois chiche|"
     r"faina de orez|faina de porumb|"
-    r"buckwheat|buchweizen|sarrasin|hrisca",
+    r"buckwheat|buchweizen|sarrasin|hrisca|"
+    # The wheat-food rules above name a shape, not a grain, so the versions of that
+    # shape made from something else have to be named here or every one of them
+    # becomes a false warning.
+    r"rice noodle|rice paper|rice pasta|glass noodle|bean thread|shirataki|"
+    r"corn pasta|chickpea pasta|lentil pasta|corn tortilla|lettuce wrap|"
+    r"rice cracker|seed cracker|zucchini noodle|courgette noodle|veggie noodle|"
+    r"\bzoodle|spiralized|palmini",
     re.I,
 )
 
@@ -226,8 +257,19 @@ def scan_ingredients(ingredients: list[dict]) -> list[dict]:
         note = str(ing.get("note") or "")
         seen: set[str] = set()
         text = strip_invisible(f"{name} {note}")
-        # The joined reading only adds work when there is a hyphen to join.
-        readings = [text] if "-" not in text else [text, text.replace("-", "")]
+        # A hyphen and a zero-width character are the same ambiguity: "soy-sauce" and
+        # "soy<ZWSP>sauce" are two words joined, "bar-ley" and "bar<ZWSP>ley" are one
+        # word split. `strip_invisible` renders both as a space, which finds the first
+        # and loses the second — "bar<ZWSP>ley" became "bar ley" and matched nothing.
+        # Both readings, as the soft hyphen has always had.
+        readings = [text]
+        if "-" in text:
+            readings.append(text.replace("-", ""))
+        if text != f"{name} {note}":
+            # Something invisible was folded to a space; try it closed up as well.
+            closed = SPACES.sub("", strip_invisible(f"{name}{note}"))
+            if closed and closed not in readings:
+                readings.append(closed)
         for clause in [c for reading in readings for c in clauses(reading)]:
             if clears(clause):
                 continue

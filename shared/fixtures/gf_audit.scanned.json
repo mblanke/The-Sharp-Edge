@@ -9,7 +9,7 @@
         "ingredients": []
       },
       "expect": {
-        "rules": 18,
+        "rules": 25,
         "checked": 0,
         "risks": []
       }
@@ -31,7 +31,7 @@
         ]
       },
       "expect": {
-        "rules": 18,
+        "rules": 25,
         "checked": 0,
         "risks": []
       }
@@ -58,7 +58,7 @@
         ]
       },
       "expect": {
-        "rules": 18,
+        "rules": 25,
         "checked": 3,
         "risks": []
       }
@@ -80,12 +80,12 @@
         ]
       },
       "expect": {
-        "rules": 18,
+        "rules": 25,
         "checked": 2,
         "risks": [
           {
             "ingredient": "soy sauce",
-            "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+            "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
             "why": "usually wheat-brewed — use GF tamari"
           }
         ]
@@ -108,7 +108,7 @@
         ]
       },
       "expect": {
-        "rules": 18,
+        "rules": 25,
         "checked": 2,
         "risks": []
       }

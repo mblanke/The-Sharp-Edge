@@ -26,14 +26,14 @@ enum GlutenAudit {
     /// They were English only, so a recipe captured in German, French or Romanian scanned clean whatever was in it.
     /// They are ASCII because the text is diacritic-folded first: JavaScript's word boundary is ASCII-only, so an accented term matches in Python and ICU and not in the browser.
     static let rules: [Rule] = [
-        Rule(term: #"soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia"#, why: "usually wheat-brewed — use GF tamari"),
+        Rule(term: #"soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia"#, why: "usually wheat-brewed — use GF tamari"),
         Rule(term: #"\bshoyu\b"#, why: "wheat-brewed soy sauce"),
-        Rule(term: #"worcestershire"#, why: "often contains malt vinegar (US); Lea & Perrins Canada is GF"),
+        Rule(term: #"worcesters?(hire)? sauce|worcestershire"#, why: "often contains malt vinegar (US); Lea & Perrins Canada is GF"),
         Rule(term: #"\bmalt(ed)?\b|malt vinegar|malt extract|\bmalz"#, why: "malt is barley"),
         Rule(term: #"\bbarley\b|\bgerste|\borge\b|\borz\b"#, why: "gluten grain"),
         Rule(term: #"\brye\b|\broggen|\bseigle\b|\bsecara\b"#, why: "gluten grain"),
         Rule(term: #"\bwheat\b|\bweizen|\bble\b|\bgrau\b"#, why: "gluten grain"),
-        Rule(term: #"\bflour\b|\bmehl\b|\bfarine\b|\bfaina\b"#, why: "wheat unless explicitly GF"),
+        Rule(term: #"\bflour\b|mehl\b|\bfarine\b|\bfaina\b"#, why: "wheat unless explicitly GF"),
         Rule(term: #"\bpanko\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|\bchapelure\b|\bpesmet\b"#, why: "wheat bread"),
         Rule(term: #"\bcouscous\b|\bsemolina\b|\bfarro\b|\bspelt\b|\borzo\b|\bgriess\b|\bsemoule\b|\bgris\b|\bdinkel|\bepeautre\b"#, why: "wheat product"),
         Rule(term: #"hoisin"#, why: "commonly thickened with wheat"),
@@ -44,6 +44,13 @@ enum GlutenAudit {
         Rule(term: #"bouillon|broth base|stock cube|bruhwurfel|\bbruhe\b"#, why: "cheap bases can hide wheat"),
         Rule(term: #"\bpaprika blend\b|spice mix|seasoning mix|gewurzmischung|melange d.epices"#, why: "anti-caking agents can be wheat"),
         Rule(term: #"wasabi (oil|paste|powder)"#, why: "often contains wheat — check the label"),
+        Rule(term: #"\bbread\b|breadstick|\bbrioche\b|\bbaguette\b|\bcrouton|\bcrumpet|\bbrot\b|\bpain\b|\bpaine\b"#, why: "wheat bread unless explicitly GF"),
+        Rule(term: #"\bpasta\b(?!\s*sauce)|\bspaghetti\b(?!\s*sauce)|linguine|fettuccin|\bpenne\b|macaroni|lasagn|ravioli|tortellini|\bnoodle|\budon\b|\bramen\b|\bnudel|paste fainoase"#, why: "wheat pasta unless explicitly GF"),
+        Rule(term: #"\bpastry\b|\bphyllo\b|\bfilo\b|pie crust|\bdough\b|\bcroissant|\bteig\b"#, why: "wheat pastry unless explicitly GF"),
+        Rule(term: #"\broux\b"#, why: "a roux is flour and fat"),
+        Rule(term: #"\bcracker|\bpretzel|\bmatzo|\bmatzah\b|\brusk\b"#, why: "wheat"),
+        Rule(term: #"\bpita\b|\bnaan\b|chapati|\bflour tortilla|\bwrap\b|\bdumpling|\bwonton|\bgyoza\b"#, why: "wheat flatbread or wrapper unless explicitly GF"),
+        Rule(term: #"\bbulgur\b|\bfreekeh\b|\beinkorn\b|\bemmer\b|\bkamut\b|triticale|\bdurum\b|\bgraham\b|\bvollkorn"#, why: "wheat grain"),
     ]
 
     /// Clearing has two tiers, because one of them can be negated and the other cannot.
@@ -56,7 +63,7 @@ enum GlutenAudit {
     /// The claim is removed from the clause and what is left is checked for doubt, which
     /// is what lets `sans` and `fara` count as doubt without disarming the French and
     /// Romanian clearings that contain them.
-    static let clearedProductPattern = #"tamari|rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|farine de riz|farine d.amande|farine de mais|farine de pois chiche|faina de orez|faina de porumb|buckwheat|buchweizen|sarrasin|hrisca"#
+    static let clearedProductPattern = #"tamari|rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|farine de riz|farine d.amande|farine de mais|farine de pois chiche|faina de orez|faina de porumb|buckwheat|buchweizen|sarrasin|hrisca|rice noodle|rice paper|rice pasta|glass noodle|bean thread|shirataki|corn pasta|chickpea pasta|lentil pasta|corn tortilla|lettuce wrap|rice cracker|seed cracker|zucchini noodle|courgette noodle|veggie noodle|\bzoodle|spiralized|palmini"#
     static let clearedClaimPattern = #"certified gf|gluten[- ]?free|glutenfrei|sans gluten|fara gluten|\bgf\b"#
     static let doubtPattern = #"\bnot\b|\bno\b|\bnon\b|n't\b|\bwithout\b|\bunavailable\b|\bunless\b|\bneed(s|ed)?\b|\bfind\b|\bsubstitut|\bsub\b|\balternative\b|\boption\b|\binstead\b|\btbd\b|\bwhether\b|\bunsure\b|\bif\b|\bmaybe\b|\bnicht\b|\bkein|\bohne\b|\bpas\b|\baucun|\bnu\b|\bfara\b"#
 
@@ -180,7 +187,17 @@ enum GlutenAudit {
             let text = stripInvisible("\(ing.name) \(ing.note ?? "")")
             // A hyphen means two things and both hid gluten: "soy-sauce" is two words
             // joined, "bar-ley" is one word a line break split. Read both.
-            let readings = text.contains("-") ? [text, text.replacingOccurrences(of: "-", with: "")] : [text]
+            // A hyphen and a zero-width character are the same ambiguity: "soy-sauce"
+            // and "soy<ZWSP>sauce" are two words joined; "bar-ley" and "bar<ZWSP>ley"
+            // are one word split. Both readings, as the soft hyphen has always had.
+            var readings = [text]
+            if text.contains("-") { readings.append(text.replacingOccurrences(of: "-", with: "")) }
+            let raw = "\(ing.name) \(ing.note ?? "")"
+            if text != raw {
+                let closed = stripInvisible("\(ing.name)\(ing.note ?? "")")
+                    .components(separatedBy: .whitespaces).joined()
+                if !closed.isEmpty && !readings.contains(closed) { readings.append(closed) }
+            }
             for clause in readings.flatMap({ clauses($0) }) {
                 if clears(clause) { continue }
                 for rule in rules

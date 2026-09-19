@@ -703,6 +703,27 @@ GF_SCAN_INPUTS = [
      [_n("soy-sauce"), _n("oyster-sauce"), _n("bread-crumbs"), _n("stock-cube")]),
     ("a-hyphen-splitting-one-word-is-still-the-term", [_n("bar-ley"), _n("pan-ko")]),
     ("a-hyphen-does-not-break-clearing", [_n("rice-flour"), _n("gluten-free soy sauce")]),
+    # The rules knew "all-purpose flour" and not "bread": an ingredient list naming the
+    # finished thing rather than the flour it was made from scanned clean, which is how
+    # most of them are written.
+    ("wheat-foods-under-their-own-names",
+     [_n("bread"), _n("spaghetti"), _n("egg noodles"), _n("pastry"), _n("croutons"),
+      _n("roux"), _n("crackers"), _n("pita"), _n("bulgur")]),
+    # "Soya sauce" is the Commonwealth spelling and "Worcester sauce" is what the bottle
+    # is called outside the US — the one §1 names by name.
+    ("the-commonwealth-spellings", [_n("soya sauce"), _n("Worcester sauce")]),
+    # A head-final German compound: the stem is at the end, not the start.
+    ("a-head-final-german-compound", [_n("Vollkornmehl")]),
+    # The shapes above name a form, not a grain, so the versions made of something else
+    # have to clear or every one of them is a false warning.
+    ("the-same-shape-made-of-rice-is-not-wheat",
+     [_n("rice noodles"), _n("rice paper"), _n("corn tortilla"), _n("glass noodles")]),
+    # `paste` collides with tomato paste; `spaghetti sauce` is a sauce.
+    ("a-paste-and-a-sauce-are-not-pasta",
+     [_n("tomato paste"), _n("curry paste"), _n("spaghetti sauce"), _n("pasta sauce")]),
+    # An invisible inside a word splits it, exactly as a hyphen does. Both readings.
+    ("an-invisible-inside-a-word-is-still-the-word",
+     [_n("bar\u200bley"), _n("whe\u200bat"), _n("flo\u200bur"), _n("pan\u200bko")]),
 ]
 
 GF_SCANNED_INPUTS = [

@@ -17,7 +17,7 @@
       "expect": [
         {
           "ingredient": "soy sauce",
-          "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
           "why": "usually wheat-brewed — use GF tamari"
         }
       ]
@@ -63,7 +63,7 @@
       "expect": [
         {
           "ingredient": "all-purpose flour",
-          "term": "\\bflour\\b|\\bmehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         }
       ]
@@ -409,7 +409,7 @@
       "expect": [
         {
           "ingredient": "Worcestershire sauce",
-          "term": "worcestershire",
+          "term": "worcesters?(hire)? sauce|worcestershire",
           "why": "often contains malt vinegar (US); Lea & Perrins Canada is GF"
         },
         {
@@ -527,7 +527,7 @@
       "expect": [
         {
           "ingredient": "all-purpose flour, plus corn flour for dusting",
-          "term": "\\bflour\\b|\\bmehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         }
       ]
@@ -545,7 +545,7 @@
       "expect": [
         {
           "ingredient": "soy sauce",
-          "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
           "why": "usually wheat-brewed — use GF tamari"
         }
       ]
@@ -589,7 +589,7 @@
       "expect": [
         {
           "ingredient": "flour and pearl barley",
-          "term": "\\bflour\\b|\\bmehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         },
         {
@@ -626,7 +626,7 @@
       "expect": [
         {
           "ingredient": "soy​ sauce",
-          "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
           "why": "usually wheat-brewed — use GF tamari"
         }
       ]
@@ -727,7 +727,7 @@
       "expect": [
         {
           "ingredient": "Sojasauce",
-          "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
           "why": "usually wheat-brewed — use GF tamari"
         },
         {
@@ -742,8 +742,8 @@
         },
         {
           "ingredient": "Paniermehl",
-          "term": "\\bpanko\\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|\\bchapelure\\b|\\bpesmet\\b",
-          "why": "wheat bread"
+          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "why": "wheat unless explicitly GF"
         },
         {
           "ingredient": "Bier",
@@ -796,7 +796,7 @@
       "expect": [
         {
           "ingredient": "sauce soja",
-          "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
           "why": "usually wheat-brewed — use GF tamari"
         },
         {
@@ -860,7 +860,7 @@
       "expect": [
         {
           "ingredient": "sos de soia",
-          "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
           "why": "usually wheat-brewed — use GF tamari"
         },
         {
@@ -985,7 +985,7 @@
       "expect": [
         {
           "ingredient": "all-purpose flour",
-          "term": "\\bflour\\b|\\bmehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         }
       ]
@@ -1004,7 +1004,7 @@
       "expect": [
         {
           "ingredient": "soy sauce (not GF)",
-          "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
           "why": "usually wheat-brewed — use GF tamari"
         }
       ]
@@ -1026,7 +1026,7 @@
       "expect": [
         {
           "ingredient": "soy sauce",
-          "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
           "why": "usually wheat-brewed — use GF tamari"
         },
         {
@@ -1049,7 +1049,7 @@
       "expect": [
         {
           "ingredient": "soy sauce",
-          "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
           "why": "usually wheat-brewed — use GF tamari"
         }
       ]
@@ -1076,7 +1076,7 @@
         },
         {
           "ingredient": "sauce soja",
-          "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
           "why": "usually wheat-brewed — use GF tamari"
         }
       ]
@@ -1137,7 +1137,7 @@
       "expect": [
         {
           "ingredient": "soy-sauce",
-          "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
           "why": "usually wheat-brewed — use GF tamari"
         },
         {
@@ -1203,6 +1203,258 @@
         ]
       },
       "expect": []
+    },
+    {
+      "id": "wheat-foods-under-their-own-names",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "bread"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "spaghetti"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "egg noodles"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "pastry"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "croutons"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "roux"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "crackers"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "pita"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "bulgur"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "bread",
+          "term": "\\bbread\\b|breadstick|\\bbrioche\\b|\\bbaguette\\b|\\bcrouton|\\bcrumpet|\\bbrot\\b|\\bpain\\b|\\bpaine\\b",
+          "why": "wheat bread unless explicitly GF"
+        },
+        {
+          "ingredient": "spaghetti",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellini|\\bnoodle|\\budon\\b|\\bramen\\b|\\bnudel|paste fainoase",
+          "why": "wheat pasta unless explicitly GF"
+        },
+        {
+          "ingredient": "egg noodles",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellini|\\bnoodle|\\budon\\b|\\bramen\\b|\\bnudel|paste fainoase",
+          "why": "wheat pasta unless explicitly GF"
+        },
+        {
+          "ingredient": "pastry",
+          "term": "\\bpastry\\b|\\bphyllo\\b|\\bfilo\\b|pie crust|\\bdough\\b|\\bcroissant|\\bteig\\b",
+          "why": "wheat pastry unless explicitly GF"
+        },
+        {
+          "ingredient": "croutons",
+          "term": "\\bbread\\b|breadstick|\\bbrioche\\b|\\bbaguette\\b|\\bcrouton|\\bcrumpet|\\bbrot\\b|\\bpain\\b|\\bpaine\\b",
+          "why": "wheat bread unless explicitly GF"
+        },
+        {
+          "ingredient": "roux",
+          "term": "\\broux\\b",
+          "why": "a roux is flour and fat"
+        },
+        {
+          "ingredient": "crackers",
+          "term": "\\bcracker|\\bpretzel|\\bmatzo|\\bmatzah\\b|\\brusk\\b",
+          "why": "wheat"
+        },
+        {
+          "ingredient": "pita",
+          "term": "\\bpita\\b|\\bnaan\\b|chapati|\\bflour tortilla|\\bwrap\\b|\\bdumpling|\\bwonton|\\bgyoza\\b",
+          "why": "wheat flatbread or wrapper unless explicitly GF"
+        },
+        {
+          "ingredient": "bulgur",
+          "term": "\\bbulgur\\b|\\bfreekeh\\b|\\beinkorn\\b|\\bemmer\\b|\\bkamut\\b|triticale|\\bdurum\\b|\\bgraham\\b|\\bvollkorn",
+          "why": "wheat grain"
+        }
+      ]
+    },
+    {
+      "id": "the-commonwealth-spellings",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "soya sauce"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Worcester sauce"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "soya sauce",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "Worcester sauce",
+          "term": "worcesters?(hire)? sauce|worcestershire",
+          "why": "often contains malt vinegar (US); Lea & Perrins Canada is GF"
+        }
+      ]
+    },
+    {
+      "id": "a-head-final-german-compound",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Vollkornmehl"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "Vollkornmehl",
+          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "why": "wheat unless explicitly GF"
+        }
+      ]
+    },
+    {
+      "id": "the-same-shape-made-of-rice-is-not-wheat",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "rice noodles"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "rice paper"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "corn tortilla"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "glass noodles"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "a-paste-and-a-sauce-are-not-pasta",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "tomato paste"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "curry paste"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "spaghetti sauce"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "pasta sauce"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "an-invisible-inside-a-word-is-still-the-word",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "bar​ley"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "whe​at"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "flo​ur"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "pan​ko"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "bar​ley",
+          "term": "\\bbarley\\b|\\bgerste|\\borge\\b|\\borz\\b",
+          "why": "gluten grain"
+        },
+        {
+          "ingredient": "whe​at",
+          "term": "\\bwheat\\b|\\bweizen|\\bble\\b|\\bgrau\\b",
+          "why": "gluten grain"
+        },
+        {
+          "ingredient": "flo​ur",
+          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "why": "wheat unless explicitly GF"
+        },
+        {
+          "ingredient": "pan​ko",
+          "term": "\\bpanko\\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|\\bchapelure\\b|\\bpesmet\\b",
+          "why": "wheat bread"
+        }
+      ]
     }
   ]
 }

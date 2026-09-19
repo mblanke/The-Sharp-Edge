@@ -73,7 +73,7 @@
           {
             "constraint": "celiac",
             "ingredient": "Worcestershire sauce",
-            "term": "worcestershire",
+            "term": "worcesters?(hire)? sauce|worcestershire",
             "reason": "often contains malt vinegar (US); Lea & Perrins Canada is GF",
             "severity": "swap"
           }
@@ -118,7 +118,7 @@
           {
             "constraint": "celiac",
             "ingredient": "all-purpose flour",
-            "term": "\\bflour\\b|\\bmehl\\b|\\bfarine\\b|\\bfaina\\b",
+            "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
             "reason": "wheat unless explicitly GF",
             "severity": "fail"
           }
@@ -697,7 +697,7 @@
           {
             "constraint": "celiac",
             "ingredient": "Worcestershire sauce",
-            "term": "worcestershire",
+            "term": "worcesters?(hire)? sauce|worcestershire",
             "reason": "often contains malt vinegar (US); Lea & Perrins Canada is GF",
             "severity": "swap"
           },
