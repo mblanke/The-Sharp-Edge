@@ -392,6 +392,45 @@ enum GlutenAudit {
         return risks
     }
 
+    /// What a *package* adds to the rules: things fine cooked from scratch that
+    /// routinely hide wheat once someone has jarred them. The shopping list asks about
+    /// these and the recipe page does not — a written decision, because that is where
+    /// you hold the jar. What was not decided is that a recipe page should print
+    /// "nothing found" over a row its own shopping list flags (CLAUDE.md §1).
+    static let shopOnly: [String] = [
+        "paprika",
+        "broth",
+        "stock",
+        "tomato paste",
+        "tamari",
+        "vinegar",
+        "mustard",
+        "curry powder",
+        "spice blend",
+        "seasoning",
+        "sausage",
+        "bacon",
+        "imitation crab",
+        "surimi",
+        "oats",
+        "bbq sauce",
+        "barbecue sauce",
+        "coleslaw dressing",
+    ]
+
+    /// Rows the shopping list would ask a label question about. Blunt on purpose: no
+    /// clearing and no clause splitting — you are choosing between bottles.
+    static func labelChecks(_ ingredients: [Ingredient]) -> [String] {
+        var out: [String] = []
+        for ing in ingredients {
+            let probe = stripInvisible(ing.name).lowercased()
+            if shopOnly.contains(where: { probe.contains($0) }) && !out.contains(ing.name) {
+                out.append(ing.name)
+            }
+        }
+        return out
+    }
+
     struct MethodRisk: Equatable {
         let step: Int
         let text: String
@@ -405,6 +444,7 @@ enum GlutenAudit {
         let risks: [Risk]
         let stepsChecked: Int
         let methodRisks: [MethodRisk]
+        let labelChecks: [String]
     }
 
     /// Risky method steps — one entry per rule per step.
@@ -439,7 +479,8 @@ enum GlutenAudit {
         // The method is counted separately, because "nothing found" over eleven
         // ingredients is a different statement from "nothing found" over the dish.
         return Scanned(rules: rules.count, checked: rows.count, risks: scan(rows),
-                       stepsChecked: lines.count, methodRisks: scanSteps(lines))
+                       stepsChecked: lines.count, methodRisks: scanSteps(lines),
+                       labelChecks: labelChecks(rows))
     }
 
 }

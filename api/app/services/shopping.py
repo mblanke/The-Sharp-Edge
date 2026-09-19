@@ -26,7 +26,7 @@ import unicodedata
 from dataclasses import dataclass, field
 
 from app.services.gf_audit import RULES as GF_RULES
-from app.services.gf_audit import hyphenated, strip_invisible
+from app.services.gf_audit import SHOP_ONLY, hyphenated, strip_invisible
 from app.services.scaling import format_amount
 
 __all__ = ["ShoppingLine", "merge_lines", "normalise_name", "SHOP_ONLY"]
@@ -36,27 +36,9 @@ _VOLUME = {"ml": 1.0, "tsp": 4.92892, "tbsp": 14.7868, "cup": 236.588}
 _WEIGHT = {"g": 1.0, "oz": 28.3495, "lb": 453.592}
 _FAMILIES = {"volume": _VOLUME, "weight": _WEIGHT}
 
-# The shopping list warns about everything the recipe audit knows, and then some.
-#
-# It used to be a separate 23-term list that nothing derived from `gf_audit.RULES`, and
-# the two had drifted apart in *both* directions. The shopping list was silent on flour,
-# panko, barley, wheat, beer, couscous, seitan and wasabi — so "panko" went on the list
-# with no flag, in the one place a cook is holding the package and can read the label.
-# That is the wrong way round, and it is the same class of drift CLAUDE.md §14 exists to
-# stop: one vocabulary defined twice, neither derived from the other.
-#
-# So the rules are the floor. `SHOP_ONLY` is what a *package* adds to them: things that
-# are fine cooked from scratch and routinely hide wheat once someone has jarred them.
-# Every term here is a deliberate divergence from the recipe audit, and
-# `test_gluten_lists.py` fails on any new one.
-SHOP_ONLY = (
-    "paprika", "broth", "stock", "tomato paste", "tamari", "vinegar", "mustard",
-    "curry powder", "spice blend", "seasoning", "sausage", "bacon",
-    "imitation crab", "surimi", "oats",
-    # The gf-reference card's "Bottled sauces" line names four; Worcestershire and
-    # soy sauce are rules already, and these two were in no list at all.
-    "bbq sauce", "barbecue sauce", "coleslaw dressing",
-)
+# The shop tier lives in `gf_audit` with the rest of the gluten vocabulary — a recipe
+# page needs to know it exists too, and a term list this file owned was a term list no
+# other surface could ask about. Re-exported here because this is where callers look.
 
 
 def _family_of(unit: str) -> str | None:

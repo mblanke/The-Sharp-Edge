@@ -12,6 +12,7 @@ from app.config import settings
 from app.db import get_session, get_sessionmaker
 from app.models import Conversation, Message, Recipe
 from app.schemas.chat import AskRequest
+from app.services.gf_audit import scanned, strip_invisible
 from app.services.atlas_rag import atlas_rag
 from app.services.attribution import check as check_attribution
 from app.services.attribution import prompt_preamble
@@ -28,24 +29,33 @@ def _sse(event: str, data: dict) -> str:
 
 async def _recipe_context(
     session: AsyncSession, slug: str | None
-) -> tuple[str, str, dict | None]:
-    """Returns (system-prompt context, retrieval hint, {title, slug} or None)."""
+) -> tuple[str, str, dict | None, bool]:
+    """Returns (system-prompt context, retrieval hint, {title, slug} or None, risky)."""
     if not slug:
-        return "", "", None
+        return "", "", None, False
     recipe = (
         await session.execute(
             select(Recipe).where(Recipe.slug == slug).options(selectinload(Recipe.versions))
         )
     ).scalar_one_or_none()
     if recipe is None:
-        return "", "", None
+        return "", "", None, False
     current = next((v for v in recipe.versions if v.is_current), None)
+    # The owner's `gf` flag went to the model bare. The app's own audit may disagree
+    # with it — that is the whole reason the audit exists — and handing a model
+    # "gf: true" with nothing beside it invites it to repeat the claim in its own
+    # words, which is the app laundering an unchecked flag through an assistant
+    # (CLAUDE.md §1). The risks travel with the claim they qualify.
+    audit = scanned(current.ingredients if current else [],
+                    current.steps if current else [])
     payload = {
         "title": recipe.title,
         "category": recipe.category,
         "base_yield": recipe.base_yield,
         "yield_word": recipe.yield_word,
         "gf": recipe.gf,
+        "gf_risks": audit["risks"],
+        "gf_method_risks": audit["method_risks"],
         "ingredients": current.ingredients if current else [],
         "steps": current.steps if current else [],
         "notes": current.notes if current else [],
@@ -55,25 +65,45 @@ async def _recipe_context(
         "treat it as the working context and cite it as [R] when you draw on it:\n"
         + json.dumps(payload, ensure_ascii=False)
     )
+    if audit["risks"] or audit["method_risks"]:
+        ctx += (
+            "\n\nThis recipe's own hidden-gluten audit found the risks listed in "
+            "`gf_risks` and `gf_method_risks` above. Do not describe it as gluten-free "
+            "without naming them, whatever the `gf` flag says."
+        )
     # retrieval hint: title + key ingredient heads ground technique questions
     heads = [
         str(i.get("name", "")).split(",")[0].strip()
         for i in (current.ingredients if current else [])[:6]
     ]
     hint = f"{recipe.title}: {', '.join(h for h in heads if h)}"
-    return ctx, hint, {"title": recipe.title, "slug": recipe.slug}
+    return (ctx, hint, {"title": recipe.title, "slug": recipe.slug},
+            bool(audit["risks"] or audit["method_risks"]))
 
 
+#: The app captures in en/fr/de/ro (`services/ingredients`) and this spoke English, so
+#: "kann ich das ersetzen?" or "pot să înlocuiesc?" got no reference card. The words are
+#: folded and ASCII for the same reason the gluten rules are (see `gf_audit`).
 _GF_TRIGGERS = re.compile(
-    r"substitut|replace|swap|instead of|gluten|celiac|\bgf\b|soy sauce|worcestershire|tamari",
+    r"substitut|replace|swap|instead of|gluten|celiac|coeliac|\bgf\b|"
+    r"soy sauce|worcestershire|tamari|"
+    r"ersetz|ersatz|austausch|statt|zoliakie|glutenfrei|weizen|"
+    r"remplac|a la place|sans gluten|maladie coeliaque|"
+    r"inlocui|in loc de|fara gluten|boala celiaca",
     re.I,
 )
 
 
-async def _gf_guard(session: AsyncSession, question: str) -> str:
-    """Substitution questions get the hidden-gluten reference appended so the
-    assistant's advice is always celiac-safe (GF status is load-bearing)."""
-    if not _GF_TRIGGERS.search(question):
+async def _gf_guard(session: AsyncSession, question: str, risky: bool = False) -> str:
+    """The hidden-gluten reference, appended so the assistant's advice is celiac-safe.
+
+    Triggered by the question *or* by the recipe in scope already carrying a risk. A
+    keyword list is a guess at how somebody will phrase a question — "can my sister eat
+    this?" is not on it, and nor was anything in the other three languages this app
+    captures in. If the recipe on screen has hidden gluten in it, the reference belongs
+    in the prompt whatever the question says (CLAUDE.md §1).
+    """
+    if not risky and not _GF_TRIGGERS.search(strip_invisible(question)):
         return ""
     recipe = (
         await session.execute(
@@ -124,7 +154,7 @@ async def ask(
     conversation_id = str(conversation.id)
 
     provider = get_provider()
-    recipe_ctx, recipe_hint, recipe_ref = await _recipe_context(
+    recipe_ctx, recipe_hint, recipe_ref, recipe_risky = await _recipe_context(
         session, payload.scope.recipe_slug
     )
 
@@ -151,7 +181,7 @@ async def ask(
             "Source excerpts (cite these — put the bracket number, e.g. [2], "
             "immediately after every claim you take from one):\n" + chunks_block(chunks)
         )
-    gf_ctx = await _gf_guard(session, payload.question)
+    gf_ctx = await _gf_guard(session, payload.question, risky=recipe_risky)
     messages = (
         [{"role": "system", "content": SYSTEM_PROMPT + gf_ctx + recipe_ctx}]
         + history

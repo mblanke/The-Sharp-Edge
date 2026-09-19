@@ -37,3 +37,23 @@ test('the editor marks the ingredient row itself, not only the banner', async ({
   const row = page.locator('li', { has: markers.first() });
   await expect(row.getByLabel('Name')).toHaveValue(/soy sauce|tamari|hoisin|oyster/i);
 });
+
+// The rules and the shopping list are two tiers on purpose — a broth is fine made from
+// scratch and hides wheat once jarred — but the recipe page printed "nothing found"
+// over rows its own shopping list flags, and the cook met the disagreement in the shop.
+// The goulash is the case: two of the three checkpoints the owner's own reference card
+// names are on it.
+test('a clean recipe still says what the shopping list will ask about', async ({
+  page
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'ipad', 'run once');
+
+  await page.goto('/r/goulash');
+  await expect(page.getByTestId('gf-checked')).toBeVisible();
+
+  const labels = page.getByTestId('gf-label-checks');
+  await expect(labels).toBeVisible();
+  await expect(labels).toContainText(/read the label/i);
+  await expect(labels).toContainText(/stock|paprika/i);
+  await expect(page.locator('body')).not.toContainText(/is safe|safe to eat/i);
+});

@@ -100,6 +100,29 @@ RULES: list[Rule] = [
          "wheat grain"),
 ]
 
+# The shopping list warns about everything the recipe audit knows, and then some.
+#
+# It used to be a separate 23-term list that nothing derived from `gf_audit.RULES`, and
+# the two had drifted apart in *both* directions. The shopping list was silent on flour,
+# panko, barley, wheat, beer, couscous, seitan and wasabi — so "panko" went on the list
+# with no flag, in the one place a cook is holding the package and can read the label.
+# That is the wrong way round, and it is the same class of drift CLAUDE.md §14 exists to
+# stop: one vocabulary defined twice, neither derived from the other.
+#
+# So the rules are the floor. `SHOP_ONLY` is what a *package* adds to them: things that
+# are fine cooked from scratch and routinely hide wheat once someone has jarred them.
+# Every term here is a deliberate divergence from the recipe audit, and
+# `test_gluten_lists.py` fails on any new one.
+SHOP_ONLY = (
+    "paprika", "broth", "stock", "tomato paste", "tamari", "vinegar", "mustard",
+    "curry powder", "spice blend", "seasoning", "sausage", "bacon",
+    "imitation crab", "surimi", "oats",
+    # The gf-reference card's "Bottled sauces" line names four; Worcestershire and
+    # soy sauce are rules already, and these two were in no list at all.
+    "bbq sauce", "barbecue sauce", "coleslaw dressing",
+)
+
+
 #: Clearing has two tiers, because one of them can be negated and the other cannot.
 #:
 #: `CLEARED_PRODUCT` names a thing in the pot — tamari, rice flour, buckwheat. Nobody
@@ -490,6 +513,28 @@ def scan_ingredients(ingredients: list[dict]) -> list[dict]:
     return risks
 
 
+def label_checks(ingredients: list[dict]) -> list[str]:
+    """Rows the *shopping list* would ask a label question about, by name.
+
+    The two tiers are a written decision (`SHOP_ONLY`): a broth or a paprika is fine
+    made from scratch and routinely hides wheat once jarred, so the question belongs
+    where you are holding the package. What was not decided is that a recipe page should
+    print "nothing found" over a row its own shopping list will flag. Silence and a
+    disagreement look identical, and the cook meets the disagreement in the shop.
+
+    Blunt on purpose, like `ShoppingLine.check_gluten`: no clearing, no clause splitting.
+    You are choosing between bottles and the one in your hand is not yet the one the
+    recipe assumed.
+    """
+    out: list[str] = []
+    for ing in ingredients:
+        name = str(ing.get("name") or "")
+        probe = strip_invisible(name).lower()
+        if any(term in probe for term in SHOP_ONLY) and name not in out:
+            out.append(name)
+    return out
+
+
 def scan_steps(steps: list[dict]) -> list[dict]:
     """Risky method steps: `[{step, text, term, why}]`, one entry per rule per step.
 
@@ -535,6 +580,9 @@ def scanned(ingredients: list[dict], steps: list[dict] | None = None) -> dict:
         # ingredients is a different statement from "nothing found" over the dish.
         "steps_checked": len(lines),
         "method_risks": scan_steps(lines),
+        # And what the shopping list will ask about, so "nothing found" cannot read as
+        # the app's final word when the app's own list disagrees with it.
+        "label_checks": label_checks(rows),
     }
 
 

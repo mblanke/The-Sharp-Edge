@@ -156,10 +156,10 @@ class _Card:
         self.c.setFillColor(FAINT)
         self.c.drawRightString(CARD_W - MARGIN, MARGIN * 0.75 - 7, f"/r/{slug}")
 
-    def footer_left(self, text: str):
+    def footer_left(self, text: str, color=FAINT, lift: float = 0):
         self.c.setFont(F["SplineSansMono"], 6.5)
-        self.c.setFillColor(FAINT)
-        self.c.drawString(MARGIN, MARGIN * 0.75, text)
+        self.c.setFillColor(color)
+        self.c.drawString(MARGIN, MARGIN * 0.75 + lift, text)
 
     def _wrap(self, text: str, font: str, size: float, max_w: float) -> list[str]:
         words = text.split()
@@ -258,7 +258,8 @@ def _recipe_card(card: _Card, recipe, version):
 
 
 def _menu_card(card: _Card, title: str, courses: list[dict], *, at=None,
-               occasion: str | None = None, constraints: list[str] | None = None):
+               occasion: str | None = None, constraints: list[str] | None = None,
+               unmet: list[str] | None = None):
     """One evening on one card: the courses in service order, nothing else.
 
     What a guest reads at the table — the slot in small caps and the dish under it.
@@ -283,18 +284,32 @@ def _menu_card(card: _Card, title: str, courses: list[dict], *, at=None,
         card.line(dish or "—", font=F["Fraunces-Display"], size=10.5)
         card.y -= 4
 
-    if constraints:
-        names = ", ".join(CONSTRAINT_LABELS.get(c, c) for c in constraints)
-        card.footer_left(f"Cooked for: {names}")
+    # "Cooked for: Celiac" is a claim, and it was printed from the guest list alone —
+    # nothing had ever checked the courses against it. A menu composed before anyone
+    # said who was coming, then saved naming a celiac, printed the claim over wheat-flour
+    # cake; and an event's check was a snapshot, so editing a dish afterwards left the
+    # claim standing forever. It is verified at print time now, per course, and a
+    # constraint the courses do not actually meet is named rather than claimed
+    # (CLAUDE.md §1, §10).
+    unmet = unmet or []
+    met = [c for c in (constraints or []) if c not in unmet]
+    if met:
+        names = ", ".join(CONSTRAINT_LABELS.get(c, c) for c in met)
+        card.footer_left(f"Cooked for: {names}", lift=9 if unmet else 0)
+    if unmet:
+        names = ", ".join(CONSTRAINT_LABELS.get(c, c) for c in unmet)
+        card.footer_left(f"Check before serving: {names}", color=ACCENT)
 
 
 def build_menu_card(title: str, courses: list[dict], *, at=None, occasion: str | None = None,
-                    constraints: list[str] | None = None) -> bytes:
+                    constraints: list[str] | None = None,
+                    unmet: list[str] | None = None) -> bytes:
     """A single tasting-menu card (4.5 × 6.75), one page, for the table."""
     _ensure_fonts()
     buf = io.BytesIO()
     c = rl_canvas.Canvas(buf, pagesize=(CARD_W, CARD_H))
-    _menu_card(_Card(c), title, courses, at=at, occasion=occasion, constraints=constraints)
+    _menu_card(_Card(c), title, courses, at=at, occasion=occasion, constraints=constraints,
+               unmet=unmet)
     c.showPage()
     c.save()
     return buf.getvalue()

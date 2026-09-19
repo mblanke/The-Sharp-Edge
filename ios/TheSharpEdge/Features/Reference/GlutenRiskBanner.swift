@@ -104,6 +104,27 @@ struct GlutenCheckedNote: View {
     }
 }
 
+/// What the shopping list will ask about, which the rules do not.
+///
+/// The rules and the shop tier are two tiers on purpose: a broth or a paprika is fine
+/// made from scratch and hides wheat once jarred, so the question belongs where you are
+/// holding the jar. What was not decided is that a recipe page should print "nothing
+/// found" over a row its own shopping list flags (CLAUDE.md §1).
+struct GlutenLabelNote: View {
+    let names: [String]
+
+    var body: some View {
+        if !names.isEmpty {
+            Text("On the shopping list, read the label: "
+                 + names.map { $0.components(separatedBy: ",").first ?? $0 }
+                        .joined(separator: " · "))
+                .font(Typography.mono(10, weight: .semibold))
+                .tracking(0.6)
+                .foregroundStyle(Theme.accent)
+        }
+    }
+}
+
 /// Gluten the method names, which the ingredient list does not.
 ///
 /// The audit read ingredient rows and nothing else, so a recipe that dredges the beef

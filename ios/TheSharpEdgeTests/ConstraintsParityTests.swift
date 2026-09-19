@@ -77,6 +77,7 @@ final class ConstraintsParityTests: XCTestCase {
         let risks: [RiskOut]
         let steps_checked: Int
         let method_risks: [MethodRiskOut]
+        let label_checks: [String]
     }
     struct ScannedArgs: Decodable { let ingredients: [Ingredient]; let steps: [Step] }
 
@@ -97,6 +98,7 @@ final class ConstraintsParityTests: XCTestCase {
             XCTAssertEqual(got.methodRisks.map { MethodRiskOut(step: $0.step, text: $0.text,
                                                                term: $0.term, why: $0.why) },
                            expect.method_risks, id)
+            XCTAssertEqual(got.labelChecks, expect.label_checks, id)
         }
     }
 

@@ -437,6 +437,20 @@
               : ''} · nothing found
           </p>
         {/if}
+        {#if gfChecked.labelChecks.length}
+          <!-- The rules and the shopping list are two tiers on purpose: a broth or a
+               paprika is fine made from scratch and hides wheat once jarred, so the
+               question belongs where you hold the jar. What was not decided is that
+               this page should print "nothing found" over a row its own list flags. -->
+          <p
+            class="mt-1 font-mono text-[10px] tracking-widest text-accent uppercase"
+            data-testid="gf-label-checks"
+          >
+            on the shopping list, read the label: {gfChecked.labelChecks
+              .map((n) => n.split(',')[0])
+              .join(' · ')}
+          </p>
+        {/if}
         {#if risky.size}
           <Card tone="warning" size="sm" class="mt-2 text-[12.5px]" data-testid="gf-risks">
             <Icon name="alert" size={16} /> check the label for gluten: {[...risky]

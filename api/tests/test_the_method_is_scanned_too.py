@@ -56,4 +56,4 @@ def test_the_all_clear_no_longer_covers_a_method_it_did_not_read():
 def test_nothing_ran_is_still_not_nothing_found():
     empty = scanned([], [])
     assert empty == {"rules": empty["rules"], "checked": 0, "risks": [],
-                     "steps_checked": 0, "method_risks": []}
+                     "steps_checked": 0, "method_risks": [], "label_checks": []}

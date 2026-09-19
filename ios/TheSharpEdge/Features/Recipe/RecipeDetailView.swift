@@ -240,6 +240,7 @@ struct RecipeDetailView: View {
             GlutenRiskBanner(risks: glutenRisks)
             GlutenMethodBanner(risks: glutenScanned.methodRisks)
             GlutenCheckedNote(scanned: glutenScanned)
+            GlutenLabelNote(names: glutenScanned.labelChecks)
             ForEach(store.sections) { section in
                 if let name = section.name {
                     SectionHeaderLabel(text: name).padding(.top, 4)

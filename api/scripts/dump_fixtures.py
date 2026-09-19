@@ -849,6 +849,14 @@ GF_SCANNED_INPUTS = [
      [_n("beef chuck")], [_s("Dust with rice flour."), _s("Thicken with a roux.")]),
     ("a-method-with-nothing-in-it-is-still-counted",
      [_n("beef chuck")], [_s("Season and rest.")]),
+    # The recipe page printed "nothing found" over rows its own shopping list flags.
+    # The two tiers are a decision; the silence about the disagreement was not. This is
+    # the seeded goulash, and the two rows are two of the three checkpoints the owner's
+    # own hidden-gluten card names.
+    ("a-clean-recipe-still-says-what-the-shop-will-ask",
+     [_n("beef chuck"), _n("onions"), _n("sweet paprika"), _n("beef stock"), _n("sour cream")],
+     []),
+    ("a-shop-question-is-not-a-risk", [_n("tomato paste"), _n("bacon")], []),
 ]
 
 

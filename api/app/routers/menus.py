@@ -39,6 +39,7 @@ from app.schemas.menu import (
 )
 from app.services import menu_compose
 from app.services.cards import build_menu_card
+from app.services.constraints import evaluate
 from app.services.events import emit
 from app.services.menu_structure import (
     COURSE_LABELS,
@@ -377,6 +378,46 @@ async def swap_course(
     return event
 
 
+async def _unmet(session: AsyncSession, courses: list[dict], constraints: list[str]) -> list[str]:
+    """The constraints this menu's courses do not actually meet, checked now.
+
+    "Cooked for: Celiac" was printed from the guest list alone — nothing had ever
+    checked the dishes against it. Two ways that went wrong: compose a menu without
+    saying who is coming and then save the proposal naming a celiac, and the card
+    claimed it; and an event's grammar check is a snapshot taken when the menu was
+    composed, so editing a dish afterwards left `score 100 / issues []` standing forever
+    and the card kept printing the claim. Paper outlives the software (CLAUDE.md §1, §10),
+    so this is computed at print time from the recipes as they are now.
+    """
+    if not constraints:
+        return []
+    slugs = [c.get("recipe_slug") for c in courses if c.get("recipe_slug")]
+    if not slugs:
+        return []
+    rows = (
+        await session.execute(
+            select(Recipe)
+            .where(Recipe.slug.in_(slugs))
+            .options(selectinload(Recipe.versions))
+        )
+    ).scalars().all()
+    unmet: list[str] = []
+    for recipe in rows:
+        current = next((v for v in recipe.versions if v.is_current), None)
+        if current is None:
+            continue
+        result = evaluate({"gf": recipe.gf, "ingredients": current.ingredients or []},
+                          constraints)
+        for issue in result["issues"]:
+            name = issue["constraint"]
+            if name not in unmet:
+                unmet.append(name)
+    # A course whose recipe has gone missing cannot be vouched for either.
+    if len({r.slug for r in rows}) < len(set(slugs)):
+        return list(constraints)
+    return [c for c in constraints if c in unmet]
+
+
 @events_router.get("/{event_id}/menu.pdf", dependencies=[Depends(require_token)])
 async def event_menu_card(
     event_id: uuid.UUID, session: AsyncSession = Depends(get_session)
@@ -393,13 +434,15 @@ async def event_menu_card(
         for name in diner.get("constraints") or []:
             if name not in constraints:
                 constraints.append(name)
+    courses = list(event.courses or [])
     return Response(
         content=build_menu_card(
             event.title,
-            list(event.courses or []),
+            courses,
             at=event.at,
             occasion=event.occasion,
             constraints=constraints,
+            unmet=await _unmet(session, courses, constraints),
         ),
         media_type="application/pdf",
         headers={"content-disposition": 'inline; filename="menu.pdf"'},

@@ -14,7 +14,8 @@
         "checked": 0,
         "risks": [],
         "steps_checked": 0,
-        "method_risks": []
+        "method_risks": [],
+        "label_checks": []
       }
     },
     {
@@ -46,7 +47,8 @@
         "checked": 0,
         "risks": [],
         "steps_checked": 0,
-        "method_risks": []
+        "method_risks": [],
+        "label_checks": []
       }
     },
     {
@@ -80,7 +82,10 @@
         "checked": 3,
         "risks": [],
         "steps_checked": 1,
-        "method_risks": []
+        "method_risks": [],
+        "label_checks": [
+          "sweet paprika"
+        ]
       }
     },
     {
@@ -111,7 +116,8 @@
           }
         ],
         "steps_checked": 0,
-        "method_risks": []
+        "method_risks": [],
+        "label_checks": []
       }
     },
     {
@@ -136,7 +142,10 @@
         "checked": 2,
         "risks": [],
         "steps_checked": 0,
-        "method_risks": []
+        "method_risks": [],
+        "label_checks": [
+          "GF tamari"
+        ]
       }
     },
     {
@@ -175,7 +184,8 @@
             "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
             "why": "wheat unless explicitly GF"
           }
-        ]
+        ],
+        "label_checks": []
       }
     },
     {
@@ -209,7 +219,8 @@
             "term": "\\broux\\b",
             "why": "a roux is flour and fat"
           }
-        ]
+        ],
+        "label_checks": []
       }
     },
     {
@@ -233,7 +244,81 @@
         "checked": 1,
         "risks": [],
         "steps_checked": 1,
-        "method_risks": []
+        "method_risks": [],
+        "label_checks": []
+      }
+    },
+    {
+      "id": "a-clean-recipe-still-says-what-the-shop-will-ask",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "beef chuck"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "onions"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "sweet paprika"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "beef stock"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "sour cream"
+          }
+        ],
+        "steps": []
+      },
+      "expect": {
+        "rules": 27,
+        "checked": 5,
+        "risks": [],
+        "steps_checked": 0,
+        "method_risks": [],
+        "label_checks": [
+          "sweet paprika",
+          "beef stock"
+        ]
+      }
+    },
+    {
+      "id": "a-shop-question-is-not-a-risk",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "tomato paste"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "bacon"
+          }
+        ],
+        "steps": []
+      },
+      "expect": {
+        "rules": 27,
+        "checked": 2,
+        "risks": [],
+        "steps_checked": 0,
+        "method_risks": [],
+        "label_checks": [
+          "tomato paste",
+          "bacon"
+        ]
       }
     }
   ]

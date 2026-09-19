@@ -18,6 +18,7 @@ describe('scanned parity', () => {
       expect(got.risks).toEqual(c.expect.risks);
       expect(got.stepsChecked).toBe(c.expect.steps_checked);
       expect(got.methodRisks).toEqual(c.expect.method_risks);
+      expect(got.labelChecks).toEqual(c.expect.label_checks);
     });
   }
 });

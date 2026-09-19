@@ -344,12 +344,53 @@ export interface GfMethodRisk {
   why: string;
 }
 
+/**
+ * What a *package* adds to the rules: things fine cooked from scratch that routinely
+ * hide wheat once someone has jarred them. The shopping list asks about these and the
+ * recipe page does not — a written decision, because that is where you hold the jar.
+ * What was not decided is that a recipe page should print "nothing found" over a row
+ * its own shopping list flags, so the page names them instead (CLAUDE.md §1).
+ */
+export const GF_SHOP_ONLY: string[] = [
+  "paprika",
+  "broth",
+  "stock",
+  "tomato paste",
+  "tamari",
+  "vinegar",
+  "mustard",
+  "curry powder",
+  "spice blend",
+  "seasoning",
+  "sausage",
+  "bacon",
+  "imitation crab",
+  "surimi",
+  "oats",
+  "bbq sauce",
+  "barbecue sauce",
+  "coleslaw dressing",
+];
+
+/** Rows the shopping list would ask a label question about. Blunt on purpose: no
+ *  clearing and no clause splitting — you are choosing between bottles. */
+export function labelChecks(ingredients: Pick<Ingredient, 'name'>[]): string[] {
+  const out: string[] = [];
+  for (const ing of ingredients) {
+    const name = String(ing.name ?? '');
+    const probe = stripInvisible(name).toLowerCase();
+    if (GF_SHOP_ONLY.some((t) => probe.includes(t)) && !out.includes(name)) out.push(name);
+  }
+  return out;
+}
+
 export interface GfScanned {
   rules: number;
   checked: number;
   risks: GfRisk[];
   stepsChecked: number;
   methodRisks: GfMethodRisk[];
+  labelChecks: string[];
 }
 
 /**
@@ -395,6 +436,9 @@ export function scanned(
     // What the method said, counted separately, because "nothing found" over eleven
     // ingredients is a different statement from "nothing found" over the dish.
     stepsChecked: lines.length,
-    methodRisks: scanSteps(lines)
+    methodRisks: scanSteps(lines),
+    // And what the shopping list will ask about, so "nothing found" cannot read as the
+    // app's final word when the app's own list disagrees with it.
+    labelChecks: labelChecks(rows)
   };
 }
