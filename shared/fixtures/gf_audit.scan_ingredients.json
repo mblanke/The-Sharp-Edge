@@ -63,7 +63,7 @@
       "expect": [
         {
           "ingredient": "all-purpose flour",
-          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         }
       ]
@@ -134,17 +134,17 @@
       "expect": [
         {
           "ingredient": "couscous",
-          "term": "\\bcouscous\\b|\\bsemolina\\b|\\bfarro\\b|\\bspelt\\b|\\borzo\\b|\\bgriess\\b|\\bsemoule\\b|\\bgris\\b|\\bdinkel|\\bepeautre\\b",
+          "term": "\\bcouscous\\b|\\bsemolina\\b|\\bfarro\\b|\\bspelt\\b|\\borzo\\b|\\bgriess\\b|\\bsemoule\\b|(?<!sel )\\bgris\\b|\\bdinkel|\\bepeautre\\b",
           "why": "wheat product"
         },
         {
           "ingredient": "farro",
-          "term": "\\bcouscous\\b|\\bsemolina\\b|\\bfarro\\b|\\bspelt\\b|\\borzo\\b|\\bgriess\\b|\\bsemoule\\b|\\bgris\\b|\\bdinkel|\\bepeautre\\b",
+          "term": "\\bcouscous\\b|\\bsemolina\\b|\\bfarro\\b|\\bspelt\\b|\\borzo\\b|\\bgriess\\b|\\bsemoule\\b|(?<!sel )\\bgris\\b|\\bdinkel|\\bepeautre\\b",
           "why": "wheat product"
         },
         {
           "ingredient": "orzo",
-          "term": "\\bcouscous\\b|\\bsemolina\\b|\\bfarro\\b|\\bspelt\\b|\\borzo\\b|\\bgriess\\b|\\bsemoule\\b|\\bgris\\b|\\bdinkel|\\bepeautre\\b",
+          "term": "\\bcouscous\\b|\\bsemolina\\b|\\bfarro\\b|\\bspelt\\b|\\borzo\\b|\\bgriess\\b|\\bsemoule\\b|(?<!sel )\\bgris\\b|\\bdinkel|\\bepeautre\\b",
           "why": "wheat product"
         }
       ]
@@ -178,22 +178,22 @@
       "expect": [
         {
           "ingredient": "lager",
-          "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
           "why": "barley malt"
         },
         {
           "ingredient": "stout",
-          "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
           "why": "barley malt"
         },
         {
           "ingredient": "pale ale",
-          "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
           "why": "barley malt"
         },
         {
           "ingredient": "beer",
-          "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
           "why": "barley malt"
         }
       ]
@@ -217,12 +217,12 @@
       "expect": [
         {
           "ingredient": "malt vinegar",
-          "term": "\\bmalt(ed)?\\b|malt vinegar|malt extract|\\bmalz",
+          "term": "\\bmalt(ed|s)?\\b|malt vinegar|malt extract|\\bmalz",
           "why": "malt is barley"
         },
         {
           "ingredient": "malted milk powder",
-          "term": "\\bmalt(ed)?\\b|malt vinegar|malt extract|\\bmalz",
+          "term": "\\bmalt(ed|s)?\\b|malt vinegar|malt extract|\\bmalz",
           "why": "malt is barley"
         }
       ]
@@ -275,12 +275,12 @@
       "expect": [
         {
           "ingredient": "cajun spice mix",
-          "term": "\\bpaprika blend\\b|spice mix|seasoning mix|gewurzmischung|melange d.epices",
+          "term": "\\bpaprika blends?\\b|spice mix|seasoning mix|gewurzmischung|melange d.epices",
           "why": "anti-caking agents can be wheat"
         },
         {
           "ingredient": "paprika blend",
-          "term": "\\bpaprika blend\\b|spice mix|seasoning mix|gewurzmischung|melange d.epices",
+          "term": "\\bpaprika blends?\\b|spice mix|seasoning mix|gewurzmischung|melange d.epices",
           "why": "anti-caking agents can be wheat"
         }
       ]
@@ -419,7 +419,7 @@
         },
         {
           "ingredient": "hoisin",
-          "term": "hoisin",
+          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce",
           "why": "commonly thickened with wheat"
         }
       ]
@@ -527,7 +527,7 @@
       "expect": [
         {
           "ingredient": "all-purpose flour, plus corn flour for dusting",
-          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         }
       ]
@@ -589,7 +589,7 @@
       "expect": [
         {
           "ingredient": "flour and pearl barley",
-          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         },
         {
@@ -742,17 +742,17 @@
         },
         {
           "ingredient": "Paniermehl",
-          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         },
         {
           "ingredient": "Bier",
-          "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
           "why": "barley malt"
         },
         {
           "ingredient": "Malzessig",
-          "term": "\\bmalt(ed)?\\b|malt vinegar|malt extract|\\bmalz",
+          "term": "\\bmalt(ed|s)?\\b|malt vinegar|malt extract|\\bmalz",
           "why": "malt is barley"
         }
       ]
@@ -816,7 +816,7 @@
         },
         {
           "ingredient": "bière",
-          "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
           "why": "barley malt"
         },
         {
@@ -880,7 +880,7 @@
         },
         {
           "ingredient": "bere",
-          "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
           "why": "barley malt"
         }
       ]
@@ -985,7 +985,7 @@
       "expect": [
         {
           "ingredient": "all-purpose flour",
-          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         }
       ]
@@ -1258,7 +1258,7 @@
       "expect": [
         {
           "ingredient": "bread",
-          "term": "\\bbread\\b|breadstick|\\bbrioche\\b|\\bbaguette\\b|\\bcrouton|\\bcrumpet|\\bbrot\\b|\\bpain\\b|\\bpaine\\b",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bbrot\\b|\\bpain\\b|\\bpaine\\b",
           "why": "wheat bread unless explicitly GF"
         },
         {
@@ -1273,12 +1273,12 @@
         },
         {
           "ingredient": "pastry",
-          "term": "\\bpastry\\b|\\bphyllo\\b|\\bfilo\\b|pie crust|\\bdough\\b|\\bcroissant|\\bteig\\b",
+          "term": "\\bpastr(y|ies)\\b|\\bphyllo\\b|\\bfilo\\b|pie crust|\\bdoughs?\\b|\\bcroissant|\\bteig\\b|\\bbatters?\\b|\\bstuffing\\b|\\bbiscuit",
           "why": "wheat pastry unless explicitly GF"
         },
         {
           "ingredient": "croutons",
-          "term": "\\bbread\\b|breadstick|\\bbrioche\\b|\\bbaguette\\b|\\bcrouton|\\bcrumpet|\\bbrot\\b|\\bpain\\b|\\bpaine\\b",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bbrot\\b|\\bpain\\b|\\bpaine\\b",
           "why": "wheat bread unless explicitly GF"
         },
         {
@@ -1288,12 +1288,12 @@
         },
         {
           "ingredient": "crackers",
-          "term": "\\bcracker|\\bpretzel|\\bmatzo|\\bmatzah\\b|\\brusk\\b",
+          "term": "\\bcracker|\\bpretzel|\\bmatzo|\\bmatzah\\b|\\brusks?\\b",
           "why": "wheat"
         },
         {
           "ingredient": "pita",
-          "term": "\\bpita\\b|\\bnaan\\b|chapati|\\bflour tortilla|\\bwrap\\b|\\bdumpling|\\bwonton|\\bgyoza\\b",
+          "term": "\\bpitas?\\b|\\bnaans?\\b|chapati|\\bflour tortilla|\\bwraps?\\b|\\bdumpling|\\bwonton|\\bgyoza\\b",
           "why": "wheat flatbread or wrapper unless explicitly GF"
         },
         {
@@ -1346,7 +1346,7 @@
       "expect": [
         {
           "ingredient": "Vollkornmehl",
-          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         }
       ]
@@ -1446,7 +1446,7 @@
         },
         {
           "ingredient": "flo​ur",
-          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         },
         {
@@ -1485,17 +1485,17 @@
       "expect": [
         {
           "ingredient": "Mehl und Reismehl",
-          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         },
         {
           "ingredient": "farine et farine de riz",
-          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         },
         {
           "ingredient": "faina si faina de orez",
-          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         },
         {
@@ -1565,7 +1565,7 @@
       "expect": [
         {
           "ingredient": "all-purpose flour",
-          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         },
         {
@@ -1575,7 +1575,7 @@
         },
         {
           "ingredient": "all-purpose flour",
-          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         }
       ]
@@ -1609,7 +1609,7 @@
       "expect": [
         {
           "ingredient": "rice flour",
-          "term": "\\bmalt(ed)?\\b|malt vinegar|malt extract|\\bmalz",
+          "term": "\\bmalt(ed|s)?\\b|malt vinegar|malt extract|\\bmalz",
           "why": "malt is barley"
         }
       ]
@@ -1657,7 +1657,7 @@
       "expect": [
         {
           "ingredient": "all-purpose flour (rice flour also works)",
-          "term": "\\bflour\\b|mehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         },
         {
@@ -1717,6 +1717,292 @@
         ]
       },
       "expect": []
+    },
+    {
+      "id": "the-plural-is-the-form-a-list-uses",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "pitas"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "baguettes"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "breads"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "wraps"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "pastries"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "naans"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "rusks"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "beers"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "flours"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "doughs"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "pitas",
+          "term": "\\bpitas?\\b|\\bnaans?\\b|chapati|\\bflour tortilla|\\bwraps?\\b|\\bdumpling|\\bwonton|\\bgyoza\\b",
+          "why": "wheat flatbread or wrapper unless explicitly GF"
+        },
+        {
+          "ingredient": "baguettes",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bbrot\\b|\\bpain\\b|\\bpaine\\b",
+          "why": "wheat bread unless explicitly GF"
+        },
+        {
+          "ingredient": "breads",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bbrot\\b|\\bpain\\b|\\bpaine\\b",
+          "why": "wheat bread unless explicitly GF"
+        },
+        {
+          "ingredient": "wraps",
+          "term": "\\bpitas?\\b|\\bnaans?\\b|chapati|\\bflour tortilla|\\bwraps?\\b|\\bdumpling|\\bwonton|\\bgyoza\\b",
+          "why": "wheat flatbread or wrapper unless explicitly GF"
+        },
+        {
+          "ingredient": "pastries",
+          "term": "\\bpastr(y|ies)\\b|\\bphyllo\\b|\\bfilo\\b|pie crust|\\bdoughs?\\b|\\bcroissant|\\bteig\\b|\\bbatters?\\b|\\bstuffing\\b|\\bbiscuit",
+          "why": "wheat pastry unless explicitly GF"
+        },
+        {
+          "ingredient": "naans",
+          "term": "\\bpitas?\\b|\\bnaans?\\b|chapati|\\bflour tortilla|\\bwraps?\\b|\\bdumpling|\\bwonton|\\bgyoza\\b",
+          "why": "wheat flatbread or wrapper unless explicitly GF"
+        },
+        {
+          "ingredient": "rusks",
+          "term": "\\bcracker|\\bpretzel|\\bmatzo|\\bmatzah\\b|\\brusks?\\b",
+          "why": "wheat"
+        },
+        {
+          "ingredient": "beers",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "why": "barley malt"
+        },
+        {
+          "ingredient": "flours",
+          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "why": "wheat unless explicitly GF"
+        },
+        {
+          "ingredient": "doughs",
+          "term": "\\bpastr(y|ies)\\b|\\bphyllo\\b|\\bfilo\\b|pie crust|\\bdoughs?\\b|\\bcroissant|\\bteig\\b|\\bbatters?\\b|\\bstuffing\\b|\\bbiscuit",
+          "why": "wheat pastry unless explicitly GF"
+        }
+      ]
+    },
+    {
+      "id": "the-rest-of-the-bottled-shelf",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "teriyaki sauce"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "ponzu"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Maggi seasoning"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "HP sauce"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "brown sauce"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Marmite"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "gravy mix"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "bagels"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "stuffing mix"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "beer batter"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "digestive biscuits"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "teriyaki sauce",
+          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce",
+          "why": "commonly thickened with wheat"
+        },
+        {
+          "ingredient": "ponzu",
+          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce",
+          "why": "commonly thickened with wheat"
+        },
+        {
+          "ingredient": "Maggi seasoning",
+          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce",
+          "why": "commonly thickened with wheat"
+        },
+        {
+          "ingredient": "HP sauce",
+          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce",
+          "why": "commonly thickened with wheat"
+        },
+        {
+          "ingredient": "brown sauce",
+          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce",
+          "why": "commonly thickened with wheat"
+        },
+        {
+          "ingredient": "Marmite",
+          "term": "\\bmarmite\\b|yeast extract",
+          "why": "brewer's yeast is a barley by-product"
+        },
+        {
+          "ingredient": "gravy mix",
+          "term": "\\bgravy\\b|\\bbisto\\b",
+          "why": "gravy is thickened with flour unless it says otherwise"
+        },
+        {
+          "ingredient": "bagels",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bbrot\\b|\\bpain\\b|\\bpaine\\b",
+          "why": "wheat bread unless explicitly GF"
+        },
+        {
+          "ingredient": "stuffing mix",
+          "term": "\\bpastr(y|ies)\\b|\\bphyllo\\b|\\bfilo\\b|pie crust|\\bdoughs?\\b|\\bcroissant|\\bteig\\b|\\bbatters?\\b|\\bstuffing\\b|\\bbiscuit",
+          "why": "wheat pastry unless explicitly GF"
+        },
+        {
+          "ingredient": "beer batter",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "why": "barley malt"
+        },
+        {
+          "ingredient": "digestive biscuits",
+          "term": "\\bpastr(y|ies)\\b|\\bphyllo\\b|\\bfilo\\b|pie crust|\\bdoughs?\\b|\\bcroissant|\\bteig\\b|\\bbatters?\\b|\\bstuffing\\b|\\bbiscuit",
+          "why": "wheat pastry unless explicitly GF"
+        }
+      ]
+    },
+    {
+      "id": "tamarind-is-not-tamari",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "soy sauce with tamarind"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "tamarind paste"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "GF tamari"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "soy sauce with tamarind",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        }
+      ]
+    },
+    {
+      "id": "sel-gris-is-salt",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "sel gris"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "fleur de sel"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "gris de porumb"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "gris de porumb",
+          "term": "\\bcouscous\\b|\\bsemolina\\b|\\bfarro\\b|\\bspelt\\b|\\borzo\\b|\\bgriess\\b|\\bsemoule\\b|(?<!sel )\\bgris\\b|\\bdinkel|\\bepeautre\\b",
+          "why": "wheat product"
+        }
+      ]
     }
   ]
 }

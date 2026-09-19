@@ -42,35 +42,43 @@ RULES: list[Rule] = [
     Rule(r"\bshoyu\b", "wheat-brewed soy sauce"),
     Rule(r"worcesters?(hire)? sauce|worcestershire",
          "often contains malt vinegar (US); Lea & Perrins Canada is GF"),
-    Rule(r"\bmalt(ed)?\b|malt vinegar|malt extract|\bmalz",
+    Rule(r"\bmalt(ed|s)?\b|malt vinegar|malt extract|\bmalz",
          "malt is barley"),
     Rule(r"\bbarley\b|\bgerste|\borge\b|\borz\b", "gluten grain"),
     Rule(r"\brye\b|\broggen|\bseigle\b|\bsecara\b", "gluten grain"),
     Rule(r"\bwheat\b|\bweizen|\bble\b|\bgrau\b", "gluten grain"),
-    Rule(r"\bflour\b|mehl\b|\bfarine\b|\bfaina\b", "wheat unless explicitly GF"),
+    Rule(r"\bflours?\b|mehl\b|\bfarines?\b|\bfaina\b", "wheat unless explicitly GF"),
     Rule(r"\bpanko\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|"
          r"\bchapelure\b|\bpesmet\b",
          "wheat bread"),
     Rule(r"\bcouscous\b|\bsemolina\b|\bfarro\b|\bspelt\b|\borzo\b|"
-         r"\bgriess\b|\bsemoule\b|\bgris\b|\bdinkel|\bepeautre\b",
+         r"\bgriess\b|\bsemoule\b|(?<!sel )\bgris\b|\bdinkel|\bepeautre\b",
          "wheat product"),
-    Rule(r"hoisin", "commonly thickened with wheat"),
+    Rule(r"hoisin|teriyaki|\bponzu\b|\bmaggi\b|hp sauce|brown sauce",
+         "commonly thickened with wheat"),
+    Rule(r"\bmarmite\b|yeast extract", "brewer's yeast is a barley by-product"),
+    Rule(r"\bgravy\b|\bbisto\b", "gravy is thickened with flour unless it says otherwise"),
+    # Above the shop tier, not in it: `SHOP_ONLY` is for things that are fine made from
+    # scratch, and gravy from scratch is flour and fat — the roux rule one word away.
     Rule(r"oyster sauce|austernso(ss|s)e|sauce d.huitre", "often contains wheat"),
     Rule(r"\bmiso\b", "some miso is barley-based"),
-    Rule(r"\bbeer\b|\blager\b|\bstout\b|\bale\b|\bbier\b|\bbiere\b|\bbere\b",
+    Rule(r"\bbeers?\b|\blagers?\b|\bstouts?\b|\bales?\b|\bbier\b|\bbiere\b|\bbere\b",
          "barley malt"),
     Rule(r"\bseitan\b", "is wheat gluten"),
+    # Not `broth` or `stock`: those are fine made from scratch, so they are a shopping
+    # warning and not a recipe one (`shopping.SHOP_ONLY`, and the `shop` tier in
+    # test_the_card_and_the_code_agree.py). A bouillon cube is always a bought thing.
     Rule(r"bouillon|broth base|stock cube|bruhwurfel|\bbruhe\b",
          "cheap bases can hide wheat"),
-    Rule(r"\bpaprika blend\b|spice mix|seasoning mix|gewurzmischung|"
+    Rule(r"\bpaprika blends?\b|spice mix|seasoning mix|gewurzmischung|"
          r"melange d.epices",
          "anti-caking agents can be wheat"),
     Rule(r"wasabi (oil|paste|powder)", "often contains wheat — check the label"),
     # Wheat foods under their own names. The rules knew "all-purpose flour" and not
     # "bread", so an ingredient list naming the finished thing rather than the flour it
     # was made from scanned clean — which is how most of them are written.
-    Rule(r"\bbread\b|breadstick|\bbrioche\b|\bbaguette\b|\bcrouton|\bcrumpet|"
-         r"\bbrot\b|\bpain\b|\bpaine\b",
+    Rule(r"\bbreads?\b|breadstick|\bbrioches?\b|\bbaguettes?\b|\bcrouton|\bcrumpet|"
+         r"\bbagel|\bbrot\b|\bpain\b|\bpaine\b",
          "wheat bread unless explicitly GF"),
     # `sauce` after the shape means the jar, not the pasta: "spaghetti sauce" and
     # "pasta sauce" are sauces. And Romanian pasta is "paste fainoase" — bare
@@ -79,11 +87,12 @@ RULES: list[Rule] = [
          r"\bpenne\b|macaroni|lasagn|ravioli|tortellini|\bnoodle|\budon\b|\bramen\b|"
          r"\bnudel|paste fainoase",
          "wheat pasta unless explicitly GF"),
-    Rule(r"\bpastry\b|\bphyllo\b|\bfilo\b|pie crust|\bdough\b|\bcroissant|\bteig\b",
+    Rule(r"\bpastr(y|ies)\b|\bphyllo\b|\bfilo\b|pie crust|\bdoughs?\b|\bcroissant|"
+         r"\bteig\b|\bbatters?\b|\bstuffing\b|\bbiscuit",
          "wheat pastry unless explicitly GF"),
     Rule(r"\broux\b", "a roux is flour and fat"),
-    Rule(r"\bcracker|\bpretzel|\bmatzo|\bmatzah\b|\brusk\b", "wheat"),
-    Rule(r"\bpita\b|\bnaan\b|chapati|\bflour tortilla|\bwrap\b|\bdumpling|"
+    Rule(r"\bcracker|\bpretzel|\bmatzo|\bmatzah\b|\brusks?\b", "wheat"),
+    Rule(r"\bpitas?\b|\bnaans?\b|chapati|\bflour tortilla|\bwraps?\b|\bdumpling|"
          r"\bwonton|\bgyoza\b",
          "wheat flatbread or wrapper unless explicitly GF"),
     Rule(r"\bbulgur\b|\bfreekeh\b|\beinkorn\b|\bemmer\b|\bkamut\b|triticale|"
@@ -114,7 +123,7 @@ RULES: list[Rule] = [
 #: leaves "pas" and does not. Removing the claim first is what lets `sans` and `fara`
 #: count as doubt without breaking the French and Romanian clearings that contain them.
 CLEARED_PRODUCT = re.compile(
-    r"tamari|"
+    r"\btamari\b|"
     r"rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|"
     r"reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|"
     r"farine de riz|farine d.amande|farine de mais|farine de pois chiche|"

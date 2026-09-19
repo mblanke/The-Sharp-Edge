@@ -9,7 +9,7 @@
         "ingredients": []
       },
       "expect": {
-        "rules": 25,
+        "rules": 27,
         "checked": 0,
         "risks": []
       }
@@ -31,7 +31,7 @@
         ]
       },
       "expect": {
-        "rules": 25,
+        "rules": 27,
         "checked": 0,
         "risks": []
       }
@@ -58,7 +58,7 @@
         ]
       },
       "expect": {
-        "rules": 25,
+        "rules": 27,
         "checked": 3,
         "risks": []
       }
@@ -80,7 +80,7 @@
         ]
       },
       "expect": {
-        "rules": 25,
+        "rules": 27,
         "checked": 2,
         "risks": [
           {
@@ -108,7 +108,7 @@
         ]
       },
       "expect": {
-        "rules": 25,
+        "rules": 27,
         "checked": 2,
         "risks": []
       }

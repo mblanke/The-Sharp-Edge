@@ -770,6 +770,24 @@ GF_SCAN_INPUTS = [
      [_n("soy sauce (or tamari for gluten-free)"), {"name": "soy sauce", "note": "use GF tamari"}]),
     ("a-bracketed-claim-about-the-name-still-clears",
      [_n("soy sauce (certified GF)"), _n("sweet Hungarian paprika (certified GF)")]),
+    # An ingredient list writes "pitas", not "pita". Several terms were anchored with a
+    # trailing \b while their siblings in the same rule used a prefix anchor, so the form
+    # a cook actually types never matched.
+    ("the-plural-is-the-form-a-list-uses",
+     [_n("pitas"), _n("baguettes"), _n("breads"), _n("wraps"), _n("pastries"),
+      _n("naans"), _n("rusks"), _n("beers"), _n("flours"), _n("doughs")]),
+    # §1 names the soy-sauce trap. It is one shelf of an aisle, and the rules knew three
+    # bottles on it.
+    ("the-rest-of-the-bottled-shelf",
+     [_n("teriyaki sauce"), _n("ponzu"), _n("Maggi seasoning"), _n("HP sauce"),
+      _n("brown sauce"), _n("Marmite"), _n("gravy mix"), _n("bagels"),
+      _n("stuffing mix"), _n("beer batter"), _n("digestive biscuits")]),
+    # `tamari` was a bare substring, so "tamarind" — which sits beside soy sauce in
+    # exactly the recipes that use it — cleared every gluten rule in its clause.
+    ("tamarind-is-not-tamari",
+     [_n("soy sauce with tamarind"), _n("tamarind paste"), _n("GF tamari")]),
+    # Romanian semolina folds to "gris" and collides with French grey salt.
+    ("sel-gris-is-salt", [_n("sel gris"), _n("fleur de sel"), _n("gris de porumb")]),
 ]
 
 GF_SCANNED_INPUTS = [
