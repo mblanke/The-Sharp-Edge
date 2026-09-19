@@ -64,7 +64,7 @@ class RecipeCard(BaseModel):
     #: Whether the diners named by `?diners=` can eat this, and why not
     #: (services/constraints.py); null when no diners were named, and on a
     #: reference card, which is not a meal.
-    verdict: Literal["ok", "warn", "fail"] | None = None
+    verdict: Literal["ok", "warn", "swap", "fail"] | None = None
     issues: list[ConstraintIssueOut] | None = None
 
 

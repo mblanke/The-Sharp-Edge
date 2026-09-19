@@ -46,7 +46,7 @@
       }
     },
     {
-      "id": "worcestershire-warns-on-a-gf-recipe",
+      "id": "worcestershire-on-a-gf-recipe-is-a-swap",
       "args": {
         "recipe": {
           "gf": true,
@@ -68,14 +68,14 @@
         ]
       },
       "expect": {
-        "verdict": "warn",
+        "verdict": "swap",
         "issues": [
           {
             "constraint": "celiac",
             "ingredient": "Worcestershire sauce",
             "term": "worcestershire",
             "reason": "often contains malt vinegar (US); Lea & Perrins Canada is GF",
-            "severity": "warn"
+            "severity": "swap"
           }
         ]
       }
@@ -663,7 +663,57 @@
             "ingredient": "ginger ale",
             "term": "\\bbeer\\b|\\blager\\b|\\bstout\\b|\\bale\\b",
             "reason": "barley malt",
-            "severity": "warn"
+            "severity": "swap"
+          }
+        ]
+      }
+    },
+    {
+      "id": "a-fail-outranks-a-swap",
+      "args": {
+        "recipe": {
+          "gf": true,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "beef chuck"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "Worcestershire sauce"
+            }
+          ]
+        },
+        "constraints": [
+          "celiac",
+          "vegetarian"
+        ]
+      },
+      "expect": {
+        "verdict": "fail",
+        "issues": [
+          {
+            "constraint": "celiac",
+            "ingredient": "Worcestershire sauce",
+            "term": "worcestershire",
+            "reason": "often contains malt vinegar (US); Lea & Perrins Canada is GF",
+            "severity": "swap"
+          },
+          {
+            "constraint": "vegetarian",
+            "ingredient": "beef chuck",
+            "term": "beef",
+            "reason": "meat or fish",
+            "severity": "fail"
+          },
+          {
+            "constraint": "vegetarian",
+            "ingredient": "Worcestershire sauce",
+            "term": "worcestershire",
+            "reason": "meat or fish",
+            "severity": "fail"
           }
         ]
       }

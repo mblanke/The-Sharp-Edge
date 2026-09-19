@@ -105,8 +105,14 @@ enum Constraints {
 
     static let notMarkedGF = "not marked gluten-free"
 
+    /// A recipe marked gluten-free that still names a risky ingredient is not a doubt, it is an instruction: the dish is gluten-free with the GF version of that one thing, and the rule's reason names which.
+    /// Scoring it the same as "nobody ticked the box on this clean recipe" told a celiac the same thing about two states needing opposite actions.
+    static let swapRequired = "swap"
+
     struct Issue: Equatable {
-        enum Severity: String { case fail, warn }
+        /// `fail` cannot be served as written · `swap` can, with the gluten-free
+        /// version of the named ingredient · `warn` is a doubt, not an instruction.
+        enum Severity: String { case fail, swap, warn }
         var constraint: String
         var ingredient: String?
         var term: String?
@@ -115,7 +121,7 @@ enum Constraints {
         var diners: [String] = []
     }
 
-    enum Verdict: String { case ok, warn, fail }
+    enum Verdict: String { case ok, warn, swap, fail }
 
     struct Result: Equatable {
         var verdict: Verdict
@@ -142,7 +148,7 @@ enum Constraints {
                 let risks = GlutenAudit.scan(ingredients)
                 for r in risks {
                     issues.append(Issue(constraint: "celiac", ingredient: r.ingredient, term: r.term,
-                                        reason: r.why, severity: gf ? .warn : .fail))
+                                        reason: r.why, severity: gf ? .swap : .fail))
                 }
                 if !gf, risks.isEmpty {
                     issues.append(Issue(constraint: "celiac", reason: notMarkedGF, severity: .warn))
@@ -159,7 +165,10 @@ enum Constraints {
                 }
             }
         }
-        let verdict: Verdict = issues.contains { $0.severity == .fail } ? .fail : (issues.isEmpty ? .ok : .warn)
+        // Loudest wins: fail > swap > warn > ok.
+        let verdict: Verdict = issues.contains { $0.severity == .fail } ? .fail
+            : issues.contains { $0.severity == .swap } ? .swap
+            : (issues.isEmpty ? .ok : .warn)
         return Result(verdict: verdict, issues: issues)
     }
 

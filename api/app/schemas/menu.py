@@ -150,7 +150,7 @@ class MenuFactsOut(BaseModel):
 
 class MenuIssueOut(BaseModel):
     code: str
-    severity: str  # "fail" | "warn"
+    severity: str  # "fail" | "swap" | "warn"
     message: str
     #: The course it is about; absent when it is about the whole menu.
     index: int | None = None

@@ -671,7 +671,11 @@ _PAELLA = {"gf": True, "ingredients": [_n("shrimp"), _n("chicken thighs"), _n("c
 
 CONSTRAINT_INPUTS = [
     ("goulash-is-fine-for-a-celiac", _GOULASH_GF, ["celiac"]),
-    ("worcestershire-warns-on-a-gf-recipe", _GOULASH_WORC, ["celiac"]),
+    # A recipe marked GF that still names a risky ingredient is an instruction, not a
+    # doubt: use the GF version of that one thing. It used to score the same "warn" as
+    # `salsa-not-marked-gf-warns` two lines down, which is a recipe nobody marked and
+    # nothing was found in — two states needing opposite actions, rendered identically.
+    ("worcestershire-on-a-gf-recipe-is-a-swap", _GOULASH_WORC, ["celiac"]),
     ("pancakes-fail-a-celiac", _PANCAKES, ["celiac"]),
     ("salsa-not-marked-gf-warns", _SALSA, ["celiac"]),
     ("goulash-fails-a-vegetarian", _GOULASH_GF, ["vegetarian"]),
@@ -683,6 +687,8 @@ CONSTRAINT_INPUTS = [
     ("honey-and-egg-fail-a-vegan-almond-flour-is-nuts", _TART, ["vegan", "nut_free", "egg_free"]),
     ("nutmeg-and-butternut-are-not-nuts", _TART, ["nut_free"]),
     ("paella-across-five-diners", _PAELLA, ["shellfish_free", "pork_free", "vegetarian", "alcohol_free", "celiac"]),
+    # Loudest wins: a swap and a fail on one recipe is a fail.
+    ("a-fail-outranks-a-swap", _GOULASH_WORC, ["celiac", "vegetarian"]),
     ("unknown-constraints-are-ignored", _SALSA, ["keto", "vegan"]),
     ("repeated-constraints-count-once", _PANCAKES, ["egg_free", "egg_free"]),
     ("no-constraints-is-ok", _PANCAKES, []),
@@ -938,6 +944,12 @@ _D_BEEF_SOUP = _dish("beef-soup", "Beef Soup", "Soups & Stews", ["beef shin", "b
 _D_FRIED_FISH = _dish("fried-fish", "Fried Fish", "Entrées", ["cod"], ["Fry until golden."])
 _D_STEAMED_MUSSELS = _dish("mussels", "Steamed Mussels", "Entrées", ["mussels", "white wine"], ["Steam 5 minutes."])
 _D_POACHED_EGG = _dish("poached-egg", "Poached Egg", "Breakfast", ["eggs"], ["Poach 3 minutes."])
+#: Marked gluten-free and still naming soy sauce — the dish is fine with GF tamari.
+#: The celiac check calls that a `swap`, and the menu grammar has to carry it through
+#: rather than flattening it to a warn: a course needing one swapped bottle is not a
+#: menu that fails to hold together.
+_D_GF_STIRFRY = _dish("gf-stirfry", "Beef Stir-Fry", "Entrées", ["beef", "soy sauce"],
+                      ["Stir-fry 5 minutes."])
 
 CLASSIFY_INPUTS = [
     ("goulash-is-braised-beef", _D_GOULASH),
@@ -970,6 +982,9 @@ CHECK_INPUTS = [
      [_course("fish", "small", _D_SALMON), _course("main", "half", _D_ROAST_CHICKEN)], [], {"ovens": 1}, "none"),
     ("two-roasts-with-two-ovens",
      [_course("fish", "small", _D_SALMON), _course("main", "half", _D_ROAST_CHICKEN)], [], {"ovens": 2}, "none"),
+    ("a-celiac-swaps-the-soy-sauce",
+     [_course("main", "full", _D_GF_STIRFRY), _course("dessert", "small", _D_SORBET)],
+     [{"name": "A", "constraints": ["celiac"]}], {}, "none"),
     ("a-celiac-fails-the-cake",
      [_course("main", "full", _D_GOULASH), _course("dessert", "small", _D_CAKE)],
      [{"name": "A", "constraints": ["celiac"]}], {}, "none"),

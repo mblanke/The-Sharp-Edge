@@ -118,12 +118,23 @@ RULES: dict[str, tuple[list[str], list[str], str]] = {
 
 NOT_MARKED_GF = "not marked gluten-free"
 
+#: A recipe marked gluten-free that still names a risky ingredient is not a doubt — it
+#: is an instruction. The owner ticked the box because the dish *can* be gluten-free,
+#: and four of this notebook's sixteen GF recipes say so in the line itself ("tamari or
+#: soy sauce", "soy sauce (or tamari for gluten-free)"). Scoring that the same as "nobody
+#: ticked the box on this clean roast chicken" told a celiac the same thing about two
+#: states that need opposite actions. `swap` names the one thing to do, and the rule's
+#: own `why` already carries which product to reach for.
+SWAP_REQUIRED = "swap"
+
 
 @dataclass(frozen=True)
 class Issue:
     constraint: str
     reason: str
-    severity: str  # "fail" | "warn"
+    #: "fail" cannot be served as written · "swap" can, using the gluten-free version
+    #: of the named ingredient · "warn" is a doubt rather than an instruction.
+    severity: str  # "fail" | "swap" | "warn"
     ingredient: str | None = None
     term: str | None = None
 
@@ -144,9 +155,13 @@ def evaluate(recipe: dict, constraints: list[str]) -> dict:
     """`{verdict: ok|warn|fail, issues: [...]}` for a recipe `{gf, ingredients}`.
 
     Constraints are checked in the order given (unknown ones ignored); issues are in
-    constraint order, then ingredient order. Celiac: a risky ingredient fails a recipe
-    not marked GF and warns on one that is; a recipe not marked GF with nothing risky
-    warns.
+    constraint order, then ingredient order.
+
+    Celiac has three outcomes, not two. A risky ingredient in a recipe nobody marked
+    gluten-free is a `fail` — it cannot be served as written. The same ingredient in a
+    recipe that *is* marked is a `swap`: the dish is gluten-free with the GF version of
+    that one thing, and the rule's `why` names it. A recipe nobody marked, with nothing
+    risky found, is a `warn` — a doubt, not an instruction.
     """
     ingredients = recipe.get("ingredients") or []
     issues: list[Issue] = []
@@ -155,7 +170,7 @@ def evaluate(recipe: dict, constraints: list[str]) -> dict:
             gf = bool(recipe.get("gf"))
             risks = scan_ingredients(ingredients)
             for r in risks:
-                issues.append(Issue("celiac", r["why"], "warn" if gf else "fail",
+                issues.append(Issue("celiac", r["why"], SWAP_REQUIRED if gf else "fail",
                                     ingredient=r["ingredient"], term=r["term"]))
             if not gf and not risks:
                 issues.append(Issue("celiac", NOT_MARKED_GF, "warn"))
@@ -169,8 +184,11 @@ def evaluate(recipe: dict, constraints: list[str]) -> dict:
             hit = next((t for t in terms if has_term(key, t)), None)
             if hit is not None:
                 issues.append(Issue(c, reason, "fail", ingredient=name, term=hit))
+    # Loudest wins: fail > swap > warn > ok.
     if any(i.severity == "fail" for i in issues):
         verdict = "fail"
+    elif any(i.severity == SWAP_REQUIRED for i in issues):
+        verdict = SWAP_REQUIRED
     elif issues:
         verdict = "warn"
     else:

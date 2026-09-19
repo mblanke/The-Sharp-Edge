@@ -90,7 +90,9 @@ enum MenuGrammar {
     }
 
     struct Issue: Equatable {
-        enum Severity: String { case fail, warn }
+        /// `swap` rides through from the celiac check: a course that needs the gluten-free version of one ingredient is an instruction to the cook, not a menu that fails to hold together,
+        /// so it does not count toward `fails`.
+        enum Severity: String { case fail, swap, warn }
         var code: String
         var severity: Severity
         var index: Int? = nil
@@ -215,7 +217,7 @@ enum MenuGrammar {
                                                   diners: diners)
                 for issue in result.issues {
                     let who = issue.diners.joined(separator: ", ")
-                    issues.append(Issue(code: "constraint", severity: issue.severity == .fail ? .fail : .warn,
+                    issues.append(Issue(code: "constraint", severity: Issue.Severity(rawValue: issue.severity.rawValue) ?? .warn,
                                         index: i,
                                         message: "\(issue.ingredient ?? "This course"): \(issue.reason) (\(who))."))
                 }

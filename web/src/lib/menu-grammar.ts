@@ -92,7 +92,8 @@ export interface Facts {
 
 export interface MenuIssue {
   code: string;
-  severity: 'fail' | 'warn';
+  /** `swap` rides through from the celiac check: a course that needs the gluten-free version of one ingredient is an instruction to the cook, not a menu that fails to hold together, so it does not count toward `fails`. */
+  severity: 'fail' | 'swap' | 'warn';
   index?: number;
   message: string;
 }

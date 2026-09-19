@@ -106,6 +106,9 @@ const RULES: Record<Exclude<Constraint, 'celiac'>, [string[], string[], string]>
   alcohol_free: [ALCOHOL_TERMS, ALCOHOL_CLEARED, 'alcohol']
 };
 
+/** A recipe marked gluten-free that still names a risky ingredient is not a doubt, it is an instruction: the dish is gluten-free with the GF version of that one thing, and the rule's reason names which. Scoring it the same as "nobody ticked the box on this clean recipe" told a celiac the same thing about two states needing opposite actions. */
+export const SWAP_REQUIRED = 'swap';
+
 export const NOT_MARKED_GF = 'not marked gluten-free';
 
 export interface ConstraintIssue {
@@ -113,12 +116,14 @@ export interface ConstraintIssue {
   ingredient: string | null;
   term: string | null;
   reason: string;
-  severity: 'fail' | 'warn';
+  /** `fail` cannot be served as written · `swap` can, with the gluten-free version
+   *  of the named ingredient · `warn` is a doubt, not an instruction. */
+  severity: 'fail' | 'swap' | 'warn';
   diners?: string[];
 }
 
 export interface ConstraintVerdict {
-  verdict: 'ok' | 'warn' | 'fail';
+  verdict: 'ok' | 'warn' | 'swap' | 'fail';
   issues: ConstraintIssue[];
 }
 
@@ -147,7 +152,7 @@ export function evaluate(recipe: RecipeForConstraints, constraints: string[]): C
       const gf = Boolean(recipe.gf);
       const risks = scanIngredients(ingredients);
       for (const r of risks) {
-        issues.push({ constraint: 'celiac', ingredient: r.ingredient, term: r.term, reason: r.why, severity: gf ? 'warn' : 'fail' });
+        issues.push({ constraint: 'celiac', ingredient: r.ingredient, term: r.term, reason: r.why, severity: gf ? SWAP_REQUIRED : 'fail' });
       }
       if (!gf && risks.length === 0) {
         issues.push({ constraint: 'celiac', ingredient: null, term: null, reason: NOT_MARKED_GF, severity: 'warn' });
@@ -163,7 +168,14 @@ export function evaluate(recipe: RecipeForConstraints, constraints: string[]): C
       if (hit !== undefined) issues.push({ constraint: c, ingredient: name, term: hit, reason, severity: 'fail' });
     }
   }
-  const verdict = issues.some((i) => i.severity === 'fail') ? 'fail' : issues.length ? 'warn' : 'ok';
+  // Loudest wins: fail > swap > warn > ok.
+  const verdict = issues.some((i) => i.severity === 'fail')
+    ? 'fail'
+    : issues.some((i) => i.severity === SWAP_REQUIRED)
+      ? SWAP_REQUIRED
+      : issues.length
+        ? 'warn'
+        : 'ok';
   return { verdict, issues };
 }
 

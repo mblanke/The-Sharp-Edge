@@ -16,16 +16,39 @@ def test_every_constraint_has_a_label_and_rules_or_is_celiac():
 
 
 def test_celiac_reuses_the_audit():
+    """Four states, and the two middle ones are not the same state.
+
+    A recipe marked GF that names a risky ingredient is an instruction — use the GF
+    version of that one thing — and the rule's reason says which. A recipe nobody marked
+    with nothing found is a doubt. Both used to be "warn", which told a celiac the same
+    thing about two situations needing opposite actions.
+    """
     ok = evaluate({"gf": True, "ingredients": [_n("beef"), _n("tamari")]}, ["celiac"])
     assert ok == {"verdict": "ok", "issues": []}
-    warn = evaluate({"gf": True, "ingredients": [_n("soy sauce")]}, ["celiac"])
-    assert warn["verdict"] == "warn" and warn["issues"][0]["ingredient"] == "soy sauce"
+
+    swap = evaluate({"gf": True, "ingredients": [_n("soy sauce")]}, ["celiac"])
+    assert swap["verdict"] == "swap" and swap["issues"][0]["ingredient"] == "soy sauce"
+    assert swap["issues"][0]["severity"] == "swap"
+    # The reason has to name the swap, or "swap" is a label with no instruction in it.
+    assert "tamari" in swap["issues"][0]["reason"]
+
     fail = evaluate({"gf": False, "ingredients": [_n("flour")]}, ["celiac"])
     assert fail["verdict"] == "fail"
+
     unmarked = evaluate({"gf": False, "ingredients": [_n("beef")]}, ["celiac"])
     assert unmarked["verdict"] == "warn"
     assert unmarked["issues"][0]["reason"] == "not marked gluten-free"
     assert unmarked["issues"][0]["ingredient"] is None
+
+    assert swap["verdict"] != unmarked["verdict"], "the collapse this test exists to stop"
+
+
+def test_a_fail_outranks_a_swap():
+    """Loudest wins. A dish a vegetarian cannot eat is not softened by a GF swap."""
+    both = evaluate({"gf": True, "ingredients": [_n("soy sauce"), _n("beef chuck")]},
+                    ["celiac", "vegetarian"])
+    assert both["verdict"] == "fail"
+    assert {i["severity"] for i in both["issues"]} == {"swap", "fail"}
 
 
 def test_clearing_terms_are_checked_first():

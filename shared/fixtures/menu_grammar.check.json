@@ -582,6 +582,105 @@
       }
     },
     {
+      "id": "a-celiac-swaps-the-soy-sauce",
+      "args": {
+        "courses": [
+          {
+            "slot": {
+              "type": "main",
+              "portion": "full"
+            },
+            "recipe": {
+              "slug": "gf-stirfry",
+              "title": "Beef Stir-Fry",
+              "category": "Entrées",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "beef"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "soy sauce"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Stir-fry 5 minutes."
+                }
+              ]
+            }
+          },
+          {
+            "slot": {
+              "type": "dessert",
+              "portion": "small"
+            },
+            "recipe": {
+              "slug": "lemon-sorbet",
+              "title": "Lemon Sorbet",
+              "category": "Baking & Desserts",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "lemons"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "sugar"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Churn and freeze."
+                }
+              ]
+            }
+          }
+        ],
+        "diners": [
+          {
+            "name": "A",
+            "constraints": [
+              "celiac"
+            ]
+          }
+        ],
+        "equipment": {},
+        "make_ahead": "none"
+      },
+      "expect": {
+        "score": 90,
+        "issues": [
+          {
+            "code": "constraint",
+            "severity": "swap",
+            "index": 0
+          }
+        ],
+        "courses": [
+          {
+            "protein": "beef",
+            "technique": "fry",
+            "heat": "hob",
+            "make_ahead": false
+          },
+          {
+            "protein": null,
+            "technique": null,
+            "heat": "none",
+            "make_ahead": false
+          }
+        ]
+      }
+    },
+    {
       "id": "a-celiac-fails-the-cake",
       "args": {
         "courses": [

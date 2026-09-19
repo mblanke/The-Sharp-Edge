@@ -64,10 +64,12 @@ class ConstraintIssueOut(BaseModel):
     ingredient: str | None = None
     term: str | None = None
     reason: str
-    severity: Literal["fail", "warn"]
+    #: "fail" cannot be served as written · "swap" can, with the gluten-free
+    #: version of the named ingredient · "warn" is a doubt, not an instruction.
+    severity: Literal["fail", "swap", "warn"]
     diners: list[str] = []
 
 
 class VerdictOut(BaseModel):
-    verdict: Literal["ok", "warn", "fail"]
+    verdict: Literal["ok", "warn", "swap", "fail"]
     issues: list[ConstraintIssueOut] = []
