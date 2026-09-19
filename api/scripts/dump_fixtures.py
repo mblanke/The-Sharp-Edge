@@ -197,6 +197,9 @@ CHECK_GLUTEN_INPUTS = [
     ("shoyu-flags-in-the-shop-too", "shoyu"),
     # An invisible beside a space left two, and a two-word term stopped matching.
     ("an-invisible-inside-soy-sauce-does-not-hide-it", "soy\u200b sauce"),
+    # The gf-reference card's "Bottled sauces" line; neither was in any list.
+    ("bbq-sauce-is-a-bottled-sauce", "BBQ sauce"),
+    ("coleslaw-dressing-is-a-bottled-sauce", "coleslaw dressing"),
 ]
 
 CLASSIFY_AISLE_INPUTS = [

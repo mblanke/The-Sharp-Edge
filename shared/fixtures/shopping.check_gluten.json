@@ -254,6 +254,20 @@
         "name": "soy​ sauce"
       },
       "expect": true
+    },
+    {
+      "id": "bbq-sauce-is-a-bottled-sauce",
+      "args": {
+        "name": "BBQ sauce"
+      },
+      "expect": true
+    },
+    {
+      "id": "coleslaw-dressing-is-a-bottled-sauce",
+      "args": {
+        "name": "coleslaw dressing"
+      },
+      "expect": true
     }
   ]
 }

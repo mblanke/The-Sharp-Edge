@@ -42,6 +42,9 @@ enum ShoppingMerge {
         "paprika", "broth", "stock", "tomato paste", "tamari", "vinegar", "mustard",
         "curry powder", "spice blend", "seasoning", "gravy", "sausage", "bacon",
         "imitation crab", "surimi", "oats",
+        // The gf-reference card's "Bottled sauces" line names four; Worcestershire
+        // and soy sauce are rules already, and these two were in no list at all.
+        "bbq sauce", "barbecue sauce", "coleslaw dressing",
     ]
 
 
