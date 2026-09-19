@@ -66,9 +66,30 @@ RULES: list[Rule] = [
     Rule(r"wasabi (oil|paste|powder)", "often contains wheat — check the label"),
 ]
 
-CLEARED = re.compile(
-    r"gluten[- ]free|glutenfrei|sans gluten|fara gluten|"
-    r"\bgf\b|certified gf|tamari|"
+#: Clearing has two tiers, because one of them can be negated and the other cannot.
+#:
+#: `CLEARED_PRODUCT` names a thing in the pot — tamari, rice flour, buckwheat. Nobody
+#: writes "not tamari" as a warning, so these clear outright.
+#:
+#: `CLEARED_CLAIM` is an assertion *about* the ingredient, and an assertion can be
+#: reversed. The whole cleared list used to be one bare substring alternation tested
+#: before any rule ran, so every one of these scanned clean:
+#:
+#:     "all-purpose flour"  note "not gluten free"
+#:     "soy sauce"          note "need a GF sub"
+#:     "soy sauce (not GF)"
+#:     "Weizenmehl"         note "nicht glutenfrei"
+#:
+#: The note a celiac household writes to mark the dangerous bottle was the thing that
+#: suppressed the warning, and `constraints.evaluate` then returned "ok" (CLAUDE.md §1).
+#:
+#: A negator blocklist alone leaks — "GF version TBD" contains no negation — so the test
+#: is wider than negation: the claim is removed from the clause and whatever is left is
+#: checked for doubt. "gluten-free tamari" leaves "tamari" and clears; "pas sans gluten"
+#: leaves "pas" and does not. Removing the claim first is what lets `sans` and `fara`
+#: count as doubt without breaking the French and Romanian clearings that contain them.
+CLEARED_PRODUCT = re.compile(
+    r"tamari|"
     r"rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|"
     r"reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|"
     r"farine de riz|farine d.amande|farine de mais|farine de pois chiche|"
@@ -76,6 +97,48 @@ CLEARED = re.compile(
     r"buckwheat|buchweizen|sarrasin|hrisca",
     re.I,
 )
+
+CLEARED_CLAIM = re.compile(
+    r"certified gf|gluten[- ]?free|glutenfrei|sans gluten|fara gluten|\bgf\b",
+    re.I,
+)
+
+#: Words that turn a gluten-free claim into a question, a want, or its opposite. Checked
+#: against the clause with the claim itself removed, so "sans" and "fara" can appear here
+#: without disarming the clearings they are part of.
+DOUBT = re.compile(
+    r"\bnot\b|\bno\b|\bnon\b|n't\b|\bwithout\b|\bunavailable\b|\bunless\b|"
+    r"\bneed(s|ed)?\b|\bfind\b|\bsubstitut|\bsub\b|\balternative\b|\boption\b|"
+    r"\binstead\b|\btbd\b|\bwhether\b|\bunsure\b|\bif\b|\bmaybe\b|"
+    r"\bnicht\b|\bkein|\bohne\b|\bpas\b|\baucun|\bnu\b|\bfara\b",
+    re.I,
+)
+
+
+#: A literal space in a rule also matches a hyphen: "soy sauce" finds "soy-sauce".
+#: Only spaces *inside* a term, never the regex's own syntax.
+def hyphenated(term: str) -> str:
+    return term.replace(" ", "[ -]")
+
+
+def clears(clause: str) -> bool:
+    """Whether this clause takes a risk off the table.
+
+    Read with the hyphen as a space as well, for the same reason the rules are: a cook
+    writes "rice-flour" and a line break writes "gluten-free". Clearing has to tolerate
+    the hyphen exactly as far as the rules do, or reading it both ways turns a cleared
+    ingredient into a warning.
+    """
+    for text in ({clause, clause.replace("-", " ")}):
+        if CLEARED_PRODUCT.search(text):
+            return True
+        claim = CLEARED_CLAIM.search(text)
+        if claim is None:
+            continue
+        rest = text[: claim.start()] + " " + text[claim.end() :]
+        if DOUBT.search(rest) is None:
+            return True
+    return False
 
 
 #: Invisible characters that a word boundary must not see. Text pasted from a web page
@@ -146,6 +209,13 @@ def clauses(text: str) -> list[str]:
 def scan_ingredients(ingredients: list[dict]) -> list[dict]:
     """Risky rows: [{ingredient, term, why}] — a cleared phrasing passes its own clause.
 
+    A hyphen is read both ways, because it means both things. "soy-sauce" is two words a
+    cook joined and "bar-ley" is one word a line break split, and a rule that only knows
+    a literal space found neither: `soy-sauce`, `oyster-sauce`, `bread-crumbs` and
+    `stock-cube` all scanned clean. Rule spaces match a hyphen now, and the joined
+    reading is scanned as well, which is the same "both readings must find the gluten"
+    rule the soft hyphen already follows.
+
     A note qualifies the name, so it rides along with every clause of it: "soy sauce"
     noted "gluten-free" is cleared. But a note that offers an *alternative* is its own
     clause, so it clears only itself.
@@ -155,11 +225,14 @@ def scan_ingredients(ingredients: list[dict]) -> list[dict]:
         name = str(ing.get("name", ""))
         note = str(ing.get("note") or "")
         seen: set[str] = set()
-        for clause in clauses(strip_invisible(f"{name} {note}")):
-            if CLEARED.search(clause):
+        text = strip_invisible(f"{name} {note}")
+        # The joined reading only adds work when there is a hyphen to join.
+        readings = [text] if "-" not in text else [text, text.replace("-", "")]
+        for clause in [c for reading in readings for c in clauses(reading)]:
+            if clears(clause):
                 continue
             for rule in RULES:
-                if re.search(rule.term, clause, re.I):
+                if re.search(hyphenated(rule.term), clause, re.I):
                     if rule.term not in seen:
                         seen.add(rule.term)
                         risks.append({"ingredient": name, "term": rule.term, "why": rule.why})

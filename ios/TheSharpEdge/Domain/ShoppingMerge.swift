@@ -117,8 +117,16 @@ enum ShoppingMerge {
         var checkGluten: Bool {
             let probe = GlutenAudit.stripInvisible(name).lowercased()
             if shopOnly.contains(where: { probe.contains($0) }) { return true }
-            return GlutenAudit.compiledRules.contains { _, re in
-                re.firstMatch(in: probe, range: NSRange(probe.startIndex..., in: probe)) != nil
+            // Both readings of a hyphen, as the recipe audit does.
+            let readings = probe.contains("-")
+                ? [probe, probe.replacingOccurrences(of: "-", with: "")] : [probe]
+            return readings.contains { text in
+                GlutenAudit.rules.contains { rule in
+                    guard let re = try? NSRegularExpression(
+                        pattern: GlutenAudit.hyphenated(rule.term), options: .caseInsensitive)
+                    else { return false }
+                    return re.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
+                }
             }
         }
 

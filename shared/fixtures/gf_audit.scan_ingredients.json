@@ -971,6 +971,238 @@
         ]
       },
       "expect": []
+    },
+    {
+      "id": "a-negated-claim-does-not-clear",
+      "args": {
+        "ingredients": [
+          {
+            "name": "all-purpose flour",
+            "note": "not gluten free"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "all-purpose flour",
+          "term": "\\bflour\\b|\\bmehl\\b|\\bfarine\\b|\\bfaina\\b",
+          "why": "wheat unless explicitly GF"
+        }
+      ]
+    },
+    {
+      "id": "not-gf-in-the-name-does-not-clear",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "soy sauce (not GF)"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "soy sauce (not GF)",
+          "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        }
+      ]
+    },
+    {
+      "id": "a-wanted-gf-version-does-not-clear",
+      "args": {
+        "ingredients": [
+          {
+            "name": "soy sauce",
+            "note": "need a GF sub"
+          },
+          {
+            "name": "panko",
+            "note": "gluten-free version unavailable"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "soy sauce",
+          "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "panko",
+          "term": "\\bpanko\\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|\\bchapelure\\b|\\bpesmet\\b",
+          "why": "wheat bread"
+        }
+      ]
+    },
+    {
+      "id": "an-undecided-gf-version-does-not-clear",
+      "args": {
+        "ingredients": [
+          {
+            "name": "soy sauce",
+            "note": "GF version TBD"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "soy sauce",
+          "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        }
+      ]
+    },
+    {
+      "id": "negation-in-the-other-languages-does-not-clear",
+      "args": {
+        "ingredients": [
+          {
+            "name": "Weizenmehl",
+            "note": "nicht glutenfrei"
+          },
+          {
+            "name": "sauce soja",
+            "note": "pas sans gluten"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "Weizenmehl",
+          "term": "\\bwheat\\b|\\bweizen|\\bble\\b|\\bgrau\\b",
+          "why": "gluten grain"
+        },
+        {
+          "ingredient": "sauce soja",
+          "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        }
+      ]
+    },
+    {
+      "id": "an-affirmative-claim-still-clears",
+      "args": {
+        "ingredients": [
+          {
+            "name": "soy sauce",
+            "note": "gluten-free"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "certified GF soy sauce"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "sauce soja sans gluten"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "sos de soia fara gluten"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "a-hyphen-joining-two-words-is-still-the-term",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "soy-sauce"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "oyster-sauce"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "bread-crumbs"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "stock-cube"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "soy-sauce",
+          "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "oyster-sauce",
+          "term": "oyster sauce|austernso(ss|s)e|sauce d.huitre",
+          "why": "often contains wheat"
+        },
+        {
+          "ingredient": "bread-crumbs",
+          "term": "\\bpanko\\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|\\bchapelure\\b|\\bpesmet\\b",
+          "why": "wheat bread"
+        },
+        {
+          "ingredient": "stock-cube",
+          "term": "bouillon|broth base|stock cube|bruhwurfel|\\bbruhe\\b",
+          "why": "cheap bases can hide wheat"
+        }
+      ]
+    },
+    {
+      "id": "a-hyphen-splitting-one-word-is-still-the-term",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "bar-ley"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "pan-ko"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "bar-ley",
+          "term": "\\bbarley\\b|\\bgerste|\\borge\\b|\\borz\\b",
+          "why": "gluten grain"
+        },
+        {
+          "ingredient": "pan-ko",
+          "term": "\\bpanko\\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|\\bchapelure\\b|\\bpesmet\\b",
+          "why": "wheat bread"
+        }
+      ]
+    },
+    {
+      "id": "a-hyphen-does-not-break-clearing",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "rice-flour"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "gluten-free soy sauce"
+          }
+        ]
+      },
+      "expect": []
     }
   ]
 }

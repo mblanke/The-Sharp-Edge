@@ -200,6 +200,7 @@ CHECK_GLUTEN_INPUTS = [
     # The gf-reference card's "Bottled sauces" line; neither was in any list.
     ("bbq-sauce-is-a-bottled-sauce", "BBQ sauce"),
     ("coleslaw-dressing-is-a-bottled-sauce", "coleslaw dressing"),
+    ("a-hyphen-does-not-hide-it-in-the-shop-either", "soy-sauce"),
 ]
 
 CLASSIFY_AISLE_INPUTS = [
@@ -679,6 +680,29 @@ GF_SCAN_INPUTS = [
                                              _n("sos de soia fără gluten")]),
     ("french-and-romanian-gf-flours-clear", [_n("farine de riz"), _n("făină de orez"),
                                              _n("hrișcă"), _n("sarrasin")]),
+    # Clearing used to be one bare substring test run before the rules, so the note a
+    # celiac household writes to mark the dangerous bottle was the thing that silenced
+    # the warning. `constraints.evaluate` then returned "ok".
+    ("a-negated-claim-does-not-clear",
+     [{"name": "all-purpose flour", "note": "not gluten free"}]),
+    ("not-gf-in-the-name-does-not-clear", [_n("soy sauce (not GF)")]),
+    ("a-wanted-gf-version-does-not-clear",
+     [{"name": "soy sauce", "note": "need a GF sub"},
+      {"name": "panko", "note": "gluten-free version unavailable"}]),
+    ("an-undecided-gf-version-does-not-clear",
+     [{"name": "soy sauce", "note": "GF version TBD"}]),
+    ("negation-in-the-other-languages-does-not-clear",
+     [{"name": "Weizenmehl", "note": "nicht glutenfrei"},
+      {"name": "sauce soja", "note": "pas sans gluten"}]),
+    # …and an affirmative claim still clears, which is the half that must not regress.
+    ("an-affirmative-claim-still-clears",
+     [{"name": "soy sauce", "note": "gluten-free"}, _n("certified GF soy sauce"),
+      _n("sauce soja sans gluten"), _n("sos de soia fara gluten")]),
+    # A hyphen means two things and both of them hid gluten.
+    ("a-hyphen-joining-two-words-is-still-the-term",
+     [_n("soy-sauce"), _n("oyster-sauce"), _n("bread-crumbs"), _n("stock-cube")]),
+    ("a-hyphen-splitting-one-word-is-still-the-term", [_n("bar-ley"), _n("pan-ko")]),
+    ("a-hyphen-does-not-break-clearing", [_n("rice-flour"), _n("gluten-free soy sauce")]),
 ]
 
 GF_SCANNED_INPUTS = [

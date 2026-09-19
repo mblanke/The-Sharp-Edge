@@ -46,14 +46,52 @@ enum GlutenAudit {
         Rule(term: #"wasabi (oil|paste|powder)"#, why: "often contains wheat — check the label"),
     ]
 
-    static let clearedPattern = #"gluten[- ]free|glutenfrei|sans gluten|fara gluten|\bgf\b|certified gf|tamari|rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|farine de riz|farine d.amande|farine de mais|farine de pois chiche|faina de orez|faina de porumb|buckwheat|buchweizen|sarrasin|hrisca"#
+    /// Clearing has two tiers, because one of them can be negated and the other cannot.
+    ///
+    /// A product named in the pot — tamari, rice flour, buckwheat — clears outright;
+    /// nobody writes "not tamari" as a warning. A gluten-free *claim* can be reversed,
+    /// and the whole list used to be one bare substring test run before the rules, so
+    /// "not GF", "need a GF sub" and "nicht glutenfrei" all silenced the warning: the
+    /// note a celiac household writes to mark the dangerous bottle was the suppressor.
+    /// The claim is removed from the clause and what is left is checked for doubt, which
+    /// is what lets `sans` and `fara` count as doubt without disarming the French and
+    /// Romanian clearings that contain them.
+    static let clearedProductPattern = #"tamari|rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|farine de riz|farine d.amande|farine de mais|farine de pois chiche|faina de orez|faina de porumb|buckwheat|buchweizen|sarrasin|hrisca"#
+    static let clearedClaimPattern = #"certified gf|gluten[- ]?free|glutenfrei|sans gluten|fara gluten|\bgf\b"#
+    static let doubtPattern = #"\bnot\b|\bno\b|\bnon\b|n't\b|\bwithout\b|\bunavailable\b|\bunless\b|\bneed(s|ed)?\b|\bfind\b|\bsubstitut|\bsub\b|\balternative\b|\boption\b|\binstead\b|\btbd\b|\bwhether\b|\bunsure\b|\bif\b|\bmaybe\b|\bnicht\b|\bkein|\bohne\b|\bpas\b|\baucun|\bnu\b|\bfara\b"#
 
     /// Internal, not private: `ShoppingMerge.checkGluten` runs the same rules rather
     /// than keeping a second copy of them — one vocabulary, defined once (§14).
     static let compiledRules: [(Rule, NSRegularExpression)] = rules.compactMap { rule in
         (try? NSRegularExpression(pattern: rule.term, options: .caseInsensitive)).map { (rule, $0) }
     }
-    private static let cleared = try? NSRegularExpression(pattern: clearedPattern, options: .caseInsensitive)
+    private static let clearedProduct = try? NSRegularExpression(pattern: clearedProductPattern,
+                                                                 options: .caseInsensitive)
+    private static let clearedClaim = try? NSRegularExpression(pattern: clearedClaimPattern,
+                                                               options: .caseInsensitive)
+    private static let doubt = try? NSRegularExpression(pattern: doubtPattern,
+                                                        options: .caseInsensitive)
+
+    /// A literal space in a rule also matches a hyphen: "soy sauce" finds "soy-sauce".
+    static func hyphenated(_ term: String) -> String {
+        term.replacingOccurrences(of: " ", with: "[ -]")
+    }
+
+    /// Whether this clause takes a risk off the table. Read with the hyphen as a space
+    /// as well, exactly as far as the rules are.
+    static func clears(_ clause: String) -> Bool {
+        for text in Set([clause, clause.replacingOccurrences(of: "-", with: " ")]) {
+            if let clearedProduct, matches(clearedProduct, text) { return true }
+            guard let clearedClaim,
+                  let m = clearedClaim.firstMatch(in: text, range: NSRange(text.startIndex..., in: text))
+            else { continue }
+            let ns = text as NSString
+            let rest = ns.substring(to: m.range.location) + " "
+                + ns.substring(from: m.range.location + m.range.length)
+            if let doubt, !matches(doubt, rest) { return true }
+        }
+        return false
+    }
 
     private static func matches(_ re: NSRegularExpression, _ text: String) -> Bool {
         re.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
@@ -139,9 +177,15 @@ enum GlutenAudit {
         var risks: [Risk] = []
         for ing in ingredients {
             var seen: Set<String> = []
-            for clause in clauses(stripInvisible("\(ing.name) \(ing.note ?? "")")) {
-                if let cleared, matches(cleared, clause) { continue }
-                for (rule, re) in compiledRules where matches(re, clause) {
+            let text = stripInvisible("\(ing.name) \(ing.note ?? "")")
+            // A hyphen means two things and both hid gluten: "soy-sauce" is two words
+            // joined, "bar-ley" is one word a line break split. Read both.
+            let readings = text.contains("-") ? [text, text.replacingOccurrences(of: "-", with: "")] : [text]
+            for clause in readings.flatMap({ clauses($0) }) {
+                if clears(clause) { continue }
+                for rule in rules
+                where (try? NSRegularExpression(pattern: hyphenated(rule.term), options: .caseInsensitive))
+                    .map({ matches($0, clause) }) == true {
                     if !seen.contains(rule.term) {
                         seen.insert(rule.term)
                         risks.append(Risk(ingredient: ing.name, term: rule.term, why: rule.why))

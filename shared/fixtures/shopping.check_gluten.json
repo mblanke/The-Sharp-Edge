@@ -268,6 +268,13 @@
         "name": "coleslaw dressing"
       },
       "expect": true
+    },
+    {
+      "id": "a-hyphen-does-not-hide-it-in-the-shop-either",
+      "args": {
+        "name": "soy-sauce"
+      },
+      "expect": true
     }
   ]
 }

@@ -26,7 +26,7 @@ import unicodedata
 from dataclasses import dataclass, field
 
 from app.services.gf_audit import RULES as GF_RULES
-from app.services.gf_audit import strip_invisible
+from app.services.gf_audit import hyphenated, strip_invisible
 from app.services.scaling import format_amount
 
 __all__ = ["ShoppingLine", "merge_lines", "normalise_name", "SHOP_ONLY"]
@@ -139,7 +139,15 @@ class ShoppingLine:
         probe = strip_invisible(self.name).lower()
         if any(term in probe for term in SHOP_ONLY):
             return True
-        return any(re.search(rule.term, probe, re.I) for rule in GF_RULES)
+        # Both readings of a hyphen, as the recipe audit does: "soy-sauce" is two words a
+        # cook joined and "bar-ley" is one a line break split, and a list is the surface
+        # where a name is most likely to be typed in a hurry.
+        readings = [probe] if "-" not in probe else [probe, probe.replace("-", "")]
+        return any(
+            re.search(hyphenated(rule.term), text, re.I)
+            for text in readings
+            for rule in GF_RULES
+        )
 
 
 def _merge_pair(base: ShoppingLine, extra: ShoppingLine) -> ShoppingLine:

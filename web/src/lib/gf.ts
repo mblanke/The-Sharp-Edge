@@ -50,8 +50,28 @@ export const GF_RULES: GfRule[] = [
 
 const COMPILED = GF_RULES.map((r) => ({ ...r, re: new RegExp(r.term, 'i') }));
 
-export const GF_CLEARED =
-  /gluten[- ]free|glutenfrei|sans gluten|fara gluten|\bgf\b|certified gf|tamari|rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|farine de riz|farine d.amande|farine de mais|farine de pois chiche|faina de orez|faina de porumb|buckwheat|buchweizen|sarrasin|hrisca/i;
+/**
+ * Clearing has two tiers, because one of them can be negated and the other cannot.
+ * A product named in the pot — tamari, rice flour, buckwheat — clears outright; nobody writes "not tamari" as a warning.
+ * A gluten-free *claim* can be reversed, and the whole list used to be one bare substring test run before the rules, so "not GF", "need a GF sub" and "nicht glutenfrei" all silenced the warning — the note a celiac household writes to mark the dangerous bottle was the suppressor.
+ * The claim is removed from the clause and what is left is checked for doubt, which is what lets sans and fara count as doubt without disarming the French and Romanian clearings that contain them.
+ */
+export const GF_CLEARED_PRODUCT = /tamari|rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|farine de riz|farine d.amande|farine de mais|farine de pois chiche|faina de orez|faina de porumb|buckwheat|buchweizen|sarrasin|hrisca/i;
+export const GF_CLEARED_CLAIM = /certified gf|gluten[- ]?free|glutenfrei|sans gluten|fara gluten|\bgf\b/i;
+export const GF_DOUBT = /\bnot\b|\bno\b|\bnon\b|n't\b|\bwithout\b|\bunavailable\b|\bunless\b|\bneed(s|ed)?\b|\bfind\b|\bsubstitut|\bsub\b|\balternative\b|\boption\b|\binstead\b|\btbd\b|\bwhether\b|\bunsure\b|\bif\b|\bmaybe\b|\bnicht\b|\bkein|\bohne\b|\bpas\b|\baucun|\bnu\b|\bfara\b/i;
+
+/** Whether this clause takes a risk off the table. */
+export function clears(clause: string): boolean {
+  // Read with the hyphen as a space too, exactly as far as the rules are.
+  for (const text of new Set([clause, clause.replace(/-/g, ' ')])) {
+    if (GF_CLEARED_PRODUCT.test(text)) return true;
+    const claim = GF_CLEARED_CLAIM.exec(text);
+    if (claim === null) continue;
+    const rest = text.slice(0, claim.index) + ' ' + text.slice(claim.index + claim[0].length);
+    if (!GF_DOUBT.test(rest)) return true;
+  }
+  return false;
+}
 
 /** Invisible characters that a word boundary must not see. Text pasted from a web page
  *  or an OCR'd label carries zero-width spaces and soft hyphens, and they land between
@@ -109,6 +129,11 @@ export function clauses(text: string): string[] {
     .filter((part) => part.length > 0);
 }
 
+/** A literal space in a rule also matches a hyphen: "soy sauce" finds "soy-sauce". */
+function hyphenated(term: string): string {
+  return term.split(' ').join('[ -]');
+}
+
 export function scanIngredients(ingredients: Pick<Ingredient, 'name' | 'note'>[]): GfRisk[] {
   const risks: GfRisk[] = [];
   for (const ing of ingredients) {
@@ -116,10 +141,14 @@ export function scanIngredients(ingredients: Pick<Ingredient, 'name' | 'note'>[]
     // The note qualifies the name, so it rides along with every clause of it; a note
     // that offers an alternative becomes its own clause and clears only itself.
     const seen = new Set<string>();
-    for (const clause of clauses(stripInvisible(`${name} ${ing.note ?? ''}`))) {
-      if (GF_CLEARED.test(clause)) continue;
+    const text = stripInvisible(`${name} ${ing.note ?? ''}`);
+    // A hyphen means two things and both of them hid gluten: "soy-sauce" is two
+    // words joined, "bar-ley" is one word a line break split. Read both.
+    const readings = text.includes('-') ? [text, text.replace(/-/g, '')] : [text];
+    for (const clause of readings.flatMap((r) => clauses(r))) {
+      if (clears(clause)) continue;
       for (const rule of COMPILED) {
-        if (rule.re.test(clause)) {
+        if (new RegExp(hyphenated(rule.term), 'i').test(clause)) {
           if (!seen.has(rule.term)) {
             seen.add(rule.term);
             risks.push({ ingredient: name, term: rule.term, why: rule.why });
