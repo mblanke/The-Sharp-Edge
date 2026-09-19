@@ -293,13 +293,52 @@ def parts(field: str) -> tuple[str, list[str]]:
 #: shape as the cedilla map inside `strip_diacritics`: one character, two spellings.
 APOSTROPHE = re.compile("[" + "\u2018\u2019\u02bb\u02bc\u2032\uff07" + "]")
 SOFT_HYPHEN = re.compile(r"\u00ad")
-#: Every Unicode *format* character, not the seven somebody listed. There are 170,
-#: and the seven covered missed U+180E, which hid "soy sauce" outright. The ports
-#: use their own category test rather than this class — `\p{Cf}` in JavaScript,
-#: `generalCategory == .format` in Swift — because Python's `re` has no `\p{}`.
-#: Same set, three spellings, proved identical by the fixtures.
-def _is_format(ch: str) -> bool:
-    return unicodedata.category(ch) == "Cf"
+#: Unicode's **Default_Ignorable_Code_Point**, which is the definition this wanted all
+#: along. The test was `category == "Cf"`, which was already the fourth attempt at
+#: hand-describing "characters that are not part of the word" and still missed three
+#: kinds of character, two of them differently on each port:
+#:
+#:   * **Hangul fillers** (U+115F, U+1160, U+3164, U+FFA0) are category *Lo* — letters.
+#:     Python's and ICU's `\b` treat them as word characters and JavaScript's ASCII `\w`
+#:     does not, so "pearl barley<U+3164>" scanned clean on the server and the iPad and
+#:     flagged in the browser. An invisible letter is the exact shape that has hidden
+#:     gluten three times in this phase.
+#:   * **The combining grapheme joiner** (U+034F) and the **variation selectors**
+#:     (U+FE00–FE0F, U+180B–180F) are category Mn with combining class *zero*, so
+#:     Python's `unicodedata.combining(c)` returns 0 and keeps them while JavaScript's
+#:     `\p{M}` strips them. Same input, opposite answers, and the canonical server was
+#:     the one saying "ok".
+#:
+#: Python's `re` has no `\p{}` and `unicodedata` does not expose the property, so it is
+#: spelled here as the ranges Unicode defines. The clients use their own native test —
+#: `\p{Default_Ignorable_Code_Point}` in JavaScript, `isDefaultIgnorableCodePoint` in
+#: Swift — and `gf_audit.is_separator` pins this table against both of them, so the two
+#: native implementations are what prove the transcription.
+IGNORABLE = (
+    (0x00AD, 0x00AD), (0x034F, 0x034F), (0x061C, 0x061C), (0x115F, 0x1160),
+    (0x17B4, 0x17B5), (0x180B, 0x180F), (0x200B, 0x200F), (0x202A, 0x202E),
+    (0x2060, 0x206F), (0x3164, 0x3164), (0xFE00, 0xFE0F), (0xFEFF, 0xFEFF),
+    (0xFFA0, 0xFFA0), (0xFFF0, 0xFFF8), (0x1BCA0, 0x1BCA3), (0x1D173, 0x1D17A),
+    (0xE0000, 0xE0FFF),
+)
+
+
+def is_ignorable(ch: str) -> bool:
+    """Whether this character is invisible ink rather than part of a word."""
+    cp = ord(ch)
+    return any(lo <= cp <= hi for lo, hi in IGNORABLE)
+
+
+def is_separator(ch: str) -> bool:
+    r"""Whether this character breaks a word: invisible, control or space.
+
+    The control range is here because the three engines disagree about it. Python's `\s`
+    matches the C0 separators U+001C–U+001F and JavaScript's and Swift's whitespace tests
+    do not, so a pasted record separator collapsed to a space on the server — finding the
+    gluten — and stayed put on both clients, which did not.
+    """
+    cp = ord(ch)
+    return is_ignorable(ch) or ch.isspace() or cp <= 0x1F or 0x7F <= cp <= 0x9F
 
 
 #: Runs of whitespace collapse to one, and that is not cosmetic.
@@ -325,9 +364,12 @@ def strip_invisible(text: str) -> str:
     agree on, the text is folded and the rules are ASCII. `strip_diacritics` is the
     notebook's existing folder, pinned by its own fixture and ported to both clients.
     """
-    text = strip_diacritics(APOSTROPHE.sub("'", SOFT_HYPHEN.sub("", text)))
-    text = "".join(" " if _is_format(c) else c for c in text)
-    return SPACES.sub(" ", text)
+    text = APOSTROPHE.sub("'", SOFT_HYPHEN.sub("", text))
+    # Before the diacritic fold, not after: folding is where the ports disagreed about
+    # the combining grapheme joiner and the variation selectors, and a character that is
+    # already a space is a character NFKD never sees.
+    text = "".join(" " if is_separator(c) else c for c in text)
+    return SPACES.sub(" ", strip_diacritics(text))
 
 
 #: Where one ingredient line stops describing one thing and starts describing another.
@@ -393,7 +435,7 @@ def readings(raw: str) -> list[str]:
         # reading "doesn'tsayglutenfree", where `n't\b` has no boundary to match and the
         # doubt vanished. It is also the same test in all three ports, which `!= raw`
         # was not: each one folds slightly differently.
-        if any(_is_format(c) for c in variant):
+        if any(is_ignorable(c) for c in variant):
             closed = SPACES.sub("", text)
             if closed and closed not in out:
                 out.append(closed)

@@ -2203,6 +2203,123 @@
           "why": "wheat bread"
         }
       ]
+    },
+    {
+      "id": "an-invisible-letter-is-not-a-letter",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "pearl barleyㅤ"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "soyㅤsauce"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "pearl barleyﾠ"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "pearl barleyㅤ",
+          "term": "\\bbarley\\b|\\bgerste|\\borge\\b|\\borz\\b",
+          "why": "gluten grain"
+        },
+        {
+          "ingredient": "soyㅤsauce",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "pearl barleyﾠ",
+          "term": "\\bbarley\\b|\\bgerste|\\borge\\b|\\borz\\b",
+          "why": "gluten grain"
+        }
+      ]
+    },
+    {
+      "id": "a-joiner-with-no-combining-class-is-still-invisible",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "bar͏ley"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "bar️ley"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "bar᠋ley"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "bar͏ley",
+          "term": "\\bbarley\\b|\\bgerste|\\borge\\b|\\borz\\b",
+          "why": "gluten grain"
+        },
+        {
+          "ingredient": "bar️ley",
+          "term": "\\bbarley\\b|\\bgerste|\\borge\\b|\\borz\\b",
+          "why": "gluten grain"
+        },
+        {
+          "ingredient": "bar᠋ley",
+          "term": "\\bbarley\\b|\\bgerste|\\borge\\b|\\borz\\b",
+          "why": "gluten grain"
+        }
+      ]
+    },
+    {
+      "id": "a-separator-control-is-a-separator-everywhere",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "soy\u001csauce"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "soy\u001fsauce"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "pearlbarley"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "soy\u001csauce",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "soy\u001fsauce",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "pearlbarley",
+          "term": "\\bbarley\\b|\\bgerste|\\borge\\b|\\borz\\b",
+          "why": "gluten grain"
+        }
+      ]
     }
   ]
 }

@@ -9,6 +9,19 @@ final class ConstraintsParityTests: XCTestCase {
     struct IngredientsArg: Decodable { let ingredients: [Ingredient] }
     struct RiskOut: Decodable, Equatable { let ingredient: String; let term: String; let why: String }
 
+    struct CodePointArg: Decodable { let code_point: UInt32 }
+
+    /// Python has no `\p{Default_Ignorable_Code_Point}` and writes the ranges out by
+    /// hand. This port asks Unicode directly, so these cases are what prove that
+    /// transcription — the only reason a hand-written Unicode table is allowed in a
+    /// module where GF is load-bearing (CLAUDE.md §1).
+    func testSeparatorMatchesTheServer() {
+        forEachCase("gf_audit.is_separator") { (id, args: CodePointArg, expect: Bool, _) in
+            guard let scalar = Unicode.Scalar(args.code_point) else { return }
+            XCTAssertEqual(GlutenAudit.isSeparator(scalar), expect, id)
+        }
+    }
+
     func testGlutenScanMatchesTheServer() {
         forEachCase("gf_audit.scan_ingredients") { (id, args: IngredientsArg, expect: [RiskOut], _) in
             let got = GlutenAudit.scan(args.ingredients).map {

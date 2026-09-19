@@ -42,7 +42,7 @@ from app.services.equipment import (
     recipe_volume_ml,
     scale_ceiling,
 )
-from app.services.gf_audit import scan_ingredients, scanned
+from app.services.gf_audit import is_separator, scan_ingredients, scanned
 from app.services.knives import status as knife_status
 from app.services.knives import steel_family
 from app.services.orchestrate import current_entry, orchestrate
@@ -88,6 +88,7 @@ CONSUMED = {
     "density.pan_factor",
     "gf_audit.scan_ingredients",
     "gf_audit.scanned",
+    "gf_audit.is_separator",
     "constraints.evaluate",
     "tile.tileSeed",
     "menu_grammar.classify",
@@ -227,6 +228,17 @@ def test_servings_for_matches_fixture(case_id, args, expect):
 
 
 # ------------------------------------------------------------- constraints
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("gf_audit.is_separator"))
+def test_is_separator_matches_fixture(case_id, args, expect):
+    """The one transcribed Unicode table in the gluten path.
+
+    Python has no `\\p{Default_Ignorable_Code_Point}`, so `IGNORABLE` is written out by
+    hand. Both clients ask Unicode directly, so it is their native answers — checked
+    against these same cases — that prove the transcription.
+    """
+    assert is_separator(chr(args["code_point"])) == expect
 
 
 @pytest.mark.parametrize("case_id,args,expect", cases("gf_audit.scan_ingredients"))

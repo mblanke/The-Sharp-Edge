@@ -53,7 +53,7 @@ from app.services.equipment import (  # noqa: E402
     recipe_volume_ml,
     scale_ceiling,
 )
-from app.services.gf_audit import scan_ingredients, scanned  # noqa: E402
+from app.services.gf_audit import IGNORABLE, is_separator, scan_ingredients, scanned  # noqa: E402
 from app.services.knives import status as knife_status, steel_family  # noqa: E402
 from app.services.orchestrate import current_entry, orchestrate  # noqa: E402
 from app.services.menu_grammar import check as check_menu  # noqa: E402
@@ -816,6 +816,17 @@ GF_SCAN_INPUTS = [
     # same defect as "soy<ZWSP> sauce", in the invisible that was handled first.
     ("a-soft-hyphen-between-two-words-is-still-the-term",
      [_n("soy\u00adsauce"), _n("oyster\u00adsauce"), _n("bread\u00adcrumbs")]),
+    # An invisible *letter*. Hangul fillers are category Lo, so Python's and ICU's word
+    # boundary treats them as word characters and JavaScript's ASCII one does not: the
+    # server and the iPad said clean and the browser warned.
+    ("an-invisible-letter-is-not-a-letter",
+     [_n("pearl barley\u3164"), _n("soy\u3164sauce"), _n("pearl barley\uffa0")]),
+    # Combining class zero, so Python kept them and JavaScript's \p{M} stripped them.
+    ("a-joiner-with-no-combining-class-is-still-invisible",
+     [_n("bar\u034fley"), _n("bar\ufe0fley"), _n("bar\u180bley")]),
+    # Python's \s collapses the C0 separators and the clients' whitespace tests do not.
+    ("a-separator-control-is-a-separator-everywhere",
+     [_n("soy\u001csauce"), _n("soy\u001fsauce"), _n("pearl\u0085barley")]),
 ]
 
 GF_SCANNED_INPUTS = [
@@ -1649,6 +1660,37 @@ def build() -> dict[str, dict]:
         "cases": [
             {"id": i, "args": {"ingredients": ings}, "expect": scan_ingredients(ings)}
             for i, ings in GF_SCAN_INPUTS
+        ],
+    }
+
+    # The one table in this module that is transcribed rather than computed: Python has
+    # no `\p{Default_Ignorable_Code_Point}` and `unicodedata` does not expose it, so the
+    # ranges are written out. Both clients *do* have the property natively, so pinning
+    # every range boundary and its two neighbours makes their native implementations the
+    # thing that proves the transcription — which is the only reason a hand-written
+    # Unicode table is allowed in a module where GF is load-bearing (CLAUDE.md §1).
+    _boundaries = sorted({
+        cp
+        for lo, hi in IGNORABLE
+        for edge in (lo, hi)
+        for cp in (edge - 1, edge, edge + 1)
+        if 0 <= cp <= 0x10FFFF
+    })
+    # …plus the characters the three engines actually disagreed about, and a control
+    # range Python's `\s` collapses and JavaScript's does not.
+    _extra = [
+        0x0041, 0x0061, 0x0020, 0x0009, 0x000A, 0x001C, 0x001F, 0x007F, 0x0085, 0x009F,
+        0x00A0, 0x1680, 0x2028, 0x2029, 0x3000, 0x0301, 0x00E9, 0x4E00,
+    ]
+    out["gf_audit.is_separator"] = {
+        "version": 1, "function": "is_separator",
+        "note": ("Whether a character breaks a word: Default_Ignorable_Code_Point, a "
+                 "control, or whitespace. Python transcribes the Unicode ranges; the "
+                 "clients ask Unicode directly, so this fixture is what checks the "
+                 "transcription. An invisible letter has hidden gluten three times."),
+        "cases": [
+            {"id": f"U+{cp:04X}", "args": {"code_point": cp}, "expect": is_separator(chr(cp))}
+            for cp in sorted(set(_boundaries) | set(_extra))
         ],
     }
 

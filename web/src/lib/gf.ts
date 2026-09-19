@@ -163,7 +163,29 @@ export function parts(field: string): [string, string[]] {
  *  the letters of a gluten word — where ICU (the Swift port) suppresses the boundary
  *  entirely. Stripping them first means all three ports see the same letters. */
 export const SOFT_HYPHEN = /\u00ad/g;
-export const INVISIBLE = /[\u200b-\u200f\u2060\ufeff]/g;
+
+/**
+ * Whether a character breaks a word: invisible ink, a control, or a space.
+ *
+ * The test was `\p{Cf}`, which was the fourth attempt at hand-describing "not part of
+ * the word" and still missed two kinds of character, each differently on each port.
+ * Hangul fillers (U+115F, U+1160, U+3164, U+FFA0) are category *Lo* — letters — so
+ * Python's and ICU's word boundary treats them as word characters and JavaScript's
+ * ASCII `\w` does not: "pearl barley<U+3164>" scanned clean on the server and the iPad
+ * and flagged here. The combining grapheme joiner and the variation selectors are Mn
+ * with combining class zero, so Python kept them where `\p{M}` stripped them.
+ *
+ * `Default_Ignorable_Code_Point` is the property that means this. The control range is
+ * separate because the engines disagree there too: Python's `\s` matches the C0
+ * separators U+001C–U+001F and JavaScript's does not.
+ */
+export const IGNORABLE = /\p{Default_Ignorable_Code_Point}/u;
+export const SEPARATOR = /[\p{Default_Ignorable_Code_Point}\s\u0000-\u001f\u007f-\u009f]/u;
+
+/** Pinned against Python's transcribed range table by `gf_audit.is_separator`. */
+export function isSeparator(codePoint: number): boolean {
+  return SEPARATOR.test(String.fromCodePoint(codePoint));
+}
 
 /** A soft hyphen is a hyphenation point inside a word, so it closes up ("bar-ley" is
  *  "barley"); every other invisible separates, so it becomes a space ("wheat<ZWJ>flour"
@@ -199,7 +221,12 @@ export function stripInvisible(text: string): string {
   // Every Unicode format character, not a hand-picked seven: there are 170, and
   // U+180E hid "soy sauce" outright. `\p{Cf}` is the category Python tests for
   // with `unicodedata.category` and Swift with `generalCategory == .format`.
-  return fold(text.replace(SOFT_HYPHEN, '')).replace(/\p{Cf}/gu, ' ').replace(/\s+/g, ' ');
+  const apostrophed = text.replace(SOFT_HYPHEN, '');
+  // Before the fold, not after: folding is where the ports disagreed about the
+  // combining grapheme joiner and the variation selectors, and a character that is
+  // already a space is a character NFKD never sees.
+  const spaced = [...apostrophed].map((c) => (isSeparator(c.codePointAt(0)!) ? ' ' : c)).join('');
+  return fold(spaced).replace(/\s+/g, ' ');
 }
 
 /**
@@ -252,7 +279,7 @@ export function readings(raw: string): string[] {
     // test used to be `text !== raw`, which is true of any fold — a diacritic or an
     // apostrophe — so "doesn’t say gluten free" also produced "doesn'tsayglutenfree",
     // where `n't\b` has no boundary to match and the doubt vanished.
-    if (/\p{Cf}/u.test(variant)) {
+    if (IGNORABLE.test(variant)) {
       const closed = text.replace(/\s+/g, '');
       if (closed && !out.includes(closed)) out.push(closed);
     }

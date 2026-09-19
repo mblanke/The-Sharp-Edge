@@ -217,9 +217,34 @@ enum GlutenAudit {
     static let apostrophes: Set<Unicode.Scalar> = [
         "\u{2018}", "\u{2019}", "\u{02bb}", "\u{02bc}", "\u{2032}", "\u{ff07}",
     ]
-    static let invisible: Set<Unicode.Scalar> = [
-        "\u{200b}", "\u{200c}", "\u{200d}", "\u{200e}", "\u{200f}", "\u{2060}", "\u{feff}",
-    ]
+    /// Whether this scalar is invisible ink rather than part of a word.
+    ///
+    /// The test was `generalCategory == .format`, which was the fourth attempt at
+    /// hand-describing "not part of the word" and still missed two kinds of character,
+    /// each differently on each port. Hangul fillers (U+115F, U+1160, U+3164, U+FFA0)
+    /// are category *Lo* — letters — so ICU's word boundary treats them as word
+    /// characters while JavaScript's ASCII one does not: "pearl barley<U+3164>" scanned
+    /// clean here and on the server and flagged in the browser. The combining grapheme
+    /// joiner and the variation selectors are Mn with combining class zero, so Python
+    /// kept them where JavaScript's `\p{M}` stripped them.
+    ///
+    /// `Default_Ignorable_Code_Point` is the property that means this, and Swift has it.
+    /// Python does not, so it transcribes the ranges and `gf_audit.is_separator` checks
+    /// that transcription against this answer.
+    static func isIgnorable(_ scalar: Unicode.Scalar) -> Bool {
+        scalar.properties.isDefaultIgnorableCodePoint
+    }
+
+    /// Whether this scalar breaks a word: invisible, control or space.
+    ///
+    /// The control range is separate because the engines disagree there too: Python's
+    /// `\s` matches the C0 separators U+001C–U+001F and neither client's whitespace test
+    /// does, so a pasted record separator collapsed to a space on the server — finding
+    /// the gluten — and stayed put on both clients, which did not.
+    static func isSeparator(_ scalar: Unicode.Scalar) -> Bool {
+        isIgnorable(scalar) || scalar.properties.isWhitespace
+            || scalar.value <= 0x1F || (0x7F...0x9F).contains(scalar.value)
+    }
 
     /// Runs of whitespace collapse to one, and that is not cosmetic: turning an
     /// invisible into a space is right, but when it sits *beside* a space it leaves two,
@@ -237,16 +262,19 @@ enum GlutenAudit {
         let folded = String(String.UnicodeScalarView(text.unicodeScalars.map {
             apostrophes.contains($0) ? "'" : $0
         }))
-        let text = IngredientParse.stripDiacritics(folded)
+        // Separators become spaces *before* the diacritic fold, not after: folding is
+        // where the ports disagreed about the combining grapheme joiner and the
+        // variation selectors, and a scalar that is already a space is one NFKD never
+        // sees.
+        var spaced = String.UnicodeScalarView()
+        for scalar in folded.unicodeScalars where scalar != softHyphen {
+            spaced.append(isSeparator(scalar) ? " " : scalar)
+        }
+        let text = IngredientParse.stripDiacritics(String(spaced))
         var out = String.UnicodeScalarView()
         var lastWasSpace = false
         for scalar in text.unicodeScalars {
-            if scalar == softHyphen { continue }
-            // Every Unicode format character, not a hand-picked seven: there are 170,
-            // and U+180E hid "soy sauce" outright.
-            let isSpace = scalar.properties.generalCategory == .format
-                || scalar.properties.isWhitespace
-            if isSpace {
+            if scalar.properties.isWhitespace {
                 if !lastWasSpace { out.append(" ") }
                 lastWasSpace = true
             } else {
@@ -314,9 +342,7 @@ enum GlutenAudit {
             // space. The test used to be `text != raw`, which is true of any fold — a
             // diacritic or an apostrophe — so "doesn’t say gluten free" also produced
             // "doesn'tsayglutenfree", where `n't\b` has no boundary and doubt vanished.
-            if variant.unicodeScalars.contains(where: {
-                $0.properties.generalCategory == .format
-            }) {
+            if variant.unicodeScalars.contains(where: isIgnorable) {
                 let closed = text.components(separatedBy: .whitespaces).joined()
                 if !closed.isEmpty && !out.contains(closed) { out.append(closed) }
             }

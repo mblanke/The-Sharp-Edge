@@ -1,0 +1,686 @@
+{
+  "version": 1,
+  "function": "is_separator",
+  "note": "Whether a character breaks a word: Default_Ignorable_Code_Point, a control, or whitespace. Python transcribes the Unicode ranges; the clients ask Unicode directly, so this fixture is what checks the transcription. An invisible letter has hidden gluten three times.",
+  "cases": [
+    {
+      "id": "U+0009",
+      "args": {
+        "code_point": 9
+      },
+      "expect": true
+    },
+    {
+      "id": "U+000A",
+      "args": {
+        "code_point": 10
+      },
+      "expect": true
+    },
+    {
+      "id": "U+001C",
+      "args": {
+        "code_point": 28
+      },
+      "expect": true
+    },
+    {
+      "id": "U+001F",
+      "args": {
+        "code_point": 31
+      },
+      "expect": true
+    },
+    {
+      "id": "U+0020",
+      "args": {
+        "code_point": 32
+      },
+      "expect": true
+    },
+    {
+      "id": "U+0041",
+      "args": {
+        "code_point": 65
+      },
+      "expect": false
+    },
+    {
+      "id": "U+0061",
+      "args": {
+        "code_point": 97
+      },
+      "expect": false
+    },
+    {
+      "id": "U+007F",
+      "args": {
+        "code_point": 127
+      },
+      "expect": true
+    },
+    {
+      "id": "U+0085",
+      "args": {
+        "code_point": 133
+      },
+      "expect": true
+    },
+    {
+      "id": "U+009F",
+      "args": {
+        "code_point": 159
+      },
+      "expect": true
+    },
+    {
+      "id": "U+00A0",
+      "args": {
+        "code_point": 160
+      },
+      "expect": true
+    },
+    {
+      "id": "U+00AC",
+      "args": {
+        "code_point": 172
+      },
+      "expect": false
+    },
+    {
+      "id": "U+00AD",
+      "args": {
+        "code_point": 173
+      },
+      "expect": true
+    },
+    {
+      "id": "U+00AE",
+      "args": {
+        "code_point": 174
+      },
+      "expect": false
+    },
+    {
+      "id": "U+00E9",
+      "args": {
+        "code_point": 233
+      },
+      "expect": false
+    },
+    {
+      "id": "U+0301",
+      "args": {
+        "code_point": 769
+      },
+      "expect": false
+    },
+    {
+      "id": "U+034E",
+      "args": {
+        "code_point": 846
+      },
+      "expect": false
+    },
+    {
+      "id": "U+034F",
+      "args": {
+        "code_point": 847
+      },
+      "expect": true
+    },
+    {
+      "id": "U+0350",
+      "args": {
+        "code_point": 848
+      },
+      "expect": false
+    },
+    {
+      "id": "U+061B",
+      "args": {
+        "code_point": 1563
+      },
+      "expect": false
+    },
+    {
+      "id": "U+061C",
+      "args": {
+        "code_point": 1564
+      },
+      "expect": true
+    },
+    {
+      "id": "U+061D",
+      "args": {
+        "code_point": 1565
+      },
+      "expect": false
+    },
+    {
+      "id": "U+115E",
+      "args": {
+        "code_point": 4446
+      },
+      "expect": false
+    },
+    {
+      "id": "U+115F",
+      "args": {
+        "code_point": 4447
+      },
+      "expect": true
+    },
+    {
+      "id": "U+1160",
+      "args": {
+        "code_point": 4448
+      },
+      "expect": true
+    },
+    {
+      "id": "U+1161",
+      "args": {
+        "code_point": 4449
+      },
+      "expect": false
+    },
+    {
+      "id": "U+1680",
+      "args": {
+        "code_point": 5760
+      },
+      "expect": true
+    },
+    {
+      "id": "U+17B3",
+      "args": {
+        "code_point": 6067
+      },
+      "expect": false
+    },
+    {
+      "id": "U+17B4",
+      "args": {
+        "code_point": 6068
+      },
+      "expect": true
+    },
+    {
+      "id": "U+17B5",
+      "args": {
+        "code_point": 6069
+      },
+      "expect": true
+    },
+    {
+      "id": "U+17B6",
+      "args": {
+        "code_point": 6070
+      },
+      "expect": false
+    },
+    {
+      "id": "U+180A",
+      "args": {
+        "code_point": 6154
+      },
+      "expect": false
+    },
+    {
+      "id": "U+180B",
+      "args": {
+        "code_point": 6155
+      },
+      "expect": true
+    },
+    {
+      "id": "U+180C",
+      "args": {
+        "code_point": 6156
+      },
+      "expect": true
+    },
+    {
+      "id": "U+180E",
+      "args": {
+        "code_point": 6158
+      },
+      "expect": true
+    },
+    {
+      "id": "U+180F",
+      "args": {
+        "code_point": 6159
+      },
+      "expect": true
+    },
+    {
+      "id": "U+1810",
+      "args": {
+        "code_point": 6160
+      },
+      "expect": false
+    },
+    {
+      "id": "U+200A",
+      "args": {
+        "code_point": 8202
+      },
+      "expect": true
+    },
+    {
+      "id": "U+200B",
+      "args": {
+        "code_point": 8203
+      },
+      "expect": true
+    },
+    {
+      "id": "U+200C",
+      "args": {
+        "code_point": 8204
+      },
+      "expect": true
+    },
+    {
+      "id": "U+200E",
+      "args": {
+        "code_point": 8206
+      },
+      "expect": true
+    },
+    {
+      "id": "U+200F",
+      "args": {
+        "code_point": 8207
+      },
+      "expect": true
+    },
+    {
+      "id": "U+2010",
+      "args": {
+        "code_point": 8208
+      },
+      "expect": false
+    },
+    {
+      "id": "U+2028",
+      "args": {
+        "code_point": 8232
+      },
+      "expect": true
+    },
+    {
+      "id": "U+2029",
+      "args": {
+        "code_point": 8233
+      },
+      "expect": true
+    },
+    {
+      "id": "U+202A",
+      "args": {
+        "code_point": 8234
+      },
+      "expect": true
+    },
+    {
+      "id": "U+202B",
+      "args": {
+        "code_point": 8235
+      },
+      "expect": true
+    },
+    {
+      "id": "U+202D",
+      "args": {
+        "code_point": 8237
+      },
+      "expect": true
+    },
+    {
+      "id": "U+202E",
+      "args": {
+        "code_point": 8238
+      },
+      "expect": true
+    },
+    {
+      "id": "U+202F",
+      "args": {
+        "code_point": 8239
+      },
+      "expect": true
+    },
+    {
+      "id": "U+205F",
+      "args": {
+        "code_point": 8287
+      },
+      "expect": true
+    },
+    {
+      "id": "U+2060",
+      "args": {
+        "code_point": 8288
+      },
+      "expect": true
+    },
+    {
+      "id": "U+2061",
+      "args": {
+        "code_point": 8289
+      },
+      "expect": true
+    },
+    {
+      "id": "U+206E",
+      "args": {
+        "code_point": 8302
+      },
+      "expect": true
+    },
+    {
+      "id": "U+206F",
+      "args": {
+        "code_point": 8303
+      },
+      "expect": true
+    },
+    {
+      "id": "U+2070",
+      "args": {
+        "code_point": 8304
+      },
+      "expect": false
+    },
+    {
+      "id": "U+3000",
+      "args": {
+        "code_point": 12288
+      },
+      "expect": true
+    },
+    {
+      "id": "U+3163",
+      "args": {
+        "code_point": 12643
+      },
+      "expect": false
+    },
+    {
+      "id": "U+3164",
+      "args": {
+        "code_point": 12644
+      },
+      "expect": true
+    },
+    {
+      "id": "U+3165",
+      "args": {
+        "code_point": 12645
+      },
+      "expect": false
+    },
+    {
+      "id": "U+4E00",
+      "args": {
+        "code_point": 19968
+      },
+      "expect": false
+    },
+    {
+      "id": "U+FDFF",
+      "args": {
+        "code_point": 65023
+      },
+      "expect": false
+    },
+    {
+      "id": "U+FE00",
+      "args": {
+        "code_point": 65024
+      },
+      "expect": true
+    },
+    {
+      "id": "U+FE01",
+      "args": {
+        "code_point": 65025
+      },
+      "expect": true
+    },
+    {
+      "id": "U+FE0E",
+      "args": {
+        "code_point": 65038
+      },
+      "expect": true
+    },
+    {
+      "id": "U+FE0F",
+      "args": {
+        "code_point": 65039
+      },
+      "expect": true
+    },
+    {
+      "id": "U+FE10",
+      "args": {
+        "code_point": 65040
+      },
+      "expect": false
+    },
+    {
+      "id": "U+FEFE",
+      "args": {
+        "code_point": 65278
+      },
+      "expect": false
+    },
+    {
+      "id": "U+FEFF",
+      "args": {
+        "code_point": 65279
+      },
+      "expect": true
+    },
+    {
+      "id": "U+FF00",
+      "args": {
+        "code_point": 65280
+      },
+      "expect": false
+    },
+    {
+      "id": "U+FF9F",
+      "args": {
+        "code_point": 65439
+      },
+      "expect": false
+    },
+    {
+      "id": "U+FFA0",
+      "args": {
+        "code_point": 65440
+      },
+      "expect": true
+    },
+    {
+      "id": "U+FFA1",
+      "args": {
+        "code_point": 65441
+      },
+      "expect": false
+    },
+    {
+      "id": "U+FFEF",
+      "args": {
+        "code_point": 65519
+      },
+      "expect": false
+    },
+    {
+      "id": "U+FFF0",
+      "args": {
+        "code_point": 65520
+      },
+      "expect": true
+    },
+    {
+      "id": "U+FFF1",
+      "args": {
+        "code_point": 65521
+      },
+      "expect": true
+    },
+    {
+      "id": "U+FFF7",
+      "args": {
+        "code_point": 65527
+      },
+      "expect": true
+    },
+    {
+      "id": "U+FFF8",
+      "args": {
+        "code_point": 65528
+      },
+      "expect": true
+    },
+    {
+      "id": "U+FFF9",
+      "args": {
+        "code_point": 65529
+      },
+      "expect": false
+    },
+    {
+      "id": "U+1BC9F",
+      "args": {
+        "code_point": 113823
+      },
+      "expect": false
+    },
+    {
+      "id": "U+1BCA0",
+      "args": {
+        "code_point": 113824
+      },
+      "expect": true
+    },
+    {
+      "id": "U+1BCA1",
+      "args": {
+        "code_point": 113825
+      },
+      "expect": true
+    },
+    {
+      "id": "U+1BCA2",
+      "args": {
+        "code_point": 113826
+      },
+      "expect": true
+    },
+    {
+      "id": "U+1BCA3",
+      "args": {
+        "code_point": 113827
+      },
+      "expect": true
+    },
+    {
+      "id": "U+1BCA4",
+      "args": {
+        "code_point": 113828
+      },
+      "expect": false
+    },
+    {
+      "id": "U+1D172",
+      "args": {
+        "code_point": 119154
+      },
+      "expect": false
+    },
+    {
+      "id": "U+1D173",
+      "args": {
+        "code_point": 119155
+      },
+      "expect": true
+    },
+    {
+      "id": "U+1D174",
+      "args": {
+        "code_point": 119156
+      },
+      "expect": true
+    },
+    {
+      "id": "U+1D179",
+      "args": {
+        "code_point": 119161
+      },
+      "expect": true
+    },
+    {
+      "id": "U+1D17A",
+      "args": {
+        "code_point": 119162
+      },
+      "expect": true
+    },
+    {
+      "id": "U+1D17B",
+      "args": {
+        "code_point": 119163
+      },
+      "expect": false
+    },
+    {
+      "id": "U+DFFFF",
+      "args": {
+        "code_point": 917503
+      },
+      "expect": false
+    },
+    {
+      "id": "U+E0000",
+      "args": {
+        "code_point": 917504
+      },
+      "expect": true
+    },
+    {
+      "id": "U+E0001",
+      "args": {
+        "code_point": 917505
+      },
+      "expect": true
+    },
+    {
+      "id": "U+E0FFE",
+      "args": {
+        "code_point": 921598
+      },
+      "expect": true
+    },
+    {
+      "id": "U+E0FFF",
+      "args": {
+        "code_point": 921599
+      },
+      "expect": true
+    },
+    {
+      "id": "U+E1000",
+      "args": {
+        "code_point": 921600
+      },
+      "expect": false
+    }
+  ]
+}
