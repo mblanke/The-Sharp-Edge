@@ -275,11 +275,20 @@ textarea:focus-visible,
 
 /* Print: a recipe on paper is the ingredient list and the method, nothing else. */
 @media print {
+  /* A kept button prints as the text inside it — no affordance, no min-height. */
+  button[data-print='keep'] {
+    display: inline !important;
+    min-height: 0 !important;
+    opacity: 1 !important;
+  }
   header,
   footer,
   nav,
   search,
-  button,
+  /* …but not a button that *is* content. An ingredient row is a button because it ticks
+     off; hiding it printed a recipe with a title, a method and no ingredients, in an app
+     whose premise is that paper is the permanent record. */
+  button:not([data-print='keep']),
   form,
   [data-print='hide'],
   [data-testid='timer-tray'],

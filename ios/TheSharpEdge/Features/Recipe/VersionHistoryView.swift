@@ -98,8 +98,15 @@ struct VersionHistoryView: View {
     }
 
     private func versionBody(_ b: VersionOut) -> some View {
-        VStack(alignment: .leading, spacing: Theme.Space.l) {
+        // A past version is a body a cook can restore and then cook from, so it is read
+        // the same way the current one is. It scanned nothing, which made version history
+        // the one screen showing a full ingredient list with no hidden-gluten warning
+        // (CLAUDE.md §1).
+        let risks = GlutenAudit.scan(b.ingredients)
+        let risky = Set(risks.map(\.ingredient))
+        return VStack(alignment: .leading, spacing: Theme.Space.l) {
             SectionHeaderLabel(text: "Ingredients")
+            GlutenRiskBanner(risks: risks)
             ForEach(b.ingredients) { i in
                 HStack(alignment: .firstTextBaseline, spacing: Theme.Space.m) {
                     Text(ScalingEngine.formatAmount(i.amount, unit: i.unit))
@@ -107,6 +114,7 @@ struct VersionHistoryView: View {
                         .foregroundStyle(Theme.inkAccent)
                         .frame(minWidth: 78, alignment: .leading)
                     Text(i.name).font(Typography.body(15)).foregroundStyle(Theme.ink)
+                    if risky.contains(i.name) { GlutenRiskMarker() }
                     Spacer(minLength: 0)
                 }
             }

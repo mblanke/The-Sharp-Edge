@@ -528,7 +528,7 @@
           <!-- below 900 px this is the only place the step's amounts appear; above it
                the standing panel says the same thing, so it stands down -->
           <ul class="cook-step-ingredients mt-6 list-none border-t border-line p-0 pt-3 wide:hidden">
-            {#each stepIngredients as ing (ing.name)}
+            {#each stepIngredients as ing, i (i)}
               <li class="flex items-baseline gap-3 py-1.5">
                 <span class="qty min-w-[6ch] shrink-0">{ing.display}</span>
                 <span class="text-faint">
@@ -567,7 +567,7 @@
           <span class="qty text-[11px] text-faint">{data.target} {recipe.yield_word}</span>
         </div>
         <ul class="list-none p-0">
-          {#each scaled as ing (ing.name)}
+          {#each scaled as ing, i (i)}
             {@const inThisStep = stepIngredients.some((s) => s.name === ing.name)}
             <li class="flex items-baseline gap-2 border-b border-dashed border-line py-1.5 text-[14px]">
               <span class="min-w-0" class:text-faint={!inThisStep}>
@@ -702,7 +702,7 @@
     </Card>
   {/if}
   <ul class="list-none p-0">
-    {#each scaled as ing (ing.name)}
+    {#each scaled as ing, i (i)}
       <li class="flex items-baseline gap-3 border-b border-dashed border-line py-2 text-[16px]">
         <span class="qty min-w-[6ch] shrink-0">{ing.display}</span>
         <span>

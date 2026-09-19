@@ -117,3 +117,48 @@ test('cook mode warns about hidden gluten, in the drawer a phone uses', async ({
   // is visible depends on the width.
   await expect(drawer.getByTitle('check the label for gluten').first()).toBeVisible();
 });
+
+// Two defects that are not about gluten but sit on the same screens.
+//
+// Cook mode keyed three {#each} blocks on `ing.name`. A recipe naming the same thing
+// twice — "flour, for the dough" and "flour, for dusting" is ordinary — gave Svelte
+// duplicate keys and took the whole cook screen down.
+//
+// And @media print hid every `button`, while an ingredient row on the recipe page *is*
+// a button because it ticks off. Printing a recipe produced a title, a method and no
+// ingredients, in an app whose premise is that paper is the permanent record.
+test('a recipe naming the same ingredient twice still cooks, and still prints', async ({
+  page,
+  request
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'ipad', 'creates a recipe; run once');
+
+  const created = await request.post('/api/recipes', {
+    headers: { authorization: 'Bearer e2e-token', 'content-type': 'application/json' },
+    data: {
+      slug: 'twice-named',
+      title: 'Twice Named',
+      category: 'Baking & Desserts',
+      base_yield: 4,
+      yield_word: 'servings',
+      ingredients: [
+        { amount: 200, unit: 'g', name: 'flour' },
+        { amount: 20, unit: 'g', name: 'flour' },
+        { amount: 1, unit: '', name: 'egg' }
+      ],
+      steps: [{ text: 'Mix the flour and the egg.' }, { text: 'Dust with the rest.' }],
+      notes: []
+    }
+  });
+  expect(created.ok()).toBeTruthy();
+
+  await page.goto('/r/twice-named/cook');
+  await expect(page.getByTestId('cook-step')).toBeVisible();
+  await page.getByRole('button', { name: 'Show all ingredients' }).click();
+  await expect(page.getByRole('dialog').getByText('flour').first()).toBeVisible();
+
+  await page.goto('/r/twice-named');
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByTestId('ingredient-row').first()).toBeVisible();
+  await expect(page.getByText('egg').first()).toBeVisible();
+});

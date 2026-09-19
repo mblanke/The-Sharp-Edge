@@ -357,6 +357,11 @@ async def restore_version(slug: str, version: int, session: AsyncSession = Depen
         steps=source.steps,
         notes=source.notes,
         label=source.label or f"restored v{source.version}",
+        # Restoring a body means restoring what it needed to be cooked. Omitted, this
+        # defaulted to [] and the restored version lost its equipment — which is the
+        # only input the celiac shared-gear check has (§1). Bringing back a recipe is
+        # not the moment to quietly drop what it is cooked in.
+        equipment=list(source.equipment or []),
     )
     await session.commit()
     await session.refresh(recipe, ["versions"])
@@ -716,6 +721,9 @@ async def promote_session(
         steps=current.steps,
         notes=[*current.notes, note],
         label=f"from cook {row.finished_at:%Y-%m-%d}",
+        # Same reason as restore: promoting a cook's note carries the body over
+        # unchanged, and the gear it needs is part of that body.
+        equipment=list(current.equipment or []),
     )
     # A new version has no photos: said out loud, so serialising it after the
     # flush below does not go looking for them with a lazy load.

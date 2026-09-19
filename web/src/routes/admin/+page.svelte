@@ -31,12 +31,20 @@
           <Card tone="warning" size="sm" class="mt-2">
             <a href="/r/{w.slug}" class="text-[14.5px] font-medium text-accent no-underline">{w.title}</a>
             <ul class="mt-1 list-none p-0 text-[13px] text-ink">
-              {#each w.risks as risk (risk.ingredient)}
+              {#each w.risks as risk, ri (ri)}
                 <li>· {risk.ingredient} — {risk.why}</li>
               {/each}
             </ul>
           </Card>
         {/each}
+      {/if}
+      {#if data.audit.reference?.length}
+        <p class="mt-3 text-[13px] text-faint" data-testid="gf-reference">
+          Not audited — reference cards, not meals:
+          {#each data.audit.reference as r, i (r.slug)}
+            {i > 0 ? ' · ' : ''}<a href="/r/{r.slug}" class="text-ink-accent">{r.title}</a>
+          {/each}
+        </p>
       {/if}
       {#if data.audit.candidates.length}
         <p class="mt-3 text-[13px] text-faint">

@@ -3,10 +3,23 @@
   import { onDestroy, onMount } from 'svelte';
   import { clockLabel, currentEntry, orchestrate } from '$lib/orchestrate';
   import { keepAwake, type WakeLockHandle } from '$lib/wakelock';
+  import Card from '$lib/components/ui/Card.svelte';
   import Chip from '$lib/components/ui/Chip.svelte';
+  import Icon from '$lib/components/ui/Icon.svelte';
+  import { gfRisks } from '$lib/gf';
   import Input from '$lib/components/ui/Input.svelte';
 
   let { data } = $props();
+
+  // A wake-locked cook screen for up to three dishes that warned about none of them.
+  // The loader already holds every recipe in full, and a cook working from this timeline
+  // may never open the recipe pages that do warn (CLAUDE.md §1). Named per dish, because
+  // three ingredient lists are on screen and "soy sauce" is not enough to act on.
+  const risky = $derived(
+    data.selected
+      .map((r) => ({ title: r.title, names: gfRisks(r.current_version.ingredients) }))
+      .filter((r) => r.names.length > 0)
+  );
 
   const timeline = $derived(
     orchestrate(
@@ -90,6 +103,16 @@
       <span class="{labelCls} text-primary">Plates hit the table at</span>
       <Input type="time" bind:value={targetInput} mono class="w-auto text-[16px]" />
     </label>
+
+    {#if risky.length}
+      <Card tone="warning" size="sm" class="mt-4 text-[12.5px]" data-testid="together-gf-risks">
+        <Icon name="alert" size={16} />
+        check the label for gluten —
+        {#each risky as r, i (r.title)}{i > 0 ? ' · ' : ' '}{r.title}: {r.names
+            .map((n) => n.split(',')[0])
+            .join(', ')}{/each}
+      </Card>
+    {/if}
 
     <ol class="mt-5 list-none border-l-2 border-line p-0 pl-0" data-testid="timeline">
       {#each timeline.entries as entry, i (i)}

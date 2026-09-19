@@ -64,3 +64,46 @@ async def test_an_edit_that_sends_equipment_replaces_it(client, auth):
     body["equipment"] = []
     cleared = await client.put(f"/api/v1/recipes/{slug}", json=body, headers=auth)
     assert cleared.json()["current_version"]["equipment"] == []
+
+
+@pytest.mark.anyio
+async def test_restoring_a_version_keeps_its_equipment(client, auth):
+    """Bringing a recipe back is not the moment to drop what it is cooked in."""
+    body = {
+        "slug": "equipment-restore", "title": "Restore", "category": "Entrées",
+        "base_yield": 2, "yield_word": "servings",
+        "ingredients": [{"amount": 1, "unit": "", "name": "beef"}],
+        "steps": [{"text": "Brown."}, {"text": "Drain in the colander."}], "notes": [],
+        "equipment": [{"kind": "tool", "name": "colander", "step_index": 1}],
+    }
+    slug = (await client.post("/api/v1/recipes", json=body, headers=auth)).json()["slug"]
+
+    body["steps"] = [{"text": "Brown well."}]
+    body["equipment"] = []
+    await client.put(f"/api/v1/recipes/{slug}", json=body, headers=auth)
+
+    restored = await client.post(f"/api/v1/recipes/{slug}/versions/1/restore", headers=auth)
+    assert restored.status_code == 200, restored.text
+    kept = [e["name"] for e in restored.json()["current_version"]["equipment"]]
+    assert kept == ["colander"], "restoring v1 lost the gear v1 needed"
+
+
+@pytest.mark.anyio
+async def test_promoting_a_cook_keeps_the_equipment(client, auth):
+    """Promote carries the body over unchanged, and the gear is part of the body."""
+    body = {
+        "slug": "equipment-promote", "title": "Promote", "category": "Entrées",
+        "base_yield": 2, "yield_word": "servings",
+        "ingredients": [{"amount": 1, "unit": "", "name": "beef"}],
+        "steps": [{"text": "Brown."}], "notes": [],
+        "equipment": [{"kind": "pot", "name": "Dutch oven", "min_capacity_ml": 5000}],
+    }
+    slug = (await client.post("/api/v1/recipes", json=body, headers=auth)).json()["slug"]
+    session = await client.post(f"/api/v1/recipes/{slug}/sessions",
+                                json={"scaled_yield": 2, "notes": "needed longer"}, headers=auth)
+    sid = session.json()["id"]
+
+    promoted = await client.post(f"/api/v1/recipes/{slug}/sessions/{sid}/promote", headers=auth)
+    assert promoted.status_code == 200, promoted.text
+    kept = [e["name"] for e in promoted.json()["current_version"]["equipment"]]
+    assert kept == ["Dutch oven"], "promoting a cook note dropped the gear"

@@ -443,6 +443,7 @@
             <li class="flex items-baseline gap-2 text-body">
               <button
                 class="flex min-h-[44px] min-w-0 flex-1 items-baseline gap-2 text-left"
+                data-print="keep"
                 class:opacity-45={checked.has(i)}
                 aria-pressed={checked.has(i)}
                 onclick={() => toggleCheck(i)}
