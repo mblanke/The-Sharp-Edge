@@ -210,6 +210,79 @@
         "inventory": []
       },
       "expect": []
+    },
+    {
+      "id": "a-shared-grill-grate-is-a-risk",
+      "args": {
+        "needs": [
+          {
+            "kind": "appliance",
+            "name": "grill",
+            "step_index": 2
+          }
+        ],
+        "inventory": [
+          {
+            "kind": "appliance",
+            "name": "gas grill",
+            "count": 1
+          }
+        ]
+      },
+      "expect": [
+        {
+          "step_index": 2,
+          "kind": "appliance",
+          "name": "grill"
+        }
+      ]
+    },
+    {
+      "id": "a-shared-serving-spoon-is-a-risk",
+      "args": {
+        "needs": [
+          {
+            "kind": "tool",
+            "name": "serving spoon",
+            "step_index": 4
+          }
+        ],
+        "inventory": [
+          {
+            "kind": "tool",
+            "name": "serving spoon",
+            "count": 2
+          }
+        ]
+      },
+      "expect": [
+        {
+          "step_index": 4,
+          "kind": "tool",
+          "name": "serving spoon"
+        }
+      ]
+    },
+    {
+      "id": "a-dedicated-grill-is-not",
+      "args": {
+        "needs": [
+          {
+            "kind": "appliance",
+            "name": "grill",
+            "step_index": 2
+          }
+        ],
+        "inventory": [
+          {
+            "kind": "appliance",
+            "name": "gas grill",
+            "count": 1,
+            "gf_dedicated": true
+          }
+        ]
+      },
+      "expect": []
     }
   ]
 }

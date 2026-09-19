@@ -17,6 +17,9 @@ enum Equipment {
         "toaster", "colander", "strainer", "sieve", "sifter", "cutting board", "chopping board",
         "board", "wooden spoon", "fryer", "deep fryer", "waffle iron", "pasta pot", "bread machine",
         "baking stone", "pizza stone", "rolling pin", "pastry brush",
+        // The gf-reference card names shared grill grates and serving utensils;
+        // neither was here, though `gf_audit` says to keep the two in step.
+        "grill", "grate", "grater", "serving spoon", "serving utensil", "tongs",
     ]
 
     static let headroom = 0.8

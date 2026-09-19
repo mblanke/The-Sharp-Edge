@@ -46,6 +46,11 @@ async def gf_audit(session: AsyncSession = Depends(get_session)):
         "warnings": [r for r in rows if r["verdict"] == "warning"],
         "candidates": [r for r in rows if r["verdict"] == "candidate"],
         "ok": sum(1 for r in rows if r["verdict"] == "ok"),
+        # Reference cards are not audited — the hidden-gluten card itself is one, and
+        # scanning it would flag every term it exists to list. They are reported rather
+        # than filtered out, because "not audited, and here is which" is a decision and
+        # dropping them was a disappearance.
+        "reference": [r for r in rows if r["verdict"] == "reference"],
     }
 
 

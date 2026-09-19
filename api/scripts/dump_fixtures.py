@@ -903,6 +903,19 @@ CROSS_INPUTS = [
      [{"kind": "appliance", "name": "toaster", "gf_dedicated": True}, {"kind": "tool", "name": "colander", "gf_dedicated": True},
       {"kind": "tool", "name": "wooden spoon", "gf_dedicated": True}, {"kind": "tool", "name": "cutting board", "gf_dedicated": True}]),
     ("missing-gear-is-not-a-contamination-risk", _GF_NEEDS, []),
+    # The two the gf-reference card names in its own words and no code list knew:
+    # "Shared grill grates: scrub hot or use foil if breaded/marinated gluten food was
+    # cooked on them" and "Serving utensils: keep separate so gluten-eating guests don't
+    # double-dip GF dishes."
+    ("a-shared-grill-grate-is-a-risk",
+     [{"kind": "appliance", "name": "grill", "step_index": 2}],
+     [{"kind": "appliance", "name": "gas grill", "count": 1}]),
+    ("a-shared-serving-spoon-is-a-risk",
+     [{"kind": "tool", "name": "serving spoon", "step_index": 4}],
+     [{"kind": "tool", "name": "serving spoon", "count": 2}]),
+    ("a-dedicated-grill-is-not",
+     [{"kind": "appliance", "name": "grill", "step_index": 2}],
+     [{"kind": "appliance", "name": "gas grill", "count": 1, "gf_dedicated": True}]),
 ]
 
 

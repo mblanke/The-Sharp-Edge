@@ -1,5 +1,7 @@
 """Hidden-gluten audit rules (F3) — celiac safety is load-bearing."""
 
+import pytest
+
 from app.services.gf_audit import scan_ingredients
 
 
@@ -88,3 +90,27 @@ async def test_audit_endpoint_reports_warning_and_candidate(client, auth):
     assert "soy sauce" in body["warnings"][0]["risks"][0]["ingredient"]
     assert [c["slug"] for c in body["candidates"]] == ["clean"]
     assert body["ok"] == 1
+
+
+@pytest.mark.anyio
+async def test_reference_cards_are_reported_not_dropped(client, auth):
+    """A `noscale` card leaves the sweep, and has to say so.
+
+    The hidden-gluten card is `noscale` and must not be audited — it lists every term the
+    rules look for, so scanning it flags all of them. But the skip was silent, so marking
+    any recipe `noscale` removed it from the celiac sweep with no trace (CLAUDE.md §1).
+    """
+    body = {"slug": "audit-reference-card", "title": "A Reference", "category": "Reference",
+            "base_yield": 1, "yield_word": "card", "noscale": True, "gf": False,
+            "ingredients": [{"amount": 0, "unit": "", "name": "soy sauce"}],
+            "steps": [{"text": "Read it."}], "notes": []}
+    assert (await client.post("/api/v1/recipes", json=body, headers=auth)).status_code == 201
+
+    r = await client.get("/api/v1/admin/gf-audit", headers=auth)
+    assert r.status_code == 200, r.text
+    data = r.json()
+
+    slugs = {x["slug"] for x in data["reference"]}
+    assert "audit-reference-card" in slugs, "a noscale card vanished from the sweep"
+    # And it is not scanned: its own gluten terms must not become warnings.
+    assert "audit-reference-card" not in {x["slug"] for x in data["warnings"]}

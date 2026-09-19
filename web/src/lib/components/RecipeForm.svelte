@@ -109,8 +109,12 @@
   // rows reorder on the `lift`/`settle` clock rather than teleporting
   const FLIP = { duration: VERBS.settle.duration_ms };
 
-  // hidden gluten, live, while the recipe is being typed (CLAUDE.md §1)
-  const risks = $derived(gf ? gfRisks(ingredients) : []);
+  // Hidden gluten, live, while the recipe is being typed (CLAUDE.md §1).
+  // Not gated on `gf`: the warning existed to inform the gluten-free claim, and gating
+  // it on that claim meant it only appeared *after* the box was ticked. Typing a recipe
+  // with soy sauce in it showed nothing at all, which is the moment it was most worth
+  // saying something.
+  const risks = $derived(gfRisks(ingredients));
 
   // --- slug (new only) ---
   // The server owns slug generation so web and iOS produce identical slugs, and it

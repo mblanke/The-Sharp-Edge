@@ -126,11 +126,22 @@ def scan_ingredients(ingredients: list[dict]) -> list[dict]:
 
 def audit(recipes) -> list[dict]:
     """One row per recipe: verdict 'warning' (gf=true but risky), 'candidate'
-    (not flagged gf and nothing risky), or 'ok'."""
+    (not flagged gf and nothing risky), 'reference' (a card, not a meal), or 'ok'.
+
+    A reference card is reported rather than skipped. `noscale` marks the notebook's
+    reference pages — the hidden-gluten card itself is one, and scanning it would flag
+    every term it exists to list — but dropping them silently meant any recipe marked
+    `noscale` left the audit without saying so. A row that says "not audited, and why"
+    is the difference between a decision and a disappearance.
+    """
     out: list[dict] = []
     for recipe in recipes:
         current = next((v for v in recipe.versions if v.is_current), None)
-        if current is None or recipe.noscale:
+        if current is None:
+            continue
+        if recipe.noscale:
+            out.append({"slug": recipe.slug, "title": recipe.title, "gf": recipe.gf,
+                        "risks": [], "verdict": "reference"})
             continue
         risks = scan_ingredients(current.ingredients)
         if recipe.gf and risks:

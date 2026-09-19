@@ -240,6 +240,11 @@ struct RecipeEditorView: View {
         .paperRow()
     }
 
+    /// Hidden gluten in what is being typed right now (CLAUDE.md §1).
+    private var glutenRisks: [GlutenAudit.Risk] {
+        GlutenAudit.scan(ingredients.map(\.value))
+    }
+
     private var ingredientsSection: some View {
         Section {
             ForEach($ingredients) { $row in
@@ -274,8 +279,17 @@ struct RecipeEditorView: View {
         } header: {
             Text("Ingredients")
         } footer: {
-            Text("Amount 0 renders as an em dash — use it for “to taste”. It never scales.")
-                .font(Typography.body(12))
+            VStack(alignment: .leading, spacing: Theme.Space.s) {
+                // Live, while the recipe is being typed, and deliberately not gated on the
+                // gluten-free toggle: the warning exists to *inform* that claim, and gating
+                // it on the claim means it only ever appears after the box is ticked. The
+                // web editor had exactly that bug. Scanning here rather than reading the
+                // server's `gf_risks` also covers every way into this screen — typing, a
+                // photographed page, a library passage — not only the ones it precomputed.
+                GlutenRiskBanner(risks: glutenRisks)
+                Text("Amount 0 renders as an em dash — use it for “to taste”. It never scales.")
+                    .font(Typography.body(12))
+            }
         }
         .paperRow()
     }

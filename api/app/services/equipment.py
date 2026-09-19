@@ -26,10 +26,16 @@ EQUIPMENT_KINDS: tuple[str, ...] = ("pot", "pan", "oven", "burner", "appliance",
 VESSEL_KINDS = ("pot", "pan", "appliance")
 
 #: Gear that keeps crumbs and flour: shared use is a risk for a celiac diner.
+#: `gf_audit`'s docstring says its rules are "curated from the gf-reference card" and to
+#: update both together. They had diverged: the card names "Shared grill grates: scrub hot
+#: or use foil if breaded/marinated gluten food was cooked on them" and "Serving utensils:
+#: keep separate so gluten-eating guests don't double-dip GF dishes", and neither grill nor
+#: serving gear appeared here at all.
 GF_SHARED_TERMS = [
     "toaster", "colander", "strainer", "sieve", "sifter", "cutting board", "chopping board",
     "board", "wooden spoon", "fryer", "deep fryer", "waffle iron", "pasta pot", "bread machine",
     "baking stone", "pizza stone", "rolling pin", "pastry brush",
+    "grill", "grate", "grater", "serving spoon", "serving utensil", "tongs",
 ]
 
 #: Fraction of a vessel's capacity a recipe may fill.
