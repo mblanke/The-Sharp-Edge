@@ -53,7 +53,7 @@ from app.services.equipment import (  # noqa: E402
     recipe_volume_ml,
     scale_ceiling,
 )
-from app.services.gf_audit import scan_ingredients  # noqa: E402
+from app.services.gf_audit import scan_ingredients, scanned  # noqa: E402
 from app.services.knives import status as knife_status, steel_family  # noqa: E402
 from app.services.orchestrate import current_entry, orchestrate  # noqa: E402
 from app.services.menu_grammar import check as check_menu  # noqa: E402
@@ -677,6 +677,15 @@ GF_SCAN_INPUTS = [
     ("french-and-romanian-gf-flours-clear", [_n("farine de riz"), _n("făină de orez"),
                                              _n("hrișcă"), _n("sarrasin")]),
 ]
+
+GF_SCANNED_INPUTS = [
+    ("nothing-to-check-is-not-nothing-found", []),
+    ("blank-rows-are-not-rows", [_n("  "), _n("")]),
+    ("a-clean-recipe-says-what-it-checked", [_n("beef chuck"), _n("onions"), _n("sweet paprika")]),
+    ("a-risky-recipe-says-both", [_n("soy sauce"), _n("onions")]),
+    ("a-cleared-row-still-counts-as-checked", [_n("GF tamari"), _n("rice")]),
+]
+
 
 _GOULASH_GF = {"gf": True, "ingredients": [
     _n("beef chuck, cubed"), _n("onions"), _n("sweet paprika"), _n("beef stock"), _n("sour cream")]}
@@ -1500,6 +1509,17 @@ def build() -> dict[str, dict]:
         "cases": [
             {"id": i, "args": {"ingredients": ings}, "expect": scan_ingredients(ings)}
             for i, ings in GF_SCAN_INPUTS
+        ],
+    }
+
+    out["gf_audit.scanned"] = {
+        "version": 1, "function": "scanned",
+        "note": ("What ran, over how much, and what it found. `scan_ingredients` returns [] "
+                 "for a clean recipe and [] for no recipe at all; a screen cannot tell "
+                 "\"eighteen rules over eleven rows, nothing found\" from \"nothing ran\"."),
+        "cases": [
+            {"id": i, "args": {"ingredients": ings}, "expect": scanned(ings)}
+            for i, ings in GF_SCANNED_INPUTS
         ],
     }
 

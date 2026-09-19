@@ -42,7 +42,7 @@ from app.services.equipment import (
     recipe_volume_ml,
     scale_ceiling,
 )
-from app.services.gf_audit import scan_ingredients
+from app.services.gf_audit import scan_ingredients, scanned
 from app.services.knives import status as knife_status
 from app.services.knives import steel_family
 from app.services.orchestrate import current_entry, orchestrate
@@ -87,6 +87,7 @@ CONSUMED = {
     "density.bakers_percent",
     "density.pan_factor",
     "gf_audit.scan_ingredients",
+    "gf_audit.scanned",
     "constraints.evaluate",
     "tile.tileSeed",
     "menu_grammar.classify",
@@ -452,3 +453,8 @@ def test_committed_fixtures_are_not_stale():
         capture_output=True, text=True,
     )
     assert result.returncode == 0, result.stderr or result.stdout
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("gf_audit.scanned"))
+def test_scanned_matches_fixture(case_id, args, expect):
+    assert scanned(args["ingredients"]) == expect

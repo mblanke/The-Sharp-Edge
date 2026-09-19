@@ -82,6 +82,7 @@ final class FixtureHygieneTests: XCTestCase {
         "density.bakers_percent",
         "density.pan_factor",
         "gf_audit.scan_ingredients",
+        "gf_audit.scanned",
         "constraints.evaluate",
         "tile.tileSeed",
         "menu_grammar.classify",

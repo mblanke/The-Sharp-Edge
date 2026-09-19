@@ -136,3 +136,19 @@ export function scanIngredients(ingredients: Pick<Ingredient, 'name' | 'note'>[]
 export function gfRisks(ingredients: Ingredient[]): string[] {
   return scanIngredients(ingredients).map((r) => r.ingredient);
 }
+
+export interface GfScanned {
+  rules: number;
+  checked: number;
+  risks: GfRisk[];
+}
+
+/**
+ * What ran, over how much, and what it found.
+ * `scanIngredients` returns [] for a clean recipe and [] for no recipe at all, so a screen cannot tell "eighteen rules over eleven rows, nothing found" from "nothing ran".
+ * Those are not the same statement, and a cook with celiac should not be shown the same thing for both.
+ */
+export function scanned(ingredients: Pick<Ingredient, 'name' | 'note'>[]): GfScanned {
+  const rows = ingredients.filter((i) => String(i.name ?? '').trim().length > 0);
+  return { rules: GF_RULES.length, checked: rows.length, risks: scanIngredients(rows) };
+}

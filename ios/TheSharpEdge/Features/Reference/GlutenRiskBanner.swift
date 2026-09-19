@@ -72,3 +72,29 @@ struct GlutenRiskMarker: View {
             .accessibilityLabel("check the label for gluten")
     }
 }
+
+/// What the audit checked, when it found nothing.
+///
+/// `scan` returns an empty list for a clean recipe and an empty list for no recipe at
+/// all, so a screen that only renders risks says exactly the same thing — nothing — for
+/// "eighteen rules ran over eleven ingredients" and "nothing ran". This is the quiet
+/// half of that distinction.
+///
+/// It never says *safe*. The rules are eighteen regexes over the words a cook typed;
+/// they do not know what is in the jar. "Nothing found" is what actually happened, and
+/// it is the strongest honest claim available (CLAUDE.md §1).
+struct GlutenCheckedNote: View {
+    let scanned: GlutenAudit.Scanned
+
+    var body: some View {
+        if scanned.risks.isEmpty && scanned.checked > 0 {
+            Text("\(scanned.rules) hidden-gluten rules · \(scanned.checked) ingredients · nothing found")
+                .font(Typography.mono(10, weight: .semibold))
+                .tracking(0.6)
+                .foregroundStyle(Theme.faint)
+                .accessibilityLabel(
+                    "Checked \(scanned.checked) ingredients against \(scanned.rules) "
+                    + "hidden-gluten rules. Nothing found.")
+        }
+    }
+}

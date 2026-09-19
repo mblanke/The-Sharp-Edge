@@ -101,7 +101,7 @@ why = "CLAUDE.md §1: GF is load-bearing. A missed term is a bad week, not a cos
 api = "api/app/services/gf_audit.py"
 web = "web/src/lib/gf.ts"
 ios = "ios/TheSharpEdge/Domain/GlutenAudit.swift"
-fixtures = ["gf_audit.scan_ingredients"]
+fixtures = ["gf_audit.scan_ingredients", "gf_audit.scanned"]
 web_route = "web/src/routes/r/[slug]/+page.svelte"
 ios_view = "ios/TheSharpEdge/Features/Reference/GlutenRiskBanner.swift"
 

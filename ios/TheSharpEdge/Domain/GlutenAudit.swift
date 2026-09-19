@@ -152,4 +152,19 @@ enum GlutenAudit {
         }
         return risks
     }
+
+    struct Scanned: Equatable {
+        let rules: Int
+        let checked: Int
+        let risks: [Risk]
+    }
+
+    /// What ran, over how much, and what it found.
+    /// `scanIngredients` returns [] for a clean recipe and [] for no recipe at all, so a screen cannot tell "eighteen rules over eleven rows, nothing found" from "nothing ran".
+    /// Those are not the same statement, and a cook with celiac should not be shown the same thing for both.
+    static func scanned(_ ingredients: [Ingredient]) -> Scanned {
+        let rows = ingredients.filter { !$0.name.trimmingCharacters(in: .whitespaces).isEmpty }
+        return Scanned(rules: rules.count, checked: rows.count, risks: scan(rows))
+    }
+
 }

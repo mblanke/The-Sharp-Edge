@@ -167,6 +167,21 @@ def scan_ingredients(ingredients: list[dict]) -> list[dict]:
     return risks
 
 
+def scanned(ingredients: list[dict]) -> dict:
+    """`{rules, checked, risks}` — what ran, over how much, and what it found.
+
+    `scan_ingredients` returns `[]` for a clean recipe and `[]` for no recipe at all, so
+    a screen cannot tell "eighteen rules ran over eleven rows and found nothing" from
+    "nothing ran". Those are not the same statement and a cook with celiac should not be
+    shown the same thing for both (CLAUDE.md §1).
+
+    It is additive on purpose: `scan_ingredients` keeps its shape and its callers, and
+    the surfaces that want to say what they checked ask for this instead.
+    """
+    rows = [i for i in ingredients if str(i.get("name") or "").strip()]
+    return {"rules": len(RULES), "checked": len(rows), "risks": scan_ingredients(rows)}
+
+
 def audit(recipes) -> list[dict]:
     """One row per recipe: verdict 'warning' (gf=true but risky), 'candidate'
     (not flagged gf and nothing risky), 'reference' (a card, not a meal), or 'ok'.

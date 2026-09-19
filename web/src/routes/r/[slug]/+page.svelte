@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { enhance } from '$app/forms';
-  import { gfRisks } from '$lib/gf';
+  import { gfRisks, scanned } from '$lib/gf';
   import { notify } from '$lib/toast';
   import { convertDisplay, scaledDisplay, UNIT_SYSTEMS, type UnitSystem } from '$lib/scaling';
   import { recordRecent } from '$lib/prefs';
@@ -108,6 +108,11 @@
 
   // hidden-gluten flags on the read page, not just in the editor (CLAUDE.md §1)
   const risky = $derived(new Set(gfRisks(shown.ingredients)));
+  // The same scan reported as what *ran*: `gfRisks` is empty for a clean recipe and
+  // empty for no recipe at all, so a page that only renders risks says the same
+  // nothing for both. Never the word "safe" — eighteen regexes over the words a
+  // cook typed do not know what is in the jar (CLAUDE.md §1).
+  const gfChecked = $derived(scanned(shown.ingredients));
 
   // --- stepper: hold to repeat, tap the number to type, ½× / 2× presets
   let holdTimer: ReturnType<typeof setTimeout> | undefined;
@@ -413,6 +418,14 @@
             </button>
           {/if}
         </div>
+        {#if !risky.size && gfChecked.checked > 0}
+          <p
+            class="mt-2 font-mono text-[10px] tracking-widest text-faint uppercase"
+            data-testid="gf-checked"
+          >
+            {gfChecked.rules} hidden-gluten rules · {gfChecked.checked} ingredients · nothing found
+          </p>
+        {/if}
         {#if risky.size}
           <Card tone="warning" size="sm" class="mt-2 text-[12.5px]" data-testid="gf-risks">
             <Icon name="alert" size={16} /> check the label for gluten: {[...risky]

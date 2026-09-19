@@ -54,4 +54,22 @@ final class ConstraintsParityTests: XCTestCase {
         XCTAssertEqual(r.issues.first { $0.constraint == "shellfish_free" }?.diners, ["A", "C"])
         XCTAssertEqual(r.issues.first { $0.constraint == "vegetarian" }?.diners, ["B"])
     }
+
+    struct ScannedExpect: Decodable, Equatable {
+        let rules: Int
+        let checked: Int
+        let risks: [RiskOut]
+    }
+
+    /// "Nothing ran" and "nothing found" are different statements, and a cook with
+    /// celiac should not be shown the same thing for both.
+    func testScannedSaysWhatItChecked() {
+        forEachCase("gf_audit.scanned") { (id, args: IngredientsArg, expect: ScannedExpect, _) in
+            let got = GlutenAudit.scanned(args.ingredients)
+            XCTAssertEqual(got.rules, expect.rules, id)
+            XCTAssertEqual(got.checked, expect.checked, id)
+            XCTAssertEqual(got.risks.map(\.ingredient), expect.risks.map(\.ingredient), id)
+        }
+    }
+
 }

@@ -119,3 +119,17 @@ test('settings persist units and theme on this device, and home remembers what y
   await page.getByTestId('theme-system').click();
   await page.getByTestId('units-recipe').click();
 });
+
+// "Nothing ran" and "nothing found" look identical on a page that only renders risks,
+// and a cook with celiac should not be shown the same thing for both. The line names
+// what was checked and never says "safe" — eighteen regexes over the words a cook typed
+// do not know what is in the jar (CLAUDE.md §1).
+test('a clean recipe says what was checked, not that it is safe', async ({ page }) => {
+  await page.goto('/r/goulash');
+
+  const note = page.getByTestId('gf-checked');
+  await expect(note).toContainText(/hidden-gluten rules/);
+  await expect(note).toContainText(/nothing found/);
+  await expect(page.getByTestId('gf-risks')).toHaveCount(0);
+  await expect(page.locator('body')).not.toContainText(/is safe|safe to eat/i);
+});

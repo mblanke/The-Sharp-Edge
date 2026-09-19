@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "function": "scanned",
+  "note": "What ran, over how much, and what it found. `scan_ingredients` returns [] for a clean recipe and [] for no recipe at all; a screen cannot tell \"eighteen rules over eleven rows, nothing found\" from \"nothing ran\".",
+  "cases": [
+    {
+      "id": "nothing-to-check-is-not-nothing-found",
+      "args": {
+        "ingredients": []
+      },
+      "expect": {
+        "rules": 18,
+        "checked": 0,
+        "risks": []
+      }
+    },
+    {
+      "id": "blank-rows-are-not-rows",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "  "
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": ""
+          }
+        ]
+      },
+      "expect": {
+        "rules": 18,
+        "checked": 0,
+        "risks": []
+      }
+    },
+    {
+      "id": "a-clean-recipe-says-what-it-checked",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "beef chuck"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "onions"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "sweet paprika"
+          }
+        ]
+      },
+      "expect": {
+        "rules": 18,
+        "checked": 3,
+        "risks": []
+      }
+    },
+    {
+      "id": "a-risky-recipe-says-both",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "soy sauce"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "onions"
+          }
+        ]
+      },
+      "expect": {
+        "rules": 18,
+        "checked": 2,
+        "risks": [
+          {
+            "ingredient": "soy sauce",
+            "term": "soy sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+            "why": "usually wheat-brewed — use GF tamari"
+          }
+        ]
+      }
+    },
+    {
+      "id": "a-cleared-row-still-counts-as-checked",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "GF tamari"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "rice"
+          }
+        ]
+      },
+      "expect": {
+        "rules": 18,
+        "checked": 2,
+        "risks": []
+      }
+    }
+  ]
+}
