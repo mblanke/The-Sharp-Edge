@@ -410,7 +410,11 @@ async def update_recipe(slug: str, payload: RecipeUpdate, session: AsyncSession 
         steps=[s.model_dump(exclude_none=True) for s in payload.steps],
         notes=payload.notes,
         label=payload.label,
-        equipment=[e.model_dump(exclude_none=True) for e in payload.equipment],
+        equipment=(
+            [e.model_dump(exclude_none=True) for e in payload.equipment]
+            if payload.equipment is not None
+            else list(_current_version(recipe).equipment or [])
+        ),
     )
     if payload.tags is not None:
         recipe.tag_rows = await _resolve_tags(session, payload.tags)

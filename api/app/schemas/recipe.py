@@ -150,7 +150,14 @@ class RecipeUpdate(BaseModel):
     ingredients: list[Ingredient]
     steps: list[Step]
     notes: list[str] = []
-    equipment: list[EquipmentNeed] = []
+    #: None = leave unchanged, like `gf` and `tags` above. It defaulted to `[]`, which
+    #: meant a client that has never heard of the field — and neither client decodes it
+    #: today — replaced the needs with nothing on every edit. Those needs are the only
+    #: input `cross_contamination` has, so the data behind the celiac shared-gear
+    #: warning quietly erased itself the first time anyone corrected a typo (§1).
+    #: An explicit `[]` still clears it: omitting is "leave it alone", sending is
+    #: "this is the list now".
+    equipment: list[EquipmentNeed] | None = None
     tags: list[str] | None = None  # None = leave unchanged
     pages: list[PageRef] | None = None  # None = leave unchanged
 
