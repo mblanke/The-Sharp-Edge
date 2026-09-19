@@ -142,6 +142,7 @@ DOUBT = re.compile(
     r"\bnot\b|\bno\b|\bnon\b|n't\b|\bwithout\b|\bunavailable\b|\bunless\b|"
     r"\bneed(s|ed)?\b|\bfind\b|\bsubstitut|\bsub\b|\balternative\b|\boption\b|"
     r"\binstead\b|\btbd\b|\bwhether\b|\bunsure\b|\bif\b|\bmaybe\b|"
+    r"\bout of\b|\bran out\b|"
     r"\bnicht\b|\bkein|\bohne\b|\bpas\b|\baucun|\bnu\b|\bfara\b",
     re.I,
 )
@@ -153,6 +154,26 @@ def hyphenated(term: str) -> str:
     return term.replace(" ", "[ -]")
 
 
+def cleared_by(pattern: re.Pattern, text: str) -> bool:
+    """Whether `pattern` clears `text`: the term is there, and nothing around it doubts it.
+
+    The doubt test used to guard the claim tier only — `CLEARED_PRODUCT` returned True on
+    the first line of `clears`, before doubt was considered — on the reasoning that nobody
+    writes "not tamari" as a warning. A celiac household writes exactly that:
+
+        "soy sauce"         note "out of tamari"
+        "all-purpose flour" note "do not use rice flour"
+
+    A product is a noun and a claim is an assertion, but a *sentence* around either one can
+    reverse it, and the sentence is what a cook actually types. One test, both tiers.
+    """
+    found = pattern.search(text)
+    if found is None:
+        return False
+    rest = text[: found.start()] + " " + text[found.end() :]
+    return DOUBT.search(rest) is None
+
+
 def clears(clause: str) -> bool:
     """Whether this clause takes a risk off the table.
 
@@ -160,17 +181,73 @@ def clears(clause: str) -> bool:
     writes "rice-flour" and a line break writes "gluten-free". Clearing has to tolerate
     the hyphen exactly as far as the rules do, or reading it both ways turns a cleared
     ingredient into a warning.
+
+    Both tiers are tried even when the first is blocked by doubt: "faina de orez fara
+    gluten" has a product with `fara` beside it *and* a claim that survives, and it is the
+    claim that clears it.
     """
     for text in ({clause, clause.replace("-", " ")}):
-        if CLEARED_PRODUCT.search(text):
-            return True
-        claim = CLEARED_CLAIM.search(text)
-        if claim is None:
-            continue
-        rest = text[: claim.start()] + " " + text[claim.end() :]
-        if DOUBT.search(rest) is None:
+        if cleared_by(CLEARED_PRODUCT, text) or cleared_by(CLEARED_CLAIM, text):
             return True
     return False
+
+
+def qualifies(text: str) -> bool:
+    """Whether this aside asserts that the *name* beside it is gluten-free.
+
+    Only the claim tier travels across the gap between a name and something qualifying
+    it, and that asymmetry is the whole of the defect. A claim is an assertion about an
+    ingredient; a product word is a second noun, and in an aside it has three readings
+    that the row gives no way to tell apart:
+
+        "soy sauce"         note "tamari"                  a replacement
+        "all-purpose flour" note "rice flour for dusting"  a second ingredient
+        "soy sauce"         note "out of tamari"           a thing you have run out of
+
+    One of those three is a hospital (CLAUDE.md §1), so an aside's products clear the
+    aside's own clauses and nothing else. The cost is that "soy sauce / tamari" now
+    reports a swap — the app saying, about a row the cook has already resolved, exactly
+    what the cook already wrote. That is the app agreeing, not crying wolf; a cook who
+    wants silence writes "GF tamari", or puts the tamari in the name, where the pot is.
+
+    And a claim needs a subject. "soy sauce (or tamari for gluten-free)" — a real line in
+    this notebook — claims gluten-free *about the tamari*, and letting it travel would
+    silence the soy sauce beside it. So the claim travels only when what is left of its
+    clause names no other ingredient: no cleared product, and no rule term either.
+    "this one is gluten-free" travels; "tamari for gluten-free" does not.
+    """
+    for reading in readings(text):
+        for clause in clauses(reading):
+            for form in (clause, clause.replace("-", " ")):
+                found = CLEARED_CLAIM.search(form)
+                if found is None:
+                    continue
+                rest = form[: found.start()] + " " + form[found.end() :]
+                if DOUBT.search(rest) or CLEARED_PRODUCT.search(rest):
+                    continue
+                if any(re.search(hyphenated(r.term), rest, re.I) for r in RULES):
+                    continue
+                return True
+    return False
+
+
+#: What a line says, and what it says in brackets.
+#:
+#: A parenthetical is a qualifier, not a second ingredient — "soy sauce (certified GF)"
+#: is one thing described twice — and that was implemented by *not* splitting on it, so
+#: the bracket contents sat in the same clause as the name. Which made it the note defect
+#: one field over: "all-purpose flour (rice flour also works)" and "panko breadcrumbs
+#: (rice flour ok)" both scanned clean, because a cleared product inside the bracket
+#: cleared the clause it shared with the flour.
+#:
+#: An aside is a note that happens to be punctuated differently, so it is treated as one:
+#: its claim qualifies the name, its products do not.
+PARENTHETICAL = re.compile(r"\(([^)]*)\)")
+
+
+def parts(field: str) -> tuple[str, list[str]]:
+    """The text outside the brackets, and each bracketed aside."""
+    return PARENTHETICAL.sub(" ", field), PARENTHETICAL.findall(field)
 
 
 #: Invisible characters that a word boundary must not see. Text pasted from a web page
@@ -252,48 +329,72 @@ def clauses(text: str) -> list[str]:
     return [part for part in (p.strip() for p in CLAUSE.split(text)) if part]
 
 
+def readings(raw: str) -> list[str]:
+    """Every way this text could be read once the invisibles are resolved.
+
+    A hyphen and a zero-width character are the same ambiguity: "soy-sauce" and
+    "soy<ZWSP>sauce" are two words joined, "bar-ley" and "bar<ZWSP>ley" are one word
+    split. `strip_invisible` renders both as a space, which finds the first and loses the
+    second — "bar<ZWSP>ley" became "bar ley" and matched nothing. Both readings, as the
+    soft hyphen has always had.
+    """
+    text = strip_invisible(raw)
+    out = [text]
+    if "-" in text:
+        out.append(text.replace("-", ""))
+    if text != raw:
+        # Something invisible was folded to a space; try it closed up as well.
+        closed = SPACES.sub("", text)
+        if closed and closed not in out:
+            out.append(closed)
+    return out
+
+
 def scan_ingredients(ingredients: list[dict]) -> list[dict]:
     """Risky rows: [{ingredient, term, why}] — a cleared phrasing passes its own clause.
 
-    A hyphen is read both ways, because it means both things. "soy-sauce" is two words a
-    cook joined and "bar-ley" is one word a line break split, and a rule that only knows
-    a literal space found neither: `soy-sauce`, `oyster-sauce`, `bread-crumbs` and
-    `stock-cube` all scanned clean. Rule spaces match a hyphen now, and the joined
-    reading is scanned as well, which is the same "both readings must find the gluten"
-    rule the soft hyphen already follows.
+    **A name and its note are scanned separately.** They used to be joined with a plain
+    space and split on `CLAUSE`, and a plain space is not a separator, so the whole row
+    was one clause and one cleared product word anywhere in it cleared every rule in it:
 
-    A note qualifies the name, so it rides along with every clause of it: "soy sauce"
-    noted "gluten-free" is cleared. But a note that offers an *alternative* is its own
-    clause, so it clears only itself.
+        "soy sauce"         note "out of tamari"               -> []
+        "all-purpose flour" note "rice flour for dusting"      -> []
+        "all-purpose flour" note "do not use rice flour"       -> []
+
+    That is the "all-purpose flour, plus corn flour for dusting" defect this module was
+    rewritten for, still live — the earlier fix only reached the phrasings that happen to
+    contain a comma, "or", "plus" or "and". Fourteen of fourteen realistic notes on
+    all-purpose flour and eight of eight on soy sauce scanned clean, `evaluate` returned
+    `ok`, and `scanned()` reported twenty-five rules run and nothing found (CLAUDE.md §1).
+
+    The name is the pot and everything else qualifies it — the note, and each bracketed
+    aside, which is a note punctuated differently — so a *claim* in a qualifier clears
+    the name (see `qualifies`) and a *product* in one does not.
+
+    A hyphen is read both ways, because it means both things — see `readings`.
     """
     risks: list[dict] = []
     for ing in ingredients:
         name = str(ing.get("name", ""))
         note = str(ing.get("note") or "")
         seen: set[str] = set()
-        text = strip_invisible(f"{name} {note}")
-        # A hyphen and a zero-width character are the same ambiguity: "soy-sauce" and
-        # "soy<ZWSP>sauce" are two words joined, "bar-ley" and "bar<ZWSP>ley" are one
-        # word split. `strip_invisible` renders both as a space, which finds the first
-        # and loses the second — "bar<ZWSP>ley" became "bar ley" and matched nothing.
-        # Both readings, as the soft hyphen has always had.
-        readings = [text]
-        if "-" in text:
-            readings.append(text.replace("-", ""))
-        if text != f"{name} {note}":
-            # Something invisible was folded to a space; try it closed up as well.
-            closed = SPACES.sub("", strip_invisible(f"{name}{note}"))
-            if closed and closed not in readings:
-                readings.append(closed)
-        for clause in [c for reading in readings for c in clauses(reading)]:
-            if clears(clause):
+        principal, asides = parts(name)
+        note_principal, note_asides = parts(note)
+        qualifiers = [q for q in (*asides, note_principal, *note_asides) if q.strip()]
+        fields = [] if any(qualifies(q) for q in qualifiers) else [principal]
+        fields += qualifiers
+        for field in fields:
+            if not field.strip():
                 continue
-            for rule in RULES:
-                if re.search(hyphenated(rule.term), clause, re.I):
-                    if rule.term not in seen:
-                        seen.add(rule.term)
-                        risks.append({"ingredient": name, "term": rule.term, "why": rule.why})
-                    break
+            for clause in [c for reading in readings(field) for c in clauses(reading)]:
+                if clears(clause):
+                    continue
+                for rule in RULES:
+                    if re.search(hyphenated(rule.term), clause, re.I):
+                        if rule.term not in seen:
+                            seen.add(rule.term)
+                            risks.append({"ingredient": name, "term": rule.term, "why": rule.why})
+                        break
     return risks
 
 

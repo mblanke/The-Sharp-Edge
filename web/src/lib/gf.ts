@@ -65,19 +65,84 @@ const COMPILED = GF_RULES.map((r) => ({ ...r, re: new RegExp(r.term, 'i') }));
  */
 export const GF_CLEARED_PRODUCT = /tamari|rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|farine de riz|farine d.amande|farine de mais|farine de pois chiche|faina de orez|faina de porumb|buckwheat|buchweizen|sarrasin|hrisca|rice noodle|rice paper|rice pasta|glass noodle|bean thread|shirataki|corn pasta|chickpea pasta|lentil pasta|corn tortilla|lettuce wrap|rice cracker|seed cracker|zucchini noodle|courgette noodle|veggie noodle|zoodle|spiralized|palmini/i;
 export const GF_CLEARED_CLAIM = /certified gf|gluten[- ]?free|glutenfrei|sans gluten|fara gluten|\bgf\b/i;
-export const GF_DOUBT = /\bnot\b|\bno\b|\bnon\b|n't\b|\bwithout\b|\bunavailable\b|\bunless\b|\bneed(s|ed)?\b|\bfind\b|\bsubstitut|\bsub\b|\balternative\b|\boption\b|\binstead\b|\btbd\b|\bwhether\b|\bunsure\b|\bif\b|\bmaybe\b|\bnicht\b|\bkein|\bohne\b|\bpas\b|\baucun|\bnu\b|\bfara\b/i;
+export const GF_DOUBT = /\bnot\b|\bno\b|\bnon\b|n't\b|\bwithout\b|\bunavailable\b|\bunless\b|\bneed(s|ed)?\b|\bfind\b|\bsubstitut|\bsub\b|\balternative\b|\boption\b|\binstead\b|\btbd\b|\bwhether\b|\bunsure\b|\bif\b|\bmaybe\b|\bout of\b|\bran out\b|\bnicht\b|\bkein|\bohne\b|\bpas\b|\baucun|\bnu\b|\bfara\b/i;
+
+/**
+ * Whether `pattern` clears `text`: the term is there, and nothing around it doubts it.
+ *
+ * The doubt test used to guard the claim tier only — the product tier returned true on
+ * the first line of `clears`, before doubt was considered — on the reasoning that nobody
+ * writes "not tamari" as a warning. A celiac household writes exactly that: "soy sauce"
+ * noted "out of tamari", "all-purpose flour" noted "do not use rice flour". A product is
+ * a noun and a claim is an assertion, but a *sentence* around either one can reverse it,
+ * and the sentence is what a cook types. One test, both tiers.
+ */
+export function clearedBy(pattern: RegExp, text: string): boolean {
+  const found = pattern.exec(text);
+  if (found === null) return false;
+  const rest = text.slice(0, found.index) + ' ' + text.slice(found.index + found[0].length);
+  return !GF_DOUBT.test(rest);
+}
 
 /** Whether this clause takes a risk off the table. */
 export function clears(clause: string): boolean {
-  // Read with the hyphen as a space too, exactly as far as the rules are.
+  // Read with the hyphen as a space too, exactly as far as the rules are. Both tiers are
+  // tried even when the first is blocked by doubt: "faina de orez fara gluten" has a
+  // product with `fara` beside it *and* a claim that survives, and the claim clears it.
   for (const text of new Set([clause, clause.replace(/-/g, ' ')])) {
-    if (GF_CLEARED_PRODUCT.test(text)) return true;
-    const claim = GF_CLEARED_CLAIM.exec(text);
-    if (claim === null) continue;
-    const rest = text.slice(0, claim.index) + ' ' + text.slice(claim.index + claim[0].length);
-    if (!GF_DOUBT.test(rest)) return true;
+    if (clearedBy(GF_CLEARED_PRODUCT, text) || clearedBy(GF_CLEARED_CLAIM, text)) return true;
   }
   return false;
+}
+
+/**
+ * Whether this aside asserts that the *name* beside it is gluten-free.
+ *
+ * Only the claim tier travels across the gap between a name and something qualifying
+ * it. A claim is an assertion about an ingredient; a product word is a second noun, and
+ * in an aside it has three readings the row gives no way to tell apart: "soy sauce /
+ * tamari" is a replacement, "all-purpose flour / rice flour for dusting" is a second
+ * ingredient, "soy sauce / out of tamari" is a thing you have run out of. One of those
+ * three is a hospital (CLAUDE.md section 1), so an aside's products clear the aside's
+ * own clauses and nothing else.
+ *
+ * And a claim needs a subject. "soy sauce (or tamari for gluten-free)" — a real line in
+ * this notebook — claims gluten-free *about the tamari*, and letting it travel would
+ * silence the soy sauce beside it. So the claim travels only when what is left of its
+ * clause names no other ingredient: no cleared product, and no rule term either.
+ */
+export function qualifies(text: string): boolean {
+  for (const reading of readings(text)) {
+    for (const clause of clauses(reading)) {
+      for (const form of [clause, clause.replace(/-/g, ' ')]) {
+        const found = GF_CLEARED_CLAIM.exec(form);
+        if (found === null) continue;
+        const rest = form.slice(0, found.index) + ' ' + form.slice(found.index + found[0].length);
+        if (GF_DOUBT.test(rest) || GF_CLEARED_PRODUCT.test(rest)) continue;
+        if (COMPILED.some((r) => new RegExp(hyphenated(r.term), 'i').test(rest))) continue;
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * What a line says, and what it says in brackets.
+ *
+ * A parenthetical is a qualifier, not a second ingredient — "soy sauce (certified GF)"
+ * is one thing described twice — and that was implemented by *not* splitting on it, so
+ * the bracket contents sat in the same clause as the name. Which made it the note defect
+ * one field over: "all-purpose flour (rice flour also works)" and "panko breadcrumbs
+ * (rice flour ok)" both scanned clean. An aside is a note punctuated differently, so it
+ * is treated as one: its claim qualifies the name, its products do not.
+ */
+const PARENTHETICAL = /\(([^)]*)\)/g;
+
+/** The text outside the brackets, and each bracketed aside. */
+export function parts(field: string): [string, string[]] {
+  const asides = [...field.matchAll(PARENTHETICAL)].map((m) => m[1]);
+  return [field.replace(PARENTHETICAL, ' '), asides];
 }
 
 /** Invisible characters that a word boundary must not see. Text pasted from a web page
@@ -116,7 +181,6 @@ export function stripInvisible(text: string): string {
   return fold(text.replace(SOFT_HYPHEN, '')).replace(/\p{Cf}/gu, ' ').replace(/\s+/g, ' ');
 }
 
-/** Risky rows — cleared phrasings pass, first matching rule wins. */
 /**
  * Where one ingredient line stops describing one thing and starts describing another.
  *
@@ -144,35 +208,64 @@ function hyphenated(term: string): string {
   return term.split(' ').join('[ -]');
 }
 
+/**
+ * Every way this text could be read once the invisibles are resolved.
+ *
+ * A hyphen and a zero-width character are the same ambiguity: "soy-sauce" and
+ * "soy<ZWSP>sauce" are two words joined; "bar-ley" and "bar<ZWSP>ley" are one word
+ * split. stripInvisible renders both as a space, which finds the first and loses the
+ * second. Both readings, as the soft hyphen has always had.
+ */
+export function readings(raw: string): string[] {
+  const text = stripInvisible(raw);
+  const out = [text];
+  if (text.includes('-')) out.push(text.replace(/-/g, ''));
+  if (text !== raw) {
+    // Something invisible was folded to a space; try it closed up as well.
+    const closed = text.replace(/\s+/g, '');
+    if (closed && !out.includes(closed)) out.push(closed);
+  }
+  return out;
+}
+
+/**
+ * Risky rows — cleared phrasings pass, first matching rule wins.
+ *
+ * **A name and its note are scanned separately.** They used to be joined with a plain
+ * space and split on CLAUSE, and a plain space is not a separator, so the whole row was
+ * one clause and one cleared product word anywhere in it cleared every rule in it:
+ * "soy sauce / out of tamari", "all-purpose flour / rice flour for dusting" and
+ * "all-purpose flour / do not use rice flour" all scanned clean. That is the
+ * "all-purpose flour, plus corn flour for dusting" defect still live — the earlier fix
+ * only reached the phrasings that happen to contain a comma, "or", "plus" or "and".
+ *
+ * The name is the pot and everything else qualifies it — the note, and each bracketed
+ * aside, which is a note punctuated differently — so a *claim* in a qualifier clears the
+ * name (see `qualifies`) and a *product* in one does not.
+ */
 export function scanIngredients(ingredients: Pick<Ingredient, 'name' | 'note'>[]): GfRisk[] {
   const risks: GfRisk[] = [];
   for (const ing of ingredients) {
     const name = String(ing.name ?? '');
-    // The note qualifies the name, so it rides along with every clause of it; a note
-    // that offers an alternative becomes its own clause and clears only itself.
+    const note = String(ing.note ?? '');
     const seen = new Set<string>();
-    const text = stripInvisible(`${name} ${ing.note ?? ''}`);
-    // A hyphen means two things and both of them hid gluten: "soy-sauce" is two
-    // words joined, "bar-ley" is one word a line break split. Read both.
-    // A hyphen and a zero-width character are the same ambiguity: "soy-sauce" and
-    // "soy<ZWSP>sauce" are two words joined; "bar-ley" and "bar<ZWSP>ley" are one word
-    // split. stripInvisible renders both as a space, which finds the first and loses
-    // the second. Both readings, as the soft hyphen has always had.
-    const readings = [text];
-    if (text.includes('-')) readings.push(text.replace(/-/g, ''));
-    if (text !== `${name} ${ing.note ?? ''}`) {
-      const closed = stripInvisible(`${name}${ing.note ?? ''}`).replace(/\s+/g, '');
-      if (closed && !readings.includes(closed)) readings.push(closed);
-    }
-    for (const clause of readings.flatMap((r) => clauses(r))) {
-      if (clears(clause)) continue;
-      for (const rule of COMPILED) {
-        if (new RegExp(hyphenated(rule.term), 'i').test(clause)) {
-          if (!seen.has(rule.term)) {
-            seen.add(rule.term);
-            risks.push({ ingredient: name, term: rule.term, why: rule.why });
+    const [principal, asides] = parts(name);
+    const [notePrincipal, noteAsides] = parts(note);
+    const qualifiers = [...asides, notePrincipal, ...noteAsides].filter((q) => q.trim());
+    const fields = qualifiers.some(qualifies) ? [] : [principal];
+    fields.push(...qualifiers);
+    for (const field of fields) {
+      if (!field.trim()) continue;
+      for (const clause of readings(field).flatMap((r) => clauses(r))) {
+        if (clears(clause)) continue;
+        for (const rule of COMPILED) {
+          if (new RegExp(hyphenated(rule.term), 'i').test(clause)) {
+            if (!seen.has(rule.term)) {
+              seen.add(rule.term);
+              risks.push({ ingredient: name, term: rule.term, why: rule.why });
+            }
+            break;
           }
-          break;
         }
       }
     }

@@ -38,8 +38,38 @@ def test_cleared_phrasings_pass():
         assert scan_ingredients([ing(name)]) == [], f"{name} should pass"
 
 
-def test_note_can_clear_a_risky_name():
-    assert scan_ingredients([ing("soy sauce", note="use GF tamari")]) == []
+def test_a_note_clears_a_name_only_when_the_claim_is_about_the_name():
+    """A claim needs a subject, and the default subject is the name beside it.
+
+    "use GF tamari" claims gluten-free about the *tamari*. The soy sauce in the pot is
+    still soy sauce and the note is an instruction to swap it, which is what `swap`
+    exists to say (CLAUDE.md §1). This used to clear — while the same sentence written
+    the notebook's own way, "soy sauce (or tamari for gluten-free)", a real seeded line,
+    flagged. One of the two had to move, and silence was the wrong one to keep.
+    """
+    assert scan_ingredients([ing("soy sauce", note="gluten-free")]) == []
+    assert scan_ingredients([ing("soy sauce", note="certified GF")]) == []
+    assert scan_ingredients([ing("soy sauce", note="use GF tamari")])
+    assert scan_ingredients([ing("soy sauce", note="out of tamari")])
+
+
+def test_a_product_in_an_aside_does_not_clear_the_name():
+    """The name is the pot; a note or a bracket beside it is a qualifier, not the pot.
+
+    Both were folded into the name with a plain space — which `CLAUSE` does not split on
+    — so one cleared product word anywhere in the row cleared every rule in it. Fourteen
+    of fourteen realistic notes on all-purpose flour scanned clean, and `scanned()`
+    reported twenty-five rules run and nothing found.
+    """
+    for name, note in [
+        ("all-purpose flour", "rice flour for dusting"),
+        ("all-purpose flour", "do not use rice flour"),
+        ("soy sauce", "out of tamari"),
+        ("all-purpose flour (rice flour also works)", None),
+        ("panko breadcrumbs (rice flour ok)", None),
+        ("soy sauce (tamari in the door)", None),
+    ]:
+        assert scan_ingredients([ing(name, note)]), f"{name!r} / {note!r} should be flagged"
 
 
 def test_safe_ingredients_never_flag():

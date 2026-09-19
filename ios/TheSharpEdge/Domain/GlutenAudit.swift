@@ -65,7 +65,7 @@ enum GlutenAudit {
     /// Romanian clearings that contain them.
     static let clearedProductPattern = #"tamari|rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|farine de riz|farine d.amande|farine de mais|farine de pois chiche|faina de orez|faina de porumb|buckwheat|buchweizen|sarrasin|hrisca|rice noodle|rice paper|rice pasta|glass noodle|bean thread|shirataki|corn pasta|chickpea pasta|lentil pasta|corn tortilla|lettuce wrap|rice cracker|seed cracker|zucchini noodle|courgette noodle|veggie noodle|\bzoodle|spiralized|palmini"#
     static let clearedClaimPattern = #"certified gf|gluten[- ]?free|glutenfrei|sans gluten|fara gluten|\bgf\b"#
-    static let doubtPattern = #"\bnot\b|\bno\b|\bnon\b|n't\b|\bwithout\b|\bunavailable\b|\bunless\b|\bneed(s|ed)?\b|\bfind\b|\bsubstitut|\bsub\b|\balternative\b|\boption\b|\binstead\b|\btbd\b|\bwhether\b|\bunsure\b|\bif\b|\bmaybe\b|\bnicht\b|\bkein|\bohne\b|\bpas\b|\baucun|\bnu\b|\bfara\b"#
+    static let doubtPattern = #"\bnot\b|\bno\b|\bnon\b|n't\b|\bwithout\b|\bunavailable\b|\bunless\b|\bneed(s|ed)?\b|\bfind\b|\bsubstitut|\bsub\b|\balternative\b|\boption\b|\binstead\b|\btbd\b|\bwhether\b|\bunsure\b|\bif\b|\bmaybe\b|\bout of\b|\bran out\b|\bnicht\b|\bkein|\bohne\b|\bpas\b|\baucun|\bnu\b|\bfara\b"#
 
     /// Internal, not private: `ShoppingMerge.checkGluten` runs the same rules rather
     /// than keeping a second copy of them — one vocabulary, defined once (§14).
@@ -84,20 +84,96 @@ enum GlutenAudit {
         term.replacingOccurrences(of: " ", with: "[ -]")
     }
 
+    /// Whether `re` clears `text`: the term is there, and nothing around it doubts it.
+    ///
+    /// The doubt test used to guard the claim tier only — the product tier returned true
+    /// on the first line of `clears`, before doubt was considered — on the reasoning that
+    /// nobody writes "not tamari" as a warning. A celiac household writes exactly that:
+    /// "soy sauce" noted "out of tamari", "all-purpose flour" noted "do not use rice
+    /// flour". A product is a noun and a claim is an assertion, but a *sentence* around
+    /// either one can reverse it, and the sentence is what a cook types.
+    static func clearedBy(_ re: NSRegularExpression, _ text: String) -> Bool {
+        guard let m = re.firstMatch(in: text, range: NSRange(text.startIndex..., in: text))
+        else { return false }
+        let ns = text as NSString
+        let rest = ns.substring(to: m.range.location) + " "
+            + ns.substring(from: m.range.location + m.range.length)
+        guard let doubt else { return true }
+        return !matches(doubt, rest)
+    }
+
     /// Whether this clause takes a risk off the table. Read with the hyphen as a space
-    /// as well, exactly as far as the rules are.
+    /// as well, exactly as far as the rules are. Both tiers are tried even when the
+    /// first is blocked by doubt: "faina de orez fara gluten" has a product with `fara`
+    /// beside it *and* a claim that survives, and it is the claim that clears it.
     static func clears(_ clause: String) -> Bool {
         for text in Set([clause, clause.replacingOccurrences(of: "-", with: " ")]) {
-            if let clearedProduct, matches(clearedProduct, text) { return true }
-            guard let clearedClaim,
-                  let m = clearedClaim.firstMatch(in: text, range: NSRange(text.startIndex..., in: text))
-            else { continue }
-            let ns = text as NSString
-            let rest = ns.substring(to: m.range.location) + " "
-                + ns.substring(from: m.range.location + m.range.length)
-            if let doubt, !matches(doubt, rest) { return true }
+            if let clearedProduct, clearedBy(clearedProduct, text) { return true }
+            if let clearedClaim, clearedBy(clearedClaim, text) { return true }
         }
         return false
+    }
+
+    /// Whether this aside asserts that the *name* beside it is gluten-free.
+    ///
+    /// Only the claim tier travels across the gap between a name and something
+    /// qualifying it. A claim is an assertion about an ingredient; a product word is a
+    /// second noun, and in an aside it has three readings the row gives no way to tell
+    /// apart: "soy sauce / tamari" is a replacement, "all-purpose flour / rice flour for
+    /// dusting" is a second ingredient, "soy sauce / out of tamari" is a thing you have
+    /// run out of. One of those three is a hospital (CLAUDE.md §1), so an aside's
+    /// products clear the aside's own clauses and nothing else.
+    ///
+    /// And a claim needs a subject. "soy sauce (or tamari for gluten-free)" — a real
+    /// line in this notebook — claims gluten-free *about the tamari*, and letting it
+    /// travel would silence the soy sauce beside it. So the claim travels only when what
+    /// is left of its clause names no other ingredient: no cleared product, no rule term.
+    static func qualifies(_ text: String) -> Bool {
+        guard let clearedClaim else { return false }
+        for reading in readings(text) {
+            for clause in clauses(reading) {
+                for form in [clause, clause.replacingOccurrences(of: "-", with: " ")] {
+                    guard let m = clearedClaim.firstMatch(
+                        in: form, range: NSRange(form.startIndex..., in: form)) else { continue }
+                    let ns = form as NSString
+                    let rest = ns.substring(to: m.range.location) + " "
+                        + ns.substring(from: m.range.location + m.range.length)
+                    if let doubt, matches(doubt, rest) { continue }
+                    if let clearedProduct, matches(clearedProduct, rest) { continue }
+                    if compiledRules.contains(where: { rule, _ in
+                        (try? NSRegularExpression(pattern: hyphenated(rule.term),
+                                                  options: .caseInsensitive))
+                            .map({ matches($0, rest) }) == true
+                    }) { continue }
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    /// What a line says, and what it says in brackets.
+    ///
+    /// A parenthetical is a qualifier, not a second ingredient — "soy sauce (certified
+    /// GF)" is one thing described twice — and that was implemented by *not* splitting on
+    /// it, so the bracket contents sat in the same clause as the name. Which made it the
+    /// note defect one field over: "all-purpose flour (rice flour also works)" and "panko
+    /// breadcrumbs (rice flour ok)" both scanned clean. An aside is a note punctuated
+    /// differently, so it is treated as one: its claim qualifies the name, its products
+    /// do not.
+    static let parentheticalPattern = #"\(([^)]*)\)"#
+    private static let parenthetical = try? NSRegularExpression(pattern: parentheticalPattern)
+
+    /// The text outside the brackets, and each bracketed aside.
+    static func parts(_ field: String) -> (String, [String]) {
+        guard let parenthetical else { return (field, []) }
+        let ns = field as NSString
+        let full = NSRange(location: 0, length: ns.length)
+        let asides = parenthetical.matches(in: field, range: full).map {
+            ns.substring(with: $0.range(at: 1))
+        }
+        return (parenthetical.stringByReplacingMatches(in: field, range: full, withTemplate: " "),
+                asides)
     }
 
     private static func matches(_ re: NSRegularExpression, _ text: String) -> Bool {
@@ -158,7 +234,8 @@ enum GlutenAudit {
     /// (CLAUDE.md §1): one is an annoyance, the other is a hospital.
     ///
     /// Not a separator: parentheses. "soy sauce (certified GF)" is one thing described
-    /// twice, the way a note describes a name.
+    /// twice, the way a note describes a name — and for the same reason, it is lifted
+    /// out by `parts` and qualifies the name under the same rule a note does.
     static let clausePattern = #"[,;/]|\bor\b|\bplus\b|\band\b|\bund\b|\boder\b|\bet\b|\bou\b|\bsi\b|\bsau\b"#
     private static let clauseRe = try? NSRegularExpression(pattern: clausePattern,
                                                            options: .caseInsensitive)
@@ -167,50 +244,71 @@ enum GlutenAudit {
     static func clauses(_ text: String) -> [String] {
         guard let clauseRe else { return [text] }
         let ns = text as NSString
-        var parts: [String] = []
+        var pieces: [String] = []
         var start = 0
         clauseRe.enumerateMatches(in: text, range: NSRange(location: 0, length: ns.length)) { m, _, _ in
             guard let m else { return }
-            parts.append(ns.substring(with: NSRange(location: start, length: m.range.location - start)))
+            pieces.append(ns.substring(with: NSRange(location: start, length: m.range.location - start)))
             start = m.range.location + m.range.length
         }
-        parts.append(ns.substring(from: start))
-        return parts.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        pieces.append(ns.substring(from: start))
+        return pieces.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    }
+
+    /// Every way this text could be read once the invisibles are resolved.
+    ///
+    /// A hyphen and a zero-width character are the same ambiguity: "soy-sauce" and
+    /// "soy<ZWSP>sauce" are two words joined; "bar-ley" and "bar<ZWSP>ley" are one word
+    /// split. `stripInvisible` renders both as a space, which finds the first and loses
+    /// the second. Both readings, as the soft hyphen has always had.
+    static func readings(_ raw: String) -> [String] {
+        let text = stripInvisible(raw)
+        var out = [text]
+        if text.contains("-") { out.append(text.replacingOccurrences(of: "-", with: "")) }
+        if text != raw {
+            // Something invisible was folded to a space; try it closed up as well.
+            let closed = text.components(separatedBy: .whitespaces).joined()
+            if !closed.isEmpty && !out.contains(closed) { out.append(closed) }
+        }
+        return out
     }
 
     /// Risky rows — a cleared phrasing passes its own clause, first matching rule per clause.
     ///
-    /// A note qualifies the name, so it rides along with every clause of it: "soy sauce"
-    /// noted "gluten-free" is cleared. A note that offers an *alternative* becomes its own
-    /// clause and clears only itself.
+    /// **A name, its brackets and its note are scanned separately.** They used to be one
+    /// string, joined with a plain space and split on `clausePattern` — and a plain space
+    /// is not a separator, so the whole row was one clause and one cleared product word
+    /// anywhere in it cleared every rule in it: "soy sauce / out of tamari",
+    /// "all-purpose flour / rice flour for dusting" and "all-purpose flour (rice flour
+    /// also works)" all scanned clean. That is the "all-purpose flour, plus corn flour
+    /// for dusting" defect still live — the earlier fix only ever reached the phrasings
+    /// that happen to contain a comma, "or", "plus" or "and".
+    ///
+    /// The name is the pot and everything else qualifies it, so a *claim* in a qualifier
+    /// clears the name (see `qualifies`) and a *product* in one does not.
     static func scan(_ ingredients: [Ingredient]) -> [Risk] {
         var risks: [Risk] = []
         for ing in ingredients {
             var seen: Set<String> = []
-            let text = stripInvisible("\(ing.name) \(ing.note ?? "")")
-            // A hyphen means two things and both hid gluten: "soy-sauce" is two words
-            // joined, "bar-ley" is one word a line break split. Read both.
-            // A hyphen and a zero-width character are the same ambiguity: "soy-sauce"
-            // and "soy<ZWSP>sauce" are two words joined; "bar-ley" and "bar<ZWSP>ley"
-            // are one word split. Both readings, as the soft hyphen has always had.
-            var readings = [text]
-            if text.contains("-") { readings.append(text.replacingOccurrences(of: "-", with: "")) }
-            let raw = "\(ing.name) \(ing.note ?? "")"
-            if text != raw {
-                let closed = stripInvisible("\(ing.name)\(ing.note ?? "")")
-                    .components(separatedBy: .whitespaces).joined()
-                if !closed.isEmpty && !readings.contains(closed) { readings.append(closed) }
-            }
-            for clause in readings.flatMap({ clauses($0) }) {
-                if clears(clause) { continue }
-                for rule in rules
-                where (try? NSRegularExpression(pattern: hyphenated(rule.term), options: .caseInsensitive))
-                    .map({ matches($0, clause) }) == true {
-                    if !seen.contains(rule.term) {
-                        seen.insert(rule.term)
-                        risks.append(Risk(ingredient: ing.name, term: rule.term, why: rule.why))
+            let (principal, asides) = parts(ing.name)
+            let (notePrincipal, noteAsides) = parts(ing.note ?? "")
+            let qualifiers = (asides + [notePrincipal] + noteAsides)
+                .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+            var fields: [String] = qualifiers.contains(where: qualifies) ? [] : [principal]
+            fields.append(contentsOf: qualifiers)
+            for field in fields where !field.trimmingCharacters(in: .whitespaces).isEmpty {
+                for clause in readings(field).flatMap({ clauses($0) }) {
+                    if clears(clause) { continue }
+                    for rule in rules
+                    where (try? NSRegularExpression(pattern: hyphenated(rule.term),
+                                                    options: .caseInsensitive))
+                        .map({ matches($0, clause) }) == true {
+                        if !seen.contains(rule.term) {
+                            seen.insert(rule.term)
+                            risks.append(Risk(ingredient: ing.name, term: rule.term, why: rule.why))
+                        }
+                        break
                     }
-                    break
                 }
             }
         }

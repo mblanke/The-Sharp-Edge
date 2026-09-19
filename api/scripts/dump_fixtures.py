@@ -735,6 +735,41 @@ GF_SCAN_INPUTS = [
     # sauce outright.
     ("the-whole-format-category-is-stripped",
      [_n("soy\u180e sauce"), _n("pearl\u2061 barley"), _n("whe\u061cat")]),
+    # A name and its note were joined by a plain space and split on CLAUSE — and a plain
+    # space is not a separator, so the row was one clause and one cleared product word
+    # anywhere in it cleared every rule in it. The comma fix above only ever reached the
+    # phrasings that happen to contain a comma, "or", "plus" or "and"; fourteen of
+    # fourteen realistic notes on all-purpose flour still scanned clean.
+    ("a-product-in-the-note-does-not-clear-the-name",
+     [{"name": "all-purpose flour", "note": "rice flour for dusting"},
+      {"name": "soy sauce", "note": "out of tamari"},
+      {"name": "all-purpose flour", "note": "do not use rice flour"}]),
+    # The half that must not regress. A claim is an assertion *about* the name, so it
+    # travels across the gap; a product is a second noun, so it does not.
+    ("a-claim-in-the-note-still-clears-the-name",
+     [{"name": "soy sauce", "note": "certified GF"},
+      {"name": "Weizenmehl", "note": "glutenfrei"}]),
+    # A note names a second ingredient as often as it names a replacement, so the note
+    # is scanned on its own account and not only as a qualifier.
+    ("the-note-is-scanned-as-well-as-the-name",
+     [{"name": "rice flour", "note": "plus a spoon of barley malt"}]),
+    # Doubt used to guard the claim tier only, on the reasoning that nobody writes "not
+    # tamari" as a warning. A celiac household writes exactly that.
+    ("a-doubted-product-does-not-clear-either", [_n("soy sauce (not tamari)")]),
+    # The same defect one field over. A parenthetical is a qualifier and not a second
+    # ingredient — "soy sauce (certified GF)" is one thing described twice — which was
+    # implemented by *not* splitting on it, so the bracket sat in the same clause as the
+    # name and a cleared product inside it cleared the flour outside it.
+    ("a-product-in-a-bracket-does-not-clear-the-name",
+     [_n("all-purpose flour (rice flour also works)"), _n("panko breadcrumbs (rice flour ok)"),
+      _n("soy sauce (tamari in the door)")]),
+    # A claim needs a subject, and the default subject is the name beside it. This line
+    # is in the seed: it claims gluten-free about the *tamari*, and letting that travel
+    # would silence the soy sauce it is an instruction to replace.
+    ("a-claim-about-something-else-does-not-clear-the-name",
+     [_n("soy sauce (or tamari for gluten-free)"), {"name": "soy sauce", "note": "use GF tamari"}]),
+    ("a-bracketed-claim-about-the-name-still-clears",
+     [_n("soy sauce (certified GF)"), _n("sweet Hungarian paprika (certified GF)")]),
 ]
 
 GF_SCANNED_INPUTS = [
