@@ -103,10 +103,14 @@ struct VersionHistoryView: View {
         // the one screen showing a full ingredient list with no hidden-gluten warning
         // (CLAUDE.md §1).
         let risks = GlutenAudit.scan(b.ingredients)
+        // The method too, for the same reason: a past version is a body a cook can
+        // restore and then cook from.
+        let method = GlutenAudit.scanSteps(b.steps)
         let risky = Set(risks.map(\.ingredient))
         return VStack(alignment: .leading, spacing: Theme.Space.l) {
             SectionHeaderLabel(text: "Ingredients")
             GlutenRiskBanner(risks: risks)
+            GlutenMethodBanner(risks: method)
             ForEach(b.ingredients) { i in
                 HStack(alignment: .firstTextBaseline, spacing: Theme.Space.m) {
                     Text(ScalingEngine.formatAmount(i.amount, unit: i.unit))

@@ -894,8 +894,21 @@ _BOEUF = {"gf": True, "ingredients": [_n("beef"), _n("red wine"), _n("bacon lard
 _TART = {"gf": False, "ingredients": [_n("almond flour"), _n("honey"), _n("egg whites"), _n("nutmeg"), _n("butternut squash")]}
 _PAELLA = {"gf": True, "ingredients": [_n("shrimp"), _n("chicken thighs"), _n("chorizo"), _n("rice"), _n("ginger ale")]}
 
+# The method counts. `evaluate` read ingredient rows alone, so a dish that dredges the
+# beef in flour answered "ok" for a celiac — on the call every diner check, every menu
+# card and GET /recipes/{slug}/constraints is built on.
+_DREDGED = {"gf": True, "ingredients": [_n("beef chuck"), _n("onions")],
+            "steps": [{"text": "Dredge the beef in flour, then brown."},
+                      {"text": "Simmer for two hours."}]}
+_DREDGED_UNMARKED = {**_DREDGED, "gf": False}
+_CLEAN_METHOD = {"gf": True, "ingredients": [_n("beef chuck")],
+                 "steps": [{"text": "Season and rest."}]}
+
 CONSTRAINT_INPUTS = [
     ("goulash-is-fine-for-a-celiac", _GOULASH_GF, ["celiac"]),
+    ("gluten-in-the-method-is-a-swap-on-a-gf-recipe", _DREDGED, ["celiac"]),
+    ("gluten-in-the-method-fails-a-recipe-nobody-marked", _DREDGED_UNMARKED, ["celiac"]),
+    ("a-clean-method-is-still-clean", _CLEAN_METHOD, ["celiac"]),
     # A recipe marked GF that still names a risky ingredient is an instruction, not a
     # doubt: use the GF version of that one thing. It used to score the same "warn" as
     # `salsa-not-marked-gf-warns` two lines down, which is a recipe nobody marked and

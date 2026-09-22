@@ -31,7 +31,11 @@ final class ConstraintsParityTests: XCTestCase {
         }
     }
 
-    struct RecipeIn: Decodable { let gf: Bool?; let ingredients: [Ingredient] }
+    struct RecipeIn: Decodable {
+        let gf: Bool?
+        let ingredients: [Ingredient]
+        let steps: [Step]?
+    }
     struct EvalArgs: Decodable { let recipe: RecipeIn; let constraints: [String] }
     struct IssueOut: Decodable, Equatable {
         let constraint: String
@@ -46,6 +50,7 @@ final class ConstraintsParityTests: XCTestCase {
         forEachCase("constraints.evaluate") { (id, args: EvalArgs, expect: ResultOut, _) in
             let got = Constraints.evaluate(gf: args.recipe.gf ?? false,
                                            ingredients: args.recipe.ingredients,
+                                           steps: args.recipe.steps ?? [],
                                            constraints: args.constraints)
             XCTAssertEqual(got.verdict.rawValue, expect.verdict, id)
             let issues = got.issues.map {

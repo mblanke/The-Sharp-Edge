@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { flip } from 'svelte/animate';
   import { enhance } from '$app/forms';
-  import { gfRisks } from '$lib/gf';
+  import { gfRisks, scanSteps } from '$lib/gf';
   import { notify } from '$lib/toast';
   import { settle, VERBS } from '$lib/motion';
   import { ALLOWED_UNITS, CATEGORY_ORDER } from '$lib/types';
@@ -115,6 +115,10 @@
   // with soy sauce in it showed nothing at all, which is the moment it was most worth
   // saying something.
   const risks = $derived(gfRisks(ingredients));
+  // The method too — this is the screen where the cook ticks "Gluten-free", and it read
+  // only the ingredient rows, so a recipe whose gluten is in step 3 was ticked with no
+  // warning at all (CLAUDE.md §1).
+  const methodRisks = $derived(scanSteps(steps));
   // …and the same answer per row. The warning sits under the title fields, about
   // fourteen hundred pixels above the ingredient that caused it on a filled-in recipe,
   // and named the ingredient in prose. A cook scrolling the rows saw nothing on the row
@@ -440,13 +444,14 @@
       </Field>
     </div>
 
-    {#if risks.length}
+    {#if risks.length || methodRisks.length}
       <Card tone="warning" size="sm" class="text-[13.5px]" data-testid="gf-warning">
         <!-- The gate came off this warning so it would appear while the recipe is being
              typed rather than only after the box is ticked — and the sentence stayed as
              it was, so an unticked recipe was told it was "marked GF". -->
-        {gf ? 'Marked GF but these' : 'These'} may hide gluten: {risks.join(' · ')}. Check
-        labels or swap (soy sauce → GF tamari).
+        {gf ? 'Marked GF but these' : 'These'} may hide gluten: {risks
+          .concat(methodRisks.map((r) => `step ${r.step + 1}`))
+          .join(' · ')}. Check labels or swap (soy sauce → GF tamari).
       </Card>
     {/if}
 

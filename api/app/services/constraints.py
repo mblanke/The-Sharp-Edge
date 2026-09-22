@@ -19,7 +19,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .density import has_term
-from .gf_audit import scan_ingredients
+from .gf_audit import scan_ingredients, scan_steps
 from .shopping import normalise_name
 
 CONSTRAINTS: tuple[str, ...] = (
@@ -164,15 +164,26 @@ def evaluate(recipe: dict, constraints: list[str]) -> dict:
     risky found, is a `warn` — a doubt, not an instruction.
     """
     ingredients = recipe.get("ingredients") or []
+    # The method counts. `scan_steps` was added so a dish that dredges the beef in flour
+    # stops reading as gluten-free, and this — the answer every diner check, every menu
+    # card and `GET /recipes/{slug}/constraints` is built on — still read the ingredient
+    # rows alone, so it returned "ok" for a celiac on exactly that dish (CLAUDE.md §1).
+    steps = recipe.get("steps") or []
     issues: list[Issue] = []
     for c in _wanted(constraints):
         if c == "celiac":
             gf = bool(recipe.get("gf"))
             risks = scan_ingredients(ingredients)
+            severity = SWAP_REQUIRED if gf else "fail"
             for r in risks:
-                issues.append(Issue("celiac", r["why"], SWAP_REQUIRED if gf else "fail",
+                issues.append(Issue("celiac", r["why"], severity,
                                     ingredient=r["ingredient"], term=r["term"]))
-            if not gf and not risks:
+            method = scan_steps(steps)
+            for r in method:
+                # Named by the step it is in: there is no ingredient row to point at.
+                issues.append(Issue("celiac", r["why"], severity,
+                                    ingredient=f"step {r['step'] + 1}", term=r["term"]))
+            if not gf and not risks and not method:
                 issues.append(Issue("celiac", NOT_MARKED_GF, "warn"))
             continue
         terms, cleared, reason = RULES[c]

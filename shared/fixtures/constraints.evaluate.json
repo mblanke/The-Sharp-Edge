@@ -46,6 +46,119 @@
       }
     },
     {
+      "id": "gluten-in-the-method-is-a-swap-on-a-gf-recipe",
+      "args": {
+        "recipe": {
+          "gf": true,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "beef chuck"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "onions"
+            }
+          ],
+          "steps": [
+            {
+              "text": "Dredge the beef in flour, then brown."
+            },
+            {
+              "text": "Simmer for two hours."
+            }
+          ]
+        },
+        "constraints": [
+          "celiac"
+        ]
+      },
+      "expect": {
+        "verdict": "swap",
+        "issues": [
+          {
+            "constraint": "celiac",
+            "ingredient": "step 1",
+            "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+            "reason": "wheat unless explicitly GF",
+            "severity": "swap"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gluten-in-the-method-fails-a-recipe-nobody-marked",
+      "args": {
+        "recipe": {
+          "gf": false,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "beef chuck"
+            },
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "onions"
+            }
+          ],
+          "steps": [
+            {
+              "text": "Dredge the beef in flour, then brown."
+            },
+            {
+              "text": "Simmer for two hours."
+            }
+          ]
+        },
+        "constraints": [
+          "celiac"
+        ]
+      },
+      "expect": {
+        "verdict": "fail",
+        "issues": [
+          {
+            "constraint": "celiac",
+            "ingredient": "step 1",
+            "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+            "reason": "wheat unless explicitly GF",
+            "severity": "fail"
+          }
+        ]
+      }
+    },
+    {
+      "id": "a-clean-method-is-still-clean",
+      "args": {
+        "recipe": {
+          "gf": true,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "beef chuck"
+            }
+          ],
+          "steps": [
+            {
+              "text": "Season and rest."
+            }
+          ]
+        },
+        "constraints": [
+          "celiac"
+        ]
+      },
+      "expect": {
+        "verdict": "ok",
+        "issues": []
+      }
+    },
+    {
       "id": "worcestershire-on-a-gf-recipe-is-a-swap",
       "args": {
         "recipe": {

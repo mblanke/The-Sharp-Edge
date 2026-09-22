@@ -6,7 +6,7 @@
   import Card from '$lib/components/ui/Card.svelte';
   import Chip from '$lib/components/ui/Chip.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
-  import { gfRisks } from '$lib/gf';
+  import { gfRisks, scanSteps } from '$lib/gf';
   import Input from '$lib/components/ui/Input.svelte';
 
   let { data } = $props();
@@ -17,7 +17,13 @@
   // three ingredient lists are on screen and "soy sauce" is not enough to act on.
   const risky = $derived(
     data.selected
-      .map((r) => ({ title: r.title, names: gfRisks(r.current_version.ingredients) }))
+      // The method too: this page holds every step of every dish and read none of them.
+      .map((r) => ({
+        title: r.title,
+        names: gfRisks(r.current_version.ingredients).concat(
+          scanSteps(r.current_version.steps ?? []).map((m) => `step ${m.step + 1}`)
+        )
+      }))
       .filter((r) => r.names.length > 0)
   );
 

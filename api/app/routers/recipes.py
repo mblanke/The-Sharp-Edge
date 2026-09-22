@@ -185,7 +185,10 @@ async def _ranked_by_pantry(
 
 def _verdict(recipe: Recipe, version: RecipeVersion, table: list[dict]) -> VerdictOut:
     """The current version against everyone at the table (services/constraints.py)."""
-    result = evaluate_for_diners({"gf": recipe.gf, "ingredients": version.ingredients}, table)
+    # Steps too: a dish that dredges the beef in flour is not gluten-free, and this
+    # endpoint answered "ok" for a celiac on exactly that (CLAUDE.md §1).
+    result = evaluate_for_diners(
+        {"gf": recipe.gf, "ingredients": version.ingredients, "steps": version.steps}, table)
     return VerdictOut(
         verdict=result["verdict"],
         issues=[ConstraintIssueOut(**issue) for issue in result["issues"]],
@@ -561,7 +564,7 @@ async def pan_scale_recipe(
 async def parse_photo_endpoint(photo: UploadFile):
     """Owner's notebook photo → structured draft for the editor (E2). Never
     auto-saves; never accepts library content. Cloud call is public-tier only."""
-    from app.services.gf_audit import scan_ingredients
+    from app.services.gf_audit import scan_ingredients, scan_steps
     from app.services.photo_import import parse_photo
 
     draft = await parse_photo(await photo.read(), photo.content_type or "")
@@ -569,17 +572,36 @@ async def parse_photo_endpoint(photo: UploadFile):
     # returned a bare draft, so a photographed page was the one import a cook could
     # accept with no hidden-gluten warning at all (CLAUDE.md §1).
     body = draft.model_dump() if hasattr(draft, "model_dump") else dict(draft)
-    body["gf_risks"] = scan_ingredients(
-        [i if isinstance(i, dict) else i.model_dump() for i in (body.get("ingredients") or [])]
-    )
+    body["gf_risks"] = _gf_risks(body.get("ingredients"), body.get("steps"))
     return body
+
+
+def _gf_risks(ingredients, steps=None) -> list[dict]:
+    """Every hidden-gluten risk in a draft — the rows *and* the method.
+
+    Each import path computed this from the ingredient rows alone, so a recipe whose
+    gluten is only in the method (dredge in flour, thicken with a roux, toss in panko)
+    was imported with `gf_risks: []` and accepted with no warning at all. One helper
+    rather than three copies, because three copies is how they drifted (CLAUDE.md §1).
+    """
+    from app.services.gf_audit import scan_ingredients, scan_steps
+
+    def as_dict(item):
+        return item if isinstance(item, dict) else item.model_dump()
+
+    rows = [as_dict(i) for i in (ingredients or [])]
+    lines = [as_dict(s) for s in (steps or [])]
+    return scan_ingredients(rows) + [
+        {"ingredient": f"step {m['step'] + 1}", "term": m["term"], "why": m["why"]}
+        for m in scan_steps(lines)
+    ]
 
 
 @router.post("/translate", dependencies=[Depends(require_token)])
 async def translate_endpoint(payload: TranslateRequest):
     """Translate a draft or recipe into another language, review-first like every
     other import: the caller shows the result and the cook decides."""
-    from app.services.gf_audit import scan_ingredients
+    from app.services.gf_audit import scan_ingredients, scan_steps
     from app.services.translate import translate_recipe
 
     body = payload.model_dump(exclude={"target"})
@@ -591,7 +613,7 @@ async def translate_endpoint(payload: TranslateRequest):
     # model silently lowering a gluten warning, which is the one thing it must never do
     # (CLAUDE.md §1). The rules cannot un-paraphrase a name, so the risks that travel
     # with a translation are the ones found in the original, and the editor shows those.
-    risks = scan_ingredients([dict(i) for i in (body.get("ingredients") or [])])
+    risks = _gf_risks(body.get("ingredients"), body.get("steps"))
 
     translated = await translate_recipe(body, payload.target)
     translated["gf_risks"] = risks
@@ -619,7 +641,7 @@ async def parse_passage_endpoint(payload: ParsePassageRequest):
     parsing first; a prose-shaped passage falls back to the local model, and the text
     never leaves the house either way.
     """
-    from app.services.gf_audit import scan_ingredients
+    from app.services.gf_audit import scan_ingredients, scan_steps
     from app.services.passage_import import passage_to_draft
 
     draft = await passage_to_draft(
@@ -632,7 +654,7 @@ async def parse_passage_endpoint(payload: ParsePassageRequest):
         "draft": draft.model_dump(),
         "source": source,
         "private": True,
-        "gf_risks": scan_ingredients([i.model_dump() for i in draft.ingredients]),
+        "gf_risks": _gf_risks(draft.ingredients, draft.steps),
     }
 
 

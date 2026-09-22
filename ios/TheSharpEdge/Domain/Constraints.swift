@@ -141,16 +141,26 @@ enum Constraints {
 
     /// Constraints are checked in the order given (unknown ones ignored); issues are in
     /// constraint order, then ingredient order.
-    static func evaluate(gf: Bool, ingredients: [Ingredient], constraints: [String]) -> Result {
+    /// The method counts. This read the ingredient rows alone, so a dish that dredges
+    /// the beef in flour answered "ok" for a celiac (CLAUDE.md §1).
+    static func evaluate(gf: Bool, ingredients: [Ingredient], steps: [Step] = [],
+                         constraints: [String]) -> Result {
         var issues: [Issue] = []
         for c in wanted(constraints) {
             if c == "celiac" {
+                let severity: Issue.Severity = gf ? .swap : .fail
                 let risks = GlutenAudit.scan(ingredients)
                 for r in risks {
                     issues.append(Issue(constraint: "celiac", ingredient: r.ingredient, term: r.term,
-                                        reason: r.why, severity: gf ? .swap : .fail))
+                                        reason: r.why, severity: severity))
                 }
-                if !gf, risks.isEmpty {
+                // Named by the step it is in: there is no ingredient row to point at.
+                let method = GlutenAudit.scanSteps(steps)
+                for r in method {
+                    issues.append(Issue(constraint: "celiac", ingredient: "step \(r.step + 1)",
+                                        term: r.term, reason: r.why, severity: severity))
+                }
+                if !gf, risks.isEmpty, method.isEmpty {
                     issues.append(Issue(constraint: "celiac", reason: notMarkedGF, severity: .warn))
                 }
                 continue
@@ -174,7 +184,8 @@ enum Constraints {
 
     /// `evaluate` over the union of the diners' constraints, each issue naming the
     /// diners it concerns.
-    static func evaluate(gf: Bool, ingredients: [Ingredient], diners: [Diner]) -> Result {
+    static func evaluate(gf: Bool, ingredients: [Ingredient], steps: [Step] = [],
+                         diners: [Diner]) -> Result {
         var union: [String] = []
         var who: [String: [String]] = [:]
         for d in diners {
@@ -183,7 +194,7 @@ enum Constraints {
                 who[c, default: []].append(d.name)
             }
         }
-        var result = evaluate(gf: gf, ingredients: ingredients, constraints: union)
+        var result = evaluate(gf: gf, ingredients: ingredients, steps: steps, constraints: union)
         for i in result.issues.indices { result.issues[i].diners = who[result.issues[i].constraint] ?? [] }
         return result
     }

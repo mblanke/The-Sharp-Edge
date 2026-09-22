@@ -10,7 +10,7 @@
   import Ring from '$lib/components/ui/Ring.svelte';
   import { advance } from '$lib/motion';
   import { formatDuration, matchIngredients } from '$lib/cook';
-  import { gfRisks } from '$lib/gf';
+  import { gfRisks, scanSteps } from '$lib/gf';
   import { convertDisplay, UNIT_SYSTEMS, type UnitSystem } from '$lib/scaling';
   import { isDone, isRunning, remaining, requestNotifyPermission, timerId, timerStore } from '$lib/timers';
   import { listen, parseCommand, speak, type VoiceListener } from '$lib/voice-control';
@@ -331,6 +331,9 @@
   // panes; this one was silent, which is the wrong way round — the recipe page is read
   // once and this is read at every step.
   const risky = $derived(new Set(gfRisks(recipe.current_version.ingredients)));
+  // …and the method. Cook mode scanned the ingredient list only, so a roux in step 3
+  // warned nowhere on the screen a cook stares at while cooking (CLAUDE.md §1).
+  const methodRisks = $derived(scanSteps(recipe.current_version.steps ?? []));
 </script>
 
 
@@ -530,7 +533,7 @@
              `hidden wide:block`, so the one screen §1 is about showed nothing unless
              the cook happened to open the drawer. The panel keeps its copy for the
              wide layout; this is the same card for the narrow one. -->
-        {#if risky.size}
+        {#if risky.size || methodRisks.length}
           <Card
             tone="warning"
             size="sm"
@@ -539,6 +542,7 @@
           >
             <Icon name="alert" size={16} /> check the label for gluten: {[...risky]
               .map((n) => n.split(',')[0])
+              .concat(methodRisks.map((r) => `step ${r.step + 1}`))
               .join(' · ')}
           </Card>
         {/if}
@@ -574,10 +578,11 @@
         data-testid="cook-ingredients-panel"
         data-no-tap
       >
-        {#if risky.size}
+        {#if risky.size || methodRisks.length}
           <Card tone="warning" size="sm" class="mb-2 text-[12.5px]" data-testid="cook-gf-risks">
             <Icon name="alert" size={16} /> check the label for gluten: {[...risky]
               .map((n) => n.split(',')[0])
+              .concat(methodRisks.map((r) => `step ${r.step + 1}`))
               .join(' · ')}
           </Card>
         {/if}
@@ -713,10 +718,11 @@
 <Drawer bind:open={drawerOpen} title="Ingredients · {data.target} {recipe.yield_word}">
   <!-- On a phone this drawer is the whole ingredient list: the standing panel only
        exists from 900 px up, so the warning has to be here too or it is not on a phone. -->
-  {#if risky.size}
+  {#if risky.size || methodRisks.length}
     <Card tone="warning" size="sm" class="mb-3 text-[13px]" data-testid="cook-drawer-gf-risks">
       <Icon name="alert" size={16} /> check the label for gluten: {[...risky]
         .map((n) => n.split(',')[0])
+        .concat(methodRisks.map((r) => `step ${r.step + 1}`))
         .join(' · ')}
     </Card>
   {/if}

@@ -406,7 +406,8 @@ async def _unmet(session: AsyncSession, courses: list[dict], constraints: list[s
         current = next((v for v in recipe.versions if v.is_current), None)
         if current is None:
             continue
-        result = evaluate({"gf": recipe.gf, "ingredients": current.ingredients or []},
+        result = evaluate({"gf": recipe.gf, "ingredients": current.ingredients or [],
+                           "steps": current.steps or []},
                           constraints)
         for issue in result["issues"]:
             name = issue["constraint"]

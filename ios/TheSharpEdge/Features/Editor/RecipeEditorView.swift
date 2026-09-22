@@ -245,6 +245,13 @@ struct RecipeEditorView: View {
         GlutenAudit.scan(ingredients.map(\.value))
     }
 
+    /// The method too. This is the screen where the cook ticks "Gluten-free", and it
+    /// read only the ingredient rows — so a recipe whose gluten is in step 3 was ticked
+    /// with no warning at all (CLAUDE.md §1).
+    private var methodRisks: [GlutenAudit.MethodRisk] {
+        GlutenAudit.scanSteps(steps.map(\.value))
+    }
+
     private var ingredientsSection: some View {
         Section {
             ForEach($ingredients) { $row in
@@ -287,6 +294,7 @@ struct RecipeEditorView: View {
                 // server's `gf_risks` also covers every way into this screen — typing, a
                 // photographed page, a library passage — not only the ones it precomputed.
                 GlutenRiskBanner(risks: glutenRisks)
+                GlutenMethodBanner(risks: methodRisks)
                 Text("Amount 0 renders as an em dash — use it for “to taste”. It never scales.")
                     .font(Typography.body(12))
             }

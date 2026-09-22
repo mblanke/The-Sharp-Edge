@@ -43,6 +43,11 @@ struct CookModeView: View {
     /// Scanned once per cook rather than per row: the rules are regexes and the
     /// ingredient panel re-renders on every step.
     private var glutenRisks: [GlutenAudit.Risk] { GlutenAudit.scan(recipe.currentVersion.ingredients) }
+    /// The method too. Cook mode scanned the ingredient list only, so a roux in step 3
+    /// warned nowhere on the screen a cook stares at while cooking (CLAUDE.md §1).
+    private var methodRisks: [GlutenAudit.MethodRisk] {
+        GlutenAudit.scanSteps(recipe.currentVersion.steps)
+    }
     private var riskyNames: Set<String> { Set(glutenRisks.map(\.ingredient)) }
     private var posKey: String { "sharpedge.cookpos.\(recipe.slug)" }
     private var currentTimerId: String { CookTimer.id(slug: recipe.slug, step: index) }
@@ -259,7 +264,8 @@ struct CookModeView: View {
                 // accessibility size, which turns `twoPane` off, took the warning off
                 // the cook screen entirely, on an iPad wide enough to show it. The only
                 // other copy was inside the sheet, which a cook has to open. §1.
-                if !twoPane { GlutenRiskBanner(risks: glutenRisks) }
+                if !twoPane { GlutenRiskBanner(risks: glutenRisks)
+                GlutenMethodBanner(risks: methodRisks) }
                 navButtons(idx: idx)
             }
             .padding(Theme.Space.xxl)
@@ -279,6 +285,7 @@ struct CookModeView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: Theme.Space.m) {
                 GlutenRiskBanner(risks: glutenRisks)
+                GlutenMethodBanner(risks: methodRisks)
                 SectionHeaderLabel(text: mentioned.isEmpty ? "Ingredients" : "In this step")
                 ForEach(mentioned) { row in ingredientLine(row, strong: true) }
                 if !mentioned.isEmpty && !rest.isEmpty {
@@ -343,8 +350,9 @@ struct CookModeView: View {
     private var ingredientSheet: some View {
         NavigationStack {
             List {
-                if !glutenRisks.isEmpty {
+                if !glutenRisks.isEmpty || !methodRisks.isEmpty {
                     GlutenRiskBanner(risks: glutenRisks)
+                    GlutenMethodBanner(risks: methodRisks)
                         .listRowInsets(EdgeInsets())
                         .listRowBackground(Color.clear)
                 }

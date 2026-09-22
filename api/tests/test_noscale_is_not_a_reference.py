@@ -17,6 +17,7 @@ from app.services.gf_audit import audit
 @dataclass
 class _Version:
     ingredients: list[dict]
+    steps: list[dict] = field(default_factory=list)
     is_current: bool = True
 
 

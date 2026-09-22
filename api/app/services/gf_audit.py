@@ -203,6 +203,46 @@ DOUBT = re.compile(
 )
 
 
+#: Words a gluten-free claim may be surrounded by and still be about the name beside it.
+#:
+#: `qualifies` used to ask the opposite question — "does the rest of this clause name
+#: another ingredient?" — against `CLEARED_PRODUCT` and `RULES`. Those are the only two
+#: food vocabularies this module has, so a claim about any *other* food read as having
+#: no subject at all and travelled to the name:
+#:
+#:     "soy sauce"  note "the mirin is gluten free"       -> []
+#:     "soy sauce"  note "everything else is gluten free" -> []
+#:     "soy sauce"  note "der Reis ist glutenfrei"        -> []
+#:
+#: The last one is the note a celiac household writes to mark the *safe* bottle, and it
+#: silenced the warning on the unsafe one — the same shape as the defect this module was
+#: rewritten for, one vocabulary over.
+#:
+#: So the test is inverted: a claim travels only when everything else in the aside is
+#: filler — articles, copulas, pro-forms for the ingredient ("the GF one", "that kind"),
+#: and the four languages' equivalents. **This enumeration fails safe.** A word missing
+#: from it means a claim does not travel, which reports a risk a cook then dismisses; a
+#: food missing from the old test meant a warning disappeared (CLAUDE.md §1). That
+#: asymmetry is the whole reason for the inversion, not the list's contents.
+FILLER = frozenset("""
+    this that it its these those they them one ones both all
+    is are was were be been s
+    the a an and or of in on for
+    certified verified guaranteed entirely completely fully totally definitely really
+    100 percent pct
+    version brand label bottle jar packet box kind type variety sort option
+    we i you use used using using buy bought get got have has had ours mine yours
+    ist sind das der die den dem es dieser diese dieses ganz
+    est sont le la les ce cet cette c de du tout
+    este sunt e acest aceasta asta
+""".split())
+
+
+def only_filler(text: str) -> bool:
+    """Whether this text says nothing but grammar — no subject of its own."""
+    return all(token in FILLER for token in re.split(r"[^0-9a-z]+", text.lower()) if token)
+
+
 #: A literal space in a rule also matches a hyphen: "soy sauce" finds "soy-sauce".
 #: Only spaces *inside* a term, never the regex's own syntax.
 def hyphenated(term: str) -> str:
@@ -284,15 +324,12 @@ def qualifies(text: str) -> bool:
                 found = CLEARED_CLAIM.search(form)
                 if found is None:
                     continue
-                # Doubt over the whole aside, the subject test over the clause: "gluten
-                # free, check the label" is one line doubting itself across a comma,
-                # while "rice flour, gluten free" is two clauses about two things.
-                if DOUBT.search(line.replace(found.group(0), " ", 1)):
-                    continue
-                rest = form[: found.start()] + " " + form[found.end() :]
-                if CLEARED_PRODUCT.search(rest):
-                    continue
-                if any(re.search(hyphenated(r.term), rest, re.I) for r in RULES):
+                # Both tests read the whole aside, not the clause the claim sits in.
+                # A separator was enough to defeat the clause-scoped version: "tamari,
+                # gluten free" put the claim in a clause of its own, where it had no
+                # subject and travelled — silencing the soy sauce it was next to.
+                rest = line.replace(found.group(0), " ", 1)
+                if DOUBT.search(rest) or not only_filler(rest):
                     continue
                 return True
     return False
@@ -436,9 +473,16 @@ def strip_invisible(text: str) -> str:
 #: them was a separator: "all-purpose flour with rice flour for dusting" was one clause
 #: and the rice flour cleared the wheat flour beside it. The colon excludes a following
 #: digit, because "1:1" is a ratio and splitting it turned the substitutions table's own
-#: "gluten-free 1:1 flour blend" into a wheat warning.
+#: "gluten-free 1:1 flour blend" into a wheat warning — and the full stop excludes one
+#: for the same reason, so "1.5 kg" stays whole.
+#:
+#: A **sentence** boundary is a clause boundary too. It was not, so a prose step —
+#: "Dust with rice flour. Then dredge the beef in flour." — was one clause, and the
+#: cleared rice flour in the first sentence cleared the wheat flour in the second. That
+#: is the module's founding defect again, in the text `scan_steps` had just started
+#: reading (CLAUDE.md §1).
 CLAUSE = re.compile(
-    r"[,;/+&]|:(?!\d)|\bwith\b|\bmit\b|\bavec\b|\bcu\b|"
+    r"[,;/+&!]|[:.](?!\d)|\bwith\b|\bmit\b|\bavec\b|\bcu\b|"
     r"\bor\b|\bplus\b|\band\b|\bund\b|\boder\b|\bet\b|\bou\b|\bsi\b|\bsau\b",
     re.I,
 )
@@ -627,7 +671,12 @@ def audit(recipes) -> list[dict]:
             out.append({"slug": recipe.slug, "title": recipe.title, "gf": recipe.gf,
                         "risks": [], "verdict": "reference"})
             continue
+        # The method too. The sweep read ingredient rows only, so it printed the green
+        # all-clear over a GF-flagged roux and offered to mark a flour-dredged braise
+        # gluten-free — the page whose whole job is to catch that (CLAUDE.md §1).
         risks = scan_ingredients(current.ingredients)
+        risks += [{"ingredient": f"step {m['step'] + 1}", "term": m["term"], "why": m["why"]}
+                  for m in scan_steps(current.steps or [])]
         if recipe.gf and risks:
             verdict = "warning"
         elif not recipe.gf and not risks:

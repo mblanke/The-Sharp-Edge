@@ -6,7 +6,7 @@
  *  merge key (`names.ts`), clearing terms first. */
 
 import { hasTerm } from './density';
-import { scanIngredients } from './gf';
+import { scanIngredients, scanSteps } from './gf';
 import { normaliseName } from './names';
 import type { Ingredient } from './types';
 
@@ -130,6 +130,7 @@ export interface ConstraintVerdict {
 export interface RecipeForConstraints {
   gf?: boolean;
   ingredients?: Pick<Ingredient, 'name' | 'note'>[];
+  steps?: { text?: string }[];
 }
 
 export function isConstraint(c: string): c is Constraint {
@@ -146,15 +147,24 @@ function wanted(constraints: string[]): Constraint[] {
  *  (unknown ones ignored); issues in constraint order, then ingredient order. */
 export function evaluate(recipe: RecipeForConstraints, constraints: string[]): ConstraintVerdict {
   const ingredients = recipe.ingredients ?? [];
+  // The method counts. This read the ingredient rows alone, so a dish that dredges the
+  // beef in flour answered "ok" for a celiac (CLAUDE.md section 1).
+  const steps = recipe.steps ?? [];
   const issues: ConstraintIssue[] = [];
   for (const c of wanted(constraints)) {
     if (c === 'celiac') {
       const gf = Boolean(recipe.gf);
+      const severity = gf ? SWAP_REQUIRED : 'fail';
       const risks = scanIngredients(ingredients);
       for (const r of risks) {
-        issues.push({ constraint: 'celiac', ingredient: r.ingredient, term: r.term, reason: r.why, severity: gf ? SWAP_REQUIRED : 'fail' });
+        issues.push({ constraint: 'celiac', ingredient: r.ingredient, term: r.term, reason: r.why, severity });
       }
-      if (!gf && risks.length === 0) {
+      // Named by the step it is in: there is no ingredient row to point at.
+      const method = scanSteps(steps);
+      for (const r of method) {
+        issues.push({ constraint: 'celiac', ingredient: `step ${r.step + 1}`, term: r.term, reason: r.why, severity });
+      }
+      if (!gf && risks.length === 0 && method.length === 0) {
         issues.push({ constraint: 'celiac', ingredient: null, term: null, reason: NOT_MARKED_GF, severity: 'warn' });
       }
       continue;
