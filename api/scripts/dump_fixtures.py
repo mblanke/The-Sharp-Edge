@@ -873,6 +873,18 @@ GF_SCAN_INPUTS = [
       {"name": "soy sauce", "note": "GF (not the one we have)"},
       {"name": "beer", "note": "GF (unless we are out)"}]),
     # A cleared product is evidence about itself, not about its clause.
+    # A claim in the bracket and the doubt in the note sat in different qualifiers, so
+    # the doubt never reached the claim. 1890 of 1890 combinations of that shape were
+    # silently cleared; the same words in ONE qualifier flagged correctly.
+    ("doubt-in-another-qualifier-still-reaches-the-claim",
+     [{"name": "soy sauce (GF)", "note": "check the label"},
+      {"name": "all-purpose flour (gluten free)", "note": "not today, we ran out"},
+      {"name": "beer", "note": "GF (unless we are out)"},
+      _n("all-purpose flour (gluten free) (check the label)")]),
+    # A sandwich roll is singular more often than not; the rule was plural-only.
+    ("a-sandwich-roll-is-usually-singular",
+     [_n("kaiser roll"), _n("hoagie roll"), _n("sub roll"), _n("dinner roll"),
+      _n("crusty roll"), _n("bread rolls"), _n("hamburger bun")]),
     ("a-cleared-product-vouches-for-itself",
      [_n("buckwheat pancake mix"), _n("rice flour waffle mix"), _n("oat flour granola"),
       _n("buckwheat flour"), _n("buckwheat soba"), _n("rice-flour")]),
@@ -937,6 +949,14 @@ GF_SCANNED_INPUTS = [
      [_n("beef chuck")],
      [_s("Serve over rice noodles (gluten free) with soy sauce."),
       _s("Toss the rice noodles in oyster sauce until glossy.")]),
+    # A claim is about the thing beside it. These all put something else between, and
+    # the claim cleared the gluten at the other end of the sentence.
+    ("a-claim-at-the-other-end-of-a-sentence-clears-nothing",
+     [_n("beef chuck")],
+     [_s("Dust the pan with flour before adding the gluten free batter."),
+      _s("Serve the soy sauce on the side for the gluten free guests."),
+      _s("Keep the pasta separate from the gluten free portion."),
+      _s("Thicken the gravy for everyone except the gluten free plate.")]),
     ("doubt-in-another-clause-still-disarms-a-claim",
      [_n("chicken thighs")],
      [_s("Marinate in gluten free soy sauce. We are out of it, so use the regular bottle.")]),
@@ -1299,6 +1319,14 @@ CLASSIFY_INPUTS = [
 ]
 
 
+# A GF-ticked dish whose gluten is only in the method. `check` rebuilt the recipe dict
+# by hand and left `steps` out, so this scored a clean menu for a celiac while
+# `evaluate_for_diners` on the very same dict said `swap`.
+_D_DREDGED = _dish("dredged-braise", "Dredged Braise", "Entrées",
+                   ["beef chuck", "butter"],
+                   ["Dredge the beef in flour and brown it.", "Simmer for two hours."])
+
+
 def _course(slot_type, portion, dish):
     return {"slot": {"type": slot_type, "portion": portion}, "recipe": dish}
 
@@ -1307,6 +1335,9 @@ CHECK_INPUTS = [
     ("clean-three-courses",
      [_course("salad", "small", _D_SALAD), _course("fish", "small", _D_SALMON), _course("main", "half", _D_GOULASH)],
      [], {"ovens": 1, "burners": 4}, "none"),
+    ("gluten-in-the-method-is-a-constraint-issue",
+     [_course("main", "full", _D_DREDGED)],
+     [{"name": "Anna", "constraints": ["celiac"]}], {}, "none"),
     ("dessert-in-a-soup-slot",
      [_course("soup", "cup", _D_CAKE), _course("main", "full", _D_GOULASH)], [], {}, "none"),
     ("beef-twice",

@@ -190,6 +190,65 @@
       }
     },
     {
+      "id": "a-claim-at-the-other-end-of-a-sentence-clears-nothing",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "beef chuck"
+          }
+        ],
+        "steps": [
+          {
+            "text": "Dust the pan with flour before adding the gluten free batter."
+          },
+          {
+            "text": "Serve the soy sauce on the side for the gluten free guests."
+          },
+          {
+            "text": "Keep the pasta separate from the gluten free portion."
+          },
+          {
+            "text": "Thicken the gravy for everyone except the gluten free plate."
+          }
+        ]
+      },
+      "expect": {
+        "rules": 29,
+        "checked": 1,
+        "risks": [],
+        "steps_checked": 4,
+        "method_risks": [
+          {
+            "step": 0,
+            "text": "Dust the pan with flour before adding the gluten free batter.",
+            "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
+            "why": "wheat unless explicitly GF"
+          },
+          {
+            "step": 1,
+            "text": "Serve the soy sauce on the side for the gluten free guests.",
+            "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+            "why": "usually wheat-brewed — use GF tamari"
+          },
+          {
+            "step": 2,
+            "text": "Keep the pasta separate from the gluten free portion.",
+            "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
+            "why": "wheat pasta unless explicitly GF"
+          },
+          {
+            "step": 3,
+            "text": "Thicken the gravy for everyone except the gluten free plate.",
+            "term": "\\bgravy\\b|\\bbisto\\b",
+            "why": "gravy is thickened with flour unless it says otherwise"
+          }
+        ],
+        "label_checks": []
+      }
+    },
+    {
       "id": "doubt-in-another-clause-still-disarms-a-claim",
       "args": {
         "ingredients": [

@@ -48,7 +48,7 @@ enum GlutenAudit {
         Rule(term: #"bouillon|broth base|stock cube|bruhwurfel|\bbruhe\b"#, why: "cheap bases can hide wheat"),
         Rule(term: #"\bpaprika blends?\b|spice mix|seasoning mix|gewurzmischung|melange d.epices"#, why: "anti-caking agents can be wheat"),
         Rule(term: #"wasabi (oil|paste|powder)"#, why: "often contains wheat — check the label"),
-        Rule(term: #"\bbreads?\b|breadstick|\bbrioches?\b|\bbaguettes?\b|\bcrouton|\bcrumpet|\bbagel|\bsourdough\b|\bciabatta\b|\bfocaccia\b|\bpumpernickel\b|\bchallah\b|\bbrioche\b|\bbuns?\b|\brolls\b|\bmuffins?\b|\bscones?\b|brot\b|\bsemmel|\bbrotchen\b|\bknodel\b|\bzwieback\b|\bpain\b|\bpaine\b"#, why: "wheat bread unless explicitly GF"),
+        Rule(term: #"\bbreads?\b|breadstick|\bbrioches?\b|\bbaguettes?\b|\bcrouton|\bcrumpet|\bbagel|\bsourdough\b|\bciabatta\b|\bfocaccia\b|\bpumpernickel\b|\bchallah\b|\bbrioche\b|\bbuns?\b|\brolls\b|\bmuffins?\b|\bscones?\b|\b(kaiser|hoagie|sub|dinner|crusty|bread|sandwich|brioche|hot dog|burger|hamburger|onion|potato|sesame|milk|bread) rolls?\b|brot\b|\bsemmel|\bbrotchen\b|\bknodel\b|\bzwieback\b|\bpain\b|\bpaine\b"#, why: "wheat bread unless explicitly GF"),
         Rule(term: #"\bpasta\b(?!\s*sauce)|\bpastina\b|\bspaghetti\b(?!\s*sauce)|linguine|fettuccin|\bpenne\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\bnoodle|\budon\b|\bramen\b|\bsoba\b|\bnudel|\bspa(e)?tzle\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\bgnocch|\bziti\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\btrofie\b|ditalini|agnolotti|cappelletti|\bfideo\b|\bstelline\b|\bmafalde\b|\bbaked ziti\b|\bcouscous\b|\bteigwaren\b|\bnouille|\bpates\b|\bschnitzel\b"#, why: "wheat pasta unless explicitly GF"),
         Rule(term: #"\bpastr(y|ies)\b|\bphyllo\b|\bfilo\b|pie crust|\bdoughs?\b|\bcroissant|\bteig\b|\bbatters?\b|\bstuffing\b|\bbiscuit"#, why: "wheat pastry unless explicitly GF"),
         Rule(term: #"\broux\b"#, why: "a roux is flour and fat"),
@@ -134,6 +134,16 @@ enum GlutenAudit {
     /// everything beside it: "Toss the rice noodles in oyster sauce" and "buckwheat
     /// pancake mix" both scanned clean. A product is evidence about itself, and
     /// whatever is left is still scanned (CLAUDE.md §1).
+    /// `text` with every gluten-free claim taken out of it — used to ask whether a
+    /// qualifier *doubts* anything, without the claim's own words counting as their own
+    /// answer ("fara gluten" contains `fara`, which is doubt).
+    static func withoutClaims(_ text: String) -> String {
+        guard let clearedClaim else { return text }
+        return clearedClaim.stringByReplacingMatches(
+            in: text, range: NSRange(location: 0, length: (text as NSString).length),
+            withTemplate: " ")
+    }
+
     static func withoutProducts(_ text: String) -> String {
         guard let clearedProductWord else { return text }
         return clearedProductWord.stringByReplacingMatches(
@@ -354,7 +364,7 @@ enum GlutenAudit {
     /// Not a separator: parentheses. "soy sauce (certified GF)" is one thing described
     /// twice, the way a note describes a name — and for the same reason, it is lifted
     /// out by `parts` and qualifies the name under the same rule a note does.
-    static let clausePattern = #"[,;/+&!]|[:.](?!\d)|\bwith\b|\bmit\b|\bavec\b|\bcu\b|\bor\b|\bplus\b|\band\b|\bund\b|\boder\b|\bet\b|\bou\b|\bsi\b|\bsau\b"#
+    static let clausePattern = #"[,;/+&!]|[:.](?!\d)|\bwith\b|\bmit\b|\bavec\b|\bcu\b|\bfor\b|\bbefore\b|\bafter\b|\bfrom\b|\bexcept\b|\bbesides?\b|\bwhile\b|\bthen\b|\buntil\b|\binto\b|\bonto\b|\bin\b|\bon\b|\bover\b|\bunder\b|\bfur\b|\bvor\b|\bnach\b|\bpour\b|\bavant\b|\bapres\b|\bpentru\b|\bor\b|\bplus\b|\band\b|\bund\b|\boder\b|\bet\b|\bou\b|\bsi\b|\bsau\b"#
     private static let clauseRe = try? NSRegularExpression(pattern: clausePattern,
                                                            options: .caseInsensitive)
 
@@ -435,7 +445,15 @@ enum GlutenAudit {
             // A claim can only vouch for a single thing. Dropping the whole principal
             // meant one bracket silenced a whole sentence.
             let single = clauses(stripInvisible(principal)).count <= 1
-            var fields: [String] = single && sources.contains(where: qualifies) ? [] : [principal]
+            // Doubt is read across **every** qualifier, not one at a time: a claim in
+            // the bracket and the doubt in the note sat in different sources, so the
+            // doubt never reached the claim.
+            let doubted = sources.contains { source in
+                guard let doubt else { return false }
+                return matches(doubt, stripInvisible(withoutClaims(source)))
+            }
+            var fields: [String] = single && !doubted && sources.contains(where: qualifies)
+                ? [] : [principal]
             // The qualifiers are scanned on their own account, and there the brackets
             // split out again, so a product inside one cannot clear the text around it.
             for source in sources {

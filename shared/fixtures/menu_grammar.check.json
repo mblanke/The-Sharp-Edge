@@ -144,6 +144,73 @@
       }
     },
     {
+      "id": "gluten-in-the-method-is-a-constraint-issue",
+      "args": {
+        "courses": [
+          {
+            "slot": {
+              "type": "main",
+              "portion": "full"
+            },
+            "recipe": {
+              "slug": "dredged-braise",
+              "title": "Dredged Braise",
+              "category": "Entrées",
+              "gf": true,
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "beef chuck"
+                },
+                {
+                  "amount": 1,
+                  "unit": "",
+                  "name": "butter"
+                }
+              ],
+              "steps": [
+                {
+                  "text": "Dredge the beef in flour and brown it."
+                },
+                {
+                  "text": "Simmer for two hours."
+                }
+              ]
+            }
+          }
+        ],
+        "diners": [
+          {
+            "name": "Anna",
+            "constraints": [
+              "celiac"
+            ]
+          }
+        ],
+        "equipment": {},
+        "make_ahead": "none"
+      },
+      "expect": {
+        "score": 90,
+        "issues": [
+          {
+            "code": "constraint",
+            "severity": "swap",
+            "index": 0
+          }
+        ],
+        "courses": [
+          {
+            "protein": "beef",
+            "technique": "braise",
+            "heat": "hob",
+            "make_ahead": true
+          }
+        ]
+      }
+    },
+    {
       "id": "dessert-in-a-soup-slot",
       "args": {
         "courses": [

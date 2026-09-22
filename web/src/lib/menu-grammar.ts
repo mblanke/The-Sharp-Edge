@@ -206,7 +206,12 @@ export function checkMenu(
   if (diners.length) {
     courses.forEach((course, i) => {
       const recipe = course.recipe ?? {};
-      const result = evaluateForDiners({ gf: recipe.gf, ingredients: recipe.ingredients ?? [] }, diners);
+      // `steps` too: this rebuilt the recipe by hand and left the method out, so a
+      // GF-ticked dish that dredges the beef in flour scored a clean menu.
+      const result = evaluateForDiners(
+        { gf: recipe.gf, ingredients: recipe.ingredients ?? [], steps: recipe.steps ?? [] },
+        diners
+      );
       for (const issue of result.issues) {
         const who = (issue.diners ?? []).join(', ');
         issues.push({ code: 'constraint', severity: issue.severity, index: i, message: `${issue.ingredient ?? 'This course'}: ${issue.reason} (${who}).` });

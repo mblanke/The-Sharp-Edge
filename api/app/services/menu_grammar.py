@@ -195,8 +195,13 @@ def check(courses: list[dict], diners: list[dict] | None = None, equipment: dict
     if diners:
         for i, course in enumerate(courses):
             recipe = course.get("recipe") or {}
+            # `steps` too: this rebuilt the recipe dict by hand and left the method
+            # out, so a GF-ticked dish that dredges the beef in flour scored a clean
+            # menu — while `evaluate_for_diners` on the very same dict said `swap`
+            # (CLAUDE.md §1).
             result = evaluate_for_diners({"gf": recipe.get("gf"),
-                                          "ingredients": recipe.get("ingredients") or []}, diners)
+                                          "ingredients": recipe.get("ingredients") or [],
+                                          "steps": recipe.get("steps") or []}, diners)
             for issue in result["issues"]:
                 who = ", ".join(issue.get("diners") or [])
                 issues.append({"code": "constraint", "severity": issue["severity"], "index": i,

@@ -92,7 +92,12 @@ RULES: list[Rule] = [
     # was made from scanned clean — which is how most of them are written.
     Rule(r"\bbreads?\b|breadstick|\bbrioches?\b|\bbaguettes?\b|\bcrouton|\bcrumpet|"
          r"\bbagel|\bsourdough\b|\bciabatta\b|\bfocaccia\b|\bpumpernickel\b|"
+         # `\brolls\b` was plural-only, to keep "roll out the dough" quiet — so every
+         # singular sandwich roll scanned clean, which is how a list writes it. The
+         # named ones take the singular; the bare word stays plural.
          r"\bchallah\b|\bbrioche\b|\bbuns?\b|\brolls\b|\bmuffins?\b|\bscones?\b|"
+         r"\b(kaiser|hoagie|sub|dinner|crusty|bread|sandwich|brioche|hot dog|burger|"
+         r"hamburger|onion|potato|sesame|milk|bread) rolls?\b|"
          # German compounds run both ways: `\bbrot\b` found neither Butterbrot nor
          # Schwarzbrot, because the stem is at the end.
          # `brot\b` is the suffix form, for Butterbrot and Schwarzbrot, and it matches
@@ -330,6 +335,15 @@ def only_filler(text: str) -> bool:
     return all(token in FILLER for token in re.split(r"[^0-9a-z]+", text.lower()) if token)
 
 
+def without_claims(text: str) -> str:
+    """`text` with every gluten-free claim taken out of it.
+
+    Used to ask whether a qualifier *doubts* anything, without the claim's own words
+    counting as their own answer — "fara gluten" contains `fara`, which is doubt.
+    """
+    return CLEARED_CLAIM.sub(" ", text)
+
+
 def without_products(text: str) -> str:
     """`text` with every cleared product taken out of it.
 
@@ -554,7 +568,14 @@ def strip_invisible(text: str) -> str:
 #: is the module's founding defect again, in the text `scan_steps` had just started
 #: reading (CLAUDE.md §1).
 CLAUSE = re.compile(
+    # A claim is about the thing beside it, and these all put something else between.
+    # "Dust the pan with flour before adding the gluten free batter" was one clause, so
+    # a claim about the *batter* cleared the *flour*; likewise "Serve the soy sauce on
+    # the side for the gluten free guests". Splitting is the eager direction on purpose.
     r"[,;/+&!]|[:.](?!\d)|\bwith\b|\bmit\b|\bavec\b|\bcu\b|"
+    r"\bfor\b|\bbefore\b|\bafter\b|\bfrom\b|\bexcept\b|\bbesides?\b|\bwhile\b|"
+    r"\bthen\b|\buntil\b|\binto\b|\bonto\b|\bin\b|\bon\b|\bover\b|\bunder\b|"
+    r"\bfur\b|\bvor\b|\bnach\b|\bpour\b|\bavant\b|\bapres\b|\bpentru\b|"
     r"\bor\b|\bplus\b|\band\b|\bund\b|\boder\b|\bet\b|\bou\b|\bsi\b|\bsau\b",
     re.I,
 )
@@ -642,7 +663,14 @@ def scan_ingredients(ingredients: list[dict]) -> list[dict]:
         # principal describes more than one thing, a claim attached to one of them
         # cannot cover them all.
         single = len(clauses(strip_invisible(principal))) <= 1
-        qualified = single and any(qualifies(s) for s in sources)
+        # Doubt is read across **every** qualifier, not one at a time. A claim in the
+        # bracket and the doubt in the note sat in different sources, so the doubt never
+        # reached the claim: "soy sauce (GF)" noted "check the label" scanned clean, and
+        # so did 1890 of 1890 combinations of that shape. The same words in one
+        # qualifier — "all-purpose flour (gluten free, verify)" — flagged correctly, so
+        # it was the source boundary and never the wording (CLAUDE.md §1).
+        doubted = any(DOUBT.search(strip_invisible(without_claims(s))) for s in sources)
+        qualified = single and not doubted and any(qualifies(s) for s in sources)
         fields = [] if qualified else [principal]
         # The qualifiers are scanned on their own account, and *there* the brackets are
         # split out again, so a product inside one cannot clear the text around it.

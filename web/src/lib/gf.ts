@@ -50,7 +50,7 @@ export const GF_RULES: GfRule[] = [
   { term: "bouillon|broth base|stock cube|bruhwurfel|\\bbruhe\\b", why: "cheap bases can hide wheat" },
   { term: "\\bpaprika blends?\\b|spice mix|seasoning mix|gewurzmischung|melange d.epices", why: "anti-caking agents can be wheat" },
   { term: "wasabi (oil|paste|powder)", why: "often contains wheat \u2014 check the label" },
-  { term: "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bsourdough\\b|\\bciabatta\\b|\\bfocaccia\\b|\\bpumpernickel\\b|\\bchallah\\b|\\bbrioche\\b|\\bbuns?\\b|\\brolls\\b|\\bmuffins?\\b|\\bscones?\\b|brot\\b|\\bsemmel|\\bbrotchen\\b|\\bknodel\\b|\\bzwieback\\b|\\bpain\\b|\\bpaine\\b", why: "wheat bread unless explicitly GF" },
+  { term: "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bsourdough\\b|\\bciabatta\\b|\\bfocaccia\\b|\\bpumpernickel\\b|\\bchallah\\b|\\bbrioche\\b|\\bbuns?\\b|\\brolls\\b|\\bmuffins?\\b|\\bscones?\\b|\\b(kaiser|hoagie|sub|dinner|crusty|bread|sandwich|brioche|hot dog|burger|hamburger|onion|potato|sesame|milk|bread) rolls?\\b|brot\\b|\\bsemmel|\\bbrotchen\\b|\\bknodel\\b|\\bzwieback\\b|\\bpain\\b|\\bpaine\\b", why: "wheat bread unless explicitly GF" },
   { term: "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b", why: "wheat pasta unless explicitly GF" },
   { term: "\\bpastr(y|ies)\\b|\\bphyllo\\b|\\bfilo\\b|pie crust|\\bdoughs?\\b|\\bcroissant|\\bteig\\b|\\bbatters?\\b|\\bstuffing\\b|\\bbiscuit", why: "wheat pastry unless explicitly GF" },
   { term: "\\broux\\b", why: "a roux is flour and fat" },
@@ -116,6 +116,15 @@ export const GF_CLEARED_PRODUCT_WORD = new RegExp(
  * everything beside it: "Toss the rice noodles in oyster sauce" and "buckwheat pancake
  * mix" both scanned clean. A product is evidence about itself and nothing else.
  */
+/**
+ * `text` with every gluten-free claim taken out of it — used to ask whether a qualifier
+ * *doubts* anything, without the claim's own words counting as their own answer
+ * ("fara gluten" contains `fara`, which is doubt).
+ */
+export function withoutClaims(text: string): string {
+  return text.replace(new RegExp(GF_CLEARED_CLAIM.source, 'gi'), ' ');
+}
+
 export function withoutProducts(text: string): string {
   return text.replace(GF_CLEARED_PRODUCT_WORD, ' ');
 }
@@ -287,7 +296,7 @@ export function stripInvisible(text: string): string {
  * Not a separator: parentheses. "soy sauce (certified GF)" is one thing described
  * twice, the way a note describes a name.
  */
-const CLAUSE = /[,;\/+&!]|[:.](?!\d)|\bwith\b|\bmit\b|\bavec\b|\bcu\b|\bor\b|\bplus\b|\band\b|\bund\b|\boder\b|\bet\b|\bou\b|\bsi\b|\bsau\b/i;
+const CLAUSE = /[,;\/+&!]|[:.](?!\d)|\bwith\b|\bmit\b|\bavec\b|\bcu\b|\bfor\b|\bbefore\b|\bafter\b|\bfrom\b|\bexcept\b|\bbesides?\b|\bwhile\b|\bthen\b|\buntil\b|\binto\b|\bonto\b|\bin\b|\bon\b|\bover\b|\bunder\b|\bfur\b|\bvor\b|\bnach\b|\bpour\b|\bavant\b|\bapres\b|\bpentru\b|\bor\b|\bplus\b|\band\b|\bund\b|\boder\b|\bet\b|\bou\b|\bsi\b|\bsau\b/i;
 
 /** The parts of an ingredient line that describe different things. */
 export function clauses(text: string): string[] {
@@ -364,7 +373,11 @@ export function scanIngredients(ingredients: Pick<Ingredient, 'name' | 'note'>[]
     // A claim can only vouch for a single thing. Dropping the whole principal meant one
     // bracket silenced a whole sentence: "rice noodles (gluten free) with soy sauce".
     const single = clauses(stripInvisible(principal)).length <= 1;
-    const fields = single && sources.some(qualifies) ? [] : [principal];
+    // Doubt is read across **every** qualifier, not one at a time. A claim in the
+    // bracket and the doubt in the note sat in different sources, so the doubt never
+    // reached the claim: "soy sauce (GF)" noted "check the label" scanned clean.
+    const doubted = sources.some((s) => GF_DOUBT.test(stripInvisible(withoutClaims(s))));
+    const fields = single && !doubted && sources.some(qualifies) ? [] : [principal];
     // The qualifiers are scanned on their own account, and there the brackets split out
     // again, so a product inside one cannot clear the text around it.
     for (const source of sources) {

@@ -213,7 +213,13 @@ enum MenuGrammar {
         }
         if !diners.isEmpty {
             for (i, course) in courses.enumerated() {
-                let result = Constraints.evaluate(gf: course.recipe.gf, ingredients: course.recipe.ingredients,
+                // `steps` too: this passed ingredients alone, so a GF-ticked dish
+                // that dredges the beef in flour scored a clean menu.
+                let result = Constraints.evaluate(gf: course.recipe.gf,
+                                                  ingredients: course.recipe.ingredients,
+                                                  // This port's recipe model flattens
+                                                  // steps to plain strings.
+                                                  steps: course.recipe.steps.map { Step(text: $0) },
                                                   diners: diners)
                 for issue in result.issues {
                     let who = issue.diners.joined(separator: ", ")
