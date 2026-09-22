@@ -52,3 +52,43 @@ def test_a_reference_card_is_reported_and_not_scanned():
 def test_a_reference_card_is_reported_even_when_it_scales():
     row, = audit([_risky(slug="knife-care", title="Knife Care", category="Reference")])
     assert row["verdict"] == "reference"
+
+
+BASE = {"base_yield": 4, "yield_word": "servings", "steps": [{"text": "Cook."}]}
+
+
+async def test_a_noscale_dinner_keeps_its_celiac_verdict_on_the_list(client, auth):
+    """The recipe list skipped the diner verdict for any `noscale` recipe.
+
+    Same conflation as the audit had, one router over: ticking "Doesn't scale" on a real
+    dinner took it out of the celiac column a cook scans before choosing (CLAUDE.md §1).
+    """
+    await client.post(
+        "/api/v1/recipes",
+        json={**BASE, "slug": "one-omelette", "title": "One Omelette", "category": "Breakfast",
+              "gf": False, "noscale": True,
+              "ingredients": [{"amount": 2, "unit": "tbsp", "name": "soy sauce"}]},
+        headers=auth,
+    )
+    guest = await client.post(
+        "/api/v1/diners", json={"name": "A guest", "constraints": ["celiac"]}, headers=auth
+    )
+    cards = (await client.get("/api/v1/recipes", params={"diners": guest.json()["id"]})).json()
+    card = next(c for c in cards if c["slug"] == "one-omelette")
+    assert card["verdict"] == "fail", "it does not scale; it is still a dinner"
+
+
+async def test_a_reference_card_still_has_no_verdict(client, auth):
+    await client.post(
+        "/api/v1/recipes",
+        json={**BASE, "slug": "gf-card", "title": "Hidden Gluten", "category": "Reference",
+              "gf": False, "noscale": True,
+              "ingredients": [{"amount": 1, "unit": "", "name": "soy sauce"}]},
+        headers=auth,
+    )
+    guest = await client.post(
+        "/api/v1/diners", json={"name": "B guest", "constraints": ["celiac"]}, headers=auth
+    )
+    cards = (await client.get("/api/v1/recipes", params={"diners": guest.json()["id"]})).json()
+    card = next(c for c in cards if c["slug"] == "gf-card")
+    assert card["verdict"] is None, "a card that lists the terms is not a meal"

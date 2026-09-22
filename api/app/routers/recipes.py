@@ -201,7 +201,11 @@ def _annotate_verdicts(cards: list[RecipeCard], recipes: list[Recipe], table: li
     for card in cards:
         recipe = by_slug[card.slug]
         current = next((v for v in recipe.versions if v.is_current), None)
-        if recipe.noscale or current is None:
+        # A reference *card* has no diners; a recipe that simply does not scale does.
+        # This read `noscale`, so ticking "Doesn't scale" on a real dinner took it out
+        # of the celiac column on the list — the same conflation `gf_audit.audit` had
+        # (CLAUDE.md §1).
+        if current is None or str(recipe.category or "").strip().lower() == "reference":
             continue
         verdict = _verdict(recipe, current, table)
         card.verdict = verdict.verdict

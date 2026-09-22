@@ -105,7 +105,11 @@ export const actions: Actions = {
     if (typeof raw !== 'string') return fail(400, { message: 'Missing form payload' });
     try {
       const draft = await translateRecipe(fetch, JSON.parse(raw), 'en');
-      return { draft };
+      // The server computes these from the *original* ingredients, before the model
+      // sees them, precisely so a paraphrase cannot lower a gluten warning — and both
+      // callers dropped them on the floor, which is the same laundering one step later
+      // (CLAUDE.md section 1).
+      return { draft, gfRisks: draft.gf_risks };
     } catch (e) {
       if (e instanceof ApiError) return fail(e.status >= 500 ? 502 : e.status, { message: e.message });
       return fail(400, { message: 'Could not translate this recipe' });
