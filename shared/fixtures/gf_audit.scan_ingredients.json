@@ -3144,6 +3144,208 @@
       ]
     },
     {
+      "id": "a-claim-about-another-food-does-not-travel",
+      "args": {
+        "ingredients": [
+          {
+            "name": "soy sauce",
+            "note": "the mirin is gluten free"
+          },
+          {
+            "name": "soy sauce",
+            "note": "everything else is gluten free"
+          },
+          {
+            "name": "soy sauce",
+            "note": "der Reis ist glutenfrei"
+          },
+          {
+            "name": "soy sauce",
+            "note": "le vinaigre est sans gluten"
+          },
+          {
+            "name": "soy sauce",
+            "note": "orezul este fara gluten"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "soy sauce (everything else is gluten free)"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "soy sauce",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "soy sauce",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "soy sauce",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "soy sauce",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "soy sauce",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "soy sauce (everything else is gluten free)",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        }
+      ]
+    },
+    {
+      "id": "a-claim-with-no-subject-still-travels",
+      "args": {
+        "ingredients": [
+          {
+            "name": "soy sauce",
+            "note": "gluten-free"
+          },
+          {
+            "name": "soy sauce",
+            "note": "this is gluten free"
+          },
+          {
+            "name": "soy sauce",
+            "note": "the gluten free one"
+          },
+          {
+            "name": "soy sauce",
+            "note": "GF brand"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "a-bracketed-claim-vouches-for-one-thing-only",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "rice noodles (gluten free), plus soy sauce for the dressing"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "soy sauce (certified GF)"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "rice noodles (gluten free), plus soy sauce for the dressing",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        }
+      ]
+    },
+    {
+      "id": "a-bracket-does-not-split-doubt-from-its-claim",
+      "args": {
+        "ingredients": [
+          {
+            "name": "soy sauce",
+            "note": "gluten free (check the label)"
+          },
+          {
+            "name": "soy sauce",
+            "note": "GF (not the one we have)"
+          },
+          {
+            "name": "beer",
+            "note": "GF (unless we are out)"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "soy sauce",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "soy sauce",
+          "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+          "why": "usually wheat-brewed — use GF tamari"
+        },
+        {
+          "ingredient": "beer",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bporters?\\b|\\bpilsner|\\bipa\\b|\\bshandy\\b|hefeweizen|witbier|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "why": "barley malt"
+        }
+      ]
+    },
+    {
+      "id": "a-cleared-product-vouches-for-itself",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "buckwheat pancake mix"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "rice flour waffle mix"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "oat flour granola"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "buckwheat flour"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "buckwheat soba"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "rice-flour"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "buckwheat pancake mix",
+          "term": "cream of \\w+ soup|condensed soup|soup mix|\\bbisquick\\b|(pancake|cake|brownie|muffin|waffle|batter|baking) mix",
+          "why": "a boxed or condensed mix is wheat-thickened unless it says otherwise"
+        },
+        {
+          "ingredient": "rice flour waffle mix",
+          "term": "cream of \\w+ soup|condensed soup|soup mix|\\bbisquick\\b|(pancake|cake|brownie|muffin|waffle|batter|baking) mix",
+          "why": "a boxed or condensed mix is wheat-thickened unless it says otherwise"
+        },
+        {
+          "ingredient": "oat flour granola",
+          "term": "corn ?flakes?|bran flakes?|\\bkrispies\\b|\\bovaltine\\b|\\bhorlicks\\b|\\bweetabix\\b|\\bmuesli\\b|\\bgranola\\b",
+          "why": "breakfast cereals are sweetened with barley malt"
+        }
+      ]
+    },
+    {
       "id": "the-shapes-made-of-something-else-still-clear",
       "args": {
         "ingredients": [

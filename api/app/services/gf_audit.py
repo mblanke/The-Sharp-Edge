@@ -190,7 +190,15 @@ SHOP_ONLY = (
 #: count as doubt without breaking the French and Romanian clearings that contain them.
 CLEARED_PRODUCT = re.compile(
     r"\btamari\b|"
+    # Every GF flour by name, not just the common four. `without_products` removes the
+    # product and the rest of its word, so a compound whose head is a rule term —
+    # "buckwheat flour", "cassava flour" — must be named whole or the head is left
+    # behind as a wheat warning on a gluten-free ingredient.
     r"rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|"
+    r"buckwheat flour|sorghum flour|teff flour|millet flour|tapioca flour|"
+    r"cassava flour|coconut flour|quinoa flour|amaranth flour|\barrowroot|"
+    r"gram flour|besan\b|masa harina|\bcornmeal|\bpolenta\b|\bcornstarch|"
+    r"corn starch|potato starch|tapioca starch|\bxanthan\b|\bpsyllium\b|"
     r"reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|"
     r"farine de riz|farine d.amande|farine de mais|farine de pois chiche|"
     r"faina de orez|faina de porumb|"
@@ -210,6 +218,51 @@ CLEARED_PRODUCT = re.compile(
     r"corn pasta|chickpea pasta|lentil pasta|corn tortilla|lettuce wrap|"
     r"rice cracker|seed cracker|zucchini noodle|courgette noodle|veggie noodle|"
     r"\bzoodle|spiralized|palmini",
+    re.I,
+)
+
+#: A literal space in a rule also matches a hyphen: "soy sauce" finds "soy-sauce".
+#: Only spaces *inside* a term, never the regex's own syntax.
+def hyphenated(term: str) -> str:
+    return term.replace(" ", "[ -]")
+
+
+def cleared_by(pattern: re.Pattern, clause: str, context: str | None = None) -> bool:
+    """Whether `pattern` clears `text`: the term is there, and nothing around it doubts it.
+
+    The doubt test used to guard the claim tier only — `CLEARED_PRODUCT` returned True on
+    the first line of `clears`, before doubt was considered — on the reasoning that nobody
+    writes "not tamari" as a warning. A celiac household writes exactly that:
+
+        "soy sauce"         note "out of tamari"
+        "all-purpose flour" note "do not use rice flour"
+
+    A product is a noun and a claim is an assertion, but a *sentence* around either one can
+    reverse it, and the sentence is what a cook actually types. One test, both tiers.
+    """
+    found = pattern.search(clause)
+    if found is None:
+        return False
+    # Doubt is read over the whole line, not just the clause the term sits in. The
+    # splitter exists so a cleared *term* in one clause cannot clear another — but it
+    # was also separating a doubt word from the claim it doubts, so a comma disarmed
+    # it: "gluten free, but not the one we have" and "not sure, gluten free?" both
+    # cleared. A term still clears only its own clause; only the doubt test widens.
+    rest = (clause if context is None else context).replace(found.group(0), " ", 1)
+    return DOUBT.search(rest) is None
+
+
+#: A cleared product, plus the rest of the word it starts. See `without_products`.
+#:
+#: Longest alternative first, because regex alternation is leftmost-first: with
+#: `buckwheat` listed before `buckwheat soba`, the short one matched and left "soba"
+#: behind as a wheat warning on buckwheat noodles. And a literal space matches a hyphen,
+#: exactly as it does in a rule, or "rice-flour" loses only "rice".
+CLEARED_PRODUCT_WORD = re.compile(
+    "(?:"
+    + "|".join(hyphenated(alt) for alt in
+               sorted(CLEARED_PRODUCT.pattern.split("|"), key=len, reverse=True))
+    + r")\w*",
     re.I,
 )
 
@@ -277,35 +330,20 @@ def only_filler(text: str) -> bool:
     return all(token in FILLER for token in re.split(r"[^0-9a-z]+", text.lower()) if token)
 
 
-#: A literal space in a rule also matches a hyphen: "soy sauce" finds "soy-sauce".
-#: Only spaces *inside* a term, never the regex's own syntax.
-def hyphenated(term: str) -> str:
-    return term.replace(" ", "[ -]")
+def without_products(text: str) -> str:
+    """`text` with every cleared product taken out of it.
 
+    A cleared product used to clear the whole clause it sat in, so it vouched for
+    everything beside it: "Toss the rice noodles in oyster sauce" and "buckwheat
+    pancake mix" both scanned clean, because one cleared word stopped the clause before
+    any rule ran. A product is evidence about itself and nothing else — so it is
+    removed, and whatever is left is still scanned (CLAUDE.md §1).
 
-def cleared_by(pattern: re.Pattern, clause: str, context: str | None = None) -> bool:
-    """Whether `pattern` clears `text`: the term is there, and nothing around it doubts it.
-
-    The doubt test used to guard the claim tier only — `CLEARED_PRODUCT` returned True on
-    the first line of `clears`, before doubt was considered — on the reasoning that nobody
-    writes "not tamari" as a warning. A celiac household writes exactly that:
-
-        "soy sauce"         note "out of tamari"
-        "all-purpose flour" note "do not use rice flour"
-
-    A product is a noun and a claim is an assertion, but a *sentence* around either one can
-    reverse it, and the sentence is what a cook actually types. One test, both tiers.
+    The match runs to the end of its word, because German compounds put the head there:
+    "Buchweizenmehl" must go entirely, or the `mehl` left behind is a wheat warning on
+    buckwheat flour.
     """
-    found = pattern.search(clause)
-    if found is None:
-        return False
-    # Doubt is read over the whole line, not just the clause the term sits in. The
-    # splitter exists so a cleared *term* in one clause cannot clear another — but it
-    # was also separating a doubt word from the claim it doubts, so a comma disarmed
-    # it: "gluten free, but not the one we have" and "not sure, gluten free?" both
-    # cleared. A term still clears only its own clause; only the doubt test widens.
-    rest = (clause if context is None else context).replace(found.group(0), " ", 1)
-    return DOUBT.search(rest) is None
+    return CLEARED_PRODUCT_WORD.sub(" ", text)
 
 
 def clears(clause: str, context: str | None = None) -> bool:
@@ -322,7 +360,7 @@ def clears(clause: str, context: str | None = None) -> bool:
     """
     line = clause if context is None else context
     for text, seen in ((clause, line), (clause.replace("-", " "), line.replace("-", " "))):
-        if cleared_by(CLEARED_PRODUCT, text, seen) or cleared_by(CLEARED_CLAIM, text, seen):
+        if cleared_by(CLEARED_CLAIM, text, seen):
             return True
     return False
 
@@ -589,22 +627,50 @@ def scan_ingredients(ingredients: list[dict]) -> list[dict]:
         note = str(ing.get("note") or "")
         seen: set[str] = set()
         principal, asides = parts(name)
-        note_principal, note_asides = parts(note)
-        qualifiers = [q for q in (*asides, note_principal, *note_asides) if q.strip()]
-        fields = [] if any(qualifies(q) for q in qualifiers) else [principal]
-        fields += qualifiers
+        # Everything that qualifies the name, each kept **whole**, brackets and all.
+        # They used to be split first, which put "gluten free" in one qualifier and
+        # "(check the label)" in another — so the doubt never reached the claim it
+        # doubts and "gluten free (check the label)" cleared. A bracket separates
+        # things for the purpose of finding gluten and joins them for the purpose of
+        # doubting a claim; both of those are the safe direction (CLAUDE.md §1).
+        sources = [a for a in asides if a.strip()]
+        if note.strip():
+            sources.append(note)
+        # A claim can only vouch for a single thing. It used to drop the whole
+        # principal, so a bracket anywhere in a sentence silenced everything in it:
+        # "Serve over rice noodles (gluten free) with soy sauce." scanned clean. If the
+        # principal describes more than one thing, a claim attached to one of them
+        # cannot cover them all.
+        single = len(clauses(strip_invisible(principal))) <= 1
+        qualified = single and any(qualifies(s) for s in sources)
+        fields = [] if qualified else [principal]
+        # The qualifiers are scanned on their own account, and *there* the brackets are
+        # split out again, so a product inside one cannot clear the text around it.
+        for source in sources:
+            head, inner = parts(source)
+            fields.append(head)
+            fields.extend(inner)
         for field in fields:
             if not field.strip():
                 continue
-            for clause in [c for reading in readings(field) for c in clauses(reading)]:
-                if clears(clause):
-                    continue
-                for rule in RULES:
-                    if re.search(hyphenated(rule.term), clause, re.I):
-                        if rule.term not in seen:
-                            seen.add(rule.term)
-                            risks.append({"ingredient": name, "term": rule.term, "why": rule.why})
-                        break
+            for reading in readings(field):
+                for clause in clauses(reading):
+                    # `context` is the whole reading: doubt is read over the line, so a
+                    # comma cannot separate a doubt word from the claim it doubts. Every
+                    # production caller omitted it until now, which made the widening
+                    # inert in the only path the surfaces use.
+                    if clears(clause, reading):
+                        continue
+                    # A cleared product is evidence about itself, so it is removed and
+                    # the rest of the clause is still scanned.
+                    text = without_products(clause)
+                    for rule in RULES:
+                        if re.search(hyphenated(rule.term), text, re.I):
+                            if rule.term not in seen:
+                                seen.add(rule.term)
+                                risks.append({"ingredient": name, "term": rule.term,
+                                              "why": rule.why})
+                            break
     return risks
 
 

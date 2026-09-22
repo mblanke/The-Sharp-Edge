@@ -67,7 +67,7 @@ const COMPILED = GF_RULES.map((r) => ({ ...r, re: new RegExp(r.term, 'i') }));
  * A gluten-free *claim* can be reversed, and the whole list used to be one bare substring test run before the rules, so "not GF", "need a GF sub" and "nicht glutenfrei" all silenced the warning — the note a celiac household writes to mark the dangerous bottle was the suppressor.
  * The claim is removed from the clause and what is left is checked for doubt, which is what lets sans and fara count as doubt without disarming the French and Romanian clearings that contain them.
  */
-export const GF_CLEARED_PRODUCT = /\btamari\b|rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|farine de riz|farine d.amande|farine de mais|farine de pois chiche|faina de orez|faina de porumb|buckwheat|buchweizen|sarrasin|hrisca|rice noodle|rice paper|rice pasta|glass noodle|bean thread|shirataki|rice vermicelli|mung bean vermicelli|quinoa pasta|brown rice pasta|potato gnocchi|cauliflower gnocchi|100.? buckwheat|buckwheat soba|rice cracker|rice cake|corn cake|lettuce cup|rice wrapper|summer roll|rice paper roll|ginger ale|ginger beer|root beer|birch beer|sarsaparilla|corn pasta|chickpea pasta|lentil pasta|corn tortilla|lettuce wrap|rice cracker|seed cracker|zucchini noodle|courgette noodle|veggie noodle|\bzoodle|spiralized|palmini/i;
+export const GF_CLEARED_PRODUCT = /\btamari\b|rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|buckwheat flour|sorghum flour|teff flour|millet flour|tapioca flour|cassava flour|coconut flour|quinoa flour|amaranth flour|\barrowroot|gram flour|besan\b|masa harina|\bcornmeal|\bpolenta\b|\bcornstarch|corn starch|potato starch|tapioca starch|\bxanthan\b|\bpsyllium\b|reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|farine de riz|farine d.amande|farine de mais|farine de pois chiche|faina de orez|faina de porumb|buckwheat|buchweizen|sarrasin|hrisca|rice noodle|rice paper|rice pasta|glass noodle|bean thread|shirataki|rice vermicelli|mung bean vermicelli|quinoa pasta|brown rice pasta|potato gnocchi|cauliflower gnocchi|100.? buckwheat|buckwheat soba|rice cracker|rice cake|corn cake|lettuce cup|rice wrapper|summer roll|rice paper roll|ginger ale|ginger beer|root beer|birch beer|sarsaparilla|corn pasta|chickpea pasta|lentil pasta|corn tortilla|lettuce wrap|rice cracker|seed cracker|zucchini noodle|courgette noodle|veggie noodle|\bzoodle|spiralized|palmini/i;
 export const GF_CLEARED_CLAIM = /certified gf|gluten[- ]?free|glutenfrei|sans gluten|fara gluten|\bgf\b/i;
 export const GF_DOUBT = /\?|\bis it\b|\bcheck\b|\bverify\b|\bconfirm\b|\bprobably\b|\bmight\b|\bshould\b|\bthink\b|\bassume\b|\bsupposedly\b|\bapparently\b|\bhopefully\b|\bnot\b|\bno\b|\bnon\b|n't\b|\bwithout\b|\bunavailable\b|\bunless\b|\bneed(s|ed)?\b|\bfind\b|\bsubstitut|\bsub\b|\balternative\b|\boption\b|\binstead\b|\btbd\b|\bwhether\b|\bunsure\b|\bif\b|\bmaybe\b|\bout of\b|\bran out\b|\bnicht\b|\bkein|\bohne\b|\bpas\b|\baucun|\bnu\b|\bfara\b/i;
 
@@ -93,6 +93,33 @@ export function clearedBy(pattern: RegExp, clause: string, context?: string): bo
   return !GF_DOUBT.test(rest);
 }
 
+/**
+ * A cleared product, plus the rest of the word it starts — longest alternative first,
+ * because alternation is leftmost-first and `buckwheat` before `buckwheat soba` left
+ * "soba" behind. A literal space matches a hyphen, as it does in a rule.
+ */
+export const GF_CLEARED_PRODUCT_WORD = new RegExp(
+  '(?:' +
+    GF_CLEARED_PRODUCT.source
+      .split('|')
+      .sort((a, b) => b.length - a.length)
+      .map(hyphenated)
+      .join('|') +
+    ')\\w*',
+  'gi'
+);
+
+/**
+ * `text` with every cleared product taken out of it.
+ *
+ * A cleared product used to clear the whole clause it sat in, so it vouched for
+ * everything beside it: "Toss the rice noodles in oyster sauce" and "buckwheat pancake
+ * mix" both scanned clean. A product is evidence about itself and nothing else.
+ */
+export function withoutProducts(text: string): string {
+  return text.replace(GF_CLEARED_PRODUCT_WORD, ' ');
+}
+
 /** Whether this clause takes a risk off the table. */
 export function clears(clause: string, context?: string): boolean {
   // Read with the hyphen as a space too, exactly as far as the rules are. Both tiers are
@@ -100,9 +127,7 @@ export function clears(clause: string, context?: string): boolean {
   // product with `fara` beside it *and* a claim that survives, and the claim clears it.
   const line = context ?? clause;
   for (const [text, seen] of [[clause, line], [clause.replace(/-/g, ' '), line.replace(/-/g, ' ')]]) {
-    if (clearedBy(GF_CLEARED_PRODUCT, text, seen) || clearedBy(GF_CLEARED_CLAIM, text, seen)) {
-      return true;
-    }
+    if (clearedBy(GF_CLEARED_CLAIM, text, seen)) return true;
   }
   return false;
 }
@@ -123,6 +148,26 @@ export function clears(clause: string, context?: string): boolean {
  * silence the soy sauce beside it. So the claim travels only when what is left of its
  * clause names no other ingredient: no cleared product, and no rule term either.
  */
+/**
+ * Words a gluten-free claim may be surrounded by and still be about the name beside it.
+ *
+ * This asked the opposite question — "does the rest name another ingredient?" — against
+ * the two food vocabularies this module has, so a claim about any *other* food read as
+ * subjectless and travelled: "soy sauce" noted "the mirin is gluten free" scanned clean.
+ * **This enumeration fails safe**: a word missing from it costs a warning a cook
+ * dismisses, where a food missing from the old test cost the warning entirely.
+ */
+export const GF_FILLER: ReadonlySet<string> = new Set(['100', 'a', 'aceasta', 'acest', 'all', 'an', 'and', 'are', 'asta', 'be', 'been', 'both', 'bottle', 'bought', 'box', 'brand', 'buy', 'c', 'ce', 'certified', 'cet', 'cette', 'completely', 'das', 'de', 'definitely', 'dem', 'den', 'der', 'die', 'diese', 'dieser', 'dieses', 'du', 'e', 'entirely', 'es', 'est', 'este', 'for', 'fully', 'ganz', 'get', 'got', 'guaranteed', 'had', 'has', 'have', 'i', 'in', 'is', 'ist', 'it', 'its', 'jar', 'kind', 'la', 'label', 'le', 'les', 'mine', 'of', 'on', 'one', 'ones', 'option', 'or', 'ours', 'packet', 'pct', 'percent', 'really', 's', 'sind', 'sont', 'sort', 'sunt', 'that', 'the', 'them', 'these', 'they', 'this', 'those', 'totally', 'tout', 'type', 'use', 'used', 'using', 'variety', 'verified', 'version', 'was', 'we', 'were', 'you', 'yours']);
+
+/** Whether this text says nothing but grammar — no subject of its own. */
+export function onlyFiller(text: string): boolean {
+  return text
+    .toLowerCase()
+    .split(/[^0-9a-z]+/)
+    .filter(Boolean)
+    .every((token) => GF_FILLER.has(token));
+}
+
 export function qualifies(text: string): boolean {
   for (const reading of readings(text)) {
     for (const clause of clauses(reading)) {
@@ -130,11 +175,10 @@ export function qualifies(text: string): boolean {
                                   [clause.replace(/-/g, ' '), reading.replace(/-/g, ' ')]]) {
         const found = GF_CLEARED_CLAIM.exec(form);
         if (found === null) continue;
-        // Doubt over the whole aside, the subject test over the clause.
-        if (GF_DOUBT.test(line.replace(found[0], ' '))) continue;
-        const rest = form.slice(0, found.index) + ' ' + form.slice(found.index + found[0].length);
-        if (GF_CLEARED_PRODUCT.test(rest)) continue;
-        if (COMPILED.some((r) => new RegExp(hyphenated(r.term), 'i').test(rest))) continue;
+        // Both tests read the whole aside, not the clause the claim sits in: a
+        // separator was enough to give the claim a clause of its own with no subject.
+        const rest = line.replace(found[0], ' ');
+        if (GF_DOUBT.test(rest) || !onlyFiller(rest)) continue;
         return true;
       }
     }
@@ -311,16 +355,32 @@ export function scanIngredients(ingredients: Pick<Ingredient, 'name' | 'note'>[]
     const note = String(ing.note ?? '');
     const seen = new Set<string>();
     const [principal, asides] = parts(name);
-    const [notePrincipal, noteAsides] = parts(note);
-    const qualifiers = [...asides, notePrincipal, ...noteAsides].filter((q) => q.trim());
-    const fields = qualifiers.some(qualifies) ? [] : [principal];
-    fields.push(...qualifiers);
+    // Every qualifier kept **whole**, brackets and all: they used to be split first,
+    // which put "gluten free" in one and "(check the label)" in another, so the doubt
+    // never reached the claim it doubts. A bracket separates things for finding gluten
+    // and joins them for doubting a claim.
+    const sources = asides.filter((a) => a.trim());
+    if (note.trim()) sources.push(note);
+    // A claim can only vouch for a single thing. Dropping the whole principal meant one
+    // bracket silenced a whole sentence: "rice noodles (gluten free) with soy sauce".
+    const single = clauses(stripInvisible(principal)).length <= 1;
+    const fields = single && sources.some(qualifies) ? [] : [principal];
+    // The qualifiers are scanned on their own account, and there the brackets split out
+    // again, so a product inside one cannot clear the text around it.
+    for (const source of sources) {
+      const [head, inner] = parts(source);
+      fields.push(head, ...inner);
+    }
     for (const field of fields) {
       if (!field.trim()) continue;
-      for (const clause of readings(field).flatMap((r) => clauses(r))) {
-        if (clears(clause)) continue;
+      for (const reading of readings(field)) {
+      for (const clause of clauses(reading)) {
+        // `context` is the whole reading: doubt is read over the line. Every caller
+        // omitted it until now, which made the widening inert in the only path used.
+        if (clears(clause, reading)) continue;
+        const text = withoutProducts(clause);
         for (const rule of COMPILED) {
-          if (new RegExp(hyphenated(rule.term), 'i').test(clause)) {
+          if (new RegExp(hyphenated(rule.term), 'i').test(text)) {
             if (!seen.has(rule.term)) {
               seen.add(rule.term);
               risks.push({ ingredient: name, term: rule.term, why: rule.why });
@@ -328,6 +388,7 @@ export function scanIngredients(ingredients: Pick<Ingredient, 'name' | 'note'>[]
             break;
           }
         }
+      }
       }
     }
   }

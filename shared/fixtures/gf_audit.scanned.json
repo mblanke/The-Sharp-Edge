@@ -149,6 +149,79 @@
       }
     },
     {
+      "id": "a-bracket-does-not-silence-the-rest-of-the-step",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "beef chuck"
+          }
+        ],
+        "steps": [
+          {
+            "text": "Serve over rice noodles (gluten free) with soy sauce."
+          },
+          {
+            "text": "Toss the rice noodles in oyster sauce until glossy."
+          }
+        ]
+      },
+      "expect": {
+        "rules": 29,
+        "checked": 1,
+        "risks": [],
+        "steps_checked": 2,
+        "method_risks": [
+          {
+            "step": 0,
+            "text": "Serve over rice noodles (gluten free) with soy sauce.",
+            "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+            "why": "usually wheat-brewed — use GF tamari"
+          },
+          {
+            "step": 1,
+            "text": "Toss the rice noodles in oyster sauce until glossy.",
+            "term": "oyster sauce|austernso(ss|s)e|sauce d.huitre",
+            "why": "often contains wheat"
+          }
+        ],
+        "label_checks": []
+      }
+    },
+    {
+      "id": "doubt-in-another-clause-still-disarms-a-claim",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "chicken thighs"
+          }
+        ],
+        "steps": [
+          {
+            "text": "Marinate in gluten free soy sauce. We are out of it, so use the regular bottle."
+          }
+        ]
+      },
+      "expect": {
+        "rules": 29,
+        "checked": 1,
+        "risks": [],
+        "steps_checked": 1,
+        "method_risks": [
+          {
+            "step": 0,
+            "text": "Marinate in gluten free soy sauce. We are out of it, so use the regular bottle.",
+            "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+            "why": "usually wheat-brewed — use GF tamari"
+          }
+        ],
+        "label_checks": []
+      }
+    },
+    {
       "id": "the-method-is-read-too",
       "args": {
         "ingredients": [

@@ -67,7 +67,7 @@ enum GlutenAudit {
     /// The claim is removed from the clause and what is left is checked for doubt, which
     /// is what lets `sans` and `fara` count as doubt without disarming the French and
     /// Romanian clearings that contain them.
-    static let clearedProductPattern = #"\btamari\b|rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|farine de riz|farine d.amande|farine de mais|farine de pois chiche|faina de orez|faina de porumb|buckwheat|buchweizen|sarrasin|hrisca|rice noodle|rice paper|rice pasta|glass noodle|bean thread|shirataki|rice vermicelli|mung bean vermicelli|quinoa pasta|brown rice pasta|potato gnocchi|cauliflower gnocchi|100.? buckwheat|buckwheat soba|rice cracker|rice cake|corn cake|lettuce cup|rice wrapper|summer roll|rice paper roll|ginger ale|ginger beer|root beer|birch beer|sarsaparilla|corn pasta|chickpea pasta|lentil pasta|corn tortilla|lettuce wrap|rice cracker|seed cracker|zucchini noodle|courgette noodle|veggie noodle|\bzoodle|spiralized|palmini"#
+    static let clearedProductPattern = #"\btamari\b|rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|buckwheat flour|sorghum flour|teff flour|millet flour|tapioca flour|cassava flour|coconut flour|quinoa flour|amaranth flour|\barrowroot|gram flour|besan\b|masa harina|\bcornmeal|\bpolenta\b|\bcornstarch|corn starch|potato starch|tapioca starch|\bxanthan\b|\bpsyllium\b|reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|farine de riz|farine d.amande|farine de mais|farine de pois chiche|faina de orez|faina de porumb|buckwheat|buchweizen|sarrasin|hrisca|rice noodle|rice paper|rice pasta|glass noodle|bean thread|shirataki|rice vermicelli|mung bean vermicelli|quinoa pasta|brown rice pasta|potato gnocchi|cauliflower gnocchi|100.? buckwheat|buckwheat soba|rice cracker|rice cake|corn cake|lettuce cup|rice wrapper|summer roll|rice paper roll|ginger ale|ginger beer|root beer|birch beer|sarsaparilla|corn pasta|chickpea pasta|lentil pasta|corn tortilla|lettuce wrap|rice cracker|seed cracker|zucchini noodle|courgette noodle|veggie noodle|\bzoodle|spiralized|palmini"#
     static let clearedClaimPattern = #"certified gf|gluten[- ]?free|glutenfrei|sans gluten|fara gluten|\bgf\b"#
     static let doubtPattern = #"\?|\bis it\b|\bcheck\b|\bverify\b|\bconfirm\b|\bprobably\b|\bmight\b|\bshould\b|\bthink\b|\bassume\b|\bsupposedly\b|\bapparently\b|\bhopefully\b|\bnot\b|\bno\b|\bnon\b|n't\b|\bwithout\b|\bunavailable\b|\bunless\b|\bneed(s|ed)?\b|\bfind\b|\bsubstitut|\bsub\b|\balternative\b|\boption\b|\binstead\b|\btbd\b|\bwhether\b|\bunsure\b|\bif\b|\bmaybe\b|\bout of\b|\bran out\b|\bnicht\b|\bkein|\bohne\b|\bpas\b|\baucun|\bnu\b|\bfara\b"#
 
@@ -115,12 +115,37 @@ enum GlutenAudit {
     /// as well, exactly as far as the rules are. Both tiers are tried even when the
     /// first is blocked by doubt: "faina de orez fara gluten" has a product with `fara`
     /// beside it *and* a claim that survives, and it is the claim that clears it.
+    /// A cleared product, plus the rest of the word it starts — longest alternative
+    /// first, because alternation is leftmost-first and `buckwheat` before `buckwheat
+    /// soba` left "soba" behind. A literal space matches a hyphen, as in a rule.
+    private static let clearedProductWord: NSRegularExpression? = {
+        let alternatives = clearedProductPattern
+            .components(separatedBy: "|")
+            .sorted { $0.count > $1.count }
+            .map(hyphenated)
+            .joined(separator: "|")
+        return try? NSRegularExpression(pattern: "(?:\(alternatives))\\w*",
+                                        options: .caseInsensitive)
+    }()
+
+    /// `text` with every cleared product taken out of it.
+    ///
+    /// A cleared product used to clear the whole clause it sat in, so it vouched for
+    /// everything beside it: "Toss the rice noodles in oyster sauce" and "buckwheat
+    /// pancake mix" both scanned clean. A product is evidence about itself, and
+    /// whatever is left is still scanned (CLAUDE.md §1).
+    static func withoutProducts(_ text: String) -> String {
+        guard let clearedProductWord else { return text }
+        return clearedProductWord.stringByReplacingMatches(
+            in: text, range: NSRange(location: 0, length: (text as NSString).length),
+            withTemplate: " ")
+    }
+
     static func clears(_ clause: String, _ context: String? = nil) -> Bool {
         let line = context ?? clause
         for (text, seen) in [(clause, line),
                              (clause.replacingOccurrences(of: "-", with: " "),
                               line.replacingOccurrences(of: "-", with: " "))] {
-            if let clearedProduct, clearedBy(clearedProduct, text, seen) { return true }
             if let clearedClaim, clearedBy(clearedClaim, text, seen) { return true }
         }
         return false
@@ -140,6 +165,40 @@ enum GlutenAudit {
     /// line in this notebook — claims gluten-free *about the tamari*, and letting it
     /// travel would silence the soy sauce beside it. So the claim travels only when what
     /// is left of its clause names no other ingredient: no cleared product, no rule term.
+    /// Words a gluten-free claim may be surrounded by and still be about the name
+    /// beside it.
+    ///
+    /// This asked the opposite question — "does the rest name another ingredient?" —
+    /// against the two food vocabularies this module has, so a claim about any *other*
+    /// food read as subjectless and travelled: "soy sauce" noted "the mirin is gluten
+    /// free" scanned clean. **This enumeration fails safe**: a word missing from it
+    /// costs a warning a cook dismisses, where a food missing from the old test cost
+    /// the warning entirely.
+    static let filler: Set<String> = [
+        "100", "a", "aceasta", "acest", "all", "an", "and", "are",
+        "asta", "be", "been", "both", "bottle", "bought", "box", "brand",
+        "buy", "c", "ce", "certified", "cet", "cette", "completely", "das",
+        "de", "definitely", "dem", "den", "der", "die", "diese", "dieser",
+        "dieses", "du", "e", "entirely", "es", "est", "este", "for",
+        "fully", "ganz", "get", "got", "guaranteed", "had", "has", "have",
+        "i", "in", "is", "ist", "it", "its", "jar", "kind",
+        "la", "label", "le", "les", "mine", "of", "on", "one",
+        "ones", "option", "or", "ours", "packet", "pct", "percent", "really",
+        "s", "sind", "sont", "sort", "sunt", "that", "the", "them",
+        "these", "they", "this", "those", "totally", "tout", "type", "use",
+        "used", "using", "variety", "verified", "version", "was", "we", "were",
+        "you", "yours",
+    ]
+
+    /// Whether this text says nothing but grammar — no subject of its own.
+    static func onlyFiller(_ text: String) -> Bool {
+        text.lowercased()
+            .components(separatedBy: CharacterSet(charactersIn:
+                "0123456789abcdefghijklmnopqrstuvwxyz").inverted)
+            .filter { !$0.isEmpty }
+            .allSatisfy { filler.contains($0) }
+    }
+
     static func qualifies(_ text: String) -> Bool {
         guard let clearedClaim else { return false }
         for reading in readings(text) {
@@ -151,16 +210,12 @@ enum GlutenAudit {
                         in: form, range: NSRange(form.startIndex..., in: form)) else { continue }
                     let ns = form as NSString
                     let found = ns.substring(with: m.range)
-                    // Doubt over the whole aside, the subject test over the clause.
-                    if let doubt, matches(doubt, withoutFirst(found, in: line)) { continue }
-                    let rest = ns.substring(to: m.range.location) + " "
-                        + ns.substring(from: m.range.location + m.range.length)
-                    if let clearedProduct, matches(clearedProduct, rest) { continue }
-                    if compiledRules.contains(where: { rule, _ in
-                        (try? NSRegularExpression(pattern: hyphenated(rule.term),
-                                                  options: .caseInsensitive))
-                            .map({ matches($0, rest) }) == true
-                    }) { continue }
+                    // Both tests read the whole aside, not the clause the claim sits
+                    // in: a separator was enough to give the claim a clause of its own
+                    // with no subject in it.
+                    let rest = withoutFirst(found, in: line)
+                    if let doubt, matches(doubt, rest) { continue }
+                    if !onlyFiller(rest) { continue }
                     return true
                 }
             }
@@ -370,24 +425,41 @@ enum GlutenAudit {
         for ing in ingredients {
             var seen: Set<String> = []
             let (principal, asides) = parts(ing.name)
-            let (notePrincipal, noteAsides) = parts(ing.note ?? "")
-            let qualifiers = (asides + [notePrincipal] + noteAsides)
-                .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
-            var fields: [String] = qualifiers.contains(where: qualifies) ? [] : [principal]
-            fields.append(contentsOf: qualifiers)
+            // Every qualifier kept **whole**, brackets and all: they used to be split
+            // first, which put "gluten free" in one and "(check the label)" in another,
+            // so the doubt never reached the claim it doubts. A bracket separates
+            // things for finding gluten and joins them for doubting a claim.
+            var sources = asides.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+            let note = ing.note ?? ""
+            if !note.trimmingCharacters(in: .whitespaces).isEmpty { sources.append(note) }
+            // A claim can only vouch for a single thing. Dropping the whole principal
+            // meant one bracket silenced a whole sentence.
+            let single = clauses(stripInvisible(principal)).count <= 1
+            var fields: [String] = single && sources.contains(where: qualifies) ? [] : [principal]
+            // The qualifiers are scanned on their own account, and there the brackets
+            // split out again, so a product inside one cannot clear the text around it.
+            for source in sources {
+                let (head, inner) = parts(source)
+                fields.append(head)
+                fields.append(contentsOf: inner)
+            }
             for field in fields where !field.trimmingCharacters(in: .whitespaces).isEmpty {
-                for clause in readings(field).flatMap({ clauses($0) }) {
-                    if clears(clause) { continue }
+                for reading in readings(field) {
+                for clause in clauses(reading) {
+                    // `context` is the whole reading: doubt is read over the line.
+                    if clears(clause, reading) { continue }
+                    let text = withoutProducts(clause)
                     for rule in rules
                     where (try? NSRegularExpression(pattern: hyphenated(rule.term),
                                                     options: .caseInsensitive))
-                        .map({ matches($0, clause) }) == true {
+                        .map({ matches($0, text) }) == true {
                         if !seen.contains(rule.term) {
                             seen.insert(rule.term)
                             risks.append(Risk(ingredient: ing.name, term: rule.term, why: rule.why))
                         }
                         break
                     }
+                }
                 }
             }
         }

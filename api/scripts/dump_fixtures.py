@@ -845,6 +845,37 @@ GF_SCAN_INPUTS = [
     # A rule that names a shape catches the versions made of something else, so those
     # have to clear — and "broth" is shop-tier, so the German bread prefix must not
     # reach it. Both were caught by other people's tests, not by the rule's own.
+    # THE ONE THAT WAS MISSING. `qualifies` was rewritten in Python and the clients kept
+    # the old body, because no fixture case exercised it — so both clients stayed green
+    # and stayed wrong, which is the exact failure §14 exists to catch. A fuzz over 6000
+    # rows found Python flagging more than the clients in 670 of them.
+    ("a-claim-about-another-food-does-not-travel",
+     [{"name": "soy sauce", "note": "the mirin is gluten free"},
+      {"name": "soy sauce", "note": "everything else is gluten free"},
+      {"name": "soy sauce", "note": "der Reis ist glutenfrei"},
+      {"name": "soy sauce", "note": "le vinaigre est sans gluten"},
+      {"name": "soy sauce", "note": "orezul este fara gluten"},
+      _n("soy sauce (everything else is gluten free)")]),
+    # …and the bare claims that must still travel, which is what makes it a test.
+    ("a-claim-with-no-subject-still-travels",
+     [{"name": "soy sauce", "note": "gluten-free"},
+      {"name": "soy sauce", "note": "this is gluten free"},
+      {"name": "soy sauce", "note": "the gluten free one"},
+      {"name": "soy sauce", "note": "GF brand"}]),
+    # A claim can only vouch for a single thing: it used to drop the whole principal, so
+    # one bracket silenced every other ingredient in the sentence.
+    ("a-bracketed-claim-vouches-for-one-thing-only",
+     [_n("rice noodles (gluten free), plus soy sauce for the dressing"),
+      _n("soy sauce (certified GF)")]),
+    # A bracket separates things for finding gluten and joins them for doubting a claim.
+    ("a-bracket-does-not-split-doubt-from-its-claim",
+     [{"name": "soy sauce", "note": "gluten free (check the label)"},
+      {"name": "soy sauce", "note": "GF (not the one we have)"},
+      {"name": "beer", "note": "GF (unless we are out)"}]),
+    # A cleared product is evidence about itself, not about its clause.
+    ("a-cleared-product-vouches-for-itself",
+     [_n("buckwheat pancake mix"), _n("rice flour waffle mix"), _n("oat flour granola"),
+      _n("buckwheat flour"), _n("buckwheat soba"), _n("rice-flour")]),
     ("the-shapes-made-of-something-else-still-clear",
      [_n("rice cakes"), _n("rice crackers"), _n("rice paper"), _n("summer rolls"),
       _n("beef broth"), _n("chicken stock")]),
@@ -902,6 +933,13 @@ GF_SCANNED_INPUTS = [
     ("a-cleared-row-still-counts-as-checked", [_n("GF tamari"), _n("rice")], []),
     # The audit read ingredient rows and nothing else, so a clean list over a method
     # that dredges the beef in flour reported every rule run and nothing found.
+    ("a-bracket-does-not-silence-the-rest-of-the-step",
+     [_n("beef chuck")],
+     [_s("Serve over rice noodles (gluten free) with soy sauce."),
+      _s("Toss the rice noodles in oyster sauce until glossy.")]),
+    ("doubt-in-another-clause-still-disarms-a-claim",
+     [_n("chicken thighs")],
+     [_s("Marinate in gluten free soy sauce. We are out of it, so use the regular bottle.")]),
     ("the-method-is-read-too",
      [_n("beef chuck"), _n("onions")],
      [_s("Dredge the beef in flour and brown it."), _s("Simmer for two hours.")]),
