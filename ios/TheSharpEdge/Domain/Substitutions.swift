@@ -124,13 +124,13 @@ enum Substitutions {
         ]),
         ("panko", [
             o("gluten-free breadcrumbs", "1:1"),
-            o("crushed cornflakes", "1:1", "certified gluten-free"),
+            o("crushed gluten-free cornflakes", "1:1", "most brands carry barley malt"),
             o("crushed rice crackers", "1:1"),
             o("ground almonds", "1:1", "browns fast", ["nut_free"]),
         ]),
         ("breadcrumb", [
             o("gluten-free breadcrumbs", "1:1"),
-            o("crushed cornflakes", "1:1", "certified gluten-free"),
+            o("crushed gluten-free cornflakes", "1:1", "most brands carry barley malt"),
             o("crushed rice crackers", "1:1"),
             o("rolled oats, pulsed", "1:1", "certified gluten-free"),
         ]),

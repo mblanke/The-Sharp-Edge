@@ -810,6 +810,44 @@ GF_SCAN_INPUTS = [
     ("every-shape-on-the-shelf-is-wheat", [_n(s) for s in GF_SHAPES_FLAG]),
     ("…and the versions made of something else are not",
      [_n(s) for s in GF_SHAPES_CLEAR]),
+    # The rest of the shelf, one lens per sweep finding. Every one of these was silent.
+    ("bread-in-every-shape-a-list-names-it",
+     [_n("sourdough"), _n("ciabatta"), _n("focaccia"), _n("burger buns"),
+      _n("pumpernickel"), _n("challah"), _n("bread rolls"), _n("English muffins")]),
+    ("the-boxed-and-condensed-aisle",
+     [_n("cream of mushroom soup"), _n("onion soup mix"), _n("Bisquick"),
+      _n("pancake mix"), _n("brownie mix"), _n("condensed soup")]),
+    ("the-rest-of-the-asian-shelf",
+     [_n("gochujang"), _n("Shaoxing wine"), _n("kecap manis"), _n("char siu sauce"),
+      _n("black bean sauce"), _n("doenjang"), _n("mirin")]),
+    # German compounds run both ways and the rules only read one of them.
+    ("a-german-compound-with-the-stem-at-either-end",
+     [_n("Mehlschwitze"), _n("Butterbrot"), _n("Schwarzbrot"), _n("Teigwaren"),
+      _n("Semmel"), _n("Brötchen"), _n("Knödel"), _n("Zwieback"), _n("Schnitzel")]),
+    ("french-and-romanian-pasta-words", [_n("nouilles"), _n("pâtes")]),
+    ("breakfast-cereal-is-sweetened-with-barley-malt",
+     [_n("corn flakes"), _n("rice krispies"), _n("bran flakes"), _n("Ovaltine"),
+      _n("Horlicks"), _n("Weetabix"), _n("muesli"), _n("granola")]),
+    ("the-rest-of-the-yeast-extracts",
+     [_n("vegemite"), _n("bovril"), _n("brewer's yeast")]),
+    ("the-rest-of-the-beer-styles",
+     [_n("porter"), _n("pilsner"), _n("IPA"), _n("hefeweizen"), _n("witbier"), _n("shandy")]),
+    # …and the soft drinks the beer rule reaches by their names, which are not beer.
+    ("ginger-ale-is-not-ale",
+     [_n("ginger ale"), _n("ginger beer"), _n("root beer")]),
+    ("a-wrapper-is-not-a-wrap",
+     [_n("spring roll wrappers"), _n("egg roll wrappers"), _n("samosa wrappers")]),
+    ("the-baking-aisle-under-its-own-names",
+     [_n("ladyfingers"), _n("vanilla wafers"), _n("sponge cake"), _n("cookie crumbs"),
+      _n("cookies"), _n("brownies"), _n("shortbread")]),
+    ("south-asian-and-levantine-staples",
+     [_n("maida"), _n("roti"), _n("paratha"), _n("tabbouleh"), _n("farina")]),
+    # A rule that names a shape catches the versions made of something else, so those
+    # have to clear — and "broth" is shop-tier, so the German bread prefix must not
+    # reach it. Both were caught by other people's tests, not by the rule's own.
+    ("the-shapes-made-of-something-else-still-clear",
+     [_n("rice cakes"), _n("rice crackers"), _n("rice paper"), _n("summer rolls"),
+      _n("beef broth"), _n("chicken stock")]),
     # DOUBT knew negation and want, and not uncertainty. A question is not an assertion
     # however it is phrased, and "check the label" is the label not yet having been read.
     ("an-unsure-claim-does-not-clear",

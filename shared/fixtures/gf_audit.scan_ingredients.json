@@ -63,7 +63,7 @@
       "expect": [
         {
           "ingredient": "all-purpose flour",
-          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         }
       ]
@@ -178,22 +178,22 @@
       "expect": [
         {
           "ingredient": "lager",
-          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bporters?\\b|\\bpilsner|\\bipa\\b|\\bshandy\\b|hefeweizen|witbier|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
           "why": "barley malt"
         },
         {
           "ingredient": "stout",
-          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bporters?\\b|\\bpilsner|\\bipa\\b|\\bshandy\\b|hefeweizen|witbier|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
           "why": "barley malt"
         },
         {
           "ingredient": "pale ale",
-          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bporters?\\b|\\bpilsner|\\bipa\\b|\\bshandy\\b|hefeweizen|witbier|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
           "why": "barley malt"
         },
         {
           "ingredient": "beer",
-          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bporters?\\b|\\bpilsner|\\bipa\\b|\\bshandy\\b|hefeweizen|witbier|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
           "why": "barley malt"
         }
       ]
@@ -419,7 +419,7 @@
         },
         {
           "ingredient": "hoisin",
-          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce",
+          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce|gochujang|shaoxing|kecap manis|char siu|black bean sauce|doenjang|\\bmirin\\b|\\bsukiyaki\\b",
           "why": "commonly thickened with wheat"
         }
       ]
@@ -527,7 +527,7 @@
       "expect": [
         {
           "ingredient": "all-purpose flour, plus corn flour for dusting",
-          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         }
       ]
@@ -589,7 +589,7 @@
       "expect": [
         {
           "ingredient": "flour and pearl barley",
-          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         },
         {
@@ -742,12 +742,12 @@
         },
         {
           "ingredient": "Paniermehl",
-          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         },
         {
           "ingredient": "Bier",
-          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bporters?\\b|\\bpilsner|\\bipa\\b|\\bshandy\\b|hefeweizen|witbier|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
           "why": "barley malt"
         },
         {
@@ -816,7 +816,7 @@
         },
         {
           "ingredient": "bière",
-          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bporters?\\b|\\bpilsner|\\bipa\\b|\\bshandy\\b|hefeweizen|witbier|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
           "why": "barley malt"
         },
         {
@@ -880,7 +880,7 @@
         },
         {
           "ingredient": "bere",
-          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bporters?\\b|\\bpilsner|\\bipa\\b|\\bshandy\\b|hefeweizen|witbier|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
           "why": "barley malt"
         }
       ]
@@ -985,7 +985,7 @@
       "expect": [
         {
           "ingredient": "all-purpose flour",
-          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         }
       ]
@@ -1258,17 +1258,17 @@
       "expect": [
         {
           "ingredient": "bread",
-          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bbrot\\b|\\bpain\\b|\\bpaine\\b",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bsourdough\\b|\\bciabatta\\b|\\bfocaccia\\b|\\bpumpernickel\\b|\\bchallah\\b|\\bbrioche\\b|\\bbuns?\\b|\\brolls\\b|\\bmuffins?\\b|\\bscones?\\b|brot\\b|\\bsemmel|\\bbrotchen\\b|\\bknodel\\b|\\bzwieback\\b|\\bpain\\b|\\bpaine\\b",
           "why": "wheat bread unless explicitly GF"
         },
         {
           "ingredient": "spaghetti",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "egg noodles",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
@@ -1278,7 +1278,7 @@
         },
         {
           "ingredient": "croutons",
-          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bbrot\\b|\\bpain\\b|\\bpaine\\b",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bsourdough\\b|\\bciabatta\\b|\\bfocaccia\\b|\\bpumpernickel\\b|\\bchallah\\b|\\bbrioche\\b|\\bbuns?\\b|\\brolls\\b|\\bmuffins?\\b|\\bscones?\\b|brot\\b|\\bsemmel|\\bbrotchen\\b|\\bknodel\\b|\\bzwieback\\b|\\bpain\\b|\\bpaine\\b",
           "why": "wheat bread unless explicitly GF"
         },
         {
@@ -1288,17 +1288,17 @@
         },
         {
           "ingredient": "crackers",
-          "term": "\\bcracker|\\bpretzel|\\bmatzo|\\bmatzah\\b|\\brusks?\\b",
+          "term": "\\bcracker|\\bpretzel|\\bmatzo|\\bmatzah\\b|\\brusks?\\b|\\bcookies?\\b|\\bbrownies?\\b|ladyfinger|\\bwafers?\\b|\\bshortbread\\b|\\bbiscotti\\b|sponge cake|\\bfruitcake\\b|\\bshortcake\\b|\\bcupcakes?\\b|\\bdoughnut|\\bdonut",
           "why": "wheat"
         },
         {
           "ingredient": "pita",
-          "term": "\\bpitas?\\b|\\bnaans?\\b|chapati|\\bflour tortilla|\\bwraps?\\b|\\bdumpling|\\bwonton|\\bgyoza\\b",
+          "term": "\\bpitas?\\b|\\bnaans?\\b|chapati|\\bflour tortilla|\\btortillas?\\b|\\bwraps?\\b|\\bwrapper|\\bdumpling|\\bwonton|\\bgyoza\\b|\\broti\\b|\\bparatha|\\bpuri\\b|\\blavash\\b|\\binjera\\b",
           "why": "wheat flatbread or wrapper unless explicitly GF"
         },
         {
           "ingredient": "bulgur",
-          "term": "\\bbulgur\\b|\\bfreekeh\\b|\\beinkorn\\b|\\bemmer\\b|\\bkamut\\b|triticale|\\bdurum\\b|\\bgraham\\b|\\bvollkorn",
+          "term": "\\bbulgur\\b|\\bfreekeh\\b|\\beinkorn\\b|\\bemmer\\b|\\bkamut\\b|triticale|\\bdurum\\b|\\bgraham\\b|\\bvollkorn|\\bmaida\\b|\\batta\\b|\\bfarina\\b|\\btabbouleh\\b|\\btabouli\\b|\\bseitan\\b",
           "why": "wheat grain"
         }
       ]
@@ -1346,7 +1346,7 @@
       "expect": [
         {
           "ingredient": "Vollkornmehl",
-          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         }
       ]
@@ -1446,7 +1446,7 @@
         },
         {
           "ingredient": "flo​ur",
-          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         },
         {
@@ -1485,17 +1485,17 @@
       "expect": [
         {
           "ingredient": "Mehl und Reismehl",
-          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         },
         {
           "ingredient": "farine et farine de riz",
-          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         },
         {
           "ingredient": "faina si faina de orez",
-          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         },
         {
@@ -1565,7 +1565,7 @@
       "expect": [
         {
           "ingredient": "all-purpose flour",
-          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         },
         {
@@ -1575,7 +1575,7 @@
         },
         {
           "ingredient": "all-purpose flour",
-          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         }
       ]
@@ -1657,7 +1657,7 @@
       "expect": [
         {
           "ingredient": "all-purpose flour (rice flour also works)",
-          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         },
         {
@@ -1777,22 +1777,22 @@
       "expect": [
         {
           "ingredient": "pitas",
-          "term": "\\bpitas?\\b|\\bnaans?\\b|chapati|\\bflour tortilla|\\bwraps?\\b|\\bdumpling|\\bwonton|\\bgyoza\\b",
+          "term": "\\bpitas?\\b|\\bnaans?\\b|chapati|\\bflour tortilla|\\btortillas?\\b|\\bwraps?\\b|\\bwrapper|\\bdumpling|\\bwonton|\\bgyoza\\b|\\broti\\b|\\bparatha|\\bpuri\\b|\\blavash\\b|\\binjera\\b",
           "why": "wheat flatbread or wrapper unless explicitly GF"
         },
         {
           "ingredient": "baguettes",
-          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bbrot\\b|\\bpain\\b|\\bpaine\\b",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bsourdough\\b|\\bciabatta\\b|\\bfocaccia\\b|\\bpumpernickel\\b|\\bchallah\\b|\\bbrioche\\b|\\bbuns?\\b|\\brolls\\b|\\bmuffins?\\b|\\bscones?\\b|brot\\b|\\bsemmel|\\bbrotchen\\b|\\bknodel\\b|\\bzwieback\\b|\\bpain\\b|\\bpaine\\b",
           "why": "wheat bread unless explicitly GF"
         },
         {
           "ingredient": "breads",
-          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bbrot\\b|\\bpain\\b|\\bpaine\\b",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bsourdough\\b|\\bciabatta\\b|\\bfocaccia\\b|\\bpumpernickel\\b|\\bchallah\\b|\\bbrioche\\b|\\bbuns?\\b|\\brolls\\b|\\bmuffins?\\b|\\bscones?\\b|brot\\b|\\bsemmel|\\bbrotchen\\b|\\bknodel\\b|\\bzwieback\\b|\\bpain\\b|\\bpaine\\b",
           "why": "wheat bread unless explicitly GF"
         },
         {
           "ingredient": "wraps",
-          "term": "\\bpitas?\\b|\\bnaans?\\b|chapati|\\bflour tortilla|\\bwraps?\\b|\\bdumpling|\\bwonton|\\bgyoza\\b",
+          "term": "\\bpitas?\\b|\\bnaans?\\b|chapati|\\bflour tortilla|\\btortillas?\\b|\\bwraps?\\b|\\bwrapper|\\bdumpling|\\bwonton|\\bgyoza\\b|\\broti\\b|\\bparatha|\\bpuri\\b|\\blavash\\b|\\binjera\\b",
           "why": "wheat flatbread or wrapper unless explicitly GF"
         },
         {
@@ -1802,22 +1802,22 @@
         },
         {
           "ingredient": "naans",
-          "term": "\\bpitas?\\b|\\bnaans?\\b|chapati|\\bflour tortilla|\\bwraps?\\b|\\bdumpling|\\bwonton|\\bgyoza\\b",
+          "term": "\\bpitas?\\b|\\bnaans?\\b|chapati|\\bflour tortilla|\\btortillas?\\b|\\bwraps?\\b|\\bwrapper|\\bdumpling|\\bwonton|\\bgyoza\\b|\\broti\\b|\\bparatha|\\bpuri\\b|\\blavash\\b|\\binjera\\b",
           "why": "wheat flatbread or wrapper unless explicitly GF"
         },
         {
           "ingredient": "rusks",
-          "term": "\\bcracker|\\bpretzel|\\bmatzo|\\bmatzah\\b|\\brusks?\\b",
+          "term": "\\bcracker|\\bpretzel|\\bmatzo|\\bmatzah\\b|\\brusks?\\b|\\bcookies?\\b|\\bbrownies?\\b|ladyfinger|\\bwafers?\\b|\\bshortbread\\b|\\bbiscotti\\b|sponge cake|\\bfruitcake\\b|\\bshortcake\\b|\\bcupcakes?\\b|\\bdoughnut|\\bdonut",
           "why": "wheat"
         },
         {
           "ingredient": "beers",
-          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bporters?\\b|\\bpilsner|\\bipa\\b|\\bshandy\\b|hefeweizen|witbier|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
           "why": "barley malt"
         },
         {
           "ingredient": "flours",
-          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         },
         {
@@ -1891,32 +1891,32 @@
       "expect": [
         {
           "ingredient": "teriyaki sauce",
-          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce",
+          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce|gochujang|shaoxing|kecap manis|char siu|black bean sauce|doenjang|\\bmirin\\b|\\bsukiyaki\\b",
           "why": "commonly thickened with wheat"
         },
         {
           "ingredient": "ponzu",
-          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce",
+          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce|gochujang|shaoxing|kecap manis|char siu|black bean sauce|doenjang|\\bmirin\\b|\\bsukiyaki\\b",
           "why": "commonly thickened with wheat"
         },
         {
           "ingredient": "Maggi seasoning",
-          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce",
+          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce|gochujang|shaoxing|kecap manis|char siu|black bean sauce|doenjang|\\bmirin\\b|\\bsukiyaki\\b",
           "why": "commonly thickened with wheat"
         },
         {
           "ingredient": "HP sauce",
-          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce",
+          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce|gochujang|shaoxing|kecap manis|char siu|black bean sauce|doenjang|\\bmirin\\b|\\bsukiyaki\\b",
           "why": "commonly thickened with wheat"
         },
         {
           "ingredient": "brown sauce",
-          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce",
+          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce|gochujang|shaoxing|kecap manis|char siu|black bean sauce|doenjang|\\bmirin\\b|\\bsukiyaki\\b",
           "why": "commonly thickened with wheat"
         },
         {
           "ingredient": "Marmite",
-          "term": "\\bmarmite\\b|yeast extract",
+          "term": "\\bmarmite\\b|yeast extract|\\bvegemite\\b|\\bbovril\\b|brewer.?s? yeast",
           "why": "brewer's yeast is a barley by-product"
         },
         {
@@ -1926,7 +1926,7 @@
         },
         {
           "ingredient": "bagels",
-          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bbrot\\b|\\bpain\\b|\\bpaine\\b",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bsourdough\\b|\\bciabatta\\b|\\bfocaccia\\b|\\bpumpernickel\\b|\\bchallah\\b|\\bbrioche\\b|\\bbuns?\\b|\\brolls\\b|\\bmuffins?\\b|\\bscones?\\b|brot\\b|\\bsemmel|\\bbrotchen\\b|\\bknodel\\b|\\bzwieback\\b|\\bpain\\b|\\bpaine\\b",
           "why": "wheat bread unless explicitly GF"
         },
         {
@@ -1936,7 +1936,7 @@
         },
         {
           "ingredient": "beer batter",
-          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bporters?\\b|\\bpilsner|\\bipa\\b|\\bshandy\\b|hefeweizen|witbier|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
           "why": "barley malt"
         },
         {
@@ -2178,167 +2178,167 @@
       "expect": [
         {
           "ingredient": "rigatoni",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "fusilli",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "farfalle",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "tagliatelle",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "pappardelle",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "vermicelli",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "gnocchi",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "ziti",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "bucatini",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "orecchiette",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "rotini",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "soba",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "spaetzle",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "spätzle",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "angel hair",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "conchiglie",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "cavatappi",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "capellini",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "cannelloni",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "manicotti",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "gemelli",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "paccheri",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "trofie",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "ditalini",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "agnolotti",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "cappelletti",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "fideo",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "pastina",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "tortelloni",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "campanelle",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "casarecce",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "stelline",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         },
         {
           "ingredient": "mafalde",
-          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
           "why": "wheat pasta unless explicitly GF"
         }
       ]
@@ -2376,6 +2376,806 @@
             "amount": 1,
             "unit": "",
             "name": "brown rice pasta"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "bread-in-every-shape-a-list-names-it",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "sourdough"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "ciabatta"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "focaccia"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "burger buns"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "pumpernickel"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "challah"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "bread rolls"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "English muffins"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "sourdough",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bsourdough\\b|\\bciabatta\\b|\\bfocaccia\\b|\\bpumpernickel\\b|\\bchallah\\b|\\bbrioche\\b|\\bbuns?\\b|\\brolls\\b|\\bmuffins?\\b|\\bscones?\\b|brot\\b|\\bsemmel|\\bbrotchen\\b|\\bknodel\\b|\\bzwieback\\b|\\bpain\\b|\\bpaine\\b",
+          "why": "wheat bread unless explicitly GF"
+        },
+        {
+          "ingredient": "ciabatta",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bsourdough\\b|\\bciabatta\\b|\\bfocaccia\\b|\\bpumpernickel\\b|\\bchallah\\b|\\bbrioche\\b|\\bbuns?\\b|\\brolls\\b|\\bmuffins?\\b|\\bscones?\\b|brot\\b|\\bsemmel|\\bbrotchen\\b|\\bknodel\\b|\\bzwieback\\b|\\bpain\\b|\\bpaine\\b",
+          "why": "wheat bread unless explicitly GF"
+        },
+        {
+          "ingredient": "focaccia",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bsourdough\\b|\\bciabatta\\b|\\bfocaccia\\b|\\bpumpernickel\\b|\\bchallah\\b|\\bbrioche\\b|\\bbuns?\\b|\\brolls\\b|\\bmuffins?\\b|\\bscones?\\b|brot\\b|\\bsemmel|\\bbrotchen\\b|\\bknodel\\b|\\bzwieback\\b|\\bpain\\b|\\bpaine\\b",
+          "why": "wheat bread unless explicitly GF"
+        },
+        {
+          "ingredient": "burger buns",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bsourdough\\b|\\bciabatta\\b|\\bfocaccia\\b|\\bpumpernickel\\b|\\bchallah\\b|\\bbrioche\\b|\\bbuns?\\b|\\brolls\\b|\\bmuffins?\\b|\\bscones?\\b|brot\\b|\\bsemmel|\\bbrotchen\\b|\\bknodel\\b|\\bzwieback\\b|\\bpain\\b|\\bpaine\\b",
+          "why": "wheat bread unless explicitly GF"
+        },
+        {
+          "ingredient": "pumpernickel",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bsourdough\\b|\\bciabatta\\b|\\bfocaccia\\b|\\bpumpernickel\\b|\\bchallah\\b|\\bbrioche\\b|\\bbuns?\\b|\\brolls\\b|\\bmuffins?\\b|\\bscones?\\b|brot\\b|\\bsemmel|\\bbrotchen\\b|\\bknodel\\b|\\bzwieback\\b|\\bpain\\b|\\bpaine\\b",
+          "why": "wheat bread unless explicitly GF"
+        },
+        {
+          "ingredient": "challah",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bsourdough\\b|\\bciabatta\\b|\\bfocaccia\\b|\\bpumpernickel\\b|\\bchallah\\b|\\bbrioche\\b|\\bbuns?\\b|\\brolls\\b|\\bmuffins?\\b|\\bscones?\\b|brot\\b|\\bsemmel|\\bbrotchen\\b|\\bknodel\\b|\\bzwieback\\b|\\bpain\\b|\\bpaine\\b",
+          "why": "wheat bread unless explicitly GF"
+        },
+        {
+          "ingredient": "bread rolls",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bsourdough\\b|\\bciabatta\\b|\\bfocaccia\\b|\\bpumpernickel\\b|\\bchallah\\b|\\bbrioche\\b|\\bbuns?\\b|\\brolls\\b|\\bmuffins?\\b|\\bscones?\\b|brot\\b|\\bsemmel|\\bbrotchen\\b|\\bknodel\\b|\\bzwieback\\b|\\bpain\\b|\\bpaine\\b",
+          "why": "wheat bread unless explicitly GF"
+        },
+        {
+          "ingredient": "English muffins",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bsourdough\\b|\\bciabatta\\b|\\bfocaccia\\b|\\bpumpernickel\\b|\\bchallah\\b|\\bbrioche\\b|\\bbuns?\\b|\\brolls\\b|\\bmuffins?\\b|\\bscones?\\b|brot\\b|\\bsemmel|\\bbrotchen\\b|\\bknodel\\b|\\bzwieback\\b|\\bpain\\b|\\bpaine\\b",
+          "why": "wheat bread unless explicitly GF"
+        }
+      ]
+    },
+    {
+      "id": "the-boxed-and-condensed-aisle",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "cream of mushroom soup"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "onion soup mix"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Bisquick"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "pancake mix"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "brownie mix"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "condensed soup"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "cream of mushroom soup",
+          "term": "cream of \\w+ soup|condensed soup|soup mix|\\bbisquick\\b|(pancake|cake|brownie|muffin|waffle|batter|baking) mix",
+          "why": "a boxed or condensed mix is wheat-thickened unless it says otherwise"
+        },
+        {
+          "ingredient": "onion soup mix",
+          "term": "cream of \\w+ soup|condensed soup|soup mix|\\bbisquick\\b|(pancake|cake|brownie|muffin|waffle|batter|baking) mix",
+          "why": "a boxed or condensed mix is wheat-thickened unless it says otherwise"
+        },
+        {
+          "ingredient": "Bisquick",
+          "term": "cream of \\w+ soup|condensed soup|soup mix|\\bbisquick\\b|(pancake|cake|brownie|muffin|waffle|batter|baking) mix",
+          "why": "a boxed or condensed mix is wheat-thickened unless it says otherwise"
+        },
+        {
+          "ingredient": "pancake mix",
+          "term": "cream of \\w+ soup|condensed soup|soup mix|\\bbisquick\\b|(pancake|cake|brownie|muffin|waffle|batter|baking) mix",
+          "why": "a boxed or condensed mix is wheat-thickened unless it says otherwise"
+        },
+        {
+          "ingredient": "brownie mix",
+          "term": "cream of \\w+ soup|condensed soup|soup mix|\\bbisquick\\b|(pancake|cake|brownie|muffin|waffle|batter|baking) mix",
+          "why": "a boxed or condensed mix is wheat-thickened unless it says otherwise"
+        },
+        {
+          "ingredient": "condensed soup",
+          "term": "cream of \\w+ soup|condensed soup|soup mix|\\bbisquick\\b|(pancake|cake|brownie|muffin|waffle|batter|baking) mix",
+          "why": "a boxed or condensed mix is wheat-thickened unless it says otherwise"
+        }
+      ]
+    },
+    {
+      "id": "the-rest-of-the-asian-shelf",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "gochujang"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Shaoxing wine"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "kecap manis"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "char siu sauce"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "black bean sauce"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "doenjang"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "mirin"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "gochujang",
+          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce|gochujang|shaoxing|kecap manis|char siu|black bean sauce|doenjang|\\bmirin\\b|\\bsukiyaki\\b",
+          "why": "commonly thickened with wheat"
+        },
+        {
+          "ingredient": "Shaoxing wine",
+          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce|gochujang|shaoxing|kecap manis|char siu|black bean sauce|doenjang|\\bmirin\\b|\\bsukiyaki\\b",
+          "why": "commonly thickened with wheat"
+        },
+        {
+          "ingredient": "kecap manis",
+          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce|gochujang|shaoxing|kecap manis|char siu|black bean sauce|doenjang|\\bmirin\\b|\\bsukiyaki\\b",
+          "why": "commonly thickened with wheat"
+        },
+        {
+          "ingredient": "char siu sauce",
+          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce|gochujang|shaoxing|kecap manis|char siu|black bean sauce|doenjang|\\bmirin\\b|\\bsukiyaki\\b",
+          "why": "commonly thickened with wheat"
+        },
+        {
+          "ingredient": "black bean sauce",
+          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce|gochujang|shaoxing|kecap manis|char siu|black bean sauce|doenjang|\\bmirin\\b|\\bsukiyaki\\b",
+          "why": "commonly thickened with wheat"
+        },
+        {
+          "ingredient": "doenjang",
+          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce|gochujang|shaoxing|kecap manis|char siu|black bean sauce|doenjang|\\bmirin\\b|\\bsukiyaki\\b",
+          "why": "commonly thickened with wheat"
+        },
+        {
+          "ingredient": "mirin",
+          "term": "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce|gochujang|shaoxing|kecap manis|char siu|black bean sauce|doenjang|\\bmirin\\b|\\bsukiyaki\\b",
+          "why": "commonly thickened with wheat"
+        }
+      ]
+    },
+    {
+      "id": "a-german-compound-with-the-stem-at-either-end",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Mehlschwitze"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Butterbrot"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Schwarzbrot"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Teigwaren"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Semmel"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Brötchen"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Knödel"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Zwieback"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Schnitzel"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "Mehlschwitze",
+          "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
+          "why": "wheat unless explicitly GF"
+        },
+        {
+          "ingredient": "Butterbrot",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bsourdough\\b|\\bciabatta\\b|\\bfocaccia\\b|\\bpumpernickel\\b|\\bchallah\\b|\\bbrioche\\b|\\bbuns?\\b|\\brolls\\b|\\bmuffins?\\b|\\bscones?\\b|brot\\b|\\bsemmel|\\bbrotchen\\b|\\bknodel\\b|\\bzwieback\\b|\\bpain\\b|\\bpaine\\b",
+          "why": "wheat bread unless explicitly GF"
+        },
+        {
+          "ingredient": "Schwarzbrot",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bsourdough\\b|\\bciabatta\\b|\\bfocaccia\\b|\\bpumpernickel\\b|\\bchallah\\b|\\bbrioche\\b|\\bbuns?\\b|\\brolls\\b|\\bmuffins?\\b|\\bscones?\\b|brot\\b|\\bsemmel|\\bbrotchen\\b|\\bknodel\\b|\\bzwieback\\b|\\bpain\\b|\\bpaine\\b",
+          "why": "wheat bread unless explicitly GF"
+        },
+        {
+          "ingredient": "Teigwaren",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
+          "why": "wheat pasta unless explicitly GF"
+        },
+        {
+          "ingredient": "Semmel",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bsourdough\\b|\\bciabatta\\b|\\bfocaccia\\b|\\bpumpernickel\\b|\\bchallah\\b|\\bbrioche\\b|\\bbuns?\\b|\\brolls\\b|\\bmuffins?\\b|\\bscones?\\b|brot\\b|\\bsemmel|\\bbrotchen\\b|\\bknodel\\b|\\bzwieback\\b|\\bpain\\b|\\bpaine\\b",
+          "why": "wheat bread unless explicitly GF"
+        },
+        {
+          "ingredient": "Brötchen",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bsourdough\\b|\\bciabatta\\b|\\bfocaccia\\b|\\bpumpernickel\\b|\\bchallah\\b|\\bbrioche\\b|\\bbuns?\\b|\\brolls\\b|\\bmuffins?\\b|\\bscones?\\b|brot\\b|\\bsemmel|\\bbrotchen\\b|\\bknodel\\b|\\bzwieback\\b|\\bpain\\b|\\bpaine\\b",
+          "why": "wheat bread unless explicitly GF"
+        },
+        {
+          "ingredient": "Knödel",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bsourdough\\b|\\bciabatta\\b|\\bfocaccia\\b|\\bpumpernickel\\b|\\bchallah\\b|\\bbrioche\\b|\\bbuns?\\b|\\brolls\\b|\\bmuffins?\\b|\\bscones?\\b|brot\\b|\\bsemmel|\\bbrotchen\\b|\\bknodel\\b|\\bzwieback\\b|\\bpain\\b|\\bpaine\\b",
+          "why": "wheat bread unless explicitly GF"
+        },
+        {
+          "ingredient": "Zwieback",
+          "term": "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bsourdough\\b|\\bciabatta\\b|\\bfocaccia\\b|\\bpumpernickel\\b|\\bchallah\\b|\\bbrioche\\b|\\bbuns?\\b|\\brolls\\b|\\bmuffins?\\b|\\bscones?\\b|brot\\b|\\bsemmel|\\bbrotchen\\b|\\bknodel\\b|\\bzwieback\\b|\\bpain\\b|\\bpaine\\b",
+          "why": "wheat bread unless explicitly GF"
+        },
+        {
+          "ingredient": "Schnitzel",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
+          "why": "wheat pasta unless explicitly GF"
+        }
+      ]
+    },
+    {
+      "id": "french-and-romanian-pasta-words",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "nouilles"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "pâtes"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "nouilles",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
+          "why": "wheat pasta unless explicitly GF"
+        },
+        {
+          "ingredient": "pâtes",
+          "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
+          "why": "wheat pasta unless explicitly GF"
+        }
+      ]
+    },
+    {
+      "id": "breakfast-cereal-is-sweetened-with-barley-malt",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "corn flakes"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "rice krispies"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "bran flakes"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Ovaltine"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Horlicks"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "Weetabix"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "muesli"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "granola"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "corn flakes",
+          "term": "corn ?flakes?|bran flakes?|\\bkrispies\\b|\\bovaltine\\b|\\bhorlicks\\b|\\bweetabix\\b|\\bmuesli\\b|\\bgranola\\b",
+          "why": "breakfast cereals are sweetened with barley malt"
+        },
+        {
+          "ingredient": "rice krispies",
+          "term": "corn ?flakes?|bran flakes?|\\bkrispies\\b|\\bovaltine\\b|\\bhorlicks\\b|\\bweetabix\\b|\\bmuesli\\b|\\bgranola\\b",
+          "why": "breakfast cereals are sweetened with barley malt"
+        },
+        {
+          "ingredient": "bran flakes",
+          "term": "corn ?flakes?|bran flakes?|\\bkrispies\\b|\\bovaltine\\b|\\bhorlicks\\b|\\bweetabix\\b|\\bmuesli\\b|\\bgranola\\b",
+          "why": "breakfast cereals are sweetened with barley malt"
+        },
+        {
+          "ingredient": "Ovaltine",
+          "term": "corn ?flakes?|bran flakes?|\\bkrispies\\b|\\bovaltine\\b|\\bhorlicks\\b|\\bweetabix\\b|\\bmuesli\\b|\\bgranola\\b",
+          "why": "breakfast cereals are sweetened with barley malt"
+        },
+        {
+          "ingredient": "Horlicks",
+          "term": "corn ?flakes?|bran flakes?|\\bkrispies\\b|\\bovaltine\\b|\\bhorlicks\\b|\\bweetabix\\b|\\bmuesli\\b|\\bgranola\\b",
+          "why": "breakfast cereals are sweetened with barley malt"
+        },
+        {
+          "ingredient": "Weetabix",
+          "term": "corn ?flakes?|bran flakes?|\\bkrispies\\b|\\bovaltine\\b|\\bhorlicks\\b|\\bweetabix\\b|\\bmuesli\\b|\\bgranola\\b",
+          "why": "breakfast cereals are sweetened with barley malt"
+        },
+        {
+          "ingredient": "muesli",
+          "term": "corn ?flakes?|bran flakes?|\\bkrispies\\b|\\bovaltine\\b|\\bhorlicks\\b|\\bweetabix\\b|\\bmuesli\\b|\\bgranola\\b",
+          "why": "breakfast cereals are sweetened with barley malt"
+        },
+        {
+          "ingredient": "granola",
+          "term": "corn ?flakes?|bran flakes?|\\bkrispies\\b|\\bovaltine\\b|\\bhorlicks\\b|\\bweetabix\\b|\\bmuesli\\b|\\bgranola\\b",
+          "why": "breakfast cereals are sweetened with barley malt"
+        }
+      ]
+    },
+    {
+      "id": "the-rest-of-the-yeast-extracts",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "vegemite"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "bovril"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "brewer's yeast"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "vegemite",
+          "term": "\\bmarmite\\b|yeast extract|\\bvegemite\\b|\\bbovril\\b|brewer.?s? yeast",
+          "why": "brewer's yeast is a barley by-product"
+        },
+        {
+          "ingredient": "bovril",
+          "term": "\\bmarmite\\b|yeast extract|\\bvegemite\\b|\\bbovril\\b|brewer.?s? yeast",
+          "why": "brewer's yeast is a barley by-product"
+        },
+        {
+          "ingredient": "brewer's yeast",
+          "term": "\\bmarmite\\b|yeast extract|\\bvegemite\\b|\\bbovril\\b|brewer.?s? yeast",
+          "why": "brewer's yeast is a barley by-product"
+        }
+      ]
+    },
+    {
+      "id": "the-rest-of-the-beer-styles",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "porter"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "pilsner"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "IPA"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "hefeweizen"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "witbier"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "shandy"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "porter",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bporters?\\b|\\bpilsner|\\bipa\\b|\\bshandy\\b|hefeweizen|witbier|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "why": "barley malt"
+        },
+        {
+          "ingredient": "pilsner",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bporters?\\b|\\bpilsner|\\bipa\\b|\\bshandy\\b|hefeweizen|witbier|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "why": "barley malt"
+        },
+        {
+          "ingredient": "IPA",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bporters?\\b|\\bpilsner|\\bipa\\b|\\bshandy\\b|hefeweizen|witbier|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "why": "barley malt"
+        },
+        {
+          "ingredient": "hefeweizen",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bporters?\\b|\\bpilsner|\\bipa\\b|\\bshandy\\b|hefeweizen|witbier|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "why": "barley malt"
+        },
+        {
+          "ingredient": "witbier",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bporters?\\b|\\bpilsner|\\bipa\\b|\\bshandy\\b|hefeweizen|witbier|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "why": "barley malt"
+        },
+        {
+          "ingredient": "shandy",
+          "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bporters?\\b|\\bpilsner|\\bipa\\b|\\bshandy\\b|hefeweizen|witbier|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
+          "why": "barley malt"
+        }
+      ]
+    },
+    {
+      "id": "ginger-ale-is-not-ale",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "ginger ale"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "ginger beer"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "root beer"
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "a-wrapper-is-not-a-wrap",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "spring roll wrappers"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "egg roll wrappers"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "samosa wrappers"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "spring roll wrappers",
+          "term": "\\bpitas?\\b|\\bnaans?\\b|chapati|\\bflour tortilla|\\btortillas?\\b|\\bwraps?\\b|\\bwrapper|\\bdumpling|\\bwonton|\\bgyoza\\b|\\broti\\b|\\bparatha|\\bpuri\\b|\\blavash\\b|\\binjera\\b",
+          "why": "wheat flatbread or wrapper unless explicitly GF"
+        },
+        {
+          "ingredient": "egg roll wrappers",
+          "term": "\\bpitas?\\b|\\bnaans?\\b|chapati|\\bflour tortilla|\\btortillas?\\b|\\bwraps?\\b|\\bwrapper|\\bdumpling|\\bwonton|\\bgyoza\\b|\\broti\\b|\\bparatha|\\bpuri\\b|\\blavash\\b|\\binjera\\b",
+          "why": "wheat flatbread or wrapper unless explicitly GF"
+        },
+        {
+          "ingredient": "samosa wrappers",
+          "term": "\\bpitas?\\b|\\bnaans?\\b|chapati|\\bflour tortilla|\\btortillas?\\b|\\bwraps?\\b|\\bwrapper|\\bdumpling|\\bwonton|\\bgyoza\\b|\\broti\\b|\\bparatha|\\bpuri\\b|\\blavash\\b|\\binjera\\b",
+          "why": "wheat flatbread or wrapper unless explicitly GF"
+        }
+      ]
+    },
+    {
+      "id": "the-baking-aisle-under-its-own-names",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "ladyfingers"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "vanilla wafers"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "sponge cake"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "cookie crumbs"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "cookies"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "brownies"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "shortbread"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "ladyfingers",
+          "term": "\\bcracker|\\bpretzel|\\bmatzo|\\bmatzah\\b|\\brusks?\\b|\\bcookies?\\b|\\bbrownies?\\b|ladyfinger|\\bwafers?\\b|\\bshortbread\\b|\\bbiscotti\\b|sponge cake|\\bfruitcake\\b|\\bshortcake\\b|\\bcupcakes?\\b|\\bdoughnut|\\bdonut",
+          "why": "wheat"
+        },
+        {
+          "ingredient": "vanilla wafers",
+          "term": "\\bcracker|\\bpretzel|\\bmatzo|\\bmatzah\\b|\\brusks?\\b|\\bcookies?\\b|\\bbrownies?\\b|ladyfinger|\\bwafers?\\b|\\bshortbread\\b|\\bbiscotti\\b|sponge cake|\\bfruitcake\\b|\\bshortcake\\b|\\bcupcakes?\\b|\\bdoughnut|\\bdonut",
+          "why": "wheat"
+        },
+        {
+          "ingredient": "sponge cake",
+          "term": "\\bcracker|\\bpretzel|\\bmatzo|\\bmatzah\\b|\\brusks?\\b|\\bcookies?\\b|\\bbrownies?\\b|ladyfinger|\\bwafers?\\b|\\bshortbread\\b|\\bbiscotti\\b|sponge cake|\\bfruitcake\\b|\\bshortcake\\b|\\bcupcakes?\\b|\\bdoughnut|\\bdonut",
+          "why": "wheat"
+        },
+        {
+          "ingredient": "cookie crumbs",
+          "term": "\\bcracker|\\bpretzel|\\bmatzo|\\bmatzah\\b|\\brusks?\\b|\\bcookies?\\b|\\bbrownies?\\b|ladyfinger|\\bwafers?\\b|\\bshortbread\\b|\\bbiscotti\\b|sponge cake|\\bfruitcake\\b|\\bshortcake\\b|\\bcupcakes?\\b|\\bdoughnut|\\bdonut",
+          "why": "wheat"
+        },
+        {
+          "ingredient": "cookies",
+          "term": "\\bcracker|\\bpretzel|\\bmatzo|\\bmatzah\\b|\\brusks?\\b|\\bcookies?\\b|\\bbrownies?\\b|ladyfinger|\\bwafers?\\b|\\bshortbread\\b|\\bbiscotti\\b|sponge cake|\\bfruitcake\\b|\\bshortcake\\b|\\bcupcakes?\\b|\\bdoughnut|\\bdonut",
+          "why": "wheat"
+        },
+        {
+          "ingredient": "brownies",
+          "term": "\\bcracker|\\bpretzel|\\bmatzo|\\bmatzah\\b|\\brusks?\\b|\\bcookies?\\b|\\bbrownies?\\b|ladyfinger|\\bwafers?\\b|\\bshortbread\\b|\\bbiscotti\\b|sponge cake|\\bfruitcake\\b|\\bshortcake\\b|\\bcupcakes?\\b|\\bdoughnut|\\bdonut",
+          "why": "wheat"
+        },
+        {
+          "ingredient": "shortbread",
+          "term": "\\bcracker|\\bpretzel|\\bmatzo|\\bmatzah\\b|\\brusks?\\b|\\bcookies?\\b|\\bbrownies?\\b|ladyfinger|\\bwafers?\\b|\\bshortbread\\b|\\bbiscotti\\b|sponge cake|\\bfruitcake\\b|\\bshortcake\\b|\\bcupcakes?\\b|\\bdoughnut|\\bdonut",
+          "why": "wheat"
+        }
+      ]
+    },
+    {
+      "id": "south-asian-and-levantine-staples",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "maida"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "roti"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "paratha"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "tabbouleh"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "farina"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "ingredient": "maida",
+          "term": "\\bbulgur\\b|\\bfreekeh\\b|\\beinkorn\\b|\\bemmer\\b|\\bkamut\\b|triticale|\\bdurum\\b|\\bgraham\\b|\\bvollkorn|\\bmaida\\b|\\batta\\b|\\bfarina\\b|\\btabbouleh\\b|\\btabouli\\b|\\bseitan\\b",
+          "why": "wheat grain"
+        },
+        {
+          "ingredient": "roti",
+          "term": "\\bpitas?\\b|\\bnaans?\\b|chapati|\\bflour tortilla|\\btortillas?\\b|\\bwraps?\\b|\\bwrapper|\\bdumpling|\\bwonton|\\bgyoza\\b|\\broti\\b|\\bparatha|\\bpuri\\b|\\blavash\\b|\\binjera\\b",
+          "why": "wheat flatbread or wrapper unless explicitly GF"
+        },
+        {
+          "ingredient": "paratha",
+          "term": "\\bpitas?\\b|\\bnaans?\\b|chapati|\\bflour tortilla|\\btortillas?\\b|\\bwraps?\\b|\\bwrapper|\\bdumpling|\\bwonton|\\bgyoza\\b|\\broti\\b|\\bparatha|\\bpuri\\b|\\blavash\\b|\\binjera\\b",
+          "why": "wheat flatbread or wrapper unless explicitly GF"
+        },
+        {
+          "ingredient": "tabbouleh",
+          "term": "\\bbulgur\\b|\\bfreekeh\\b|\\beinkorn\\b|\\bemmer\\b|\\bkamut\\b|triticale|\\bdurum\\b|\\bgraham\\b|\\bvollkorn|\\bmaida\\b|\\batta\\b|\\bfarina\\b|\\btabbouleh\\b|\\btabouli\\b|\\bseitan\\b",
+          "why": "wheat grain"
+        },
+        {
+          "ingredient": "farina",
+          "term": "\\bbulgur\\b|\\bfreekeh\\b|\\beinkorn\\b|\\bemmer\\b|\\bkamut\\b|triticale|\\bdurum\\b|\\bgraham\\b|\\bvollkorn|\\bmaida\\b|\\batta\\b|\\bfarina\\b|\\btabbouleh\\b|\\btabouli\\b|\\bseitan\\b",
+          "why": "wheat grain"
+        }
+      ]
+    },
+    {
+      "id": "the-shapes-made-of-something-else-still-clear",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "rice cakes"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "rice crackers"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "rice paper"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "summer rolls"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "beef broth"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "chicken stock"
           }
         ]
       },
@@ -2509,22 +3309,22 @@
       "expect": [
         {
           "ingredient": "all-purpose flour with rice flour for dusting",
-          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         },
         {
           "ingredient": "all-purpose flour + rice flour",
-          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         },
         {
           "ingredient": "all-purpose flour & rice flour",
-          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         },
         {
           "ingredient": "flour: rice flour to dust",
-          "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+          "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
           "why": "wheat unless explicitly GF"
         }
       ]

@@ -47,22 +47,35 @@ RULES: list[Rule] = [
     Rule(r"\bbarley\b|\bgerste|\borge\b|\borz\b", "gluten grain"),
     Rule(r"\brye\b|\broggen|\bseigle\b|\bsecara\b", "gluten grain"),
     Rule(r"\bwheat\b|\bweizen|\bble\b|\bgrau\b", "gluten grain"),
-    Rule(r"\bflours?\b|mehl\b|\bfarines?\b|\bfaina\b", "wheat unless explicitly GF"),
+    # `mehl\b` is a suffix match, for the German compounds whose stem is at the end
+    # (Weizenmehl). `\bmehl` is the prefix one, for Mehlschwitze — a roux — which the
+    # suffix form could never reach.
+    Rule(r"\bflours?\b|mehl\b|\bmehl|\bfarines?\b|\bfaina\b", "wheat unless explicitly GF"),
     Rule(r"\bpanko\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|"
          r"\bchapelure\b|\bpesmet\b",
          "wheat bread"),
     Rule(r"\bcouscous\b|\bsemolina\b|\bfarro\b|\bspelt\b|\borzo\b|"
          r"\bgriess\b|\bsemoule\b|(?<!sel )\bgris\b|\bdinkel|\bepeautre\b",
          "wheat product"),
-    Rule(r"hoisin|teriyaki|\bponzu\b|\bmaggi\b|hp sauce|brown sauce",
+    Rule(r"hoisin|teriyaki|\bponzu\b|\bmaggi\b|hp sauce|brown sauce|"
+         r"gochujang|shaoxing|kecap manis|char siu|black bean sauce|doenjang|"
+         r"\bmirin\b|\bsukiyaki\b",
          "commonly thickened with wheat"),
-    Rule(r"\bmarmite\b|yeast extract", "brewer's yeast is a barley by-product"),
+    Rule(r"\bmarmite\b|yeast extract|\bvegemite\b|\bbovril\b|brewer.?s? yeast",
+         "brewer's yeast is a barley by-product"),
+    Rule(r"cream of \w+ soup|condensed soup|soup mix|\bbisquick\b|"
+         r"(pancake|cake|brownie|muffin|waffle|batter|baking) mix",
+         "a boxed or condensed mix is wheat-thickened unless it says otherwise"),
+    Rule(r"corn ?flakes?|bran flakes?|\bkrispies\b|\bovaltine\b|\bhorlicks\b|"
+         r"\bweetabix\b|\bmuesli\b|\bgranola\b",
+         "breakfast cereals are sweetened with barley malt"),
     Rule(r"\bgravy\b|\bbisto\b", "gravy is thickened with flour unless it says otherwise"),
     # Above the shop tier, not in it: `SHOP_ONLY` is for things that are fine made from
     # scratch, and gravy from scratch is flour and fat — the roux rule one word away.
     Rule(r"oyster sauce|austernso(ss|s)e|sauce d.huitre", "often contains wheat"),
     Rule(r"\bmiso\b", "some miso is barley-based"),
-    Rule(r"\bbeers?\b|\blagers?\b|\bstouts?\b|\bales?\b|\bbier\b|\bbiere\b|\bbere\b",
+    Rule(r"\bbeers?\b|\blagers?\b|\bstouts?\b|\bales?\b|\bporters?\b|\bpilsner|"
+         r"\bipa\b|\bshandy\b|hefeweizen|witbier|\bbier\b|\bbiere\b|\bbere\b",
          "barley malt"),
     Rule(r"\bseitan\b", "is wheat gluten"),
     # Not `broth` or `stock`: those are fine made from scratch, so they are a shopping
@@ -78,7 +91,16 @@ RULES: list[Rule] = [
     # "bread", so an ingredient list naming the finished thing rather than the flour it
     # was made from scanned clean — which is how most of them are written.
     Rule(r"\bbreads?\b|breadstick|\bbrioches?\b|\bbaguettes?\b|\bcrouton|\bcrumpet|"
-         r"\bbagel|\bbrot\b|\bpain\b|\bpaine\b",
+         r"\bbagel|\bsourdough\b|\bciabatta\b|\bfocaccia\b|\bpumpernickel\b|"
+         r"\bchallah\b|\bbrioche\b|\bbuns?\b|\brolls\b|\bmuffins?\b|\bscones?\b|"
+         # German compounds run both ways: `\bbrot\b` found neither Butterbrot nor
+         # Schwarzbrot, because the stem is at the end.
+         # `brot\b` is the suffix form, for Butterbrot and Schwarzbrot, and it matches
+         # a standalone "Brot" too. The prefix form `\bbrot` is *not* here: it matched
+         # English "broth", which is shop-tier by decision — caught by the shop list's
+         # own test and by the seeded goulash, not by me.
+         r"brot\b|\bsemmel|\bbrotchen\b|\bknodel\b|\bzwieback\b|"
+         r"\bpain\b|\bpaine\b",
          "wheat bread unless explicitly GF"),
     # `sauce` after the shape means the jar, not the pasta: "spaghetti sauce" and
     # "pasta sauce" are sauces. And Romanian pasta is "paste fainoase" — bare
@@ -100,18 +122,24 @@ RULES: list[Rule] = [
          r"\bziti\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|"
          r"angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|"
          r"\btrofie\b|ditalini|agnolotti|cappelletti|\bfideo\b|\bstelline\b|"
-         r"\bmafalde\b|\bbaked ziti\b|\bcouscous\b",
+         r"\bmafalde\b|\bbaked ziti\b|\bcouscous\b|\bteigwaren\b|\bnouille|\bpates\b|"
+         r"\bschnitzel\b",
          "wheat pasta unless explicitly GF"),
     Rule(r"\bpastr(y|ies)\b|\bphyllo\b|\bfilo\b|pie crust|\bdoughs?\b|\bcroissant|"
          r"\bteig\b|\bbatters?\b|\bstuffing\b|\bbiscuit",
          "wheat pastry unless explicitly GF"),
     Rule(r"\broux\b", "a roux is flour and fat"),
-    Rule(r"\bcracker|\bpretzel|\bmatzo|\bmatzah\b|\brusks?\b", "wheat"),
-    Rule(r"\bpitas?\b|\bnaans?\b|chapati|\bflour tortilla|\bwraps?\b|\bdumpling|"
-         r"\bwonton|\bgyoza\b",
+    Rule(r"\bcracker|\bpretzel|\bmatzo|\bmatzah\b|\brusks?\b|\bcookies?\b|"
+         r"\bbrownies?\b|ladyfinger|\bwafers?\b|\bshortbread\b|\bbiscotti\b|"
+         r"sponge cake|\bfruitcake\b|\bshortcake\b|\bcupcakes?\b|\bdoughnut|\bdonut",
+         "wheat"),
+    Rule(r"\bpitas?\b|\bnaans?\b|chapati|\bflour tortilla|\btortillas?\b|\bwraps?\b|"
+         r"\bwrapper|\bdumpling|\bwonton|\bgyoza\b|\broti\b|\bparatha|\bpuri\b|"
+         r"\blavash\b|\binjera\b",
          "wheat flatbread or wrapper unless explicitly GF"),
     Rule(r"\bbulgur\b|\bfreekeh\b|\beinkorn\b|\bemmer\b|\bkamut\b|triticale|"
-         r"\bdurum\b|\bgraham\b|\bvollkorn",
+         r"\bdurum\b|\bgraham\b|\bvollkorn|\bmaida\b|\batta\b|\bfarina\b|"
+         r"\btabbouleh\b|\btabouli\b|\bseitan\b",
          "wheat grain"),
 ]
 
@@ -173,6 +201,12 @@ CLEARED_PRODUCT = re.compile(
     r"rice noodle|rice paper|rice pasta|glass noodle|bean thread|shirataki|"
     r"rice vermicelli|mung bean vermicelli|quinoa pasta|brown rice pasta|"
     r"potato gnocchi|cauliflower gnocchi|100.? buckwheat|buckwheat soba|"
+    r"rice cracker|rice cake|corn cake|lettuce cup|rice wrapper|"
+    r"summer roll|rice paper roll|"
+    # Soft drinks the beer rule reaches by their names: `\bales?\b` finds the "ale" in
+    # ginger ale, and none of these is brewed from barley. `constraints.py` already
+    # cleared them for the *alcohol* constraint and the gluten rules never had.
+    r"ginger ale|ginger beer|root beer|birch beer|sarsaparilla|"
     r"corn pasta|chickpea pasta|lentil pasta|corn tortilla|lettuce wrap|"
     r"rice cracker|seed cracker|zucchini noodle|courgette noodle|veggie noodle|"
     r"\bzoodle|spiralized|palmini",

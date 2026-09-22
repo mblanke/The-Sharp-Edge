@@ -10,7 +10,7 @@
         "steps": []
       },
       "expect": {
-        "rules": 27,
+        "rules": 29,
         "checked": 0,
         "risks": [],
         "steps_checked": 0,
@@ -43,7 +43,7 @@
         ]
       },
       "expect": {
-        "rules": 27,
+        "rules": 29,
         "checked": 0,
         "risks": [],
         "steps_checked": 0,
@@ -78,7 +78,7 @@
         ]
       },
       "expect": {
-        "rules": 27,
+        "rules": 29,
         "checked": 3,
         "risks": [],
         "steps_checked": 1,
@@ -106,7 +106,7 @@
         "steps": []
       },
       "expect": {
-        "rules": 27,
+        "rules": 29,
         "checked": 2,
         "risks": [
           {
@@ -138,7 +138,7 @@
         "steps": []
       },
       "expect": {
-        "rules": 27,
+        "rules": 29,
         "checked": 2,
         "risks": [],
         "steps_checked": 0,
@@ -173,7 +173,7 @@
         ]
       },
       "expect": {
-        "rules": 27,
+        "rules": 29,
         "checked": 2,
         "risks": [],
         "steps_checked": 2,
@@ -181,7 +181,7 @@
           {
             "step": 0,
             "text": "Dredge the beef in flour and brown it.",
-            "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+            "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
             "why": "wheat unless explicitly GF"
           }
         ],
@@ -208,7 +208,7 @@
         ]
       },
       "expect": {
-        "rules": 27,
+        "rules": 29,
         "checked": 1,
         "risks": [],
         "steps_checked": 2,
@@ -240,7 +240,7 @@
         ]
       },
       "expect": {
-        "rules": 27,
+        "rules": 29,
         "checked": 1,
         "risks": [],
         "steps_checked": 1,
@@ -281,7 +281,7 @@
         "steps": []
       },
       "expect": {
-        "rules": 27,
+        "rules": 29,
         "checked": 5,
         "risks": [],
         "steps_checked": 0,
@@ -310,7 +310,7 @@
         "steps": []
       },
       "expect": {
-        "rules": 27,
+        "rules": 29,
         "checked": 2,
         "risks": [],
         "steps_checked": 0,

@@ -35,26 +35,28 @@ export const GF_RULES: GfRule[] = [
   { term: "\\bbarley\\b|\\bgerste|\\borge\\b|\\borz\\b", why: "gluten grain" },
   { term: "\\brye\\b|\\broggen|\\bseigle\\b|\\bsecara\\b", why: "gluten grain" },
   { term: "\\bwheat\\b|\\bweizen|\\bble\\b|\\bgrau\\b", why: "gluten grain" },
-  { term: "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b", why: "wheat unless explicitly GF" },
+  { term: "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b", why: "wheat unless explicitly GF" },
   { term: "\\bpanko\\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|\\bchapelure\\b|\\bpesmet\\b", why: "wheat bread" },
   { term: "\\bcouscous\\b|\\bsemolina\\b|\\bfarro\\b|\\bspelt\\b|\\borzo\\b|\\bgriess\\b|\\bsemoule\\b|(?<!sel )\\bgris\\b|\\bdinkel|\\bepeautre\\b", why: "wheat product" },
-  { term: "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce", why: "commonly thickened with wheat" },
-  { term: "\\bmarmite\\b|yeast extract", why: "brewer's yeast is a barley by-product" },
+  { term: "hoisin|teriyaki|\\bponzu\\b|\\bmaggi\\b|hp sauce|brown sauce|gochujang|shaoxing|kecap manis|char siu|black bean sauce|doenjang|\\bmirin\\b|\\bsukiyaki\\b", why: "commonly thickened with wheat" },
+  { term: "\\bmarmite\\b|yeast extract|\\bvegemite\\b|\\bbovril\\b|brewer.?s? yeast", why: "brewer's yeast is a barley by-product" },
+  { term: "cream of \\w+ soup|condensed soup|soup mix|\\bbisquick\\b|(pancake|cake|brownie|muffin|waffle|batter|baking) mix", why: "a boxed or condensed mix is wheat-thickened unless it says otherwise" },
+  { term: "corn ?flakes?|bran flakes?|\\bkrispies\\b|\\bovaltine\\b|\\bhorlicks\\b|\\bweetabix\\b|\\bmuesli\\b|\\bgranola\\b", why: "breakfast cereals are sweetened with barley malt" },
   { term: "\\bgravy\\b|\\bbisto\\b", why: "gravy is thickened with flour unless it says otherwise" },
   { term: "oyster sauce|austernso(ss|s)e|sauce d.huitre", why: "often contains wheat" },
   { term: "\\bmiso\\b", why: "some miso is barley-based" },
-  { term: "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b", why: "barley malt" },
+  { term: "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bporters?\\b|\\bpilsner|\\bipa\\b|\\bshandy\\b|hefeweizen|witbier|\\bbier\\b|\\bbiere\\b|\\bbere\\b", why: "barley malt" },
   { term: "\\bseitan\\b", why: "is wheat gluten" },
   { term: "bouillon|broth base|stock cube|bruhwurfel|\\bbruhe\\b", why: "cheap bases can hide wheat" },
   { term: "\\bpaprika blends?\\b|spice mix|seasoning mix|gewurzmischung|melange d.epices", why: "anti-caking agents can be wheat" },
   { term: "wasabi (oil|paste|powder)", why: "often contains wheat \u2014 check the label" },
-  { term: "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bbrot\\b|\\bpain\\b|\\bpaine\\b", why: "wheat bread unless explicitly GF" },
-  { term: "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b", why: "wheat pasta unless explicitly GF" },
+  { term: "\\bbreads?\\b|breadstick|\\bbrioches?\\b|\\bbaguettes?\\b|\\bcrouton|\\bcrumpet|\\bbagel|\\bsourdough\\b|\\bciabatta\\b|\\bfocaccia\\b|\\bpumpernickel\\b|\\bchallah\\b|\\bbrioche\\b|\\bbuns?\\b|\\brolls\\b|\\bmuffins?\\b|\\bscones?\\b|brot\\b|\\bsemmel|\\bbrotchen\\b|\\bknodel\\b|\\bzwieback\\b|\\bpain\\b|\\bpaine\\b", why: "wheat bread unless explicitly GF" },
+  { term: "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b", why: "wheat pasta unless explicitly GF" },
   { term: "\\bpastr(y|ies)\\b|\\bphyllo\\b|\\bfilo\\b|pie crust|\\bdoughs?\\b|\\bcroissant|\\bteig\\b|\\bbatters?\\b|\\bstuffing\\b|\\bbiscuit", why: "wheat pastry unless explicitly GF" },
   { term: "\\broux\\b", why: "a roux is flour and fat" },
-  { term: "\\bcracker|\\bpretzel|\\bmatzo|\\bmatzah\\b|\\brusks?\\b", why: "wheat" },
-  { term: "\\bpitas?\\b|\\bnaans?\\b|chapati|\\bflour tortilla|\\bwraps?\\b|\\bdumpling|\\bwonton|\\bgyoza\\b", why: "wheat flatbread or wrapper unless explicitly GF" },
-  { term: "\\bbulgur\\b|\\bfreekeh\\b|\\beinkorn\\b|\\bemmer\\b|\\bkamut\\b|triticale|\\bdurum\\b|\\bgraham\\b|\\bvollkorn", why: "wheat grain" },
+  { term: "\\bcracker|\\bpretzel|\\bmatzo|\\bmatzah\\b|\\brusks?\\b|\\bcookies?\\b|\\bbrownies?\\b|ladyfinger|\\bwafers?\\b|\\bshortbread\\b|\\bbiscotti\\b|sponge cake|\\bfruitcake\\b|\\bshortcake\\b|\\bcupcakes?\\b|\\bdoughnut|\\bdonut", why: "wheat" },
+  { term: "\\bpitas?\\b|\\bnaans?\\b|chapati|\\bflour tortilla|\\btortillas?\\b|\\bwraps?\\b|\\bwrapper|\\bdumpling|\\bwonton|\\bgyoza\\b|\\broti\\b|\\bparatha|\\bpuri\\b|\\blavash\\b|\\binjera\\b", why: "wheat flatbread or wrapper unless explicitly GF" },
+  { term: "\\bbulgur\\b|\\bfreekeh\\b|\\beinkorn\\b|\\bemmer\\b|\\bkamut\\b|triticale|\\bdurum\\b|\\bgraham\\b|\\bvollkorn|\\bmaida\\b|\\batta\\b|\\bfarina\\b|\\btabbouleh\\b|\\btabouli\\b|\\bseitan\\b", why: "wheat grain" },
 ];
 
 const COMPILED = GF_RULES.map((r) => ({ ...r, re: new RegExp(r.term, 'i') }));
@@ -65,7 +67,7 @@ const COMPILED = GF_RULES.map((r) => ({ ...r, re: new RegExp(r.term, 'i') }));
  * A gluten-free *claim* can be reversed, and the whole list used to be one bare substring test run before the rules, so "not GF", "need a GF sub" and "nicht glutenfrei" all silenced the warning — the note a celiac household writes to mark the dangerous bottle was the suppressor.
  * The claim is removed from the clause and what is left is checked for doubt, which is what lets sans and fara count as doubt without disarming the French and Romanian clearings that contain them.
  */
-export const GF_CLEARED_PRODUCT = /\btamari\b|rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|farine de riz|farine d.amande|farine de mais|farine de pois chiche|faina de orez|faina de porumb|buckwheat|buchweizen|sarrasin|hrisca|rice noodle|rice paper|rice pasta|glass noodle|bean thread|shirataki|rice vermicelli|mung bean vermicelli|quinoa pasta|brown rice pasta|potato gnocchi|cauliflower gnocchi|100.? buckwheat|buckwheat soba|corn pasta|chickpea pasta|lentil pasta|corn tortilla|lettuce wrap|rice cracker|seed cracker|zucchini noodle|courgette noodle|veggie noodle|\bzoodle|spiralized|palmini/i;
+export const GF_CLEARED_PRODUCT = /\btamari\b|rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|farine de riz|farine d.amande|farine de mais|farine de pois chiche|faina de orez|faina de porumb|buckwheat|buchweizen|sarrasin|hrisca|rice noodle|rice paper|rice pasta|glass noodle|bean thread|shirataki|rice vermicelli|mung bean vermicelli|quinoa pasta|brown rice pasta|potato gnocchi|cauliflower gnocchi|100.? buckwheat|buckwheat soba|rice cracker|rice cake|corn cake|lettuce cup|rice wrapper|summer roll|rice paper roll|ginger ale|ginger beer|root beer|birch beer|sarsaparilla|corn pasta|chickpea pasta|lentil pasta|corn tortilla|lettuce wrap|rice cracker|seed cracker|zucchini noodle|courgette noodle|veggie noodle|\bzoodle|spiralized|palmini/i;
 export const GF_CLEARED_CLAIM = /certified gf|gluten[- ]?free|glutenfrei|sans gluten|fara gluten|\bgf\b/i;
 export const GF_DOUBT = /\?|\bis it\b|\bcheck\b|\bverify\b|\bconfirm\b|\bprobably\b|\bmight\b|\bshould\b|\bthink\b|\bassume\b|\bsupposedly\b|\bapparently\b|\bhopefully\b|\bnot\b|\bno\b|\bnon\b|n't\b|\bwithout\b|\bunavailable\b|\bunless\b|\bneed(s|ed)?\b|\bfind\b|\bsubstitut|\bsub\b|\balternative\b|\boption\b|\binstead\b|\btbd\b|\bwhether\b|\bunsure\b|\bif\b|\bmaybe\b|\bout of\b|\bran out\b|\bnicht\b|\bkein|\bohne\b|\bpas\b|\baucun|\bnu\b|\bfara\b/i;
 
@@ -241,7 +243,7 @@ export function stripInvisible(text: string): string {
  * Not a separator: parentheses. "soy sauce (certified GF)" is one thing described
  * twice, the way a note describes a name.
  */
-const CLAUSE = /[,;\/+&]|:(?!\d)|\bwith\b|\bmit\b|\bavec\b|\bcu\b|\bor\b|\bplus\b|\band\b|\bund\b|\boder\b|\bet\b|\bou\b|\bsi\b|\bsau\b/i;
+const CLAUSE = /[,;\/+&!]|[:.](?!\d)|\bwith\b|\bmit\b|\bavec\b|\bcu\b|\bor\b|\bplus\b|\band\b|\bund\b|\boder\b|\bet\b|\bou\b|\bsi\b|\bsau\b/i;
 
 /** The parts of an ingredient line that describe different things. */
 export function clauses(text: string): string[] {

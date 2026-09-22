@@ -81,7 +81,7 @@
           {
             "constraint": "celiac",
             "ingredient": "step 1",
-            "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+            "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
             "reason": "wheat unless explicitly GF",
             "severity": "swap"
           }
@@ -124,7 +124,7 @@
           {
             "constraint": "celiac",
             "ingredient": "step 1",
-            "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+            "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
             "reason": "wheat unless explicitly GF",
             "severity": "fail"
           }
@@ -231,7 +231,7 @@
           {
             "constraint": "celiac",
             "ingredient": "all-purpose flour",
-            "term": "\\bflours?\\b|mehl\\b|\\bfarines?\\b|\\bfaina\\b",
+            "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
             "reason": "wheat unless explicitly GF",
             "severity": "fail"
           }
@@ -770,13 +770,6 @@
             "term": "chorizo",
             "reason": "meat or fish",
             "severity": "fail"
-          },
-          {
-            "constraint": "celiac",
-            "ingredient": "ginger ale",
-            "term": "\\bbeers?\\b|\\blagers?\\b|\\bstouts?\\b|\\bales?\\b|\\bbier\\b|\\bbiere\\b|\\bbere\\b",
-            "reason": "barley malt",
-            "severity": "swap"
           }
         ]
       }

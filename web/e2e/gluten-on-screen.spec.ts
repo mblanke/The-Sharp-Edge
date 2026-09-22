@@ -33,9 +33,13 @@ test('the editor marks the ingredient row itself, not only the banner', async ({
 
   const markers = page.getByTestId('gf-row-marker');
   await expect(markers.first()).toBeVisible();
-  // The marker sits in the same row as the name it is about.
-  const row = page.locator('li', { has: markers.first() });
-  await expect(row.getByLabel('Name')).toHaveValue(/soy sauce|tamari|hoisin|oyster/i);
+  // The marker sits in the same row as the name it is about. Scoped to one row on
+  // purpose: this recipe has more than one risky ingredient, and `filter({has})` over
+  // every `li` matches them all.
+  const row = page.locator('li').filter({ has: markers.first() }).first();
+  await expect(row.getByLabel('Name').first()).toHaveValue(
+    /soy sauce|tamari|hoisin|oyster|black bean/i
+  );
 });
 
 // The rules and the shopping list are two tiers on purpose — a broth is fine made from
