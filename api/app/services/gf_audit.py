@@ -83,9 +83,24 @@ RULES: list[Rule] = [
     # `sauce` after the shape means the jar, not the pasta: "spaghetti sauce" and
     # "pasta sauce" are sauces. And Romanian pasta is "paste fainoase" — bare
     # `paste` collides with tomato paste, curry paste and wasabi paste.
-    Rule(r"\bpasta\b(?!\s*sauce)|\bspaghetti\b(?!\s*sauce)|linguine|fettuccin|"
-         r"\bpenne\b|macaroni|lasagn|ravioli|tortellini|\bnoodle|\budon\b|\bramen\b|"
-         r"\bnudel|paste fainoase",
+    # The shapes, and this is the one rule where the list *is* the rule — a cook writes
+    # "500 g rigatoni", not "500 g pasta". It named eight of them, so rigatoni, fusilli,
+    # farfalle, tagliatelle, pappardelle, vermicelli, gnocchi, ziti, bucatini,
+    # orecchiette, rotini, soba, spätzle and angel hair all scanned clean, on every
+    # surface: `scanned` reported every rule run and nothing found, `evaluate` returned
+    # "ok" for a celiac, the shopping list carried no flag, and the printed card put
+    # "· GF" over 500 g of durum wheat (CLAUDE.md §1).
+    #
+    # A shape list can always be short, so this is the rule to add to on sight. There is
+    # no closed rule to reach for instead: "ends in -ini" catches zucchini.
+    Rule(r"\bpasta\b(?!\s*sauce)|\bpastina\b|\bspaghetti\b(?!\s*sauce)|linguine|"
+         r"fettuccin|\bpenne\b|macaroni|lasagn|ravioli|tortellin|tortelloni|"
+         r"\bnoodle|\budon\b|\bramen\b|\bsoba\b|\bnudel|\bspa(e)?tzle\b|paste fainoase|"
+         r"rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\bgnocch|"
+         r"\bziti\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|"
+         r"angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|"
+         r"\btrofie\b|ditalini|agnolotti|cappelletti|\bfideo\b|\bstelline\b|"
+         r"\bmafalde\b|\bbaked ziti\b|\bcouscous\b",
          "wheat pasta unless explicitly GF"),
     Rule(r"\bpastr(y|ies)\b|\bphyllo\b|\bfilo\b|pie crust|\bdoughs?\b|\bcroissant|"
          r"\bteig\b|\bbatters?\b|\bstuffing\b|\bbiscuit",
@@ -156,6 +171,8 @@ CLEARED_PRODUCT = re.compile(
     # shape made from something else have to be named here or every one of them
     # becomes a false warning.
     r"rice noodle|rice paper|rice pasta|glass noodle|bean thread|shirataki|"
+    r"rice vermicelli|mung bean vermicelli|quinoa pasta|brown rice pasta|"
+    r"potato gnocchi|cauliflower gnocchi|100.? buckwheat|buckwheat soba|"
     r"corn pasta|chickpea pasta|lentil pasta|corn tortilla|lettuce wrap|"
     r"rice cracker|seed cracker|zucchini noodle|courgette noodle|veggie noodle|"
     r"\bzoodle|spiralized|palmini",

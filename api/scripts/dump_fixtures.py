@@ -616,6 +616,24 @@ def _n(name, note=None):
     return d
 
 
+# A cook writes "500 g rigatoni", not "500 g pasta". The pasta rule named eight shapes,
+# so every other shape on the shelf scanned clean — and `scanned` reported every rule run
+# and nothing found, `evaluate` returned "ok" for a celiac, and the card printed "· GF"
+# over 500 g of durum wheat. This is the one rule where the list *is* the rule, so the
+# fixture is broad on purpose.
+GF_SHAPES_FLAG = [
+    "rigatoni", "fusilli", "farfalle", "tagliatelle", "pappardelle", "vermicelli",
+    "gnocchi", "ziti", "bucatini", "orecchiette", "rotini", "soba", "spaetzle",
+    "sp\u00e4tzle", "angel hair", "conchiglie", "cavatappi", "capellini", "cannelloni",
+    "manicotti", "gemelli", "paccheri", "trofie", "ditalini", "agnolotti", "cappelletti",
+    "fideo", "pastina", "tortelloni", "campanelle", "casarecce", "stelline", "mafalde",
+]
+GF_SHAPES_CLEAR = [
+    "rice vermicelli", "potato gnocchi", "cauliflower gnocchi", "buckwheat soba",
+    "quinoa pasta", "brown rice pasta",
+]
+
+
 GF_SCAN_INPUTS = [
     ("soy-sauce-is-risky", [_n("soy sauce")]),
     ("tamari-clears-it", [_n("GF tamari")]),
@@ -788,6 +806,10 @@ GF_SCAN_INPUTS = [
      [_n("soy sauce with tamarind"), _n("tamarind paste"), _n("GF tamari")]),
     # Romanian semolina folds to "gris" and collides with French grey salt.
     ("sel-gris-is-salt", [_n("sel gris"), _n("fleur de sel"), _n("gris de porumb")]),
+    # A cook writes the shape, not the word "pasta". See GF_SHAPES_FLAG below.
+    ("every-shape-on-the-shelf-is-wheat", [_n(s) for s in GF_SHAPES_FLAG]),
+    ("…and the versions made of something else are not",
+     [_n(s) for s in GF_SHAPES_CLEAR]),
     # DOUBT knew negation and want, and not uncertainty. A question is not an assertion
     # however it is phrased, and "check the label" is the label not yet having been read.
     ("an-unsure-claim-does-not-clear",
@@ -858,6 +880,7 @@ GF_SCANNED_INPUTS = [
      []),
     ("a-shop-question-is-not-a-risk", [_n("tomato paste"), _n("bacon")], []),
 ]
+
 
 
 _GOULASH_GF = {"gf": True, "ingredients": [
