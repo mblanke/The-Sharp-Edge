@@ -413,6 +413,19 @@
   {/if}
 
   <div class="recipe-body mt-6" class:two-column={shown.ingredients.length > 0} data-testid="recipe-body">
+    {#if data.sharedGear === null}
+      <!-- The check could not run. Saying nothing would read as "nothing shared". -->
+      <Card tone="warning" size="sm" class="mb-3 text-[12.5px]" data-testid="shared-gear-unknown">
+        <Icon name="alert" size={16} /> couldn't check the shared gear for a celiac at the table
+      </Card>
+    {:else if data.sharedGear.length}
+      <Card tone="warning" size="sm" class="mb-3 text-[12.5px]" data-testid="shared-gear">
+        <Icon name="alert" size={16} /> shared gear keeps gluten around — use a GF-only one or wash it
+        first: {data.sharedGear
+          .map((g) => (g.step_index != null ? `step ${g.step_index + 1} ${g.name}` : g.name))
+          .join(' · ')}
+      </Card>
+    {/if}
     {#if !shown.ingredients.length && gfChecked.methodRisks.length}
       <!-- A recipe with no ingredient rows still has a method, and the whole gluten
            block used to live inside the `has ingredients` gate — so a recipe whose

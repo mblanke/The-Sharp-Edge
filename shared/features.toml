@@ -114,10 +114,11 @@ web = "web/src/lib/constraints.ts"
 ios = "ios/TheSharpEdge/Domain/Constraints.swift"
 fixtures = ["constraints.evaluate"]
 surface_gap = """
-Neither client asks who is eating. 'Dinner for six, two celiac' is computed by the
-server on request and no screen requests it, so a diner's constraints never reach a
-cook. Load-bearing (CLAUDE.md §1). Stage 1 of the v2 plan is exactly this backlog: the
-port is written, pinned and correct, and no screen puts it in front of a cook.
+The web can now name who is eating (/table) and uses the household's celiac members for
+the shared-gear warning — but no screen yet renders the constraint verdict itself, so a
+vegetarian or nut-free diner's constraints still never reach a cook, and the recipe list
+never asks for its `?diners=` column. No iOS screen at all. Load-bearing (CLAUDE.md §1);
+the rest is Phase 2.
 """
 
 [[feature]]
@@ -165,11 +166,14 @@ fixtures = [
   "equipment.missing_equipment",
   "equipment.cross_contamination",
 ]
+web_route = "web/src/routes/r/[slug]/+page.svelte"
 surface_gap = """
-No screen on either client. The scale ceiling does not clamp a stepper, missing gear is
-not shown before shopping, and cross-contamination — computed on every recipe read for a
-celiac table — is rendered nowhere. Stage 1 of the v2 plan is exactly this backlog: the
-port is written, pinned and correct, and no screen puts it in front of a cook.
+Partly reached, and only on the web. The recipe page renders the server's shared-gear
+warning for a celiac household, with the gear recorded on /kitchen and the diners on
+/table — the whole five-link chain, e2e-tested. It does not yet clamp the scale stepper
+to the largest pot or list missing gear before shopping. No iOS screen: the iPad cannot
+record gear or diners, and in local notebook mode — where the Swift port is the answer —
+a celiac is never warned about a shared board. That is Phase 2.
 """
 
 [[feature]]

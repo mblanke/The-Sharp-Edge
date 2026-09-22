@@ -71,6 +71,10 @@
     { href: '/ask', label: 'Ask', current: (p: string) => p.startsWith('/ask') },
     { href: '/plan', label: 'Plan', current: (p: string) => p.startsWith('/plan') },
     { href: '/shopping', label: 'List', current: (p: string) => p.startsWith('/shopping') },
+    // Who is eating and what the kitchen owns: the two inputs every constraint and
+    // shared-gear check depends on, and until now no screen could set either.
+    { href: '/table', label: 'Table', current: (p: string) => p.startsWith('/table') },
+    { href: '/kitchen', label: 'Kitchen', current: (p: string) => p.startsWith('/kitchen') },
     { href: '/new', label: 'Add', current: (p: string) => p.startsWith('/new') }
   ];
 </script>

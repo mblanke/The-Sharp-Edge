@@ -1,6 +1,15 @@
 import { env } from '$env/dynamic/private';
 import { fail } from '@sveltejs/kit';
-import { addRecipeToShopping, ApiError, getCookSessions, getRecipe, getVersions } from '$lib/api';
+import {
+  addRecipeToShopping,
+  ApiError,
+  checkEquipment,
+  getCookSessions,
+  getRecipe,
+  getVersions,
+  listDiners,
+  type SharedGear
+} from '$lib/api';
 import type { Actions, PageServerLoad } from './$types';
 
 const API_URL = env.API_URL ?? 'http://localhost:8000';
@@ -36,8 +45,30 @@ export const load: PageServerLoad = async ({ fetch, params }) => {
       .then((r) => (r.ok ? r.json() : { available: false }))
       .catch(() => ({ available: false }))
   ]);
+  // Shared gear, for the household's celiac members. The server has computed this on
+  // request for weeks and nothing ever requested it, so a cutting board shared with
+  // bread never reached the one person it matters to (CLAUDE.md §1).
+  //
+  // Three states, not two. No celiac at the table: nothing to say. A celiac, and the
+  // check ran: the list, possibly empty. A celiac, and the check *failed*: that has to
+  // be said, because rendering nothing would look exactly like "nothing shared".
+  const diners = await listDiners(fetch).catch(() => null);
+  const celiac = (diners ?? [])
+    .filter((d) => d.household && d.constraints.includes('celiac'))
+    .map((d) => d.id);
+  let sharedGear: SharedGear[] | null = [];
+  if (diners === null) {
+    sharedGear = null;
+  } else if (celiac.length) {
+    sharedGear = await checkEquipment(fetch, params.slug, celiac)
+      .then((c) => c.cross_contamination)
+      .catch(() => null);
+  }
+
   return {
     recipe,
+    celiacAtTable: celiac.length > 0,
+    sharedGear,
     // API order is oldest-first (the iOS contract); the switcher shows newest first
     versions: [...versions].sort((a, b) => b.version - a.version),
     lastCooked: sessions[0] ?? null,

@@ -294,3 +294,85 @@ export const renameConversation = (fetchFn: typeof fetch, id: string, title: str
 
 export const deleteConversation = (fetchFn: typeof fetch, id: string) =>
   authed(fetchFn, 'DELETE', `/conversations/${encodeURIComponent(id)}`);
+
+// ---------------------------------------------------------------- who is eating, and the kit
+
+/** Someone the kitchen cooks for. `constraints` are `lib/constraints` names. */
+export interface Diner {
+  id: string;
+  name: string;
+  constraints: string[];
+  household: boolean;
+}
+
+/** One piece of the batterie. `gf_dedicated` means it never touches gluten. */
+export interface Gear {
+  id: string;
+  kind: string;
+  name: string;
+  capacity_ml?: number | null;
+  width_mm?: number | null;
+  depth_mm?: number | null;
+  count: number;
+  gf_dedicated: boolean;
+  notes?: string | null;
+}
+
+/** A step that reaches for shared gear that keeps gluten around. */
+export interface SharedGear {
+  step_index: number | null;
+  kind: string;
+  name: string;
+}
+
+export interface EquipmentCheck {
+  missing: { kind: string; name?: string | null; step_index?: number | null }[];
+  cross_contamination: SharedGear[];
+}
+
+// These read with the token even where the server does not yet demand one: a diner's
+// constraints are health information about a named person, and the reads should not
+// depend on that route staying open.
+export const listDiners = async (fetchFn: typeof fetch) =>
+  (await authed(fetchFn, 'GET', '/diners')).json() as Promise<Diner[]>;
+
+export const createDiner = (
+  fetchFn: typeof fetch,
+  body: { name: string; constraints: string[]; household: boolean }
+) => authed(fetchFn, 'POST', '/diners', body);
+
+export const deleteDiner = (fetchFn: typeof fetch, id: string) =>
+  authed(fetchFn, 'DELETE', `/diners/${encodeURIComponent(id)}`);
+
+export const listGear = async (fetchFn: typeof fetch) =>
+  (await authed(fetchFn, 'GET', '/equipment')).json() as Promise<Gear[]>;
+
+export const createGear = (
+  fetchFn: typeof fetch,
+  body: { kind: string; name: string; gf_dedicated: boolean }
+) => authed(fetchFn, 'POST', '/equipment', body);
+
+// A PUT replaces the record, so every field goes back — leaving out capacity and size
+// would wipe them on a toggle, the same shape as the equipment-needs wipe fixed earlier.
+export const updateGear = (fetchFn: typeof fetch, gear: Gear) =>
+  authed(fetchFn, 'PUT', `/equipment/${encodeURIComponent(gear.id)}`, {
+    kind: gear.kind,
+    name: gear.name,
+    capacity_ml: gear.capacity_ml ?? null,
+    width_mm: gear.width_mm ?? null,
+    depth_mm: gear.depth_mm ?? null,
+    count: gear.count,
+    gf_dedicated: gear.gf_dedicated,
+    notes: gear.notes ?? null
+  });
+
+export const deleteGear = (fetchFn: typeof fetch, id: string) =>
+  authed(fetchFn, 'DELETE', `/equipment/${encodeURIComponent(id)}`);
+
+/** What the kitchen lacks for a recipe, and — when a diner is celiac — the shared gear. */
+export const checkEquipment = async (fetchFn: typeof fetch, slug: string, dinerIds: string[]) =>
+  (await authed(
+    fetchFn,
+    'GET',
+    `/recipes/${encodeURIComponent(slug)}/equipment-check?diners=${dinerIds.map(encodeURIComponent).join(',')}`
+  )).json() as Promise<EquipmentCheck>;
