@@ -10,7 +10,7 @@
         "steps": []
       },
       "expect": {
-        "rules": 29,
+        "rules": 31,
         "checked": 0,
         "risks": [],
         "steps_checked": 0,
@@ -43,7 +43,7 @@
         ]
       },
       "expect": {
-        "rules": 29,
+        "rules": 31,
         "checked": 0,
         "risks": [],
         "steps_checked": 0,
@@ -78,7 +78,7 @@
         ]
       },
       "expect": {
-        "rules": 29,
+        "rules": 31,
         "checked": 3,
         "risks": [],
         "steps_checked": 1,
@@ -106,7 +106,7 @@
         "steps": []
       },
       "expect": {
-        "rules": 29,
+        "rules": 31,
         "checked": 2,
         "risks": [
           {
@@ -138,7 +138,7 @@
         "steps": []
       },
       "expect": {
-        "rules": 29,
+        "rules": 31,
         "checked": 2,
         "risks": [],
         "steps_checked": 0,
@@ -168,7 +168,7 @@
         ]
       },
       "expect": {
-        "rules": 29,
+        "rules": 31,
         "checked": 1,
         "risks": [],
         "steps_checked": 2,
@@ -215,7 +215,7 @@
         ]
       },
       "expect": {
-        "rules": 29,
+        "rules": 31,
         "checked": 1,
         "risks": [],
         "steps_checked": 4,
@@ -235,7 +235,7 @@
           {
             "step": 2,
             "text": "Keep the pasta separate from the gluten free portion.",
-            "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguine|fettuccin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
+            "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguin|fettuccin|fettucin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bshells\\b|\\bbow ?ties?\\b|\\belbows\\b|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
             "why": "wheat pasta unless explicitly GF"
           },
           {
@@ -265,7 +265,7 @@
         ]
       },
       "expect": {
-        "rules": 29,
+        "rules": 31,
         "checked": 1,
         "risks": [],
         "steps_checked": 1,
@@ -305,7 +305,7 @@
         ]
       },
       "expect": {
-        "rules": 29,
+        "rules": 31,
         "checked": 2,
         "risks": [],
         "steps_checked": 2,
@@ -340,7 +340,7 @@
         ]
       },
       "expect": {
-        "rules": 29,
+        "rules": 31,
         "checked": 1,
         "risks": [],
         "steps_checked": 2,
@@ -372,7 +372,7 @@
         ]
       },
       "expect": {
-        "rules": 29,
+        "rules": 31,
         "checked": 1,
         "risks": [],
         "steps_checked": 1,
@@ -413,7 +413,7 @@
         "steps": []
       },
       "expect": {
-        "rules": 29,
+        "rules": 31,
         "checked": 5,
         "risks": [],
         "steps_checked": 0,
@@ -442,7 +442,7 @@
         "steps": []
       },
       "expect": {
-        "rules": 29,
+        "rules": 31,
         "checked": 2,
         "risks": [],
         "steps_checked": 0,

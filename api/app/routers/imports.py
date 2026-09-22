@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import require_token
 from app.db import get_session
 from app.services.batch_import import create_draft
-from app.services.gf_audit import scan_ingredients
+from app.services.gf_audit import risks_for
 from app.services.import_url import import_from_url
 from app.services.llm import get_provider
 from app.services.photo_import import parse_photo
@@ -84,7 +84,7 @@ async def batch_photos(photos: list[UploadFile], session: AsyncSession = Depends
             # warning. The audit is downstream of the model and cannot undo a misread,
             # but it can refuse to stay silent about what it *can* see (CLAUDE.md §1).
             created.append(Created(slug=recipe.slug, title=recipe.title,
-                                   gf_risks=scan_ingredients(body.get("ingredients") or [])))
+                                   gf_risks=risks_for(body.get("ingredients"), body.get("steps"))))
         except Exception as exc:
             failed.append(Failed(item=name, error=_message(exc)))
     await session.commit()

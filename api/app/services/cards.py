@@ -17,7 +17,7 @@ from app.services.constraints import LABELS as CONSTRAINT_LABELS
 from app.services.fonts import register_card_fonts
 from app.services.master_export import category_rank
 from app.services.menu_structure import COURSE_LABELS
-from app.services.gf_audit import scan_ingredients, scan_steps
+from app.services.gf_audit import risks_for
 from app.services.scaling import format_amount
 
 # geometry (points)
@@ -221,9 +221,7 @@ def _recipe_card(card: _Card, recipe, version):
     # card least likely to carry it. Nothing else on a card is load-bearing this way.
     # Ingredients *and* method: the card printed the flour two lines below the "· GF"
     # eyebrow and said nothing about it, on the surface that outlives the software.
-    risks = scan_ingredients(version.ingredients or [])
-    risks += [{"ingredient": f"step {m['step'] + 1}", "term": m["term"], "why": m["why"]}
-              for m in scan_steps(version.steps or [])]
+    risks = risks_for(version.ingredients, version.steps)
     if risks:
         named = []
         for r in risks:

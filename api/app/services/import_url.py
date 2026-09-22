@@ -17,7 +17,7 @@ from urllib.parse import urlparse
 import httpx
 from fastapi import HTTPException
 
-from app.services.gf_audit import scan_ingredients
+from app.services.gf_audit import risks_for
 from app.services.ingredients import parse_ingredient
 from app.services.llm import LLMProvider
 from app.services.photo_import import RecipeDraft
@@ -186,7 +186,9 @@ async def import_from_url(url: str, provider: LLMProvider) -> dict:
     html = await _fetch(url)
     node = _find_recipe_node(html)
     draft = draft_from_jsonld(node) if node else await _draft_from_llm(html, provider)
-    risks = scan_ingredients([i.model_dump() for i in draft.ingredients])
+    # The method too: a URL import whose gluten is in the method arrived with
+    # `gf_risks: []` and was accepted with no warning at all (CLAUDE.md §1).
+    risks = risks_for(draft.ingredients, draft.steps)
     return {
         "draft": draft.model_dump(),
         "source": host.removeprefix("www."),

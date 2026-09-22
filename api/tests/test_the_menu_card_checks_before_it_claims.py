@@ -111,3 +111,37 @@ async def test_editing_the_dish_afterwards_changes_the_card(client, auth):
     text = await _card_text(client, auth, event_id)
     assert "Cooked for: Celiac" not in text, "the dish changed and the card must follow"
     assert "Check before serving" in text
+
+
+async def test_an_unfilled_course_vouches_for_nothing(client, auth):
+    """A proposal nobody has filled in yet printed "Cooked for: Celiac" on a card.
+
+    `_unmet` looked at the courses that *have* a recipe and answered from those alone,
+    so a menu of empty slots came back "all constraints met" (CLAUDE.md §1, §10).
+    """
+    guest = await client.post(
+        "/api/v1/diners", json={"name": "A guest", "constraints": ["celiac"]}, headers=auth
+    )
+    created = await client.post(
+        "/api/v1/events",
+        json={
+            "title": "An Empty Evening",
+            "structure": {"n": 1, "counts": {"main": 1}},
+            "diners": [guest.json()["id"]],
+            "proposal": {
+                "courses": [
+                    {"slot": {"type": "main", "label": "Main", "portion": "main"},
+                     "recipe_slug": None, "title": None, "reason": None,
+                     "portion": "main", "servings": 2, "facts": None}
+                ],
+                "warnings": [],
+                "check": {"score": 100, "issues": [], "courses": []},
+            },
+        },
+        headers=auth,
+    )
+    assert created.status_code == 201, created.text
+
+    text = await _card_text(client, auth, created.json()["id"])
+    assert "Cooked for: Celiac" not in text, "nothing has been chosen yet"
+    assert "Check before serving" in text

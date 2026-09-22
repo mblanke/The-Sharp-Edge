@@ -107,7 +107,13 @@ def _recipe_block(recipe, version) -> list[str]:
         lines.append("### Instructions")
         lines.append("")
         for i, step in enumerate(version.steps, 1):
-            lines.append(f"{i}. {step['text']}")
+            # A newline inside a step is presentation; the numbered line is the unit
+            # this file re-parses. Written raw, a two-line step emitted its second line
+            # with no number, and the importer — which reads numbered lines — dropped
+            # it, taking the gluten with it: "Brown the beef in batches.\nDredge it in
+            # flour first" came back as "Brown the beef in batches." (CLAUDE.md §1).
+            text = " ".join(str(step["text"]).split())
+            lines.append(f"{i}. {text}")
         lines.append("")
 
     if version.notes:

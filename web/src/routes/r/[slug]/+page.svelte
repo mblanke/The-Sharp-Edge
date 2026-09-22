@@ -413,6 +413,16 @@
   {/if}
 
   <div class="recipe-body mt-6" class:two-column={shown.ingredients.length > 0} data-testid="recipe-body">
+    {#if !shown.ingredients.length && gfChecked.methodRisks.length}
+      <!-- A recipe with no ingredient rows still has a method, and the whole gluten
+           block used to live inside the `has ingredients` gate — so a recipe whose
+           gluten is only in the method warned nowhere at all (CLAUDE.md §1). -->
+      <Card tone="warning" size="sm" class="mb-3 text-[12.5px]" data-testid="gf-method-risks">
+        <Icon name="alert" size={16} /> gluten in the method: {gfChecked.methodRisks
+          .map((r) => `step ${r.step + 1} — ${r.why}`)
+          .join(' · ')}
+      </Card>
+    {/if}
     {#if shown.ingredients.length}
       <section class="ingredients">
         <div class="flex items-end justify-between border-b border-line pb-1">

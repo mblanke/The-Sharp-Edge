@@ -48,3 +48,30 @@ def test_a_row_with_no_note_is_written_exactly_as_before():
 def test_a_note_already_in_the_name_is_not_written_twice():
     line = _ingredient_line({"amount": 0, "unit": "", "name": "salt (to taste)", "note": "to taste"})
     assert line.count("to taste") == 1, line
+
+
+def test_a_multi_line_step_survives_the_round_trip():
+    """The importer reads numbered lines, and a two-line step wrote its second unnumbered.
+
+    So an export and a re-import dropped everything after the first line of a step, and
+    took the gluten with it (CLAUDE.md §1).
+    """
+    from types import SimpleNamespace
+
+    from app.services.gf_audit import scan_steps
+    from app.services.master_export import render_master
+
+    step = {"text": "Brown the beef in batches.\nDredge it in flour first so it browns."}
+    assert scan_steps([step]), "the gluten is on the second line"
+
+    version = SimpleNamespace(ingredients=[{"amount": 900, "unit": "g", "name": "beef chuck"}],
+                              steps=[step, {"text": "Simmer."}], notes=[], is_current=True,
+                              label=None, equipment=[])
+    recipe = SimpleNamespace(slug="braise", title="Braise", category="Entrées", meta=None,
+                             base_yield=4, yield_word="servings", gf=True, noscale=False,
+                             status="active", source=None, pages=[], versions=[version], tags=[])
+
+    numbered = [ln for ln in render_master([recipe]).splitlines() if ln[:2] in ("1.", "2.")]
+    assert len(numbered) == 2, numbered
+    assert "Dredge it in flour" in numbered[0], "the second line stays on the first step"
+    assert scan_steps([{"text": numbered[0][3:]}]), "and the gluten survives with it"

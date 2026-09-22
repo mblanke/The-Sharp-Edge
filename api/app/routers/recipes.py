@@ -581,24 +581,10 @@ async def parse_photo_endpoint(photo: UploadFile):
 
 
 def _gf_risks(ingredients, steps=None) -> list[dict]:
-    """Every hidden-gluten risk in a draft — the rows *and* the method.
+    """The rows and the method — see `gf_audit.risks_for`, which owns this."""
+    from app.services.gf_audit import risks_for
 
-    Each import path computed this from the ingredient rows alone, so a recipe whose
-    gluten is only in the method (dredge in flour, thicken with a roux, toss in panko)
-    was imported with `gf_risks: []` and accepted with no warning at all. One helper
-    rather than three copies, because three copies is how they drifted (CLAUDE.md §1).
-    """
-    from app.services.gf_audit import scan_ingredients, scan_steps
-
-    def as_dict(item):
-        return item if isinstance(item, dict) else item.model_dump()
-
-    rows = [as_dict(i) for i in (ingredients or [])]
-    lines = [as_dict(s) for s in (steps or [])]
-    return scan_ingredients(rows) + [
-        {"ingredient": f"step {m['step'] + 1}", "term": m["term"], "why": m["why"]}
-        for m in scan_steps(lines)
-    ]
+    return risks_for(ingredients, steps)
 
 
 @router.post("/translate", dependencies=[Depends(require_token)])

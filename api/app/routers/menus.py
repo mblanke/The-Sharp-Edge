@@ -391,9 +391,14 @@ async def _unmet(session: AsyncSession, courses: list[dict], constraints: list[s
     """
     if not constraints:
         return []
+    # A course with no recipe vouches for nothing. This returned "all constraints met"
+    # for a menu of empty slots, so a proposal nobody had filled in yet printed
+    # "Cooked for: Celiac" on a card (CLAUDE.md §1, §10).
     slugs = [c.get("recipe_slug") for c in courses if c.get("recipe_slug")]
+    if len(slugs) < len(courses):
+        return list(constraints)
     if not slugs:
-        return []
+        return list(constraints)
     rows = (
         await session.execute(
             select(Recipe)

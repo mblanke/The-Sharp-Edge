@@ -59,12 +59,14 @@ RULES: list[Rule] = [
          "wheat product"),
     Rule(r"hoisin|teriyaki|\bponzu\b|\bmaggi\b|hp sauce|brown sauce|"
          r"gochujang|shaoxing|kecap manis|char siu|black bean sauce|doenjang|"
-         r"\bmirin\b|\bsukiyaki\b",
+         r"\bmirin\b|\bsukiyaki\b|tonkatsu|okonomiyaki|yakisoba|\bponzu\b|"
+         r"sambal kecap|oyster.?flavou?red|\bunagi sauce\b|\bbulldog sauce\b",
          "commonly thickened with wheat"),
     Rule(r"\bmarmite\b|yeast extract|\bvegemite\b|\bbovril\b|brewer.?s? yeast",
          "brewer's yeast is a barley by-product"),
     Rule(r"cream of \w+ soup|condensed soup|soup mix|\bbisquick\b|"
-         r"(pancake|cake|brownie|muffin|waffle|batter|baking) mix",
+         r"(pancake|cake|brownie|muffin|waffle|batter|baking|cornbread|falafel|"
+         r"tempura|scone|biscuit|bread|pastry|stuffing|gravy|batter) mix",
          "a boxed or condensed mix is wheat-thickened unless it says otherwise"),
     Rule(r"corn ?flakes?|bran flakes?|\bkrispies\b|\bovaltine\b|\bhorlicks\b|"
          r"\bweetabix\b|\bmuesli\b|\bgranola\b",
@@ -95,7 +97,9 @@ RULES: list[Rule] = [
          # `\brolls\b` was plural-only, to keep "roll out the dough" quiet — so every
          # singular sandwich roll scanned clean, which is how a list writes it. The
          # named ones take the singular; the bare word stays plural.
-         r"\bchallah\b|\bbrioche\b|\bbuns?\b|\brolls\b|\bmuffins?\b|\bscones?\b|"
+         # `\bbreads?\b` needs a boundary before it, so every English compound escaped:
+         # flatbread, cornbread, gingerbread, shortbread.
+         r"bread\b|\bchallah\b|\bbrioche\b|\bbuns?\b|\brolls\b|\bmuffins?\b|\bscones?\b|"
          r"\b(kaiser|hoagie|sub|dinner|crusty|bread|sandwich|brioche|hot dog|burger|"
          r"hamburger|onion|potato|sesame|milk|bread) rolls?\b|"
          # German compounds run both ways: `\bbrot\b` found neither Butterbrot nor
@@ -120,8 +124,9 @@ RULES: list[Rule] = [
     #
     # A shape list can always be short, so this is the rule to add to on sight. There is
     # no closed rule to reach for instead: "ends in -ini" catches zucchini.
-    Rule(r"\bpasta\b(?!\s*sauce)|\bpastina\b|\bspaghetti\b(?!\s*sauce)|linguine|"
-         r"fettuccin|\bpenne\b|macaroni|lasagn|ravioli|tortellin|tortelloni|"
+    Rule(r"\bpasta\b(?!\s*sauce)|\bpastina\b|\bspaghetti\b(?!\s*sauce)|linguin|"
+         r"fettuccin|fettucin|\bpenne\b|macaroni|lasagn|ravioli|tortellin|tortelloni|"
+         r"\bshells\b|\bbow ?ties?\b|\belbows\b|"
          r"\bnoodle|\budon\b|\bramen\b|\bsoba\b|\bnudel|\bspa(e)?tzle\b|paste fainoase|"
          r"rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\bgnocch|"
          r"\bziti\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|"
@@ -134,10 +139,19 @@ RULES: list[Rule] = [
          r"\bteig\b|\bbatters?\b|\bstuffing\b|\bbiscuit",
          "wheat pastry unless explicitly GF"),
     Rule(r"\broux\b", "a roux is flour and fat"),
+    Rule(r"\bbreaded\b|\bbreading\b|\bbatter.?(ed|fried)\b|fish sticks?|"
+         r"fish fingers?|\bschnitzel\b|\btempura\b|\bkatsu\b|\bmilanese\b",
+         "a crumb or batter coating is wheat unless explicitly GF"),
     Rule(r"\bcracker|\bpretzel|\bmatzo|\bmatzah\b|\brusks?\b|\bcookies?\b|"
          r"\bbrownies?\b|ladyfinger|\bwafers?\b|\bshortbread\b|\bbiscotti\b|"
-         r"sponge cake|\bfruitcake\b|\bshortcake\b|\bcupcakes?\b|\bdoughnut|\bdonut",
+         r"sponge cake|pound cake|angel food cake|sponge fingers?|\bsavoiardi\b|"
+         r"\bgenoise\b|\bmadeleine|\bbiscuits?\b|\bfruitcake\b|\bshortcake\b|"
+         r"\bcupcakes?\b|\bdoughnut|\bdonut|\bcake mix\b",
          "wheat"),
+    Rule(r"pie crust|pie shell|pizza crust|pizza base|pizza dough|tart shell|"
+         r"pastry case|graham crust|\bcrepes?\b|\bcrepe\b|\bwaffles?\b|"
+         r"\bpierogi|\bblini\b|\bblintz",
+         "wheat pastry or batter unless explicitly GF"),
     Rule(r"\bpitas?\b|\bnaans?\b|chapati|\bflour tortilla|\btortillas?\b|\bwraps?\b|"
          r"\bwrapper|\bdumpling|\bwonton|\bgyoza\b|\broti\b|\bparatha|\bpuri\b|"
          r"\blavash\b|\binjera\b",
@@ -746,6 +760,27 @@ def scan_steps(steps: list[dict]) -> list[dict]:
         for hit in scan_ingredients([{"name": text}]):
             risks.append({"step": index, "text": text, "term": hit["term"], "why": hit["why"]})
     return risks
+
+
+def risks_for(ingredients, steps=None) -> list[dict]:
+    """Every hidden-gluten risk in a recipe body — the rows **and** the method.
+
+    One function rather than a copy at each call site. There were four, each computed
+    from the ingredient rows alone, so a recipe whose gluten is only in the method
+    (dredge in flour, thicken with a roux, toss in panko) was imported, printed and
+    answered for with `gf_risks: []`. Copies is how they drifted (CLAUDE.md §1).
+
+    Accepts dicts or pydantic models, because the callers hold both.
+    """
+    def as_dict(item):
+        return item if isinstance(item, dict) else item.model_dump()
+
+    rows = [as_dict(i) for i in (ingredients or [])]
+    lines = [as_dict(s) for s in (steps or [])]
+    return scan_ingredients(rows) + [
+        {"ingredient": f"step {m['step'] + 1}", "term": m["term"], "why": m["why"]}
+        for m in scan_steps(lines)
+    ]
 
 
 def scanned(ingredients: list[dict], steps: list[dict] | None = None) -> dict:
