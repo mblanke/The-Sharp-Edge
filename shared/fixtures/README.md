@@ -87,3 +87,25 @@ The Swift loader reads this directory from the source tree via `#filePath`, so t
 tests run on a **simulator or Mac, not a physical device**. Everything covered is a pure
 function, and the alternative — copying the JSON into the test bundle — would
 reintroduce the stale-duplicate problem these files exist to kill.
+
+## Changing logic
+
+`api/scripts/dump_fixtures.py` regenerates these files from the Python, and
+`api/scripts/port_gf_to_clients.py` copies the gluten *vocabulary* — rules, patterns,
+term lists — into both clients. Neither of them ports **logic**, and nothing can. These
+files are the whole of the logic contract.
+
+So: **a logic change needs a case that fails on the old logic.** Not a case that
+describes the new behaviour — one that distinguishes it. Regenerating over a case the
+change does not move proves nothing, and the suites stay green on two surfaces that
+never got the change.
+
+That is not hypothetical. On 2026-09-22 `qualifies()` was rewritten in Python, the
+fixtures were regenerated, all three suites passed, and neither client had the new
+behaviour — a fuzz later measured the ports disagreeing with the server on 670 rows out
+of 6000, on the gluten path, which CLAUDE.md §1 calls load-bearing. The commit had added
+fixture cases; none of them exercised the branch that moved.
+
+The cheap check, when it matters: revert the change on one client and watch the case go
+red. If it stays green, the case is not holding anything.
+
