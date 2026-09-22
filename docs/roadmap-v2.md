@@ -130,6 +130,44 @@ Three things are worth carrying forward past this phase:
    **a safety path needs an adversary, not a reviewer** — and that the highest-defect code in any
    session is the code written in that session.
 
+### Three more sweeps — 2026-09-19 to 09-22
+
+Fourteen more commits. The first sweep's 29 confirmed findings were worked through in
+full; two further sweeps followed, and every one of them found something.
+
+| | |
+|---|---|
+| **A plain space is not a separator** | The clause fix only ever reached phrasings containing a comma, "or", "plus" or "and". A name and its note were joined with a space, so the row was one clause: 14/14 realistic notes on all-purpose flour and 8/8 on soy sauce scanned clean, `evaluate` said `ok`, and `scanned()` certified it. Same defect one field over, in parentheticals. |
+| **`tamarind` cleared every rule beside it** | `tamari` was a bare substring, and tamarind sits next to soy sauce in exactly the recipes that use it. |
+| **A cook writes "500 g rigatoni"** | The pasta rule named eight shapes. Thirty-four were silent on every surface at once, including the printed card's "· GF" over durum wheat. |
+| **An invisible letter** | Hangul fillers are category *Lo*. ICU and Python treat them as word characters and JavaScript does not, so the server and the iPad said clean and the browser warned. The definition is `Default_Ignorable_Code_Point` now, with the clients' native answers proving Python's transcribed table. |
+| **A gluten-free ingredient list is not a gluten-free dish** | The audit read rows and never the method. Then the method scan was wired into two screens, and fifteen consumers kept reading rows alone — including `constraints.evaluate`, so every diner check and menu card answered `ok` for a celiac on a flour-dredged braise. |
+| **Paper claimed what nobody checked** | "Cooked for: Celiac" came from the guest list alone; the recipe card printed its warning last, where overflow took it first. |
+| **The ports were wrong and green** | `qualifies()` was rewritten in Python and neither client got it, because the commit added no fixture case that *fails on the old logic*. A fuzz measured 670 divergences in 6000 rows. |
+
+What the three sweeps together say, beyond the individual fixes:
+
+5. **The highest-defect code in the session is the code written in the session, and the
+   ratio is not close.** Of the five findings in the final sweep, five were mine, all from
+   the same day. Of the four in the one before, three were. A fix to a safety path should
+   be assumed defective until something has attacked it.
+6. **A fixture is not documentation of a fix; it is the only thing that makes the fix
+   travel.** The generator ports vocabulary and cannot port logic. A case that describes
+   new behaviour rather than distinguishing it leaves two surfaces green and wrong, in the
+   path §1 calls load-bearing. Written into `shared/fixtures/README.md`.
+7. **Enumerations are fine when they fail safe, and only then.** The same shape appeared
+   four times — invisible characters, pasta shapes, the filler list, the shop tier. The
+   question is never "is this list complete" but "what happens to a cook when it is not".
+   `qualifies` was inverted for exactly this reason: a missing filler word costs a warning
+   somebody dismisses, where a missing food cost the warning entirely.
+
+**Status: Phase 1 is not closed.** Two of its three criteria are met — the two gluten
+lists have one written answer, and the vocabularies are reconciled with the owner's own
+reference card. The third, cross-contamination firing on a real recipe, is blocked on
+Phase 2: neither client sends or decodes `recipe_version.equipment`, exactly as this plan
+predicted. And the first criterion — *an adversarial pass finds nothing new* — has not yet
+been satisfied on any run.
+
 ---
 
 ## Phase 2 — Make what exists reachable
