@@ -161,12 +161,20 @@ What the three sweeps together say, beyond the individual fixes:
    `qualifies` was inverted for exactly this reason: a missing filler word costs a warning
    somebody dismisses, where a missing food cost the warning entirely.
 
-**Status: Phase 1 is not closed.** Two of its three criteria are met — the two gluten
-lists have one written answer, and the vocabularies are reconciled with the owner's own
-reference card. The third, cross-contamination firing on a real recipe, is blocked on
-Phase 2: neither client sends or decodes `recipe_version.equipment`, exactly as this plan
-predicted. And the first criterion — *an adversarial pass finds nothing new* — has not yet
-been satisfied on any run.
+**Status: Phase 1 is not closed — one criterion left.**
+
+- ✅ **The two lists have one written answer.** `SHOP_ONLY` lives beside the rules, every
+  divergence is declared, and the recipe page names the shop-tier rows rather than
+  printing "nothing found" over them.
+- ✅ **Cross-contamination fires on a real recipe** (2026-09-22), on the web. `/table`
+  names the diners, `/kitchen` records the gear with a GF-only toggle, and the recipe page
+  renders the server's shared-gear check for the household's celiac members. An e2e test
+  walks all five links on the seeded Thai cucumber salad's step-2 colander and watches the
+  warning stop when the colander is marked GF-only. The iPad cannot do any of this yet —
+  that is Phase 2, and `features.toml` says so.
+- ❌ **An adversarial pass has not yet come back empty.** Three ran; all three found
+  things, and the third still lost fourteen agents to a session limit. Every finding from
+  all three is fixed. What is missing is a clean run, not a known defect.
 
 ---
 
