@@ -104,6 +104,9 @@ enum Constraints {
     ]
 
     static let notMarkedGF = "not marked gluten-free"
+    /// A GF-ticked recipe with nothing scannable got the same `ok` as one where the
+    /// rules ran over eleven rows. Zero rows checked is not a scan; it is a doubt (§1).
+    static let nothingToCheck = "nothing to check yet"
 
     /// A recipe marked gluten-free that still names a risky ingredient is not a doubt, it is an instruction: the dish is gluten-free with the GF version of that one thing, and the rule's reason names which.
     /// Scoring it the same as "nobody ticked the box on this clean recipe" told a celiac the same thing about two states needing opposite actions.
@@ -162,6 +165,11 @@ enum Constraints {
                 }
                 if !gf, risks.isEmpty, method.isEmpty {
                     issues.append(Issue(constraint: "celiac", reason: notMarkedGF, severity: .warn))
+                }
+                let rows = ingredients.filter { !GlutenAudit.blank($0.name) }.count
+                let lines = steps.filter { !GlutenAudit.blank($0.text) }.count
+                if gf, rows == 0, lines == 0 {
+                    issues.append(Issue(constraint: "celiac", reason: nothingToCheck, severity: .warn))
                 }
                 continue
             }

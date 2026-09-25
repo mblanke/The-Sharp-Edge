@@ -137,4 +137,52 @@ async def translate_recipe(payload: dict, target: str) -> dict:
         raise HTTPException(422, "Could not translate this recipe")
     # blanks fall back to the original line, so a partial reply degrades gracefully
     merged = [new or old for new, old in zip(translated, lines)]
-    return apply_lines(payload, merged)
+    return carry_risks(payload, apply_lines(payload, merged))
+
+
+def carry_risks(original: dict, translated: dict) -> dict:
+    """The translated body still scans for everything the original did.
+
+    `apply_lines` replaces every ingredient name with the model's words, so the audit run
+    afterwards read the model's vocabulary: "Sojasauce" back as "umami seasoning sauce"
+    removed the risk, and the `gf_risks` the route returned beside it were the only
+    thing that knew. The web editor showed them once; the iPad decoded no such field,
+    replaced its rows, and saved a clean recipe that a celiac diner check then passed.
+
+    So the rows carry their own evidence: a flagged ingredient keeps its original name
+    in the note, and a flagged step keeps the word the rule found. The scanner reads
+    notes and steps, so no client can save the paraphrase without the risk — however
+    it decodes the response. No model output may lower a risk (CLAUDE.md §1).
+    """
+    from app.services.gf_audit import hyphenated, scan_ingredients, scan_steps, strip_invisible
+
+    out = dict(translated)
+    rows = list(original.get("ingredients") or [])
+    flagged = {r["ingredient"] for r in scan_ingredients(rows)}
+    out["ingredients"] = []
+    for source, row in zip(rows, translated.get("ingredients") or []):
+        row = dict(row)
+        name = str(source.get("name") or "")
+        if name in flagged and str(row.get("name") or "") != name:
+            note = str(row.get("note") or "").strip()
+            row["note"] = f"{note} · orig. {name}" if note else f"orig. {name}"
+        out["ingredients"].append(row)
+    steps = list(original.get("steps") or [])
+    words: dict[int, list[str]] = {}
+    for hit in scan_steps(steps):
+        folded = strip_invisible(hit["text"])
+        found = re.search(hyphenated(hit["term"]), folded, re.I)
+        if found is None:
+            continue
+        # The whole word, not the stem the rule matched: "Weizenmehl", not "Weizen".
+        whole = re.search(r"\w*" + re.escape(found.group(0)) + r"\w*", folded, re.I)
+        word = whole.group(0) if whole else found.group(0)
+        if word not in words.setdefault(hit["step"], []):
+            words[hit["step"]].append(word)
+    out["steps"] = []
+    for index, step in enumerate(translated.get("steps") or []):
+        step = dict(step)
+        if index in words and index < len(steps) and step.get("text") != steps[index].get("text"):
+            step["text"] = f"{step.get('text') or ''} (orig. {', '.join(words[index])})"
+        out["steps"].append(step)
+    return out

@@ -17,13 +17,16 @@ test('a shared colander warns a celiac household, and a GF-only one does not', a
   await expect(page.getByTestId('shared-gear')).toHaveCount(0);
   await expect(page.getByTestId('shared-gear-unknown')).toHaveCount(0);
 
-  // Link 5: a celiac at the table.
+  // Link 5: a celiac at the table — as a *guest*. The page filtered on household, so
+  // a celiac guest was the one person the warning was for and the one it skipped.
   await page.goto('/table');
   const addDiner = page.getByTestId('add-diner');
   await addDiner.getByLabel('Name').fill('Anna');
   await addDiner.getByText('Celiac', { exact: true }).click();
+  await addDiner.getByText(/^Guest/).click();
   await addDiner.getByRole('button', { name: 'add' }).click();
   await expect(page.getByTestId('diners')).toContainText('Anna');
+  await expect(page.getByTestId('diners')).toContainText(/guest/i);
 
   // Links 2–4: the kitchen owns a colander, and it is shared.
   await page.goto('/kitchen');

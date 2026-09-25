@@ -436,6 +436,21 @@
           .join(' · ')}
       </Card>
     {/if}
+    {#if !shown.ingredients.length && !gfChecked.methodRisks.length}
+      <!-- No ingredient rows at all. The quiet half of the audit lived inside the
+           ingredients gate, so a photographed page whose rows all landed in the
+           method printed nothing — the same blank as an unaudited recipe (CLAUDE.md §1).
+           And when nothing ran, it says so: "nothing to check" is not "nothing found". -->
+      {#if gfChecked.stepsChecked > 0}
+        <p class="mb-3 font-mono text-[10px] tracking-widest text-faint uppercase" data-testid="gf-checked">
+          {gfChecked.rules} hidden-gluten rules · 0 ingredients · {gfChecked.stepsChecked} steps · nothing found
+        </p>
+      {:else}
+        <p class="mb-3 font-mono text-[10px] tracking-widest text-accent uppercase" data-testid="gf-unchecked">
+          nothing to check yet — no ingredients or method
+        </p>
+      {/if}
+    {/if}
     {#if shown.ingredients.length}
       <section class="ingredients">
         <div class="flex items-end justify-between border-b border-line pb-1">
@@ -450,15 +465,21 @@
             </button>
           {/if}
         </div>
-        {#if !risky.size && !gfChecked.methodRisks.length && gfChecked.checked > 0}
-          <p
-            class="mt-2 font-mono text-[10px] tracking-widest text-faint uppercase"
-            data-testid="gf-checked"
-          >
-            {gfChecked.rules} hidden-gluten rules · {gfChecked.checked} ingredients{gfChecked.stepsChecked
-              ? ` · ${gfChecked.stepsChecked} steps`
-              : ''} · nothing found
-          </p>
+        {#if !risky.size && !gfChecked.methodRisks.length}
+          {#if gfChecked.checked > 0 || gfChecked.stepsChecked > 0}
+            <p
+              class="mt-2 font-mono text-[10px] tracking-widest text-faint uppercase"
+              data-testid="gf-checked"
+            >
+              {gfChecked.rules} hidden-gluten rules · {gfChecked.checked} ingredients{gfChecked.stepsChecked
+                ? ` · ${gfChecked.stepsChecked} steps`
+                : ''} · nothing found
+            </p>
+          {:else}
+            <p class="mt-2 font-mono text-[10px] tracking-widest text-accent uppercase" data-testid="gf-unchecked">
+              nothing to check yet — no ingredients or method
+            </p>
+          {/if}
         {/if}
         {#if gfChecked.labelChecks.length}
           <!-- The rules and the shopping list are two tiers on purpose: a broth or a

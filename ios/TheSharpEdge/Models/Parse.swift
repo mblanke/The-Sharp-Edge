@@ -160,6 +160,17 @@ struct TranslateResponse: Decodable {
     var ingredients: [Ingredient]
     var steps: [Step]
     var notes: [String]
+    /// The risks the server found in the *original* rows, before the model paraphrased
+    /// them. This field was never decoded, so the editor replaced its rows with the
+    /// model's words, rescanned those, and saved "Sojasauce" as a clean recipe. The
+    /// server now also keeps the flagged original in the row's note, so the rescan finds
+    /// it whatever a client decodes; this is the same answer, beside the words.
+    var gfRisks: [GFRisk]?
+
+    enum CodingKeys: String, CodingKey {
+        case title, meta, ingredients, steps, notes
+        case gfRisks = "gf_risks"
+    }
 }
 
 /// A saved translation of one recipe version — the reading lens, not an edit.

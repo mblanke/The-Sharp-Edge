@@ -90,16 +90,32 @@ struct GlutenCheckedNote: View {
         scanned.stepsChecked > 0 ? " · \(scanned.stepsChecked) steps" : ""
     }
 
+    /// Whether the scan ran over anything at all. Gated on `checked > 0` alone, a recipe
+    /// with no ingredient rows and a clean method — a photographed page whose rows all
+    /// landed in the method — printed nothing, the same blank as an unaudited one.
+    static func ranOverSomething(_ scanned: GlutenAudit.Scanned) -> Bool {
+        scanned.checked > 0 || scanned.stepsChecked > 0
+    }
+
     var body: some View {
-        if scanned.risks.isEmpty && scanned.methodRisks.isEmpty && scanned.checked > 0 {
-            Text("\(scanned.rules) hidden-gluten rules · \(scanned.checked) ingredients"
-                 + "\(steps) · nothing found")
-                .font(Typography.mono(10, weight: .semibold))
-                .tracking(0.6)
-                .foregroundStyle(Theme.faint)
-                .accessibilityLabel(
-                    "Checked \(scanned.checked) ingredients and \(scanned.stepsChecked) "
-                    + "steps against \(scanned.rules) hidden-gluten rules. Nothing found.")
+        if scanned.risks.isEmpty && scanned.methodRisks.isEmpty {
+            if Self.ranOverSomething(scanned) {
+                Text("\(scanned.rules) hidden-gluten rules · \(scanned.checked) ingredients"
+                     + "\(steps) · nothing found")
+                    .font(Typography.mono(10, weight: .semibold))
+                    .tracking(0.6)
+                    .foregroundStyle(Theme.faint)
+                    .accessibilityLabel(
+                        "Checked \(scanned.checked) ingredients and \(scanned.stepsChecked) "
+                        + "steps against \(scanned.rules) hidden-gluten rules. Nothing found.")
+            } else {
+                // Not "nothing found": nothing ran. The two must never read alike (§1).
+                Text("nothing to check yet — no ingredients or method")
+                    .font(Typography.mono(10, weight: .semibold))
+                    .tracking(0.6)
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityLabel("Nothing to check yet: this recipe has no ingredients or method.")
+            }
         }
     }
 }

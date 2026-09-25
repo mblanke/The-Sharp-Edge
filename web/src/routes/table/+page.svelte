@@ -16,8 +16,8 @@
 
 <h2 class="font-display text-display text-ink">Who you cook for</h2>
 <p class="mt-1 text-body text-faint">
-  The recipe pages check against the household — a celiac here is what turns on the
-  shared-gear warning. Guests are kept for menus, not every page.
+  A celiac here — household or guest — is what turns on the shared-gear warning on
+  every recipe page. Guests are also the people a menu is composed for.
 </p>
 
 {#if form?.message}

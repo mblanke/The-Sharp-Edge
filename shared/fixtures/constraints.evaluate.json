@@ -81,7 +81,7 @@
           {
             "constraint": "celiac",
             "ingredient": "step 1",
-            "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
+            "term": "\\bflour(?!less)|mehl|\\bfarine|\\bfaina\\b",
             "reason": "wheat unless explicitly GF",
             "severity": "swap"
           }
@@ -124,7 +124,7 @@
           {
             "constraint": "celiac",
             "ingredient": "step 1",
-            "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
+            "term": "\\bflour(?!less)|mehl|\\bfarine|\\bfaina\\b",
             "reason": "wheat unless explicitly GF",
             "severity": "fail"
           }
@@ -186,7 +186,7 @@
           {
             "constraint": "celiac",
             "ingredient": "Worcestershire sauce",
-            "term": "worcesters?(hire)? sauce|worcestershire",
+            "term": "worcester",
             "reason": "often contains malt vinegar (US); Lea & Perrins Canada is GF",
             "severity": "swap"
           }
@@ -231,7 +231,7 @@
           {
             "constraint": "celiac",
             "ingredient": "all-purpose flour",
-            "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
+            "term": "\\bflour(?!less)|mehl|\\bfarine|\\bfaina\\b",
             "reason": "wheat unless explicitly GF",
             "severity": "fail"
           }
@@ -803,7 +803,7 @@
           {
             "constraint": "celiac",
             "ingredient": "Worcestershire sauce",
-            "term": "worcesters?(hire)? sauce|worcestershire",
+            "term": "worcester",
             "reason": "often contains malt vinegar (US); Lea & Perrins Canada is GF",
             "severity": "swap"
           },
@@ -937,6 +937,87 @@
           ]
         },
         "constraints": []
+      },
+      "expect": {
+        "verdict": "ok",
+        "issues": []
+      }
+    },
+    {
+      "id": "nothing-to-check-is-a-doubt-not-an-ok",
+      "args": {
+        "recipe": {
+          "gf": true,
+          "ingredients": [],
+          "steps": []
+        },
+        "constraints": [
+          "celiac"
+        ]
+      },
+      "expect": {
+        "verdict": "warn",
+        "issues": [
+          {
+            "constraint": "celiac",
+            "ingredient": null,
+            "term": null,
+            "reason": "nothing to check yet",
+            "severity": "warn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "blank-rows-are-nothing-to-check",
+      "args": {
+        "recipe": {
+          "gf": true,
+          "ingredients": [
+            {
+              "amount": 1,
+              "unit": "",
+              "name": "  "
+            }
+          ],
+          "steps": [
+            {
+              "text": " "
+            }
+          ]
+        },
+        "constraints": [
+          "celiac"
+        ]
+      },
+      "expect": {
+        "verdict": "warn",
+        "issues": [
+          {
+            "constraint": "celiac",
+            "ingredient": null,
+            "term": null,
+            "reason": "nothing to check yet",
+            "severity": "warn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "a-method-only-recipe-is-checked",
+      "args": {
+        "recipe": {
+          "gf": true,
+          "ingredients": [],
+          "steps": [
+            {
+              "text": "Boil water."
+            }
+          ]
+        },
+        "constraints": [
+          "celiac"
+        ]
       },
       "expect": {
         "verdict": "ok",

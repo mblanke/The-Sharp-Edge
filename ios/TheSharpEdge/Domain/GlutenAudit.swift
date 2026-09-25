@@ -5,9 +5,15 @@ import Foundation
 ///
 /// GF is load-bearing (§1). In local notebook mode nothing else checks a recipe for
 /// a soy-sauce slip, so the rule regexes here are the contract, not a mirror.
+///
+/// The vocabulary — rules, the cleared and doubt patterns, the clause splitter, the
+/// inflection class, the filler words and the shop tier — is written into this file by
+/// `api/scripts/port_gf_to_clients.py`. The logic around it is ported by hand, and the
+/// fixtures are what prove the port; a logic change needs a case that fails on the old
+/// logic (shared/fixtures/README.md).
 enum GlutenAudit {
 
-    struct Rule {
+    struct Rule: Equatable {
         let term: String   // regex, case-insensitive
         let why: String
     }
@@ -18,68 +24,62 @@ enum GlutenAudit {
         let why: String
     }
 
-    /// An ingredient matching a rule is risky unless it also matches `cleared`.
-    /// The rules speak the four languages the app captures in (en/fr/de/ro).
-    /// They were English only, so a recipe captured in German, French or Romanian scanned clean whatever was in it.
-    /// German compounds, so the stems match without a trailing boundary — which is why buchweizen and reismehl are in the cleared list, checked first and per clause.
-    /// The rules speak the four languages the app captures in (en/fr/de/ro).
-    /// They were English only, so a recipe captured in German, French or Romanian scanned clean whatever was in it.
-    /// They are ASCII because the text is diacritic-folded first: JavaScript's word boundary is ASCII-only, so an accented term matches in Python and ICU and not in the browser.
+    /// An ingredient matching a rule is risky unless a gluten-free claim stands beside it.
+    /// The rules speak the four languages the app captures in (en/fr/de/ro), and they are
+    /// ASCII because the text is folded first: JavaScript's word boundary is ASCII-only,
+    /// so an accented term matches in Python and ICU and not in the browser.
     static let rules: [Rule] = [
-        Rule(term: #"soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia"#, why: "usually wheat-brewed — use GF tamari"),
+        Rule(term: #"soy sauce|soya sauce|sauce (de |au )?so[jy]a|soja ?so(ss|s)e|soja ?sauce|sos(ul)? (de )?soia"#, why: "usually wheat-brewed — use GF tamari"),
         Rule(term: #"\bshoyu\b"#, why: "wheat-brewed soy sauce"),
-        Rule(term: #"worcesters?(hire)? sauce|worcestershire"#, why: "often contains malt vinegar (US); Lea & Perrins Canada is GF"),
-        Rule(term: #"\bmalt(ed|s)?\b|malt vinegar|malt extract|\bmalz"#, why: "malt is barley"),
-        Rule(term: #"\bbarley\b|\bgerste|\borge\b|\borz\b"#, why: "gluten grain"),
-        Rule(term: #"\brye\b|\broggen|\bseigle\b|\bsecara\b"#, why: "gluten grain"),
-        Rule(term: #"\bwheat\b|\bweizen|\bble\b|\bgrau\b"#, why: "gluten grain"),
-        Rule(term: #"\bflours?\b|mehl\b|\bmehl|\bfarines?\b|\bfaina\b"#, why: "wheat unless explicitly GF"),
-        Rule(term: #"\bpanko\b|breadcrumbs?|bread crumbs?|paniermehl|semmelbrosel|\bchapelure\b|\bpesmet\b"#, why: "wheat bread"),
-        Rule(term: #"\bcouscous\b|\bsemolina\b|\bfarro\b|\bspelt\b|\borzo\b|\bgriess\b|\bsemoule\b|(?<!sel )\bgris\b|\bdinkel|\bepeautre\b"#, why: "wheat product"),
+        Rule(term: #"worcester"#, why: "often contains malt vinegar (US); Lea & Perrins Canada is GF"),
+        Rule(term: #"\bmalt(ed|s|e|es|ee|ees)?\b|malt vinegar|malt extract|malz"#, why: "malt is barley"),
+        Rule(term: #"\bbarley\b|gerste|graupen|\borge\b|\borz(ul)?\b|\barpacas"#, why: "gluten grain"),
+        Rule(term: #"\brye\b|roggen|\bseigle\b|\bsecara\b"#, why: "gluten grain"),
+        Rule(term: #"\bwheat\b|weizen|\bble\b|\bgrau(l|lui)?\b|\bfroment\b|\bgrunkern\b"#, why: "gluten grain"),
+        Rule(term: #"\bflour(?!less)|mehl|\bfarine|\bfaina\b"#, why: "wheat unless explicitly GF"),
+        Rule(term: #"\bpanko\b|breadcrumb|bread crumb|\bcrumb(s|ed)?\b|\bcrumble\b|paniermehl|semmelbrosel|brosel|\bpanade\b|\bpanier(t|te|ten|ter|tes|en|ung)\b|\bchapelure|\bpesmet|\bpanure\b|\bpane(e|es|ees)?\b"#, why: "wheat bread"),
+        Rule(term: #"\bcouscous\b|\bcous cous\b|\bcuscus\b|\bsemolina\b|\bfarro\b|\bspelt\b|\borzo\b|griess|\bsemoule\b|(?<!sel )\bgris(ul)?\b|dinkel|\bepeautre\b|\bboulgour\b|\bbulgar\b"#, why: "wheat product"),
         Rule(term: #"hoisin|teriyaki|\bponzu\b|\bmaggi\b|hp sauce|brown sauce|gochujang|shaoxing|kecap manis|char siu|black bean sauce|doenjang|\bmirin\b|\bsukiyaki\b|tonkatsu|okonomiyaki|yakisoba|\bponzu\b|sambal kecap|oyster.?flavou?red|\bunagi sauce\b|\bbulldog sauce\b"#, why: "commonly thickened with wheat"),
         Rule(term: #"\bmarmite\b|yeast extract|\bvegemite\b|\bbovril\b|brewer.?s? yeast"#, why: "brewer's yeast is a barley by-product"),
         Rule(term: #"cream of \w+ soup|condensed soup|soup mix|\bbisquick\b|(pancake|cake|brownie|muffin|waffle|batter|baking|cornbread|falafel|tempura|scone|biscuit|bread|pastry|stuffing|gravy|batter) mix"#, why: "a boxed or condensed mix is wheat-thickened unless it says otherwise"),
         Rule(term: #"corn ?flakes?|bran flakes?|\bkrispies\b|\bovaltine\b|\bhorlicks\b|\bweetabix\b|\bmuesli\b|\bgranola\b"#, why: "breakfast cereals are sweetened with barley malt"),
-        Rule(term: #"\bgravy\b|\bbisto\b"#, why: "gravy is thickened with flour unless it says otherwise"),
-        Rule(term: #"oyster sauce|austernso(ss|s)e|sauce d.huitre"#, why: "often contains wheat"),
+        Rule(term: #"\bgravy\b|\bbisto\b|\bbechamel|\bveloute\b|\bespagnole\b|\bmornay\b|sauce blanche|white sauce"#, why: "gravy is thickened with flour unless it says otherwise"),
+        Rule(term: #"oyster sauce|austernso(ss|s)e|sauce (d.|aux? )huitres?"#, why: "often contains wheat"),
         Rule(term: #"\bmiso\b"#, why: "some miso is barley-based"),
-        Rule(term: #"\bbeers?\b|\blagers?\b|\bstouts?\b|\bales?\b|\bporters?\b|\bpilsner|\bipa\b|\bshandy\b|hefeweizen|witbier|\bbier\b|\bbiere\b|\bbere\b"#, why: "barley malt"),
+        Rule(term: #"\bbeers?\b|\blagers?\b|\bstouts?\b|\bales?\b|\bporters?\b|\bpilsner|\bipa\b|\bshandy\b|hefeweizen|witbier|bier\b|\bbier|\bbiere\b|\bbere(a)?\b|malzbier"#, why: "barley malt"),
         Rule(term: #"\bseitan\b"#, why: "is wheat gluten"),
-        Rule(term: #"bouillon|broth base|stock cube|bruhwurfel|\bbruhe\b"#, why: "cheap bases can hide wheat"),
+        Rule(term: #"bouillon|broth base|stock (cube|powder|pot)s?|\boxo\b|bruhwurfel|\bbruhe\b|cubes? de bouillon|cub(ul|uri|urile)? de supa|concentrat de supa"#, why: "cheap bases can hide wheat"),
         Rule(term: #"\bpaprika blends?\b|spice mix|seasoning mix|gewurzmischung|melange d.epices"#, why: "anti-caking agents can be wheat"),
         Rule(term: #"wasabi (oil|paste|powder)"#, why: "often contains wheat — check the label"),
-        Rule(term: #"\bbreads?\b|breadstick|\bbrioches?\b|\bbaguettes?\b|\bcrouton|\bcrumpet|\bbagel|\bsourdough\b|\bciabatta\b|\bfocaccia\b|\bpumpernickel\b|bread\b|\bchallah\b|\bbrioche\b|\bbuns?\b|\brolls\b|\bmuffins?\b|\bscones?\b|\b(kaiser|hoagie|sub|dinner|crusty|bread|sandwich|brioche|hot dog|burger|hamburger|onion|potato|sesame|milk|bread) rolls?\b|brot\b|\bsemmel|\bbrotchen\b|\bknodel\b|\bzwieback\b|\bpain\b|\bpaine\b"#, why: "wheat bread unless explicitly GF"),
-        Rule(term: #"\bpasta\b(?!\s*sauce)|\bpastina\b|\bspaghetti\b(?!\s*sauce)|linguin|fettuccin|fettucin|\bpenne\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\bshells\b|\bbow ?ties?\b|\belbows\b|\bnoodle|\budon\b|\bramen\b|\bsoba\b|\bnudel|\bspa(e)?tzle\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\bgnocch|\bziti\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\btrofie\b|ditalini|agnolotti|cappelletti|\bfideo\b|\bstelline\b|\bmafalde\b|\bbaked ziti\b|\bcouscous\b|\bteigwaren\b|\bnouille|\bpates\b|\bschnitzel\b"#, why: "wheat pasta unless explicitly GF"),
-        Rule(term: #"\bpastr(y|ies)\b|\bphyllo\b|\bfilo\b|pie crust|\bdoughs?\b|\bcroissant|\bteig\b|\bbatters?\b|\bstuffing\b|\bbiscuit"#, why: "wheat pastry unless explicitly GF"),
+        Rule(term: #"\bbreads?\b|breadstick|\bbrioches?\b|\bbaguettes?\b|\bcrouton|\bcrumpet|\bbagel|\bsourdough\b|\bciabatta\b|\bfocaccia\b|\bpumpernickel\b|bread\b|\bchallah\b|\bbrioche\b|\bbuns?\b|\brolls\b|\bmuffins?\b|\bscones?\b|\b(kaiser|hoagie|sub|dinner|crusty|bread|sandwich|brioche|hot dog|burger|hamburger|onion|potato|sesame|milk|bread) rolls?\b|brot(?!h)|\bsemmel|knodel|klosse|\bkloss\b|\bzwieback\b|\bpains?\b|\bpaine|\btoasts?\b|panettone|\bstollen\b|\bbrez(el|eln|en|n)\b|\bbretzel|laugen|\bcozonac|\bfranzel|\bchifl|\bcovrig|\blipi(e|a|i|ile)\b|\btartine"#, why: "wheat bread unless explicitly GF"),
+        Rule(term: #"\bpasta\b(?!\s*sauce)|\bpastina\b|\bspaghetti\b(?!\s*sauce)|linguin|fettuccin|fettucin|\bpenne\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\bshells\b|\bbow ?ties?\b|\belbows\b|\bnoodle|\budon\b|\bramen\b|\bsoba\b|nudel|\bspa(e)?tzle\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicell|\bgnocch|\bziti\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\btrofie\b|ditalini|agnolotti|cappelletti|\bfideo\b|\bstelline\b|\bmafalde\b|\bbaked ziti\b|\bteigwaren\b|\bnouille|\bpates\b|\bschnitzel\b|\blo mein\b|\bchow mein\b|maultasche|\bcoquillette|\btaitei|\bgalust|\bgalusc|\bcoltunas|\bpastele\b|\bspaghete|\bmacaroane|\bfidea"#, why: "wheat pasta unless explicitly GF"),
+        Rule(term: #"\bpastr(y|ies)\b|\bphyllo\b|\bfilo\b|pie crust|\bdoughs?\b|\bcroissant|(?<!s)teig|\bbatters?\b|\bstuffing\b|\bbiscuit|\bstrudel|\bshortcrust|puff pastry|\bpate (feuilletee|brisee|sablee|a pizza|a tarte|a choux|a pain|a crepes?|levee|filo|phyllo)|\bfeuillet|\baluat|foi de placinta|\bplacint"#, why: "wheat pastry unless explicitly GF"),
         Rule(term: #"\broux\b"#, why: "a roux is flour and fat"),
         Rule(term: #"\bbreaded\b|\bbreading\b|\bbatter.?(ed|fried)\b|fish sticks?|fish fingers?|\bschnitzel\b|\btempura\b|\bkatsu\b|\bmilanese\b"#, why: "a crumb or batter coating is wheat unless explicitly GF"),
-        Rule(term: #"\bcracker|\bpretzel|\bmatzo|\bmatzah\b|\brusks?\b|\bcookies?\b|\bbrownies?\b|ladyfinger|\bwafers?\b|\bshortbread\b|\bbiscotti\b|sponge cake|pound cake|angel food cake|sponge fingers?|\bsavoiardi\b|\bgenoise\b|\bmadeleine|\bbiscuits?\b|\bfruitcake\b|\bshortcake\b|\bcupcakes?\b|\bdoughnut|\bdonut|\bcake mix\b"#, why: "wheat"),
-        Rule(term: #"pie crust|pie shell|pizza crust|pizza base|pizza dough|tart shell|pastry case|graham crust|\bcrepes?\b|\bcrepe\b|\bwaffles?\b|\bpierogi|\bblini\b|\bblintz"#, why: "wheat pastry or batter unless explicitly GF"),
+        Rule(term: #"\bcracker|\bpretzel|\bmatzo|\bmatzah\b|\brusks?\b|\bcookies?\b|\bbrownies?\b|ladyfinger|\bwafers?\b|\bshortbread\b|\bbiscotti\b|sponge cake|pound cake|angel food cake|sponge fingers?|\bsavoiardi\b|\bgenoise\b|\bmadeleine|\bbiscuits?\b|\bfruitcake\b|\bshortcake\b|\bcupcakes?\b|\bdoughnut|\bdonut|\bcake mix\b|(?<!pan)(?<!hot)cakes?\b|\bpies?\b|\bpizza|\btarte?s?\b|\bquiches?\b|\bgateaux?\b|\bgalettes?\b|kuchen\b|\btorten?\b|\bkeks|\bplatzchen\b|\bbiscott|\bgaufres?\b|\bwaffel|\bgogos|\bpapanas|\bpiscot|\bnapolitane\b|\bchurro|\bbeignet|\bkrapfen\b|\bbuchtel|yorkshire pudding"#, why: "wheat"),
+        Rule(term: #"pie crust|pie shell|pizza crust|pizza base|pizza dough|tart shell|pastry case|graham crust|\bcrepes?\b|\bcrepe\b|\bwaffles?\b|\bpierogi|\bblini\b|\bblintz|\bpancakes?\b|\bhotcakes?\b|\bflapjacks?\b|\bclatit"#, why: "wheat pastry or batter unless explicitly GF"),
         Rule(term: #"\bpitas?\b|\bnaans?\b|chapati|\bflour tortilla|\btortillas?\b|\bwraps?\b|\bwrapper|\bdumpling|\bwonton|\bgyoza\b|\broti\b|\bparatha|\bpuri\b|\blavash\b|\binjera\b"#, why: "wheat flatbread or wrapper unless explicitly GF"),
-        Rule(term: #"\bbulgur\b|\bfreekeh\b|\beinkorn\b|\bemmer\b|\bkamut\b|triticale|\bdurum\b|\bgraham\b|\bvollkorn|\bmaida\b|\batta\b|\bfarina\b|\btabbouleh\b|\btabouli\b|\bseitan\b"#, why: "wheat grain"),
+        Rule(term: #"\bbulgur\b|\bfreekeh\b|\beinkorn\b|\bemmer\b|\bkamut\b|triticale|\bdurum\b|\bgraham\b|vollkorn|\bmaida\b|\batta\b|\bfarina\b|\btabbouleh\b|\btabouli\b|\bgluten\b|wheat ?germ|wheat bran|\bbran\b"#, why: "wheat grain"),
     ]
 
     /// Clearing has two tiers, because one of them can be negated and the other cannot.
-    ///
     /// A product named in the pot — tamari, rice flour, buckwheat — clears outright;
     /// nobody writes "not tamari" as a warning. A gluten-free *claim* can be reversed,
-    /// and the whole list used to be one bare substring test run before the rules, so
-    /// "not GF", "need a GF sub" and "nicht glutenfrei" all silenced the warning: the
-    /// note a celiac household writes to mark the dangerous bottle was the suppressor.
-    /// The claim is removed from the clause and what is left is checked for doubt, which
-    /// is what lets `sans` and `fara` count as doubt without disarming the French and
-    /// Romanian clearings that contain them.
-    static let clearedProductPattern = #"\btamari\b|rice flour|almond flour|corn flour|chickpea flour|potato flour|oat flour|buckwheat flour|sorghum flour|teff flour|millet flour|tapioca flour|cassava flour|coconut flour|quinoa flour|amaranth flour|\barrowroot|gram flour|besan\b|masa harina|\bcornmeal|\bpolenta\b|\bcornstarch|corn starch|potato starch|tapioca starch|\bxanthan\b|\bpsyllium\b|reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|farine de riz|farine d.amande|farine de mais|farine de pois chiche|faina de orez|faina de porumb|buckwheat|buchweizen|sarrasin|hrisca|rice noodle|rice paper|rice pasta|glass noodle|bean thread|shirataki|rice vermicelli|mung bean vermicelli|quinoa pasta|brown rice pasta|potato gnocchi|cauliflower gnocchi|100.? buckwheat|buckwheat soba|rice cracker|rice cake|corn cake|lettuce cup|rice wrapper|summer roll|rice paper roll|ginger ale|ginger beer|root beer|birch beer|sarsaparilla|corn pasta|chickpea pasta|lentil pasta|corn tortilla|lettuce wrap|rice cracker|seed cracker|zucchini noodle|courgette noodle|veggie noodle|\bzoodle|spiralized|palmini"#
-    static let clearedClaimPattern = #"certified gf|gluten[- ]?free|glutenfrei|sans gluten|fara gluten|\bgf\b"#
-    static let doubtPattern = #"\?|\bis it\b|\bcheck\b|\bverify\b|\bconfirm\b|\bprobably\b|\bmight\b|\bshould\b|\bthink\b|\bassume\b|\bsupposedly\b|\bapparently\b|\bhopefully\b|\bnot\b|\bno\b|\bnon\b|n't\b|\bwithout\b|\bunavailable\b|\bunless\b|\bneed(s|ed)?\b|\bfind\b|\bsubstitut|\bsub\b|\balternative\b|\boption\b|\binstead\b|\btbd\b|\bwhether\b|\bunsure\b|\bif\b|\bmaybe\b|\bout of\b|\bran out\b|\bnicht\b|\bkein|\bohne\b|\bpas\b|\baucun|\bnu\b|\bfara\b"#
+    /// so the claim is removed from the clause and what is left is checked for doubt.
+    static let clearedProductPattern = #"\btamari\b|rice flour|almond flour|corn flour|cornflour|chickpea flour|potato flour|oat flour|buckwheat flour|sorghum flour|teff flour|millet flour|tapioca flour|cassava flour|coconut flour|quinoa flour|amaranth flour|\barrowroot|gram flour|besan\b|masa harina|\bcornmeal|\bpolenta\b|\bcornstarch|corn starch|potato starch|tapioca starch|\bxanthan\b|\bpsyllium\b|reismehl|mandelmehl|maismehl|kichererbsenmehl|kartoffelmehl|buchweizenmehl|buchweizengrutze|buchweizenflocken|hirsemehl|teffmehl|sorghummehl|quinoamehl|kokosmehl|tapiokamehl|maniokmehl|kastanienmehl|leinsamenmehl|sojamehl|erbsenmehl|linsenmehl|amaranthmehl|hafermehl|maisstarke|kartoffelstarke|farine de riz|farine d.amande|farine de mais|farine de pois chiche|farine de sarrasin|farine de chataigne|farine de coco|farine de lentilles?|farine de quinoa|farine de millet|farine de sorgho|farine de teff|farine de manioc|farine de tapioca|fecule de mais|fecule de pomme de terre|fecule de tapioca|\bmaizena\b|faina de orez|faina de porumb|faina de hrisca|faina de migdale|faina de naut|faina de cocos|\bmalai(ul)?\b|amidon de porumb|buckwheat|buchweizen|sarrasin|ble noir|hrisca|rice noodle|rice paper|rice pasta|glass noodle|bean thread|shirataki|rice vermicelli|mung bean vermicelli|quinoa pasta|brown rice pasta|potato gnocchi|cauliflower gnocchi|100.? buckwheat|buckwheat soba|rice cracker|rice cake|corn cake|lettuce cup|rice wrapper|summer roll|rice paper roll|reisnudel|glasnudel|reispapier|maistortilla|reiswaffel|reiscracker|vermicelles? de riz|nouilles de riz|galettes? de riz|feuilles? de riz|galettes? de sarrasin|galettes? de ble noir|pates de riz|taitei de orez|foi de orez|hartie de orez|ginger ale|ginger beer|root beer|birch beer|sarsaparilla|corn pasta|chickpea pasta|lentil pasta|corn tortilla|lettuce wrap|seed cracker|zucchini noodle|courgette noodle|veggie noodle|\bzoodle|spiralized|palmini"#
+    static let clearedClaimPattern = #"certified gf|gluten[- ]?free|gluten[- ]?frei|sans gluten|fara gluten|\bgf\b|c(o)?eliac[- ]safe"#
+    static let doubtPattern = #"\?|\bis it\b|\bcheck|\bverify|\bconfirm\b|\bprobably\b|\bmight\b|\bshould\b|\bthink\b|\bassume\b|\bsupposedly\b|\bapparently\b|\bhopefully\b|\bnot\b|\bno\b|\bnon\b|n't\b|\bwithout\b|\bunavailable\b|\bunless\b|\bneed(s|ed)?\b|\bfind\b|\bsubstitut|\bsub\b|\balternative\b|\boption\b|\binstead\b|\btbd\b|\bwhether\b|\bunsure\b|\bif\b|\bmaybe\b|\bout of\b|\bran out\b|\busually\b|\bnormally\b|\bgenerally\b|\btypically\b|\bmostly\b|\blikely\b|\bpossibly\b|\bpresumably\b|\breportedly\b|\ballegedly\b|\bseems?\b|\bseemingly\b|\bperhaps\b|\bguess\b|\bhope\b|\bbelieve\b|\bdoubt|\bunclear\b|\bunknown\b|\buncertain\b|\bkind of\b|\bsort of\b|\bkinda\b|\bsorta\b|\bish\b|\bnicht\b|\bkein|\bohne\b|\bwahrscheinlich\b|\bvermutlich\b|\bvielleicht\b|\bhoffentlich\b|\beventuell\b|\bevtl\b|\bmoglicherweise\b|\bangeblich\b|\bwohl\b|\bnormalerweise\b|\bmeistens\b|\bsollten?\b|\bglaube\b|\bdenke\b|\bprufen\b|\bkontrollieren\b|\bnachsehen\b|\bunsicher\b|\bfraglich\b|\bunklar\b|\bfalls\b|\bwenn\b|\bsofern\b|\bpas\b|\baucun|\bprobablement\b|\bpeut.?etre\b|\bpossiblement\b|\bsans doute\b|\beventuellement\b|\bnormalement\b|\bgeneralement\b|\bapparemment\b|\bsupposement\b|\bdevraient?\b|\bpense\b|\bcrois\b|\bverifier\b|\bverifiez\b|\bconfirmer\b|\bincertain|\bsi\b|\bnu\b|\bfara\b|\bprobabil\b|\bposibil\b|\bpoate\b|\bcred(em)?\b|\bpresupun|\bsper(am)?\b|\bde obicei\b|\bar trebui\b|\btrebuie\b|\bverifica\b|\bverificati\b|\bde verificat\b|\bde confirmat\b|\bnesigur|\baparent\b|\bse pare\b|\bdaca\b"#
+    /// What may follow a cleared product and still be that product: a plural, a German
+    /// or Romanian ending. It used to be `\w*`, so that Buchweizenmehl went whole — and
+    /// so did Buchweizen**brot**, whose tail is the wheat. An inflection list fails safe.
+    static let inflectionPattern = #"(?:e?s|x|e?n|er|e|ul|a|le|i|ii|ile|uri|urile)?\b"#
 
     /// Internal, not private: `ShoppingMerge.checkGluten` runs the same rules rather
     /// than keeping a second copy of them — one vocabulary, defined once (§14).
     static let compiledRules: [(Rule, NSRegularExpression)] = rules.compactMap { rule in
-        (try? NSRegularExpression(pattern: rule.term, options: .caseInsensitive)).map { (rule, $0) }
+        (try? NSRegularExpression(pattern: hyphenated(rule.term), options: .caseInsensitive))
+            .map { (rule, $0) }
     }
-    private static let clearedProduct = try? NSRegularExpression(pattern: clearedProductPattern,
-                                                                 options: .caseInsensitive)
     private static let clearedClaim = try? NSRegularExpression(pattern: clearedClaimPattern,
                                                                options: .caseInsensitive)
     private static let doubt = try? NSRegularExpression(pattern: doubtPattern,
@@ -90,52 +90,19 @@ enum GlutenAudit {
         term.replacingOccurrences(of: " ", with: "[ -]")
     }
 
-    /// Whether `re` clears `text`: the term is there, and nothing around it doubts it.
-    ///
-    /// The doubt test used to guard the claim tier only — the product tier returned true
-    /// on the first line of `clears`, before doubt was considered — on the reasoning that
-    /// nobody writes "not tamari" as a warning. A celiac household writes exactly that:
-    /// "soy sauce" noted "out of tamari", "all-purpose flour" noted "do not use rice
-    /// flour". A product is a noun and a claim is an assertion, but a *sentence* around
-    /// either one can reverse it, and the sentence is what a cook types.
-    static func clearedBy(_ re: NSRegularExpression, _ clause: String,
-                          _ context: String? = nil) -> Bool {
-        guard let m = re.firstMatch(in: clause, range: NSRange(clause.startIndex..., in: clause))
-        else { return false }
-        // Doubt is read over the whole line, not just the clause the term sits in. The
-        // splitter exists so a cleared *term* in one clause cannot clear another — but
-        // it was also separating a doubt word from the claim it doubts, so a comma
-        // disarmed it: "gluten free, but not the one we have" cleared. A term still
-        // clears only its own clause; only the doubt test widens.
-        let found = (clause as NSString).substring(with: m.range)
-        let rest = withoutFirst(found, in: context ?? clause)
-        guard let doubt else { return true }
-        return !matches(doubt, rest)
-    }
-
-    /// Whether this clause takes a risk off the table. Read with the hyphen as a space
-    /// as well, exactly as far as the rules are. Both tiers are tried even when the
-    /// first is blocked by doubt: "faina de orez fara gluten" has a product with `fara`
-    /// beside it *and* a claim that survives, and it is the claim that clears it.
-    /// A cleared product, plus the rest of the word it starts — longest alternative
-    /// first, because alternation is leftmost-first and `buckwheat` before `buckwheat
-    /// soba` left "soba" behind. A literal space matches a hyphen, as in a rule.
+    /// A cleared product plus an inflection — longest alternative first, because
+    /// alternation is leftmost-first and `buckwheat` before `buckwheat soba` left
+    /// "soba" behind. A literal space matches a hyphen, as in a rule.
     private static let clearedProductWord: NSRegularExpression? = {
         let alternatives = clearedProductPattern
             .components(separatedBy: "|")
             .sorted { $0.count > $1.count }
             .map(hyphenated)
             .joined(separator: "|")
-        return try? NSRegularExpression(pattern: "(?:\(alternatives))\\w*",
+        return try? NSRegularExpression(pattern: "(?:\(alternatives))" + inflectionPattern,
                                         options: .caseInsensitive)
     }()
 
-    /// `text` with every cleared product taken out of it.
-    ///
-    /// A cleared product used to clear the whole clause it sat in, so it vouched for
-    /// everything beside it: "Toss the rice noodles in oyster sauce" and "buckwheat
-    /// pancake mix" both scanned clean. A product is evidence about itself, and
-    /// whatever is left is still scanned (CLAUDE.md §1).
     /// `text` with every gluten-free claim taken out of it — used to ask whether a
     /// qualifier *doubts* anything, without the claim's own words counting as their own
     /// answer ("fara gluten" contains `fara`, which is doubt).
@@ -146,6 +113,9 @@ enum GlutenAudit {
             withTemplate: " ")
     }
 
+    /// `text` with every cleared product taken out of it. A cleared product used to
+    /// clear the whole clause it sat in, so it vouched for everything beside it. A
+    /// product is evidence about itself, and whatever is left is still scanned (§1).
     static func withoutProducts(_ text: String) -> String {
         guard let clearedProductWord else { return text }
         return clearedProductWord.stringByReplacingMatches(
@@ -153,14 +123,246 @@ enum GlutenAudit {
             withTemplate: " ")
     }
 
-    static func clears(_ clause: String, _ context: String? = nil) -> Bool {
-        let line = context ?? clause
-        for (text, seen) in [(clause, line),
-                             (clause.replacingOccurrences(of: "-", with: " "),
-                              line.replacingOccurrences(of: "-", with: " "))] {
-            if let clearedClaim, clearedBy(clearedClaim, text, seen) { return true }
-        }
-        return false
+    /// Words a gluten-free claim may be surrounded by and still be about the name
+    /// beside it. **This enumeration fails safe**: a word missing from it costs a
+    /// warning a cook dismisses, where a food missing from the old test cost the
+    /// warning entirely. The same test decides whether a claim inside a name clears the
+    /// term beside it (see `matches`).
+    static let filler: Set<String> = [
+        "100",
+        "a",
+        "aceasta",
+        "aceea",
+        "aceeasi",
+        "acela",
+        "acelasi",
+        "acest",
+        "all",
+        "also",
+        "an",
+        "and",
+        "are",
+        "art",
+        "asta",
+        "au",
+        "auch",
+        "aussi",
+        "aux",
+        "be",
+        "been",
+        "bien",
+        "both",
+        "bottle",
+        "bought",
+        "bouteille",
+        "box",
+        "brand",
+        "bun",
+        "buna",
+        "buy",
+        "c",
+        "ce",
+        "cea",
+        "cei",
+        "cel",
+        "cele",
+        "celle",
+        "celles",
+        "celui",
+        "certified",
+        "cet",
+        "cette",
+        "ceux",
+        "cl",
+        "completely",
+        "conform",
+        "cup",
+        "cups",
+        "da",
+        "darauf",
+        "das",
+        "de",
+        "definitely",
+        "dem",
+        "den",
+        "der",
+        "des",
+        "die",
+        "diese",
+        "dieselbe",
+        "dieselben",
+        "dieser",
+        "dieses",
+        "dl",
+        "doar",
+        "drauf",
+        "du",
+        "e",
+        "ecrit",
+        "ein",
+        "eine",
+        "einem",
+        "einen",
+        "einer",
+        "eines",
+        "el",
+        "entirely",
+        "es",
+        "est",
+        "este",
+        "eticheta",
+        "etikett",
+        "etiquette",
+        "fel",
+        "fine",
+        "flasche",
+        "for",
+        "fully",
+        "g",
+        "ganz",
+        "genre",
+        "get",
+        "glas",
+        "gleich",
+        "good",
+        "got",
+        "guaranteed",
+        "gut",
+        "had",
+        "has",
+        "have",
+        "i",
+        "in",
+        "indique",
+        "is",
+        "ist",
+        "it",
+        "item",
+        "its",
+        "ja",
+        "jar",
+        "just",
+        "kg",
+        "kind",
+        "l",
+        "la",
+        "label",
+        "labeled",
+        "labelled",
+        "laut",
+        "lb",
+        "lbs",
+        "le",
+        "les",
+        "made",
+        "make",
+        "marca",
+        "marke",
+        "marked",
+        "marque",
+        "meme",
+        "memes",
+        "mentionne",
+        "mg",
+        "mine",
+        "ml",
+        "niste",
+        "numai",
+        "nur",
+        "o",
+        "of",
+        "ok",
+        "okay",
+        "on",
+        "one",
+        "ones",
+        "only",
+        "option",
+        "or",
+        "oui",
+        "ours",
+        "oz",
+        "pachet",
+        "pack",
+        "packet",
+        "packung",
+        "paquet",
+        "pc",
+        "pcs",
+        "pct",
+        "percent",
+        "pkg",
+        "printed",
+        "product",
+        "read",
+        "reads",
+        "really",
+        "s",
+        "said",
+        "same",
+        "say",
+        "says",
+        "schon",
+        "scrie",
+        "selbe",
+        "selben",
+        "selon",
+        "seulement",
+        "sind",
+        "sont",
+        "sort",
+        "sorte",
+        "stamped",
+        "steht",
+        "sticla",
+        "still",
+        "stuff",
+        "sunt",
+        "tb",
+        "tbs",
+        "tbsp",
+        "that",
+        "the",
+        "them",
+        "these",
+        "they",
+        "thing",
+        "this",
+        "those",
+        "tip",
+        "tl",
+        "totally",
+        "tout",
+        "ts",
+        "tsp",
+        "type",
+        "un",
+        "une",
+        "use",
+        "used",
+        "using",
+        "variety",
+        "verified",
+        "version",
+        "was",
+        "we",
+        "welche",
+        "welcher",
+        "welches",
+        "were",
+        "yes",
+        "you",
+        "yours",
+    ]
+
+    /// Whether this text says nothing but grammar — no subject of its own. A bare
+    /// number is grammar too: "gluten-free 1:1 flour" is one thing.
+    static func onlyFiller(_ text: String) -> Bool {
+        text.lowercased()
+            .components(separatedBy: CharacterSet(charactersIn:
+                "0123456789abcdefghijklmnopqrstuvwxyz").inverted)
+            .filter { !$0.isEmpty }
+            .allSatisfy { filler.contains($0) || $0.allSatisfy(\.isNumber) }
     }
 
     /// Whether this aside asserts that the *name* beside it is gluten-free.
@@ -171,46 +373,8 @@ enum GlutenAudit {
     /// apart: "soy sauce / tamari" is a replacement, "all-purpose flour / rice flour for
     /// dusting" is a second ingredient, "soy sauce / out of tamari" is a thing you have
     /// run out of. One of those three is a hospital (CLAUDE.md §1), so an aside's
-    /// products clear the aside's own clauses and nothing else.
-    ///
-    /// And a claim needs a subject. "soy sauce (or tamari for gluten-free)" — a real
-    /// line in this notebook — claims gluten-free *about the tamari*, and letting it
-    /// travel would silence the soy sauce beside it. So the claim travels only when what
-    /// is left of its clause names no other ingredient: no cleared product, no rule term.
-    /// Words a gluten-free claim may be surrounded by and still be about the name
-    /// beside it.
-    ///
-    /// This asked the opposite question — "does the rest name another ingredient?" —
-    /// against the two food vocabularies this module has, so a claim about any *other*
-    /// food read as subjectless and travelled: "soy sauce" noted "the mirin is gluten
-    /// free" scanned clean. **This enumeration fails safe**: a word missing from it
-    /// costs a warning a cook dismisses, where a food missing from the old test cost
-    /// the warning entirely.
-    static let filler: Set<String> = [
-        "100", "a", "aceasta", "acest", "all", "an", "and", "are",
-        "asta", "be", "been", "both", "bottle", "bought", "box", "brand",
-        "buy", "c", "ce", "certified", "cet", "cette", "completely", "das",
-        "de", "definitely", "dem", "den", "der", "die", "diese", "dieser",
-        "dieses", "du", "e", "entirely", "es", "est", "este", "for",
-        "fully", "ganz", "get", "got", "guaranteed", "had", "has", "have",
-        "i", "in", "is", "ist", "it", "its", "jar", "kind",
-        "la", "label", "le", "les", "mine", "of", "on", "one",
-        "ones", "option", "or", "ours", "packet", "pct", "percent", "really",
-        "s", "sind", "sont", "sort", "sunt", "that", "the", "them",
-        "these", "they", "this", "those", "totally", "tout", "type", "use",
-        "used", "using", "variety", "verified", "version", "was", "we", "were",
-        "you", "yours",
-    ]
-
-    /// Whether this text says nothing but grammar — no subject of its own.
-    static func onlyFiller(_ text: String) -> Bool {
-        text.lowercased()
-            .components(separatedBy: CharacterSet(charactersIn:
-                "0123456789abcdefghijklmnopqrstuvwxyz").inverted)
-            .filter { !$0.isEmpty }
-            .allSatisfy { filler.contains($0) }
-    }
-
+    /// products clear the aside's own clauses and nothing else. And a claim needs a
+    /// subject: it travels only when what is left of the aside is filler.
     static func qualifies(_ text: String) -> Bool {
         guard let clearedClaim else { return false }
         for reading in readings(text) {
@@ -238,32 +402,49 @@ enum GlutenAudit {
     /// What a line says, and what it says in brackets.
     ///
     /// A parenthetical is a qualifier, not a second ingredient — "soy sauce (certified
-    /// GF)" is one thing described twice — and that was implemented by *not* splitting on
-    /// it, so the bracket contents sat in the same clause as the name. Which made it the
-    /// note defect one field over: "all-purpose flour (rice flour also works)" and "panko
-    /// breadcrumbs (rice flour ok)" both scanned clean. An aside is a note punctuated
-    /// differently, so it is treated as one: its claim qualifies the name, its products
-    /// do not.
+    /// GF)" is one thing described twice. An aside is a note punctuated differently, so
+    /// it is treated as one: its claim qualifies the name, its products do not.
+    ///
+    /// Every bracket is a bracket. Only ASCII parentheses were, so "soy sauce
+    /// [gluten-free tamari]", the full-width （） a CJK keyboard writes, «», and a
+    /// bracket nobody closed all left the aside *inside* the name, where its claim
+    /// vouched for the soy sauce beside it. An unclosed bracket runs to the end of the
+    /// line, which is what the cook meant.
     static let parentheticalPattern = #"\(([^)]*)\)"#
     private static let parenthetical = try? NSRegularExpression(pattern: parentheticalPattern)
+    private static let brackets: [Unicode.Scalar: Unicode.Scalar] = [
+        "[": "(", "]": ")", "{": "(", "}": ")", "\u{ff08}": "(", "\u{ff09}": ")",
+        "\u{ff3b}": "(", "\u{ff3d}": ")", "\u{ff5b}": "(", "\u{ff5d}": ")",
+        "\u{00ab}": "(", "\u{00bb}": ")", "\u{300c}": "(", "\u{300d}": ")",
+        "\u{300e}": "(", "\u{300f}": ")", "\u{3010}": "(", "\u{3011}": ")",
+        "\u{3008}": "(", "\u{3009}": ")", "\u{300a}": "(", "\u{300b}": ")",
+        "\u{27e8}": "(", "\u{27e9}": ")", "\u{2039}": "(", "\u{203a}": ")",
+    ]
 
     /// The text outside the brackets, and each bracketed aside.
     static func parts(_ field: String) -> (String, [String]) {
-        guard let parenthetical else { return (field, []) }
-        let ns = field as NSString
+        let normalised = String(String.UnicodeScalarView(field.unicodeScalars.map {
+            brackets[$0] ?? $0
+        }))
+        guard let parenthetical else { return (normalised, []) }
+        let ns = normalised as NSString
         let full = NSRange(location: 0, length: ns.length)
-        let asides = parenthetical.matches(in: field, range: full).map {
+        var asides = parenthetical.matches(in: normalised, range: full).map {
             ns.substring(with: $0.range(at: 1))
         }
-        return (parenthetical.stringByReplacingMatches(in: field, range: full, withTemplate: " "),
-                asides)
+        var head = parenthetical.stringByReplacingMatches(in: normalised, range: full,
+                                                          withTemplate: " ")
+        if let opened = head.range(of: "(") {
+            asides.append(String(head[opened.upperBound...]))
+            head = String(head[..<opened.lowerBound])
+        }
+        return (head.replacingOccurrences(of: ")", with: " "), asides)
     }
 
     /// `text` with the FIRST occurrence of `term` blanked out.
     ///
     /// `replacingOccurrences` replaces every occurrence, where Python's `str.replace(…, 1)`
-    /// and JavaScript's string-pattern `.replace` both replace one. No fixture happens to
-    /// repeat a term, so the three would have agreed until the day one did.
+    /// and JavaScript's string-pattern `.replace` both replace one.
     static func withoutFirst(_ term: String, in text: String) -> String {
         guard let found = text.range(of: term) else { return text }
         return text.replacingCharacters(in: found, with: " ")
@@ -277,72 +458,100 @@ enum GlutenAudit {
     /// page or an OCR'd label carries zero-width spaces and soft hyphens, and they land
     /// between the letters of a gluten word. ICU suppresses the boundary entirely when
     /// one is adjacent, so "pearl barley<ZWSP>" read as safe here and risky on the
-    /// server. Stripping them first means all three ports see the same letters. GF is
-    /// load-bearing (CLAUDE.md §1): a term that is only invisible is still gluten.
-    /// A soft hyphen is a hyphenation point *inside* a word, so it closes up: "bar-ley"
-    /// is "barley". Every other invisible separates, so it becomes a space:
-    /// "wheat<ZWJ>flour" is "wheat flour", not "wheatflour". Both readings find gluten.
+    /// server. Stripping them first means all three ports see the same letters.
     static let softHyphen: Unicode.Scalar = "\u{00ad}"
     static let apostrophes: Set<Unicode.Scalar> = [
         "\u{2018}", "\u{2019}", "\u{02bb}", "\u{02bc}", "\u{2032}", "\u{ff07}",
     ]
-    /// Whether this scalar is invisible ink rather than part of a word.
-    ///
-    /// The test was `generalCategory == .format`, which was the fourth attempt at
-    /// hand-describing "not part of the word" and still missed two kinds of character,
-    /// each differently on each port. Hangul fillers (U+115F, U+1160, U+3164, U+FFA0)
-    /// are category *Lo* — letters — so ICU's word boundary treats them as word
-    /// characters while JavaScript's ASCII one does not: "pearl barley<U+3164>" scanned
-    /// clean here and on the server and flagged in the browser. The combining grapheme
-    /// joiner and the variation selectors are Mn with combining class zero, so Python
-    /// kept them where JavaScript's `\p{M}` stripped them.
-    ///
-    /// `Default_Ignorable_Code_Point` is the property that means this, and Swift has it.
-    /// Python does not, so it transcribes the ranges and `gf_audit.is_separator` checks
-    /// that transcription against this answer.
+
+    /// Whether this scalar is invisible ink rather than part of a word:
+    /// `Default_Ignorable_Code_Point`, which Swift has and Python transcribes, and
+    /// `gf_audit.is_separator` checks that transcription against this answer.
     static func isIgnorable(_ scalar: Unicode.Scalar) -> Bool {
         scalar.properties.isDefaultIgnorableCodePoint
     }
 
-    /// Whether this scalar breaks a word: invisible, control or space.
-    ///
-    /// The control range is separate because the engines disagree there too: Python's
-    /// `\s` matches the C0 separators U+001C–U+001F and neither client's whitespace test
-    /// does, so a pasted record separator collapsed to a space on the server — finding
-    /// the gluten — and stayed put on both clients, which did not.
+    /// Whether this scalar breaks a word: invisible, control or space. The control range
+    /// is separate because the engines disagree there: Python's `\s` matches the C0
+    /// separators U+001C–U+001F and neither client's whitespace test does.
     static func isSeparator(_ scalar: Unicode.Scalar) -> Bool {
         isIgnorable(scalar) || scalar.properties.isWhitespace
             || scalar.value <= 0x1F || (0x7F...0x9F).contains(scalar.value)
     }
 
+    /// Letters that survive NFKD and are not what an ASCII rule can see: œ, æ, ø, ð, þ,
+    /// đ, ł and ı have no decomposition, so "cœliaque" never became "coeliaque" and three
+    /// engines disagreed about the boundary beside them. Python's `re.IGNORECASE` alone
+    /// knows that ı is i. Spelled out, in the one place all three fold.
+    private static let latinFold: [Unicode.Scalar: String] = [
+        "\u{0153}": "oe", "\u{0152}": "OE", "\u{00e6}": "ae", "\u{00c6}": "AE", "\u{00f8}": "o",
+        "\u{00d8}": "O", "\u{0111}": "d", "\u{0110}": "D", "\u{0142}": "l", "\u{0141}": "L",
+        "\u{00f0}": "d", "\u{00d0}": "D", "\u{00fe}": "th", "\u{00de}": "TH", "\u{0127}": "h",
+        "\u{0126}": "H", "\u{014b}": "n", "\u{014a}": "N", "\u{0167}": "t", "\u{0166}": "T",
+        "\u{0131}": "i", "\u{0138}": "k", "\u{017f}": "s",
+    ]
+    /// Every dash a keyboard, Word, Notes or a PDF writes, read as the ASCII hyphen —
+    /// which is read both ways. Only the ASCII one was.
+    private static let dashes: Set<Unicode.Scalar> = [
+        "\u{2010}", "\u{2011}", "\u{2012}", "\u{2013}", "\u{2014}", "\u{2015}",
+        "\u{2027}", "\u{2043}", "\u{2212}", "\u{2e3a}", "\u{2e3b}",
+    ]
+    private static let dashRun = try? NSRegularExpression(pattern: "-{2,}")
+
+    /// A letter or a digit from a script no rule is written in. What is left after
+    /// folding is either ASCII or a symbol every engine agrees is not a word character
+    /// — except a letter from another script, which ICU and Python count as part of a
+    /// word and JavaScript does not; that flipped "味噌miso" between the browser and the
+    /// server. So a foreign letter becomes a question mark: it breaks the word on every
+    /// port alike, and it is doubt, so a claim it touches never travels.
+    static func isOpaque(_ scalar: Unicode.Scalar) -> Bool {
+        guard scalar.value > 0x7F else { return false }
+        switch scalar.properties.generalCategory {
+        case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter,
+             .otherLetter, .decimalNumber, .letterNumber, .otherNumber:
+            return true
+        default:
+            return false
+        }
+    }
+
     /// Runs of whitespace collapse to one, and that is not cosmetic: turning an
     /// invisible into a space is right, but when it sits *beside* a space it leaves two,
-    /// and every multi-word rule stops matching — "soy<ZWSP> sauce" became "soy  sauce",
-    /// which `soy sauce` does not find. The first invisible fix caught the single-word
-    /// case and left this one, which is the commoner shape: pasted text carries its
-    /// zero-width space at a word break.
+    /// and every multi-word rule stops matching — "soy<ZWSP> sauce" became "soy  sauce".
     static func stripInvisible(_ text: String) -> String {
         // `IngredientParse.stripDiacritics` is the notebook's folder and is already
-        // fixture-pinned: cedilla map, ß -> ss, NFKD. The rules are ASCII because
-        // JavaScript's word boundary is, so folding is what keeps all three agreeing.
-        // A typographic apostrophe folds to an ASCII one: `n't` in the doubt pattern is
-        // ASCII, and every keyboard, OCR pass and paste from a web page writes U+2019,
-        // so "isn’t gluten free" cleared the risk while "isn't gluten free" did not.
+        // fixture-pinned: cedilla map, ß -> ss, NFKD, every mark. A typographic
+        // apostrophe folds to an ASCII one: `n't` in the doubt pattern is ASCII, and
+        // every keyboard, OCR pass and paste from a web page writes U+2019.
         let folded = String(String.UnicodeScalarView(text.unicodeScalars.map {
             apostrophes.contains($0) ? "'" : $0
         }))
-        // Separators become spaces *before* the diacritic fold, not after: folding is
-        // where the ports disagreed about the combining grapheme joiner and the
-        // variation selectors, and a scalar that is already a space is one NFKD never
-        // sees.
+        // Separators become spaces *before* the diacritic fold, not after: a scalar
+        // that is already a space is one NFKD never sees.
         var spaced = String.UnicodeScalarView()
         for scalar in folded.unicodeScalars where scalar != softHyphen {
             spaced.append(isSeparator(scalar) ? " " : scalar)
         }
-        let text = IngredientParse.stripDiacritics(String(spaced))
+        var latin = ""
+        for scalar in IngredientParse.stripDiacritics(String(spaced)).unicodeScalars {
+            if let mapped = latinFold[scalar] {
+                latin += mapped
+            } else if dashes.contains(scalar) {
+                latin += "-"
+            } else if isOpaque(scalar) {
+                latin += "?"
+            } else {
+                latin.unicodeScalars.append(scalar)
+            }
+        }
+        if let dashRun {
+            latin = dashRun.stringByReplacingMatches(
+                in: latin, range: NSRange(location: 0, length: (latin as NSString).length),
+                withTemplate: "-")
+        }
         var out = String.UnicodeScalarView()
         var lastWasSpace = false
-        for scalar in text.unicodeScalars {
+        for scalar in latin.unicodeScalars {
             if scalar.properties.isWhitespace {
                 if !lastWasSpace { out.append(" ") }
                 lastWasSpace = true
@@ -354,19 +563,23 @@ enum GlutenAudit {
         return String(out)
     }
 
+    /// Whether there is nothing here to scan — by the same fold the scan uses. Each port
+    /// trimmed with its own idea of whitespace, so a row that was only a newline counted
+    /// as an ingredient here and not on the server.
+    static func blank(_ text: String) -> Bool {
+        stripInvisible(text).trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
     /// Where one ingredient line stops describing one thing and starts describing another.
     ///
     /// `cleared` used to be tested against the whole name-plus-note, so a cleared phrase
     /// *anywhere* in the row cleared every risk in it: "all-purpose flour, plus corn flour
-    /// for dusting" scanned clean, and the wheat flour beside it was never checked. No
-    /// exotic input — a comma. Splitting is deliberately eager, because splitting too much
-    /// reports a risk a cook then dismisses and splitting too little feeds a celiac gluten
-    /// (CLAUDE.md §1): one is an annoyance, the other is a hospital.
+    /// for dusting" scanned clean. No exotic input — a comma. Splitting is deliberately
+    /// eager (CLAUDE.md §1). Bullets, pipes and the Japanese and low commas are the
+    /// punctuation a pasted list is made of; line breaks are handled in `readings`.
     ///
-    /// Not a separator: parentheses. "soy sauce (certified GF)" is one thing described
-    /// twice, the way a note describes a name — and for the same reason, it is lifted
-    /// out by `parts` and qualifies the name under the same rule a note does.
-    static let clausePattern = #"[,;/+&!]|[:.](?!\d)|\bwith\b|\bmit\b|\bavec\b|\bcu\b|\bfor\b|\bbefore\b|\bafter\b|\bfrom\b|\bexcept\b|\bbesides?\b|\bwhile\b|\bthen\b|\buntil\b|\binto\b|\bonto\b|\bin\b|\bon\b|\bover\b|\bunder\b|\bfur\b|\bvor\b|\bnach\b|\bpour\b|\bavant\b|\bapres\b|\bpentru\b|\bor\b|\bplus\b|\band\b|\bund\b|\boder\b|\bet\b|\bou\b|\bsi\b|\bsau\b"#
+    /// Not a separator: parentheses — those are lifted out by `parts`.
+    static let clausePattern = #"[,;/+&!|]|[:.](?!\d)|[·•‣◦▪■●►▸▹、‚]|\bwith\b|\bmit\b|\bavec\b|\bcu\b|\bfor\b|\bbefore\b|\bafter\b|\bfrom\b|\bexcept\b|\bbesides?\b|\bwhile\b|\bthen\b|\buntil\b|\binto\b|\bonto\b|\bin\b|\bon\b|\bover\b|\bunder\b|\bfur\b|\bvor\b|\bnach\b|\bpour\b|\bavant\b|\bapres\b|\bpentru\b|\bor\b|\bplus\b|\band\b|\bund\b|\boder\b|\bet\b|\bou\b|\bsi\b|\bsau\b"#
     private static let clauseRe = try? NSRegularExpression(pattern: clausePattern,
                                                            options: .caseInsensitive)
 
@@ -385,50 +598,147 @@ enum GlutenAudit {
         return pieces.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
 
+    /// A line break, a tab, a dash with air on both sides, an arrow: the ways a pasted
+    /// list separates its items, and none of them was a clause boundary. But a line
+    /// break inside a term is real too, so the break is read both ways, exactly as the
+    /// hyphen is: joined, and broken.
+    private static let hardBreak = try? NSRegularExpression(
+        pattern: "[\n\r\u{0b}\u{0c}\t\u{85}\u{2028}\u{2029}]+")
+    private static let spacedDash = try? NSRegularExpression(
+        pattern: "(\\s)[-\u{2010}\u{2011}\u{2012}\u{2013}\u{2014}\u{2015}\u{2212}]+(?=\\s)")
+    private static let arrow = try? NSRegularExpression(
+        pattern: "\\s*(?:[-=]+>|[\u{2192}\u{21d2}\u{2794}\u{279c}\u{27f6}])\\s*")
+
+    private static func replacing(_ re: NSRegularExpression?, in text: String,
+                                  with template: String) -> String {
+        guard let re else { return text }
+        return re.stringByReplacingMatches(
+            in: text, range: NSRange(location: 0, length: (text as NSString).length),
+            withTemplate: template)
+    }
+
+    private static func joined(_ text: String) -> String {
+        replacing(arrow, in: replacing(spacedDash, in: replacing(hardBreak, in: text, with: " "),
+                                       with: "$1 "),
+                  with: " ")
+    }
+
+    private static func broken(_ text: String) -> String {
+        replacing(arrow, in: replacing(spacedDash, in: replacing(hardBreak, in: text, with: " ; "),
+                                       with: "$1; "),
+                  with: " ; ")
+    }
+
+    private static func hasBreak(_ text: String) -> Bool {
+        [hardBreak, spacedDash, arrow].contains { re in
+            guard let re else { return false }
+            return matches(re, text)
+        }
+    }
+
     /// Every way this text could be read once the invisibles are resolved.
     ///
     /// A hyphen and a zero-width character are the same ambiguity: "soy-sauce" and
     /// "soy<ZWSP>sauce" are two words joined; "bar-ley" and "bar<ZWSP>ley" are one word
-    /// split. `stripInvisible` renders both as a space, which finds the first and loses
-    /// the second. Both readings, as the soft hyphen has always had.
+    /// split. Both readings, as the soft hyphen has always had.
+    ///
+    /// The closed reading closes the invisible **in place** and nothing else. It used to
+    /// strip every space in the field, which rescued a name that was exactly one rule
+    /// word and lost every other: "pearl bar<ZWSP>ley" read as "pearl bar ley" and as
+    /// "pearlbarley", and neither is barley.
     static func readings(_ raw: String) -> [String] {
         var out: [String] = []
+        var variants = [raw]
         // A soft hyphen is the hyphen's ambiguity in invisible ink, so it gets the
-        // hyphen's treatment: closed up ("bar-ley" is "barley") *and* opened out
-        // ("soy-sauce" is two words). It was only ever closed up, so "soy<SHY>sauce"
-        // became "soysauce" and every multi-word rule stopped matching.
-        let opened = String(String.UnicodeScalarView(raw.unicodeScalars.map {
-            $0 == softHyphen ? " " : $0
-        }))
-        for variant in [raw, opened] {
-            let text = stripInvisible(variant)
-            for reading in [text, text.contains("-")
-                                    ? text.replacingOccurrences(of: "-", with: "") : ""]
-            where !reading.isEmpty && !out.contains(reading) {
-                out.append(reading)
-            }
-            // Closed up, but only when a format character was actually folded into a
-            // space. The test used to be `text != raw`, which is true of any fold — a
-            // diacritic or an apostrophe — so "doesn’t say gluten free" also produced
-            // "doesn'tsayglutenfree", where `n't\b` has no boundary and doubt vanished.
-            if variant.unicodeScalars.contains(where: isIgnorable) {
-                let closed = text.components(separatedBy: .whitespaces).joined()
-                if !closed.isEmpty && !out.contains(closed) { out.append(closed) }
+        // hyphen's treatment: closed up ("bar-ley" is "barley") *and* opened out.
+        if raw.unicodeScalars.contains(softHyphen) {
+            variants.append(String(String.UnicodeScalarView(raw.unicodeScalars.map {
+                $0 == softHyphen ? " " : $0
+            })))
+        }
+        // Closed up, but only when a format character was actually there.
+        if raw.unicodeScalars.contains(where: isIgnorable) {
+            variants.append(String(String.UnicodeScalarView(raw.unicodeScalars.filter {
+                !isIgnorable($0)
+            })))
+        }
+        for variant in variants {
+            var forms = [joined(variant)]
+            if hasBreak(variant) { forms.append(broken(variant)) }
+            for form in forms {
+                let text = stripInvisible(form)
+                for reading in [text, text.contains("-")
+                                        ? text.replacingOccurrences(of: "-", with: "") : ""]
+                where !reading.isEmpty && !out.contains(reading) {
+                    out.append(reading)
+                }
             }
         }
         return out
     }
 
-    /// Risky rows — a cleared phrasing passes its own clause, first matching rule per clause.
+    private static func spans(of re: NSRegularExpression, in text: String) -> [(Int, Int)] {
+        re.matches(in: text, range: NSRange(location: 0, length: (text as NSString).length))
+            .map { ($0.range.location, $0.range.location + $0.range.length) }
+    }
+
+    /// The rules this clause trips, once its cleared products are gone and a claim has
+    /// cleared whatever it stands beside.
+    ///
+    /// A claim used to clear the whole clause it sat in. That is right for "gluten-free
+    /// soy sauce" and wrong for "Add soy sauce to the gluten-free marinade", where the
+    /// claim is about the marinade — and the splitter's joiner list was the only thing
+    /// between the two. Now a claim clears a term only when what stands between them is
+    /// filler ("the", "500 g", "marked") or another rule term; a joiner the splitter does
+    /// not know is a word that is *not filler*, and the claim stops at it.
+    ///
+    /// Every rule a distinct word trips is reported: "seitan soy sauce" is two swaps. One
+    /// word is one risk, so "bread crumbs" and "Weizenmehl" are reported once. A term the
+    /// claim itself contains — "gluten" inside "gluten-free" — is not a risk.
+    static func matches(_ clause: String, doubted: Bool = false) -> [Rule] {
+        let text = withoutProducts(clause)
+        let claims = clearedClaim.map { spans(of: $0, in: text) } ?? []
+        let found: [(Rule, [(Int, Int)])] = compiledRules
+            .map { ($0.0, spans(of: $0.1, in: text)) }
+            .filter { !$0.1.isEmpty }
+        var masked = Array((text as NSString).substring(from: 0).utf16)
+        for (_, spans) in found {
+            for (start, end) in spans where start < masked.count {
+                for i in start..<min(end, masked.count) { masked[i] = 32 }
+            }
+        }
+        let maskedText = String(utf16CodeUnits: masked, count: masked.count) as NSString
+        func covered(_ span: (Int, Int)) -> Bool {
+            claims.contains { $0.0 < span.1 && span.0 < $0.1 }
+        }
+        func vouched(_ span: (Int, Int)) -> Bool {
+            if doubted { return false }
+            return claims.contains { claim in
+                let between = claim.1 <= span.0
+                    ? maskedText.substring(with: NSRange(location: claim.1, length: span.0 - claim.1))
+                    : maskedText.substring(with: NSRange(location: span.1, length: max(0, claim.0 - span.1)))
+                return onlyFiller(between)
+            }
+        }
+        var taken: [(Int, Int)] = []
+        var out: [Rule] = []
+        for (rule, spans) in found {
+            for span in spans {
+                if covered(span) || vouched(span) { continue }
+                if taken.contains(where: { $0.0 <= span.1 && span.0 <= $0.1 }) { continue }
+                taken.append(span)
+                if !out.contains(rule) { out.append(rule) }
+            }
+        }
+        return out
+    }
+
+    /// Risky rows — a cleared phrasing passes its own clause.
     ///
     /// **A name, its brackets and its note are scanned separately.** They used to be one
     /// string, joined with a plain space and split on `clausePattern` — and a plain space
     /// is not a separator, so the whole row was one clause and one cleared product word
-    /// anywhere in it cleared every rule in it: "soy sauce / out of tamari",
-    /// "all-purpose flour / rice flour for dusting" and "all-purpose flour (rice flour
-    /// also works)" all scanned clean. That is the "all-purpose flour, plus corn flour
-    /// for dusting" defect still live — the earlier fix only ever reached the phrasings
-    /// that happen to contain a comma, "or", "plus" or "and".
+    /// anywhere in it cleared every rule in it: "soy sauce / out of tamari" scanned clean.
     ///
     /// The name is the pot and everything else qualifies it, so a *claim* in a qualifier
     /// clears the name (see `qualifies`) and a *product* in one does not.
@@ -437,22 +747,26 @@ enum GlutenAudit {
         for ing in ingredients {
             var seen: Set<String> = []
             let (principal, asides) = parts(ing.name)
-            // Every qualifier kept **whole**, brackets and all: they used to be split
-            // first, which put "gluten free" in one and "(check the label)" in another,
-            // so the doubt never reached the claim it doubts. A bracket separates
-            // things for finding gluten and joins them for doubting a claim.
-            var sources = asides.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+            // Every qualifier kept **whole**, brackets and all, so the doubt in one part
+            // reaches the claim in another.
+            var sources = asides.filter { !blank($0) }
             let note = ing.note ?? ""
-            if !note.trimmingCharacters(in: .whitespaces).isEmpty { sources.append(note) }
-            // A claim can only vouch for a single thing. Dropping the whole principal
-            // meant one bracket silenced a whole sentence.
-            let single = clauses(stripInvisible(principal)).count <= 1
-            // Doubt is read across **every** qualifier, not one at a time: a claim in
-            // the bracket and the doubt in the note sat in different sources, so the
-            // doubt never reached the claim.
+            if !blank(note) { sources.append(note) }
+            let principalReadings = blank(principal) ? [] : readings(principal)
+            // A claim can only vouch for a single thing — in *every* reading of the
+            // name, and a line break is read as a list as well as a wrap.
+            let single = principalReadings.allSatisfy { clauses($0).count <= 1 }
+            // Doubt is read across **everything** in the row. It gated only the
+            // travelling claim, so a claim written in the name — "gluten-free soy sauce"
+            // — with "check the label" in the note cleared itself. One flag for the row,
+            // and no claim anywhere in it clears anything while it is set. Folded before
+            // the claim is removed, so "fără gluten" is a claim and not the doubt "fara".
             let doubted = sources.contains { source in
                 guard let doubt else { return false }
-                return matches(doubt, stripInvisible(withoutClaims(source)))
+                return matches(doubt, withoutClaims(stripInvisible(source)))
+            } || principalReadings.contains { reading in
+                guard let doubt else { return false }
+                return matches(doubt, withoutClaims(reading))
             }
             var fields: [String] = single && !doubted && sources.contains(where: qualifies)
                 ? [] : [principal]
@@ -463,23 +777,14 @@ enum GlutenAudit {
                 fields.append(head)
                 fields.append(contentsOf: inner)
             }
-            for field in fields where !field.trimmingCharacters(in: .whitespaces).isEmpty {
+            for field in fields where !blank(field) {
                 for reading in readings(field) {
-                for clause in clauses(reading) {
-                    // `context` is the whole reading: doubt is read over the line.
-                    if clears(clause, reading) { continue }
-                    let text = withoutProducts(clause)
-                    for rule in rules
-                    where (try? NSRegularExpression(pattern: hyphenated(rule.term),
-                                                    options: .caseInsensitive))
-                        .map({ matches($0, text) }) == true {
-                        if !seen.contains(rule.term) {
+                    for clause in clauses(reading) {
+                        for rule in matches(clause, doubted: doubted) where !seen.contains(rule.term) {
                             seen.insert(rule.term)
                             risks.append(Risk(ingredient: ing.name, term: rule.term, why: rule.why))
                         }
-                        break
                     }
-                }
                 }
             }
         }
@@ -546,16 +851,13 @@ enum GlutenAudit {
     /// The audit read ingredient rows and nothing else, so a recipe that dredges beef in
     /// flour, thickens with a roux or finishes with a splash of soy sauce — all written
     /// in the method, where a cook writes what happens rather than what to buy — scanned
-    /// clean, and `scanned()` reported every rule run over every row and nothing found.
-    /// A gluten-free ingredient list is not a gluten-free dish (CLAUDE.md §1).
+    /// clean. A gluten-free ingredient list is not a gluten-free dish (CLAUDE.md §1).
     ///
-    /// Kept apart from `scan` rather than folded into it: a step is prose, so it is
-    /// likelier to mention a food without putting it in the pot ("also good on cold
-    /// noodles"), and a surface should be able to say *where* it found the thing.
+    /// `step` is the index in the list **as given**, blanks included: the number a cook
+    /// is sent to is the number cook mode and the printed card put on the step.
     static func scanSteps(_ steps: [Step]) -> [MethodRisk] {
         var risks: [MethodRisk] = []
-        for (index, step) in steps.enumerated()
-        where !step.text.trimmingCharacters(in: .whitespaces).isEmpty {
+        for (index, step) in steps.enumerated() where !blank(step.text) {
             for hit in scan([Ingredient(amount: 1, unit: "", name: step.text)]) {
                 risks.append(MethodRisk(step: index, text: step.text,
                                         term: hit.term, why: hit.why))
@@ -567,13 +869,14 @@ enum GlutenAudit {
     /// What ran, over how much, and what it found.
     /// `scanIngredients` returns [] for a clean recipe and [] for no recipe at all, so a screen cannot tell "eighteen rules over eleven rows, nothing found" from "nothing ran".
     /// Those are not the same statement, and a cook with celiac should not be shown the same thing for both.
+    /// The method is scanned as stored, not with its blanks removed first, so the step index is the one every other surface prints.
     static func scanned(_ ingredients: [Ingredient], _ steps: [Step] = []) -> Scanned {
-        let rows = ingredients.filter { !$0.name.trimmingCharacters(in: .whitespaces).isEmpty }
-        let lines = steps.filter { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }
+        let rows = ingredients.filter { !blank($0.name) }
         // The method is counted separately, because "nothing found" over eleven
         // ingredients is a different statement from "nothing found" over the dish.
         return Scanned(rules: rules.count, checked: rows.count, risks: scan(rows),
-                       stepsChecked: lines.count, methodRisks: scanSteps(lines),
+                       stepsChecked: steps.filter { !blank($0.text) }.count,
+                       methodRisks: scanSteps(steps),
                        labelChecks: labelChecks(rows))
     }
 

@@ -111,7 +111,7 @@
         "risks": [
           {
             "ingredient": "soy sauce",
-            "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+            "term": "soy sauce|soya sauce|sauce (de |au )?so[jy]a|soja ?so(ss|s)e|soja ?sauce|sos(ul)? (de )?soia",
             "why": "usually wheat-brewed — use GF tamari"
           }
         ],
@@ -176,13 +176,13 @@
           {
             "step": 0,
             "text": "Serve over rice noodles (gluten free) with soy sauce.",
-            "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+            "term": "soy sauce|soya sauce|sauce (de |au )?so[jy]a|soja ?so(ss|s)e|soja ?sauce|sos(ul)? (de )?soia",
             "why": "usually wheat-brewed — use GF tamari"
           },
           {
             "step": 1,
             "text": "Toss the rice noodles in oyster sauce until glossy.",
-            "term": "oyster sauce|austernso(ss|s)e|sauce d.huitre",
+            "term": "oyster sauce|austernso(ss|s)e|sauce (d.|aux? )huitres?",
             "why": "often contains wheat"
           }
         ],
@@ -223,25 +223,25 @@
           {
             "step": 0,
             "text": "Dust the pan with flour before adding the gluten free batter.",
-            "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
+            "term": "\\bflour(?!less)|mehl|\\bfarine|\\bfaina\\b",
             "why": "wheat unless explicitly GF"
           },
           {
             "step": 1,
             "text": "Serve the soy sauce on the side for the gluten free guests.",
-            "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+            "term": "soy sauce|soya sauce|sauce (de |au )?so[jy]a|soja ?so(ss|s)e|soja ?sauce|sos(ul)? (de )?soia",
             "why": "usually wheat-brewed — use GF tamari"
           },
           {
             "step": 2,
             "text": "Keep the pasta separate from the gluten free portion.",
-            "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguin|fettuccin|fettucin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bshells\\b|\\bbow ?ties?\\b|\\belbows\\b|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|\\bnudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicelli|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bcouscous\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b",
+            "term": "\\bpasta\\b(?!\\s*sauce)|\\bpastina\\b|\\bspaghetti\\b(?!\\s*sauce)|linguin|fettuccin|fettucin|\\bpenne\\b|macaroni|lasagn|ravioli|tortellin|tortelloni|\\bshells\\b|\\bbow ?ties?\\b|\\belbows\\b|\\bnoodle|\\budon\\b|\\bramen\\b|\\bsoba\\b|nudel|\\bspa(e)?tzle\\b|paste fainoase|rigatoni|fusilli|farfall|tagliatelle|pappardelle|vermicell|\\bgnocch|\\bziti\\b|bucatini|orecchiette|rotini|conchiglie|cavatappi|capellini|angel hair|cannelloni|manicotti|gemelli|campanelle|paccheri|casarecce|\\btrofie\\b|ditalini|agnolotti|cappelletti|\\bfideo\\b|\\bstelline\\b|\\bmafalde\\b|\\bbaked ziti\\b|\\bteigwaren\\b|\\bnouille|\\bpates\\b|\\bschnitzel\\b|\\blo mein\\b|\\bchow mein\\b|maultasche|\\bcoquillette|\\btaitei|\\bgalust|\\bgalusc|\\bcoltunas|\\bpastele\\b|\\bspaghete|\\bmacaroane|\\bfidea",
             "why": "wheat pasta unless explicitly GF"
           },
           {
             "step": 3,
             "text": "Thicken the gravy for everyone except the gluten free plate.",
-            "term": "\\bgravy\\b|\\bbisto\\b",
+            "term": "\\bgravy\\b|\\bbisto\\b|\\bbechamel|\\bveloute\\b|\\bespagnole\\b|\\bmornay\\b|sauce blanche|white sauce",
             "why": "gravy is thickened with flour unless it says otherwise"
           }
         ],
@@ -273,7 +273,7 @@
           {
             "step": 0,
             "text": "Marinate in gluten free soy sauce. We are out of it, so use the regular bottle.",
-            "term": "soy sauce|soya sauce|sojaso(ss|s)e|sojasauce|sauce soja|sos de soia",
+            "term": "soy sauce|soya sauce|sauce (de |au )?so[jy]a|soja ?so(ss|s)e|soja ?sauce|sos(ul)? (de )?soia",
             "why": "usually wheat-brewed — use GF tamari"
           }
         ],
@@ -313,7 +313,7 @@
           {
             "step": 0,
             "text": "Dredge the beef in flour and brown it.",
-            "term": "\\bflours?\\b|mehl\\b|\\bmehl|\\bfarines?\\b|\\bfaina\\b",
+            "term": "\\bflour(?!less)|mehl|\\bfarine|\\bfaina\\b",
             "why": "wheat unless explicitly GF"
           }
         ],
@@ -451,6 +451,129 @@
           "tomato paste",
           "bacon"
         ]
+      }
+    },
+    {
+      "id": "a-blank-step-keeps-its-number",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "beef"
+          }
+        ],
+        "steps": [
+          {
+            "text": "Boil water."
+          },
+          {
+            "text": ""
+          },
+          {
+            "text": "   "
+          },
+          {
+            "text": "Add soy sauce."
+          }
+        ]
+      },
+      "expect": {
+        "rules": 31,
+        "checked": 1,
+        "risks": [],
+        "steps_checked": 2,
+        "method_risks": [
+          {
+            "step": 3,
+            "text": "Add soy sauce.",
+            "term": "soy sauce|soya sauce|sauce (de |au )?so[jy]a|soja ?so(ss|s)e|soja ?sauce|sos(ul)? (de )?soia",
+            "why": "usually wheat-brewed — use GF tamari"
+          }
+        ],
+        "label_checks": []
+      }
+    },
+    {
+      "id": "a-blank-is-a-blank-on-every-port",
+      "args": {
+        "ingredients": [
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "\n"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "soy sauce"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": ""
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "﻿"
+          },
+          {
+            "amount": 1,
+            "unit": "",
+            "name": "​"
+          }
+        ],
+        "steps": [
+          {
+            "text": "\n"
+          },
+          {
+            "text": "\r"
+          },
+          {
+            "text": "\u000b"
+          },
+          {
+            "text": ""
+          }
+        ]
+      },
+      "expect": {
+        "rules": 31,
+        "checked": 1,
+        "risks": [
+          {
+            "ingredient": "soy sauce",
+            "term": "soy sauce|soya sauce|sauce (de |au )?so[jy]a|soja ?so(ss|s)e|soja ?sauce|sos(ul)? (de )?soia",
+            "why": "usually wheat-brewed — use GF tamari"
+          }
+        ],
+        "steps_checked": 0,
+        "method_risks": [],
+        "label_checks": []
+      }
+    },
+    {
+      "id": "no-rows-and-a-clean-method-is-still-a-scan",
+      "args": {
+        "ingredients": [],
+        "steps": [
+          {
+            "text": "Boil water and add salt."
+          },
+          {
+            "text": "Serve warm."
+          }
+        ]
+      },
+      "expect": {
+        "rules": 31,
+        "checked": 0,
+        "risks": [],
+        "steps_checked": 2,
+        "method_risks": [],
+        "label_checks": []
       }
     }
   ]

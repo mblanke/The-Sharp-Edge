@@ -4,6 +4,7 @@ the glue-in index; then one card per recipe in category (= glue-in) order.
 Content voice: ingredients, method, functional notes only."""
 
 import io
+import re
 
 import qrcode
 from pypdf import PdfReader, PdfWriter, Transformation
@@ -200,6 +201,20 @@ def _index_card(card: _Card, recipes: list):
         card.line(recipe.title, size=7.2, qty=pages)
 
 
+def _method_risk(risk: dict, steps: list) -> str:
+    """\"flour (step 3)\": the word the rule found, and the step it found it in."""
+    from app.services.gf_audit import hyphenated, strip_invisible
+
+    label = risk["ingredient"]
+    try:
+        index = int(label.split()[1]) - 1
+        text = str(steps[index].get("text") or "")
+    except (IndexError, ValueError, AttributeError):
+        return label
+    found = re.search(hyphenated(risk["term"]), strip_invisible(text), re.I)
+    return f"{found.group(0)} ({label})" if found else label
+
+
 def _recipe_card(card: _Card, recipe, version):
     card.eyebrow(recipe.category + ("  ·  GF" if recipe.gf else ""))
     card.title(recipe.title)
@@ -221,15 +236,28 @@ def _recipe_card(card: _Card, recipe, version):
     # card least likely to carry it. Nothing else on a card is load-bearing this way.
     # Ingredients *and* method: the card printed the flour two lines below the "· GF"
     # eyebrow and said nothing about it, on the surface that outlives the software.
+    # A method risk names what was found and where: "flour (step 3)". It used to print
+    # "step 3" under "Check the label", which is the wrong instruction for flour in the
+    # method, and on a long card the step it pointed at was the first thing overflow
+    # cut — so the card said "step 20" and stopped at step 12.
     risks = risks_for(version.ingredients, version.steps)
-    if risks:
-        named = []
-        for r in risks:
-            short = r["ingredient"].split(",")[0].strip()
-            if short and short not in named:
-                named.append(short)
+    named: list[str] = []
+    method: list[str] = []
+    for r in risks:
+        if r["ingredient"].startswith("step "):
+            where = _method_risk(r, version.steps or [])
+            if where not in method:
+                method.append(where)
+            continue
+        short = r["ingredient"].split(",")[0].strip()
+        if short and short not in named:
+            named.append(short)
+    if named:
         card.section("Check the label")
         card.line("– " + " · ".join(named), size=6.8, color=ACCENT)
+    if method:
+        card.section("Gluten in the method")
+        card.line("– " + " · ".join(method), size=6.8, color=ACCENT)
 
     card.rule()
 

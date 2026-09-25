@@ -53,8 +53,12 @@ export const load: PageServerLoad = async ({ fetch, params }) => {
   // check ran: the list, possibly empty. A celiac, and the check *failed*: that has to
   // be said, because rendering nothing would look exactly like "nothing shared".
   const diners = await listDiners(fetch).catch(() => null);
+  // Every celiac on the list, guest or household. This filtered on `household`, so
+  // a celiac guest typed into /table was the one person the check was for and the
+  // one person it silently skipped — the server names the colander for any diner it
+  // is asked about, and nothing else consumes that answer (CLAUDE.md §1).
   const celiac = (diners ?? [])
-    .filter((d) => d.household && d.constraints.includes('celiac'))
+    .filter((d) => d.constraints.includes('celiac'))
     .map((d) => d.id);
   let sharedGear: SharedGear[] | null = [];
   if (diners === null) {

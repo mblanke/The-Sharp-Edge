@@ -12,7 +12,7 @@ from app.config import settings
 from app.db import get_session, get_sessionmaker
 from app.models import Conversation, Message, Recipe
 from app.schemas.chat import AskRequest
-from app.services.gf_audit import scanned, strip_invisible
+from app.services.gf_audit import hyphenated, risks_for, scan_steps, scanned, strip_invisible
 from app.services.atlas_rag import atlas_rag
 from app.services.attribution import check as check_attribution
 from app.services.attribution import prompt_preamble
@@ -29,17 +29,18 @@ def _sse(event: str, data: dict) -> str:
 
 async def _recipe_context(
     session: AsyncSession, slug: str | None
-) -> tuple[str, str, dict | None, bool]:
-    """Returns (system-prompt context, retrieval hint, {title, slug} or None, risky)."""
+) -> tuple[str, str, dict | None, bool, list[dict]]:
+    """Returns (system-prompt context, retrieval hint, {title, slug} or None, risky,
+    and the risks themselves — rows and method — for the answer to be read against)."""
     if not slug:
-        return "", "", None, False
+        return "", "", None, False, []
     recipe = (
         await session.execute(
             select(Recipe).where(Recipe.slug == slug).options(selectinload(Recipe.versions))
         )
     ).scalar_one_or_none()
     if recipe is None:
-        return "", "", None, False
+        return "", "", None, False, []
     current = next((v for v in recipe.versions if v.is_current), None)
     # The owner's `gf` flag went to the model bare. The app's own audit may disagree
     # with it — that is the whole reason the audit exists — and handing a model
@@ -78,7 +79,9 @@ async def _recipe_context(
     ]
     hint = f"{recipe.title}: {', '.join(h for h in heads if h)}"
     return (ctx, hint, {"title": recipe.title, "slug": recipe.slug},
-            bool(audit["risks"] or audit["method_risks"]))
+            bool(audit["risks"] or audit["method_risks"]),
+            risks_for(current.ingredients if current else [],
+                      current.steps if current else []))
 
 
 #: The app captures in en/fr/de/ro (`services/ingredients`) and this spoke English, so
@@ -88,10 +91,23 @@ _GF_TRIGGERS = re.compile(
     r"substitut|replace|swap|instead of|gluten|celiac|coeliac|\bgf\b|"
     r"soy sauce|worcestershire|tamari|"
     r"ersetz|ersatz|austausch|statt|zoliakie|glutenfrei|weizen|"
-    r"remplac|a la place|sans gluten|maladie coeliaque|"
-    r"inlocui|in loc de|fara gluten|boala celiaca",
+    # "cœliaque" reaches here as "coeliaque": the ligature is folded by
+    # `strip_invisible`, which the ASCII "coeliac" above never matched.
+    r"remplac|a la place|sans gluten|c(o)?eliaque|"
+    r"inlocui|in loc de|fara gluten|celiac[a-z]*\b",
     re.I,
 )
+
+
+def _asks_about_gluten(question: str) -> bool:
+    """The trigger words, or any gluten rule at all.
+
+    The keyword list knew "soy sauce" and not "sauce soja", "Sojasauce" or "sos de
+    soia" — the spellings the gluten rules themselves list. So the rules are the
+    trigger too: a question that names a thing the audit would flag gets the reference,
+    in whichever of the four languages it names it."""
+    folded = strip_invisible(question)
+    return bool(_GF_TRIGGERS.search(folded) or scan_steps([{"text": question}]))
 
 
 async def _gf_guard(session: AsyncSession, question: str, risky: bool = False) -> str:
@@ -103,7 +119,7 @@ async def _gf_guard(session: AsyncSession, question: str, risky: bool = False) -
     captures in. If the recipe on screen has hidden gluten in it, the reference belongs
     in the prompt whatever the question says (CLAUDE.md §1).
     """
-    if not risky and not _GF_TRIGGERS.search(strip_invisible(question)):
+    if not risky and not _asks_about_gluten(question):
         return ""
     recipe = (
         await session.execute(
@@ -123,6 +139,58 @@ async def _gf_guard(session: AsyncSession, question: str, risky: bool = False) -
         "ingredients or substitutions, check them against this hidden-gluten "
         "reference and flag anything risky:\n- " + "\n- ".join(x for x in lines if x)
     )
+
+
+#: A gluten-free assertion in the model's own words, and the negations that reverse it.
+_GF_ASSERTION = re.compile(
+    r"gluten[- ]?free|glutenfrei|sans gluten|fara gluten|\bgf\b|c(o)?eliac[- ]safe|"
+    r"safe for (a |the |your |any )?(c(o)?eliac|gluten)|no gluten|without gluten|"
+    r"kein gluten|pas de gluten|nu (are|contine) gluten",
+    re.I,
+)
+_NEGATED = re.compile(
+    r"\b(not|isn't|isnt|aren't|never|no longer|cannot|can't|nicht|kein|pas|nu|non|"
+    r"n'est|nu este)\b[^.!?\n]{0,40}$",
+    re.I,
+)
+
+
+def gf_correction(answer: str, risks: list[dict]) -> str:
+    """What the app adds when the model has said "gluten-free" over a recipe whose own
+    audit disagrees — and the answer has not named what the audit found.
+
+    The prompt carries the risks and the instruction not to describe the recipe as
+    gluten-free without naming them. A prompt is a request. An 8B local model that
+    ignores it streamed "gluten-free and safe for celiacs" straight through to the
+    screen, and the app persisted it verbatim with its own citation chips beside it —
+    the one word every other surface is forbidden to print, laundered through an
+    assistant (CLAUDE.md §1). `ungrounded` and `attribution` already read the answer
+    after the fact; this is the same shape for the constraint that costs more.
+
+    A negated assertion ("this is not gluten-free because of the soy sauce") is the
+    model doing its job. So is an assertion that names every risk. Anything else
+    gets the audit's findings appended, in the app's voice, into the same message.
+    """
+    if not risks:
+        return ""
+    folded = strip_invisible(answer)
+    asserted = any(
+        not _NEGATED.search(folded[max(0, m.start() - 60):m.start()])
+        for m in _GF_ASSERTION.finditer(folded)
+    )
+    if not asserted:
+        return ""
+    missing: list[str] = []
+    for r in risks:
+        if re.search(hyphenated(r["term"]), folded, re.I):
+            continue
+        line = f"{r['ingredient'].split(',')[0].strip()} ({r['why']})"
+        if line not in missing:
+            missing.append(line)
+    if not missing:
+        return ""
+    return ("\n\nNot gluten-free as written — the notebook's own hidden-gluten check "
+            "found: " + " · ".join(missing) + ".")
 
 
 @router.post("/ask")
@@ -154,7 +222,7 @@ async def ask(
     conversation_id = str(conversation.id)
 
     provider = get_provider()
-    recipe_ctx, recipe_hint, recipe_ref, recipe_risky = await _recipe_context(
+    recipe_ctx, recipe_hint, recipe_ref, recipe_risky, recipe_risks = await _recipe_context(
         session, payload.scope.recipe_slug
     )
 
@@ -199,6 +267,12 @@ async def ask(
             yield _sse("error", {"detail": str(exc)})
             return
         answer = "".join(answer_parts)
+        # Read the answer, not only the prompt: the audit's findings follow a
+        # gluten-free claim into the same message, so every client shows them.
+        correction = gf_correction(answer, recipe_risks)
+        if correction:
+            answer += correction
+            yield _sse("token", {"t": correction})
         # No fabricated fallback: an answer without [n] markers reports itself as
         # ungrounded rather than borrowing the top chunks' credibility.
         citations = extract_citations(answer, chunks, recipe=recipe_ref)
@@ -242,6 +316,11 @@ async def ask(
                 # `ungrounded` catches an answer with no citations; this catches one whose
                 # citations point at an authority the shelf doesn't have.
                 "attribution": attribution.as_dict(),
+                # And the recipe's own audit, so a client can render it beside the
+                # model's words; `gf_corrected` says the app had to add it itself.
+                "gf_risks": [{"ingredient": r["ingredient"], "why": r["why"]}
+                             for r in recipe_risks],
+                "gf_corrected": bool(correction),
             },
         )
         # After the answer is on screen: three things a cook might ask next. A second,

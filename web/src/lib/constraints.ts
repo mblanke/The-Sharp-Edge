@@ -6,7 +6,7 @@
  *  merge key (`names.ts`), clearing terms first. */
 
 import { hasTerm } from './density';
-import { scanIngredients, scanSteps } from './gf';
+import { blank, scanIngredients, scanSteps } from './gf';
 import { normaliseName } from './names';
 import type { Ingredient } from './types';
 
@@ -110,6 +110,9 @@ const RULES: Record<Exclude<Constraint, 'celiac'>, [string[], string[], string]>
 export const SWAP_REQUIRED = 'swap';
 
 export const NOT_MARKED_GF = 'not marked gluten-free';
+// A GF-ticked recipe with nothing scannable got the same `ok` as one where thirty-one
+// rules ran over eleven rows. Zero rows checked is not a scan; it is a doubt (CLAUDE.md §1).
+export const NOTHING_TO_CHECK = 'nothing to check yet';
 
 export interface ConstraintIssue {
   constraint: string;
@@ -166,6 +169,11 @@ export function evaluate(recipe: RecipeForConstraints, constraints: string[]): C
       }
       if (!gf && risks.length === 0 && method.length === 0) {
         issues.push({ constraint: 'celiac', ingredient: null, term: null, reason: NOT_MARKED_GF, severity: 'warn' });
+      }
+      const rows = ingredients.filter((i) => !blank(String(i.name ?? ''))).length;
+      const lines = steps.filter((s) => !blank(String(s.text ?? ''))).length;
+      if (gf && rows === 0 && lines === 0) {
+        issues.push({ constraint: 'celiac', ingredient: null, term: null, reason: NOTHING_TO_CHECK, severity: 'warn' });
       }
       continue;
     }

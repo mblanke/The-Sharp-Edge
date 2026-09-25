@@ -760,6 +760,74 @@
           "aisle": "Produce"
         }
       ]
+    },
+    {
+      "id": "gluten-after-the-comma-survives-merging",
+      "args": {
+        "lines": [
+          {
+            "name": "beef chuck, cubed",
+            "amount": 500,
+            "unit": "g",
+            "recipe": "a"
+          },
+          {
+            "name": "beef chuck, dredged in flour",
+            "amount": 500,
+            "unit": "g",
+            "recipe": "b"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "name": "beef chuck, cubed",
+          "amount": 1000,
+          "unit": "g",
+          "display": "1000 g",
+          "to_taste": false,
+          "recipes": [
+            "a",
+            "b"
+          ],
+          "check_gluten": true,
+          "aisle": "Meat & fish"
+        }
+      ]
+    },
+    {
+      "id": "gluten-after-the-comma-survives-merging-in-either-order",
+      "args": {
+        "lines": [
+          {
+            "name": "beef chuck, dredged in flour",
+            "amount": 500,
+            "unit": "g",
+            "recipe": "b"
+          },
+          {
+            "name": "beef chuck, cubed",
+            "amount": 500,
+            "unit": "g",
+            "recipe": "a"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "name": "beef chuck, dredged in flour",
+          "amount": 1000,
+          "unit": "g",
+          "display": "1000 g",
+          "to_taste": false,
+          "recipes": [
+            "b",
+            "a"
+          ],
+          "check_gluten": true,
+          "aisle": "Meat & fish"
+        }
+      ]
     }
   ]
 }

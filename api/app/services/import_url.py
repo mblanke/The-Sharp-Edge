@@ -9,6 +9,7 @@ the no-editorializing rule.
 
 import ipaddress
 import json
+import html
 import re
 import socket
 from html.parser import HTMLParser
@@ -100,7 +101,13 @@ def _find_recipe_node(html: str) -> dict | None:
 
 
 def _strip(text) -> str:
-    return re.sub(r"<[^>]+>", "", str(text or "")).replace("&amp;", "&").strip()
+    """Tags off, entities decoded. Only `&amp;` was decoded, so a plugin that writes
+    `soy&nbsp;sauce` into its JSON-LD produced a row named exactly that, which the
+    clause splitter cut at the ampersand and no rule could see (CLAUDE.md §1)."""
+    text = html.unescape(re.sub(r"<[^>]+>", "", str(text or "")))
+    # A decoded `&nbsp;` is a space and a decoded `&shy;` is nothing: the row should
+    # read as the cook would type it, not carry the page's typography into the notebook.
+    return re.sub(r"\s+", " ", text.replace("\u00ad", "")).strip()
 
 
 def _yield_of(node: dict) -> tuple[int, str]:

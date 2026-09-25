@@ -317,6 +317,14 @@ MERGE_INPUTS: list[tuple[str, list[tuple[str, float, str, str]]]] = [
         ("limes", 2, "", "salsa"),
         ("salt", 0, "", "salsa"),
     ]),
+    # The merge keeps the first line's name, so a flag that lived after the comma of
+    # the second line was lost with the name — and kept in the other order.
+    ("gluten-after-the-comma-survives-merging", [
+        ("beef chuck, cubed", 500, "g", "a"), ("beef chuck, dredged in flour", 500, "g", "b"),
+    ]),
+    ("gluten-after-the-comma-survives-merging-in-either-order", [
+        ("beef chuck, dredged in flour", 500, "g", "b"), ("beef chuck, cubed", 500, "g", "a"),
+    ]),
 ]
 
 
@@ -472,6 +480,11 @@ MATCH_CATEGORY_INPUTS = [
 ]
 
 STRIP_DIACRITICS_INPUTS = [
+    # Thai vowel signs and enclosing marks have combining class zero, so Python kept
+    # them where both clients' `\p{M}` stripped them: "soy saัuce" flagged in the
+    # browser and on the iPad and not on the server.
+    ("a-mark-with-no-combining-class-is-still-a-mark", "soy sa\u0e31uce"),
+    ("an-enclosing-keycap-is-a-mark", "bar\u20e3ley"),
     ("romanian-comma-below", "Vișinată"),
     ("romanian-cedilla-legacy", "Vişinată"),
     ("french-accents", "Crème Brûlée"),
@@ -648,7 +661,9 @@ GF_SCAN_INPUTS = [
     ("spice-mixes", [_n("cajun spice mix"), _n("paprika blend")]),
     ("wasabi-paste", [_n("wasabi paste"), _n("fresh wasabi")]),
     ("word-boundaries-matter", [_n("ryegrass honey"), _n("aleppo pepper"), _n("miso soup base")]),
-    ("first-rule-wins", [_n("wheat flour")]),
+    # Every rule a distinct word trips is reported. "seitan soy sauce" was one risk
+    # (soy sauce), and a cook who swapped it believed the row resolved.
+    ("each-word-reports-its-own-rule", [_n("wheat flour")]),
     ("clean-recipe", [_n("beef chuck"), _n("onions"), _n("sweet paprika"), _n("tomato paste")]),
     ("worcestershire-and-oyster-sauce", [_n("Worcestershire sauce"), _n("oyster sauce"), _n("hoisin")]),
     # Pasted and OCR'd text carries invisible characters. ICU suppresses a word boundary
@@ -953,6 +968,110 @@ GF_SCAN_INPUTS = [
     # Python's \s collapses the C0 separators and the clients' whitespace tests do not.
     ("a-separator-control-is-a-separator-everywhere",
      [_n("soy\u001csauce"), _n("soy\u001fsauce"), _n("pearl\u0085barley")]),
+    # --- the fourth sweep (2026-09-24) ---------------------------------------------
+    # Only the ASCII hyphen was read both ways. Word's non-breaking hyphen (U+2011),
+    # the hyphen PDF extraction writes at a line break (U+2010), the dashes and the
+    # minus each hid every multi-word term outright, on all three ports at once.
+    ("a-typographic-hyphen-is-a-hyphen",
+     [_n("soy\u2011sauce"), _n("soy\u2010sauce"), _n("soy\u2013sauce"), _n("soy\u2014sauce"),
+      _n("soy\u2212sauce"), _n("soy--sauce"), _n("pearl bar\u2010ley")]),
+    ("a-dash-with-air-around-it-still-joins-a-term", [_n("soy - sauce"), _n("soy \u2013 sauce")]),
+    # German puts the grain at the end of the compound, where a leading \b never looked.
+    ("german-compounds-put-the-grain-at-the-end",
+     [_n("Hartweizengrieß"), _n("Bandnudeln"), _n("Blätterteig"), _n("Pizzateig"),
+      _n("Weißbier"), _n("Kristallweizen"), _n("Graupen"), _n("Grünkern"), _n("Maultaschen")]),
+    ("german-breading-and-baking-under-their-own-names",
+     [_n("Brösel"), _n("Panade"), _n("paniert"), _n("Kekse"), _n("Brezel"), _n("Toast"),
+      _n("Soja Sauce"), _n("Soja Soße"), _n("Worcestersauce")]),
+    # "sauce soya" is every Québec label; the rule knew one word order and no "de".
+    ("french-under-its-everyday-spellings",
+     [_n("sauce soya"), _n("sauce de soja"), _n("sauce au soja"), _n("pâte feuilletée"),
+      _n("pâte brisée"), _n("escalope panée"), _n("panure"), _n("béchamel"), _n("lait malté"),
+      _n("boulgour"), _n("vermicelles"), _n("sauce aux huîtres"), _n("biscottes"),
+      _n("froment"), _n("coquillettes")]),
+    # Romanian suffixes its article, which is the form a method step uses.
+    ("romanian-with-the-article-attached",
+     [_n("pâinea"), _n("sosul de soia"), _n("berea"), _n("orzul"), _n("pesmetul"),
+      _n("grâul"), _n("grișul"), _n("pastele")]),
+    ("romanian-dough-noodles-and-bakes",
+     [_n("aluat"), _n("tăiței"), _n("găluște"), _n("clătite"), _n("foi de plăcintă"),
+      _n("covrigi"), _n("cozonac"), _n("sos soia"), _n("cușcuș"), _n("chifle"),
+      _n("napolitane"), _n("franzelă"), _n("colțunași")]),
+    ("english-finished-foods-under-their-own-names",
+     [_n("pancakes"), _n("pie"), _n("pizza"), _n("toast, to serve"), _n("cake"), _n("lo mein"),
+      _n("chow mein"), _n("bechamel"), _n("gluten"), _n("shortcrust"), _n("yorkshire pudding"),
+      _n("crumbed"), _n("floured"), _n("stock powder"), _n("oxo cube"), _n("apple pie")]),
+    # `doubted` gated only the travelling claim, so a claim written in the name cleared
+    # itself whatever the note said — the source-boundary defect, one field over.
+    ("doubt-in-the-note-reaches-a-claim-in-the-name",
+     [_n("gluten-free soy sauce", "check the label"), _n("GF soy sauce", "gluten free?"),
+      _n("GF soy sauce (not sure)"), _n("gluten-free bread (?)"),
+      _n("glutenfreie Sojasauce", "nicht sicher"), _n("sauce soja sans gluten", "pas sûr"),
+      _n("sos de soia fara gluten", "nu sunt sigur"), _n("GF soy sauce", "need to buy"),
+      _n("gluten-free soy sauce (check the label)"),
+      _n("gluten-free soy sauce", "not gluten free actually")]),
+    # The non-English half of DOUBT was negation only.
+    ("a-hedge-is-a-hedge-in-every-language",
+     [_n("wahrscheinlich glutenfreie Sojasauce"), _n("vermutlich glutenfreie Sojasauce"),
+      _n("vielleicht glutenfreie Sojasauce"), _n("hoffentlich glutenfreie Sojasauce"),
+      _n("sauce soja probablement sans gluten"), _n("sauce soja peut-être sans gluten"),
+      _n("sos de soia probabil fără gluten"), _n("sos de soia poate fără gluten")]),
+    # The closed reading stripped every space, so it rescued a one-word name only.
+    ("an-invisible-inside-a-word-of-a-longer-name",
+     [_n("pearl bar\u200bley"), _n("soy sau\u200bce"), _n("mal\u200ct vinegar"),
+      _n("all-purpose fl\u200bour"), _n("pearl b\ufeffarley"), _n("pearl bar\u2060ley")]),
+    # Only ASCII parentheses were asides; every other bracket left the claim in the
+    # name, where it vouched for the soy sauce beside it.
+    ("every-bracket-is-a-bracket",
+     [_n("soy sauce [gluten-free tamari]"), _n("soy sauce {gluten-free tamari}"),
+      _n("soy sauce（gluten-free tamari）"), _n("soy sauce «gluten-free tamari»"),
+      _n("soy sauce (gluten-free tamari")]),
+    # A newline, a tab, a spaced dash, a bullet and a Japanese comma are what a pasted
+    # list is made of, and none of them broke a clause.
+    ("a-pasted-list-is-a-list",
+     [_n("flour\nrice noodles (gluten free)"), _n("flour\trice noodles (gluten free)"),
+      _n("flour - rice noodles (gluten free)"), _n("flour \u2013 rice noodles (gluten free)"),
+      _n("flour \u2022 rice noodles (gluten free)"), _n("flour\u3001rice noodles (gluten free)"),
+      _n("flour (GF)\nbarley"), _n("soy sauce -> tamari (GF)")]),
+    ("a-line-break-inside-a-term-is-still-the-term", [_n("soy\nsauce"), _n("pearl\nbarley")]),
+    # The product match ran to the end of its word, so the cleared head vouched for
+    # the wheat glued to it in the one language that compounds.
+    ("a-cleared-head-does-not-vouch-for-its-tail",
+     [_n("Buchweizenbrot"), _n("Buchweizennudeln"), _n("Reismehlbrot")]),
+    ("a-cleared-compound-goes-whole",
+     [_n("Buchweizenmehl"), _n("Buchweizengrütze"), _n("Reiswaffeln"), _n("Glasnudeln"),
+      _n("Maistortillas"), _n("cornflour"), _n("vermicelles de riz"), _n("galette de sarrasin"),
+      _n("mălai"), _n("rice noodles"), _n("corn tortillas"), _n("rice cakes")]),
+    # A claim cleared the whole clause it sat in, and the splitter's joiner list had
+    # "with" and not "to". Now it clears only what it stands beside.
+    ("a-claim-clears-only-what-it-stands-beside",
+     [_n("Add soy sauce to the gluten-free marinade."),
+      _n("soy sauce through the gluten-free sieve"),
+      _n("Sojasauce zu der glutenfreien Marinade geben"),
+      _n("Ajouter la sauce soja à la marinade sans gluten"),
+      _n("Adaugă sosul de soia la marinada fără gluten")]),
+    ("a-claim-beside-its-term-still-clears",
+     [_n("500 g gluten-free flour"), _n("Bob's gluten-free flour blend"),
+      _n("gluten-free flour tortilla"), _n("gluten-free tamari soy sauce"),
+      _n("flour marked GF"), _n("Kikkoman gluten-free soy sauce"),
+      _n("Add the gluten-free soy sauce."), _n("gluten-free 1:1 flour blend"),
+      _n("gluten-free bread crumbs"), _n("gluten free flour blend")]),
+    ("a-filler-hedge-is-still-a-hedge",
+     [_n("soy sauce", "gluten free kind of"), _n("soy sauce", "sort of gluten-free"),
+      _n("soy sauce", "kind of gluten free")]),
+    # Letters NFKD leaves alone are folded (œ, ı) or become a question mark, so the
+    # three engines stop disagreeing about the word boundary beside them.
+    ("letters-no-rule-is-written-in",
+     [_n("marmıte"), _n("mırın"), _n("soy sauce (GFœ)"), _n("cream of bœuf soup"),
+      _n("味噌miso"), _n("soy sa\u0e31uce")]),
+    ("a-folded-letter-clears-as-its-ascii-twin", [_n("gınger ale")]),
+    ("every-distinct-word-is-reported", [_n("seitan soy sauce"), _n("barley malt")]),
+    # Folded before the claim is removed: "fără gluten" with diacritics is a claim.
+    ("a-romanian-claim-with-diacritics-still-travels", [_n("sos de soia", "fără gluten")]),
+    ("crumbled-is-not-a-crumb", [_n("crumbled feta"), _n("crumbled queso fresco")]),
+    ("a-kitchen-is-not-a-cake", [_n("Küchenpapier")]),
+    # Fail-safe by design: the rules name the cake, not what it was made without.
+    ("a-flourless-cake-is-still-a-cake-to-the-rules", [_n("flourless chocolate cake")]),
 ]
 
 def _s(text):
@@ -998,6 +1117,17 @@ GF_SCANNED_INPUTS = [
      [_n("beef chuck"), _n("onions"), _n("sweet paprika"), _n("beef stock"), _n("sour cream")],
      []),
     ("a-shop-question-is-not-a-risk", [_n("tomato paste"), _n("bacon")], []),
+    # `scanned` filtered the blanks and then numbered the survivors, so its step index
+    # disagreed with `risks_for`, `evaluate` and the printed card on the same recipe.
+    ("a-blank-step-keeps-its-number",
+     [_n("beef")], [_s("Boil water."), _s(""), _s("   "), _s("Add soy sauce.")]),
+    # Each port trimmed with its own idea of whitespace: a lone newline was a row on
+    # the iPad and not on the server; a NEL was one in the browser and not in Python.
+    ("a-blank-is-a-blank-on-every-port",
+     [_n("\n"), _n("soy sauce"), _n("\u0085"), _n("\ufeff"), _n("\u200b")],
+     [_s("\n"), _s("\r"), _s("\u000b"), _s("\u0085")]),
+    ("no-rows-and-a-clean-method-is-still-a-scan",
+     [], [_s("Boil water and add salt."), _s("Serve warm.")]),
 ]
 
 
@@ -1049,6 +1179,13 @@ CONSTRAINT_INPUTS = [
     ("unknown-constraints-are-ignored", _SALSA, ["keto", "vegan"]),
     ("repeated-constraints-count-once", _PANCAKES, ["egg_free", "egg_free"]),
     ("no-constraints-is-ok", _PANCAKES, []),
+    # A GF-ticked recipe with nothing scannable got the same "ok" as a fully scanned
+    # one, and the menu card printed "Cooked for: Celiac" over a bare title.
+    ("nothing-to-check-is-a-doubt-not-an-ok", {"gf": True, "ingredients": [], "steps": []}, ["celiac"]),
+    ("blank-rows-are-nothing-to-check",
+     {"gf": True, "ingredients": [_n("  ")], "steps": [_s(" ")]}, ["celiac"]),
+    ("a-method-only-recipe-is-checked",
+     {"gf": True, "ingredients": [], "steps": [_s("Boil water.")]}, ["celiac"]),
 ]
 
 
@@ -1851,7 +1988,7 @@ def build() -> dict[str, dict]:
 
     out["gf_audit.scan_ingredients"] = {
         "version": 1, "function": "scan_ingredients",
-        "note": "GF is load-bearing (CLAUDE.md §1). Rule regexes are the contract; a cleared phrasing passes; first rule wins.",
+        "note": "GF is load-bearing (CLAUDE.md §1). Rule regexes are the contract; a claim clears only what it stands beside; every rule a distinct word trips is reported.",
         "cases": [
             {"id": i, "args": {"ingredients": ings}, "expect": scan_ingredients(ings)}
             for i, ings in GF_SCAN_INPUTS

@@ -76,7 +76,12 @@ def test_the_printed_card_reads_the_method():
                              versions=[version])
     reader = PdfReader(io.BytesIO(build_cards_pdf([recipe])))
     text = "\n".join(page.extract_text() or "" for page in reader.pages)
-    assert "CHECK THE LABEL" in text.upper(), "the card prints the flour two lines below"
+    upper = text.upper()
+    assert "GLUTEN IN THE METHOD" in upper, "the card prints the flour two lines below"
+    # Named, and placed: "step 1" alone told a reader nothing they could act on, under
+    # a heading ("check the label") that is the wrong instruction for flour in a pan.
+    assert "FLOUR (STEP 1)" in upper
+    assert "CHECK THE LABEL" not in upper, "a method risk is not a label question"
 
 
 async def test_every_import_path_reports_the_method(client, auth, monkeypatch):

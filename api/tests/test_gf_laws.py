@@ -16,7 +16,7 @@ import itertools
 
 import pytest
 
-from app.services.gf_audit import clears, scan_ingredients
+from app.services.gf_audit import CLEARED_CLAIM, CLEARED_PRODUCT, scan_ingredients
 
 #: One literal phrase per rule in RULES — what a cook would actually write.
 RISKY = [
@@ -79,7 +79,8 @@ def test_law_1_adding_text_never_removes_a_risk(risky: str):
     lost = []
     for joiner, suffix in itertools.product(JOINERS, BENIGN):
         line = f"{risky}{joiner}{suffix}"
-        assert not clears(line), f"BENIGN leaked a cleared term: {line!r}"
+        assert not CLEARED_CLAIM.search(line) and not CLEARED_PRODUCT.search(line), (
+            f"BENIGN leaked a cleared term: {line!r}")
         missing = base - flagged(line)
         if missing:
             lost.append((line, missing))

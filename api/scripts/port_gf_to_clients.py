@@ -20,6 +20,8 @@ from app.services.gf_audit import (  # noqa: E402
     CLEARED_CLAIM,
     CLEARED_PRODUCT,
     DOUBT,
+    FILLER,
+    INFLECTION,
     RULES,
     SHOP_ONLY,
 )
@@ -44,9 +46,10 @@ def splice(path: pathlib.Path, head: str, tail: str, body: str, *, after: int = 
 # --- the rule tables ---------------------------------------------------------
 splice(TS, "export const GF_RULES: GfRule[] = [", "];",
        "\n" + "\n".join(f"  {{ term: {js(r.term)}, why: {js(r.why)} }}," for r in RULES) + "\n")
-splice(SWIFT, "static let rules: [Rule] = [", "]",
-       "\n" + "\n".join(f'        Rule(term: #"{r.term}"#, why: "{r.why}"),' for r in RULES)
-       + "\n    ")
+# The tail is a whole line, not the first "]": a rule may carry a character class
+# ("so[jy]a"), and the first "]" after the head was inside it.
+splice(SWIFT, "static let rules: [Rule] = [", "\n    ]",
+       "\n" + "\n".join(f'        Rule(term: #"{r.term}"#, why: "{r.why}"),' for r in RULES))
 
 # --- the four patterns -------------------------------------------------------
 PATTERNS = [
@@ -62,10 +65,25 @@ for ts_name, swift_name, pattern in PATTERNS:
 splice(TS, "const CLAUSE = /", "/i;", CLAUSE.pattern.replace("/", "\\/"))
 splice(SWIFT, 'static let clausePattern = #"', '"#', CLAUSE.pattern)
 
+# --- the inflection class after a cleared product ---------------------------------
+# A string, not a regex literal, because both ports build the product-word regex from
+# it at load time.
+splice(TS, "export const GF_INFLECTION = ", ";", js(INFLECTION))
+splice(SWIFT, 'static let inflectionPattern = #"', '"#', INFLECTION)
+
+# --- the filler words --------------------------------------------------------------
+# Hand-copied until the fourth sweep, and hand-copying is the failure this script
+# exists to end: `qualifies` and `matches` both read it, on every port.
+splice(TS, "export const GF_FILLER: ReadonlySet<string> = new Set([", "]);",
+       ", ".join(js(w) for w in sorted(FILLER)))
+splice(SWIFT, "static let filler: Set<String> = [", "\n    ]",
+       "\n" + "\n".join(f'        "{w}",' for w in sorted(FILLER)))
+
 # --- the shop tier -----------------------------------------------------------
 splice(TS, "export const GF_SHOP_ONLY: string[] = [", "];",
        "\n" + "".join(f"  {js(t)},\n" for t in SHOP_ONLY))
-splice(SWIFT, "static let shopOnly: [String] = [", "]",
-       "\n" + "".join(f'        "{t}",\n' for t in SHOP_ONLY) + "    ")
+splice(SWIFT, "static let shopOnly: [String] = [", "\n    ]",
+       "\n" + "\n".join(f'        "{t}",' for t in SHOP_ONLY))
 
-print(f"ported {len(RULES)} rules, 4 patterns and {len(SHOP_ONLY)} shop terms to both clients")
+print(f"ported {len(RULES)} rules, 4 patterns, the inflection class, {len(FILLER)} filler "
+      f"words and {len(SHOP_ONLY)} shop terms to both clients")

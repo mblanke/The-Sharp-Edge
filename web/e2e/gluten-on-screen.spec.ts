@@ -61,3 +61,38 @@ test('a clean recipe still says what the shopping list will ask about', async ({
   await expect(labels).toContainText(/stock|paprika/i);
   await expect(page.locator('body')).not.toContainText(/is safe|safe to eat/i);
 });
+
+// The quiet half of the audit lived inside the ingredients gate, so a recipe with no
+// ingredient rows and a clean method — a photographed page whose rows all landed in the
+// method — printed nothing at all: the same blank as an unaudited recipe. And when there
+// is nothing to check, the page says that, never "nothing found" (CLAUDE.md §1).
+test('a recipe with no ingredient rows still says what it checked, or that it could not', async ({
+  page,
+  request
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'ipad', 'creates recipes; run once');
+  const headers = { authorization: 'Bearer e2e-token', 'content-type': 'application/json' };
+  const base = { category: 'Sides', base_yield: 2, yield_word: 'servings', ingredients: [], notes: [] };
+
+  const methodOnly = await request.post('/api/recipes', {
+    headers,
+    data: { ...base, slug: 'method-only-clean', title: 'Boiled Water',
+            steps: [{ text: 'Boil water and add salt.' }, { text: 'Serve warm.' }] }
+  });
+  expect(methodOnly.ok()).toBeTruthy();
+  await page.goto('/r/method-only-clean');
+  const checked = page.getByTestId('gf-checked');
+  await expect(checked).toBeVisible();
+  await expect(checked).toContainText(/0 ingredients · 2 steps · nothing found/i);
+  await expect(page.getByTestId('gf-unchecked')).toHaveCount(0);
+
+  const empty = await request.post('/api/recipes', {
+    headers,
+    data: { ...base, slug: 'title-only', title: 'Just A Title', steps: [] }
+  });
+  expect(empty.ok()).toBeTruthy();
+  await page.goto('/r/title-only');
+  await expect(page.getByTestId('gf-unchecked')).toContainText(/nothing to check yet/i);
+  await expect(page.getByTestId('gf-checked')).toHaveCount(0);
+  await expect(page.locator('body')).not.toContainText(/nothing found/i);
+});

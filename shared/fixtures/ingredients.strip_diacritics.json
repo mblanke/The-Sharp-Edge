@@ -4,6 +4,20 @@
   "note": "Parsing folds harder than the shopping list does: cedilla forms are mapped to comma-below first, and ß becomes ss (NFKD leaves it alone).",
   "cases": [
     {
+      "id": "a-mark-with-no-combining-class-is-still-a-mark",
+      "args": {
+        "text": "soy saัuce"
+      },
+      "expect": "soy sauce"
+    },
+    {
+      "id": "an-enclosing-keycap-is-a-mark",
+      "args": {
+        "text": "bar⃣ley"
+      },
+      "expect": "barley"
+    },
+    {
       "id": "romanian-comma-below",
       "args": {
         "text": "Vișinată"

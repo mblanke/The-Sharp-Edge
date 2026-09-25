@@ -96,3 +96,50 @@ extension GlutenRiskBannerTests {
         XCTAssertFalse(twoPane(regularWidth: false, accessibilitySize: false))
     }
 }
+
+extension GlutenRiskBannerTests {
+
+    /// The quiet half of the audit was gated on `checked > 0`, so a recipe with no
+    /// ingredient rows and a clean method — a photographed page whose rows all landed in
+    /// the method — printed nothing, the same blank as an unaudited one. And a recipe
+    /// with nothing to scan at all must say *that*, never "nothing found" (CLAUDE.md §1).
+    func testTheCheckedNoteSpeaksForAMethodOnlyRecipeAndSaysWhenNothingRan() {
+        let methodOnly = GlutenAudit.scanned([], [Step(text: "Boil water and add salt."),
+                                                  Step(text: "Serve warm.")])
+        XCTAssertEqual(methodOnly.checked, 0)
+        XCTAssertEqual(methodOnly.stepsChecked, 2)
+        XCTAssertTrue(GlutenCheckedNote.ranOverSomething(methodOnly),
+                      "two steps were read; the note has something to say")
+
+        let nothing = GlutenAudit.scanned([], [])
+        XCTAssertFalse(GlutenCheckedNote.ranOverSomething(nothing),
+                       "nothing ran, and that is a different sentence from nothing found")
+
+        let blanks = GlutenAudit.scanned([Ingredient(amount: 1, unit: "", name: "\n")],
+                                         [Step(text: " ")])
+        XCTAssertEqual(blanks.checked, 0, "a newline is not a row on any port")
+        XCTAssertFalse(GlutenCheckedNote.ranOverSomething(blanks))
+    }
+
+    /// The translate response carried `gf_risks` — the risks of the *original* rows,
+    /// before the model paraphrased them — and this client never decoded the field, so
+    /// the editor rescanned the model's words and saved "Sojasauce" as a clean recipe.
+    func testTheTranslateResponseDecodesTheServersRisks() throws {
+        let json = """
+        {"title": "Braise", "meta": null,
+         "ingredients": [{"amount": 2, "unit": "tbsp", "name": "umami seasoning sauce",
+                          "note": "orig. Sojasauce"}],
+         "steps": [{"text": "Turn the meat in the fine powder. (orig. Weizenmehl)"}],
+         "notes": [],
+         "gf_risks": [{"ingredient": "Sojasauce", "term": "soy sauce",
+                       "why": "usually wheat-brewed — use GF tamari"}]}
+        """.data(using: .utf8)!
+        let translated = try JSONDecoder().decode(TranslateResponse.self, from: json)
+        XCTAssertEqual(translated.gfRisks?.map(\.ingredient), ["Sojasauce"])
+        // And the rows carry the risk themselves, so the editor's own rescan finds it
+        // whatever a client decodes.
+        let rescan = GlutenAudit.scanned(translated.ingredients, translated.steps)
+        XCTAssertEqual(rescan.risks.map(\.ingredient), ["umami seasoning sauce"])
+        XCTAssertEqual(rescan.methodRisks.map(\.step), [0])
+    }
+}

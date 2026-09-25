@@ -19,7 +19,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .density import has_term
-from .gf_audit import scan_ingredients, scan_steps
+from .gf_audit import blank, scan_ingredients, scan_steps
 from .shopping import normalise_name
 
 CONSTRAINTS: tuple[str, ...] = (
@@ -118,6 +118,12 @@ RULES: dict[str, tuple[list[str], list[str], str]] = {
 
 NOT_MARKED_GF = "not marked gluten-free"
 
+#: A recipe marked gluten-free with nothing to scan — no rows, no method, or only
+#: blanks — got the same `ok` as one where thirty-one rules ran over eleven rows, and
+#: the menu card printed "Cooked for: Celiac" over a title. Zero rows checked is not a
+#: scan; it is a doubt (CLAUDE.md §1).
+NOTHING_TO_CHECK = "nothing to check yet"
+
 #: A recipe marked gluten-free that still names a risky ingredient is not a doubt — it
 #: is an instruction. The owner ticked the box because the dish *can* be gluten-free,
 #: and four of this notebook's sixteen GF recipes say so in the line itself ("tamari or
@@ -185,6 +191,10 @@ def evaluate(recipe: dict, constraints: list[str]) -> dict:
                                     ingredient=f"step {r['step'] + 1}", term=r["term"]))
             if not gf and not risks and not method:
                 issues.append(Issue("celiac", NOT_MARKED_GF, "warn"))
+            rows = sum(1 for i in ingredients if not blank(str(i.get("name") or "")))
+            lines = sum(1 for s in steps if not blank(str(s.get("text") or "")))
+            if gf and not rows and not lines:
+                issues.append(Issue("celiac", NOTHING_TO_CHECK, "warn"))
             continue
         terms, cleared, reason = RULES[c]
         for ing in ingredients:

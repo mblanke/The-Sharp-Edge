@@ -37,7 +37,7 @@ async def _make(client, auth, slug, ingredients, gf=True, steps=None):
 async def test_the_risks_travel_with_the_flag(client, auth, session_factory):
     await _make(client, auth, "mislabelled", [{"amount": 2, "unit": "tbsp", "name": "soy sauce"}])
     async with session_factory() as session:
-        ctx, _hint, _ref, risky = await _recipe_context(session, "mislabelled")
+        ctx, _hint, _ref, risky, _risks = await _recipe_context(session, "mislabelled")
 
     assert '"gf": true' in ctx.lower(), "the flag is still passed, as context"
     assert "gf_risks" in ctx, "and the audit's disagreement with it goes too"
@@ -50,7 +50,7 @@ async def test_gluten_in_the_method_counts_as_risky_too(client, auth, session_fa
     await _make(client, auth, "dredged", [{"amount": 900, "unit": "g", "name": "beef chuck"}],
                 steps=[{"text": "Dredge the beef in flour."}])
     async with session_factory() as session:
-        ctx, _hint, _ref, risky = await _recipe_context(session, "dredged")
+        ctx, _hint, _ref, risky, _risks = await _recipe_context(session, "dredged")
     assert risky is True
     assert "gf_method_risks" in ctx
 
@@ -58,7 +58,7 @@ async def test_gluten_in_the_method_counts_as_risky_too(client, auth, session_fa
 async def test_a_clean_recipe_gets_no_warning_paragraph(client, auth, session_factory):
     await _make(client, auth, "plain-braise", [{"amount": 900, "unit": "g", "name": "beef chuck"}])
     async with session_factory() as session:
-        ctx, _hint, _ref, risky = await _recipe_context(session, "plain-braise")
+        ctx, _hint, _ref, risky, _risks = await _recipe_context(session, "plain-braise")
     assert risky is False
     assert "Do not describe it" not in ctx
 

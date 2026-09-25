@@ -86,6 +86,10 @@ class ShoppingLine:
     to_taste: bool = False
     recipes: list[str] = field(default_factory=list)
     checked: bool = False
+    #: A flag carried in from a line this one absorbed. The merge keeps the first
+    #: line's name, so "beef chuck, cubed" absorbing "beef chuck, dredged in flour"
+    #: lost the flour with the name — and gained it back in the other order.
+    flagged: bool = False
 
     @property
     def key(self) -> str:
@@ -118,6 +122,8 @@ class ShoppingLine:
         carries them and a zero-width space used to hide "soy sauce" here while the
         recipe page still found it.
         """
+        if self.flagged:
+            return True
         probe = strip_invisible(self.name).lower()
         if any(term in probe for term in SHOP_ONLY):
             return True
@@ -169,11 +175,13 @@ def merge_lines(lines: list[ShoppingLine]) -> list[ShoppingLine]:
         key = line.key
         if key in merged:
             _merge_pair(merged[key], line)
+            merged[key].flagged = merged[key].flagged or line.check_gluten
         else:
             merged[key] = ShoppingLine(
                 name=line.name, amount=line.amount, unit=line.unit,
                 to_taste=line.to_taste or line.amount == 0,
                 recipes=list(line.recipes), checked=line.checked,
+                flagged=line.flagged,
             )
             order.append(key)
 

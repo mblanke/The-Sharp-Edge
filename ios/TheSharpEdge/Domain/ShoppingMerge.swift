@@ -96,6 +96,10 @@ enum ShoppingMerge {
         var toTaste: Bool = false
         var recipes: [String] = []
         var checked: Bool = false
+        /// A flag carried in from a line this one absorbed. The merge keeps the first
+        /// line's name, so "beef chuck, cubed" absorbing "beef chuck, dredged in flour"
+        /// lost the flour with the name — and gained it back in the other order.
+        var flagged: Bool = false
 
         var ingredient: String { normaliseName(name) }
 
@@ -115,6 +119,7 @@ enum ShoppingMerge {
         /// not yet the one the recipe assumed — "GF tamari" still says check it. And no
         /// clause splitting or note, because a shopping line is one thing you buy.
         var checkGluten: Bool {
+            if flagged { return true }
             let probe = GlutenAudit.stripInvisible(name).lowercased()
             if shopOnly.contains(where: { probe.contains($0) }) { return true }
             // Both readings of a hyphen, as the recipe audit does.
@@ -171,10 +176,12 @@ enum ShoppingMerge {
             let key = line.key
             if merged[key] != nil {
                 mergePair(&merged[key]!, line)
+                merged[key]!.flagged = merged[key]!.flagged || line.checkGluten
             } else {
                 merged[key] = Line(name: line.name, amount: line.amount, unit: line.unit,
                                    toTaste: line.toTaste || line.amount == 0,
-                                   recipes: line.recipes, checked: line.checked)
+                                   recipes: line.recipes, checked: line.checked,
+                                   flagged: line.flagged)
                 order.append(key)
             }
         }

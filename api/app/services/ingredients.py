@@ -125,7 +125,7 @@ def strip_diacritics(text: str) -> str:
     """'Vișinată' → 'Visinata'. ß → ss (NFKD leaves it alone)."""
     text = "".join(_CEDILLA_FIX.get(ch, ch) for ch in text)
     text = text.replace("ß", "ss").replace("ẞ", "SS")
-    return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
+    return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.category(c).startswith("M"))
 
 
 def _variants(phrase: str) -> list[str]:

@@ -292,7 +292,9 @@ async def recipe_constraints(
     not an "ok": a green chip that meant "nobody asked" would be a lie.
     """
     recipe = await _resolve(session, slug, with_versions=True)
-    if recipe.noscale:
+    # `category == "Reference"`, as the list and the audit decide it — not `noscale`,
+    # which refused a dinner that does not double while the list flagged it `swap`.
+    if is_reference(recipe.category):
         raise HTTPException(400, f"'{recipe.slug}' is a reference card, not a meal")
     table = as_table(await load_diners(session, diners))
     adhoc = [c for c in (constraints or "").split(",") if c.strip()]
@@ -578,6 +580,12 @@ async def parse_photo_endpoint(photo: UploadFile):
     body = draft.model_dump() if hasattr(draft, "model_dump") else dict(draft)
     body["gf_risks"] = _gf_risks(body.get("ingredients"), body.get("steps"))
     return body
+
+
+def is_reference(category) -> bool:
+    from app.services.gf_audit import is_reference as _is_reference
+
+    return _is_reference(category)
 
 
 def _gf_risks(ingredients, steps=None) -> list[dict]:
@@ -917,7 +925,11 @@ async def annotate_recipe(
     return {"annotated": bool(rows), "annotations": [_annotation_out(a) for a in rows]}
 
 
-def _translation_out(row) -> dict:
+def _translation_out(row, version) -> dict:
+    # The risks the *original* rows carry, beside the model's words — exactly what the
+    # ad-hoc translate route returns, and this one did not. The rows themselves also
+    # keep the flagged original name in their note (`translate.carry_risks`), so a
+    # reader who never asks for `gf_risks` still meets "Sojasauce" beside its paraphrase.
     return {
         "lang": row.lang,
         "title": row.title,
@@ -925,6 +937,7 @@ def _translation_out(row) -> dict:
         "ingredients": row.ingredients,
         "steps": row.steps,
         "notes": row.notes,
+        "gf_risks": _gf_risks(version.ingredients, version.steps),
     }
 
 
@@ -951,7 +964,7 @@ async def get_translation(
     ).scalar_one_or_none()
     if row is None:
         return {"available": False, "lang": lang}
-    return {"available": True, **_translation_out(row)}
+    return {"available": True, **_translation_out(row, current)}
 
 
 @router.post("/{slug}/translations/{lang}", dependencies=[Depends(require_token)])
@@ -980,7 +993,7 @@ async def make_translation(
         )
     ).scalar_one_or_none()
     if existing is not None and not force:
-        return {"available": True, **_translation_out(existing)}
+        return {"available": True, **_translation_out(existing, current)}
 
     translated = await translate_recipe(
         {
@@ -1006,7 +1019,7 @@ async def make_translation(
     )
     session.add(row)
     await session.commit()
-    return {"available": True, **_translation_out(row)}
+    return {"available": True, **_translation_out(row, current)}
 
 
 @router.get("/{slug}/qr")
