@@ -161,6 +161,37 @@ What the three sweeps together say, beyond the individual fixes:
    `qualifies` was inverted for exactly this reason: a missing filler word costs a warning
    somebody dismisses, where a missing food cost the warning entirely.
 
+### The fourth sweep — 2026-09-24
+
+Ten agents, one skeptic per finder, 1.6M tokens, twenty-one minutes: thirty-six findings
+confirmed, seven refuted as by design. Every one of the thirty-six is fixed, fixture-pinned
+with a case that fails on the old logic (28 of the new cases fail on the old TypeScript
+with the new vocabulary), ported, and green on all three surfaces.
+
+| | |
+|---|---|
+| **A claim cleared the whole clause it sat in** | "Add soy sauce to the gluten-free marinade": the joiner list had "with" and not "to". A claim now clears only what it stands beside, and a joiner the splitter does not know is a word that is not filler. |
+| **The fold did not end in ASCII** | œ, æ, ø, ı and every letter of another script survived NFKD, and three engines disagreed about the boundary beside them. Folded, or a question mark — which is doubt. |
+| **Every dash but one** | U+2011, U+2010, the en and em dashes and the minus each hid every multi-word term on all three ports. |
+| **The other three languages, again** | Nineteen German compounds, sixteen Romanian article forms, seventeen French spellings — and the cleared product's `\w*` letting Buchweizen*brot* go whole. |
+| **Doubt stopped at the name** | "gluten-free soy sauce" with "check the label" in the note cleared itself. |
+| **Six silences** | Nothing to check read as ok; a step renumbered around a blank; a celiac guest skipped; the assistant's answer never read; a paraphrase saved clean on the iPad; a merged shopping line dropping its flag. |
+
+Three things this sweep adds to the list the earlier ones left:
+
+8. **An enumeration that fails unsafe is a finding even when its list is complete today.**
+   The joiner list, the bracket glyphs, the product-word `\w*`, the household filter: each
+   was correct for every case anyone had written down, and each was the next missing
+   entry away from silence. The fix each time was to invert the question so that the
+   unknown case is the reported one.
+9. **The porter is code and needs the same attack.** Its Swift splice ended at the first
+   `]`, and the first rule to carry a character class put thirty-one rules inside its
+   own term, twice. A vocabulary generator that can corrupt a port is a fourth surface.
+10. **The client that cannot be attacked directly is the one to worry about.** The Swift
+    port was checked by building it standalone; the finding that mattered most for local
+    notebook mode (the translate response nobody decoded) was found by reading, not
+    running. Phase 2's iOS reachability work will need the simulator in the sweep.
+
 **Status: Phase 1 is not closed — one criterion left.**
 
 - ✅ **The two lists have one written answer.** `SHOP_ONLY` lives beside the rules, every
@@ -172,9 +203,9 @@ What the three sweeps together say, beyond the individual fixes:
   walks all five links on the seeded Thai cucumber salad's step-2 colander and watches the
   warning stop when the colander is marked GF-only. The iPad cannot do any of this yet —
   that is Phase 2, and `features.toml` says so.
-- ❌ **An adversarial pass has not yet come back empty.** Three ran; all three found
-  things, and the third still lost fourteen agents to a session limit. Every finding from
-  all three is fixed. What is missing is a clean run, not a known defect.
+- ❌ **An adversarial pass has not yet come back empty.** Four ran; all four found
+  things. Every finding from all four is fixed. What is missing is a clean run, not a
+  known defect.
 
 ---
 
