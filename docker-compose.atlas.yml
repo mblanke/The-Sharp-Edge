@@ -1,24 +1,15 @@
 # Override for deployment ON Atlas, next to the existing ai-stack:
 #   docker compose -f docker-compose.yml -f docker-compose.atlas.yml up -d --build
-# Joins the ai-stack network so rag-api / llm-router resolve by service name,
-# and mounts the NAS Cooking corpus read-only for the /library book list.
+#
+# The base file now joins the ai-stack network itself (AI_STACK_NETWORK) and mounts the
+# shelf at /mnt/references/Cooking; rag-api and llm-router addresses come from .env.
+# This file used to declare the network too, under a second key — the api container
+# was attached to the same Docker network twice. What is left is the shelf at /library,
+# where Atlas has kept it since July: the same folder under a second path, so
+# LIBRARY_DIR keeps the value the deployment has always run with.
 services:
   api:
     environment:
-      RAG_API_URL: http://rag-api:8099
-      LLM_ROUTER_URL: http://llm-router:4000/v1
       LIBRARY_DIR: /library
     volumes:
-      - ./seed:/seed:ro
       - /mnt/media/References/Cooking:/library:ro
-    networks:
-      - default
-      - ai-stack_ai
-
-  web:
-    networks:
-      - default
-
-networks:
-  ai-stack_ai:
-    external: true
