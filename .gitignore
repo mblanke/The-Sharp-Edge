@@ -18,6 +18,7 @@ web/.svelte-kit/
 # db volumes / local data
 pgdata/
 api/.e2e/
+backups/
 
 # playwright artifacts
 web/test-results/

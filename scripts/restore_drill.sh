@@ -44,25 +44,32 @@ echo "    $RECIPES recipes, $VERSIONS versions, schema $SCHEMA"
 
 echo "==> photos"
 tar -xf "$BACKUP/uploads.tar" -C "$SCRATCH"
-MISSING=0
-# Every path the database points at, from all three photo columns.
-while IFS= read -r path; do
-  [ -z "$path" ] && continue
-  if [ ! -f "$SCRATCH/$path" ]; then
-    echo "    MISSING $path" >&2
-    MISSING=$((MISSING + 1))
-  fi
-done <<EOF
+# The photo columns arrive with migration 0011. A backup of an older schema has nothing
+# to cross-check, and the drill says so rather than failing on a column that does not
+# exist — the notebook it just restored is still the proof that matters.
+if [ "$(q "select to_regclass('public.step_photo') is not null")" != "t" ]; then
+  echo "    schema $SCHEMA predates photos (0011); nothing to cross-check"
+else
+  MISSING=0
+  # Every path the database points at, from all three photo columns.
+  while IFS= read -r path; do
+    [ -z "$path" ] && continue
+    if [ ! -f "$SCRATCH/$path" ]; then
+      echo "    MISSING $path" >&2
+      MISSING=$((MISSING + 1))
+    fi
+  done <<EOF
 $(q "select cover_path from recipe where cover_path is not null
      union all select photo_path from cook_session where photo_path is not null
      union all select path from step_photo")
 EOF
 
-REFERENCED=$(q "select count(*) from (
-    select cover_path as p from recipe where cover_path is not null
-    union all select photo_path from cook_session where photo_path is not null
-    union all select path from step_photo) x")
-echo "    $REFERENCED referenced, $MISSING missing"
-[ "$MISSING" -eq 0 ] || { echo "FAIL: the database points at photos the backup does not have" >&2; exit 1; }
+  REFERENCED=$(q "select count(*) from (
+      select cover_path as p from recipe where cover_path is not null
+      union all select photo_path from cook_session where photo_path is not null
+      union all select path from step_photo) x")
+  echo "    $REFERENCED referenced, $MISSING missing"
+  [ "$MISSING" -eq 0 ] || { echo "FAIL: the database points at photos the backup does not have" >&2; exit 1; }
+fi
 
 echo "==> restore drill passed"
