@@ -50,7 +50,11 @@ services:
     command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
 
   web:
-    build: ./web
+    # Context is the repo root, not ./web: lib/motion.ts, ui/Tile.svelte and
+    # admin/design import shared/design by relative path at build time.
+    build:
+      context: .
+      dockerfile: web/Dockerfile
     restart: unless-stopped
     environment:
       API_URL: http://api:8000
