@@ -1,0 +1,11 @@
+# Context for web/Dockerfile is the repo root (it needs shared/design beside web/).
+# Allow only those two trees; everything else — api, ios, docs, Reference Docs,
+# backups, .git — stays out of the context. api/Dockerfile has its own context.
+*
+!web
+!shared/design
+web/node_modules
+web/build
+web/.svelte-kit
+web/test-results
+web/playwright-report

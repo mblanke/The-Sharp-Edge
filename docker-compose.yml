@@ -1,6 +1,11 @@
+# Every service restarts with the Docker daemon. Without a policy the stack stays
+# down after a host reboot: on Atlas the api and web containers sat exited for a
+# month while the db, started by hand, looked healthy — and the iPhone app reported
+# "could not connect" against a server that was simply not running.
 services:
   db:
     image: pgvector/pgvector:pg16
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-sharpedge}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sharpedge}
@@ -17,6 +22,7 @@ services:
 
   api:
     build: ./api
+    restart: unless-stopped
     env_file: .env
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-sharpedge}:${POSTGRES_PASSWORD:-sharpedge}@db:5432/${POSTGRES_DB:-sharpedge}
@@ -44,7 +50,12 @@ services:
     command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
 
   web:
-    build: ./web
+    # Context is the repo root, not ./web: lib/motion.ts, ui/Tile.svelte and
+    # admin/design import shared/design by relative path at build time.
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    restart: unless-stopped
     environment:
       API_URL: http://api:8000
       PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000}
