@@ -772,6 +772,58 @@
       }
     },
     {
+      "id": "printed-casings-keep-their-a",
+      "args": {
+        "line": "450 g mild Italian sausage, casings removed",
+        "lang": "en",
+        "spoken": false
+      },
+      "expect": {
+        "amount": 450.0,
+        "unit": "g",
+        "name": "mild Italian sausage, casings removed"
+      }
+    },
+    {
+      "id": "printed-cashews-keep-their-a",
+      "args": {
+        "line": "100 g cashews",
+        "lang": "en",
+        "spoken": false
+      },
+      "expect": {
+        "amount": 100.0,
+        "unit": "g",
+        "name": "cashews"
+      }
+    },
+    {
+      "id": "printed-cacao-keeps-its-a",
+      "args": {
+        "line": "30 g cacao nibs",
+        "lang": "en",
+        "spoken": false
+      },
+      "expect": {
+        "amount": 30.0,
+        "unit": "g",
+        "name": "cacao nibs"
+      }
+    },
+    {
+      "id": "fr-c-a-s-without-dots",
+      "args": {
+        "line": "2 c a s farine",
+        "lang": "fr",
+        "spoken": false
+      },
+      "expect": {
+        "amount": 2.0,
+        "unit": "tbsp",
+        "name": "farine"
+      }
+    },
+    {
       "id": "fr-cuillere-a-cafe-abbrev",
       "args": {
         "line": "1 c. à c. de sel",

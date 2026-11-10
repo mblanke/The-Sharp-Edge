@@ -406,6 +406,11 @@ PARSE_INPUTS = [
     ("en-decilitres", "3 dl stock", "en", False),
     # Written unit abbreviations off European cards.
     ("fr-cuillere-a-soupe-abbrev", "2 c. à s. de beurre", "fr", False),
+    # the shorthand rule must not reach into a word that merely starts "cas"/"cac"
+    ("printed-casings-keep-their-a", "450 g mild Italian sausage, casings removed", "en", False),
+    ("printed-cashews-keep-their-a", "100 g cashews", "en", False),
+    ("printed-cacao-keeps-its-a", "30 g cacao nibs", "en", False),
+    ("fr-c-a-s-without-dots", "2 c a s farine", "fr", False),
     ("fr-cuillere-a-cafe-abbrev", "1 c. à c. de sel", "fr", False),
     ("de-esslöffel-abbrev", "2 EL Essig", "de", False),
     ("de-teelöffel-abbrev", "1 TL Salz", "de", False),

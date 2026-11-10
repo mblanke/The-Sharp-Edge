@@ -58,8 +58,9 @@ enum IngredientParse {
     /// "c. à s." / "c à c" — multi-token French shorthand the unit regex cannot see
     /// as one word, so it is rewritten to the single-token form before parsing.
     static let writtenAbbrev: [(String, String)] = [
-        (#"\bc\.?\s*[àa]\s*s\.?"#, "cs"),
-        (#"\bc\.?\s*[àa]\s*c\.?"#, "cc"),
+        // Must end where a word ends, or "c a s" eats into "casings" and "cacao".
+        (#"\bc\.?\s*[àa]\s*s\.?(?![^\W\d_])"#, "cs"),
+        (#"\bc\.?\s*[àa]\s*c\.?(?![^\W\d_])"#, "cc"),
         (#"\bcuill[èe]res?\s*[àa]\s*soupe"#, "cs"),
         (#"\bcuill[èe]res?\s*[àa]\s*caf[ée]"#, "cc"),
     ]

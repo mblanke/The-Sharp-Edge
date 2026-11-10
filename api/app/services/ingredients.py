@@ -61,9 +61,12 @@ UNIT_MAP = {
 
 # "c. à s." / "c à c" — multi-token French shorthand the unit regex cannot see as
 # one word, so it is rewritten to the single-token form before parsing.
+# The shorthand must end where a word ends. Without the trailing guard "c a s" matched
+# the first three letters of "casings", "cashews", "caster sugar" and "cacao", and the
+# name lost its "a" ("csings").
 _WRITTEN_ABBREV = [
-    (re.compile(r"\bc\.?\s*[àa]\s*s\.?", re.I), "cs"),
-    (re.compile(r"\bc\.?\s*[àa]\s*c\.?", re.I), "cc"),
+    (re.compile(r"\bc\.?\s*[àa]\s*s\.?(?![^\W\d_])", re.I), "cs"),
+    (re.compile(r"\bc\.?\s*[àa]\s*c\.?(?![^\W\d_])", re.I), "cc"),
     (re.compile(r"\bcuill[èe]res?\s*[àa]\s*soupe", re.I), "cs"),
     (re.compile(r"\bcuill[èe]res?\s*[àa]\s*caf[ée]", re.I), "cc"),
 ]
