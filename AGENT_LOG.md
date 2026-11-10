@@ -23,3 +23,8 @@ Handoff notes between machines. Newest entry last. No secrets.
 - After that: check `/api/v1/healthz` and `POST /api/v1/recipes/parse-text`.
 - Harvest Baked Rigatoni is not on the server: the `API_TOKEN` in the Mac's local `.env` is not the one Atlas runs with (401). It needs the Atlas token, or paste it through the new screen once the phone is updated.
 - iPhone: re-login to Tailscale (node key expired), then update the app from TestFlight.
+
+### 2026-11-10 (later) — Mac — Atlas restart check
+- Owner reported `up -d` done; checked from the Mac and it has **not** taken effect: api and web containers still created 2026-09-06, alembic at 0009, `POST /recipes/parse-text` answers 405, route absent from openapi. New images (built 2026-11-10 10:22) are present and unused.
+- `/api/v1/healthz` timed out at 10 s while `/recipes` answered in 5 s; not diagnosed (old container).
+- Next step: owner runs `docker compose -f docker-compose.yml -f docker-compose.atlas.yml up -d` in `/opt/stacks/sharp-edge` (both `-f` flags), then re-verify healthz, alembic 0017, parse-text.
