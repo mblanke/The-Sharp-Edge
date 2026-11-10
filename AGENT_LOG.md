@@ -35,3 +35,4 @@ Handoff notes between machines. Newest entry last. No secrets.
 - Not shipped: this is not in TestFlight build 2611101023 (that build still needs the server route). Needs a new `ios/release.sh` run.
 - Not on the server: Harvest Baked Rigatoni (local write token is not the Atlas one).
 - Known, pinned not fixed: section title "Chef'S", "4 fl oz" read as a count (see DECISIONS.md).
+- Shipped after the entry above: `885be33` pushed to `main`, the deploy branch and this branch; TestFlight build **2611101604** uploaded (device-side paste import). Atlas checkout not pulled, stack not restarted.
