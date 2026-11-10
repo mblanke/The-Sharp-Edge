@@ -15,12 +15,21 @@ final class APIClient: DataSource {
         self.session = session
     }
 
+    /// How long a plain read may sit idle before the app gives up on the server.
+    static let readTimeout: TimeInterval = 10
+    /// Library search waits on retrieval and reranking on Atlas.
+    static let searchTimeout: TimeInterval = 60
+
     // MARK: - Core
 
     private func request(_ url: URL?, method: String = "GET", authed: Bool = false, body: Data? = nil) throws -> URLRequest {
         guard let url else { throw APIError.badURL }
         var req = URLRequest(url: url)
         req.httpMethod = method
+        // Reads are small database lookups. With the system default (60 s) a phone
+        // whose Tailscale is off spins for a minute before saying the server is
+        // unreachable. Writes and model-backed calls keep the default or set their own.
+        if method == "GET" { req.timeoutInterval = Self.readTimeout }
         req.setValue("application/json", forHTTPHeaderField: "Accept")
         if let body {
             req.httpBody = body
@@ -306,7 +315,9 @@ final class APIClient: DataSource {
     }
 
     func search(_ q: String, topK: Int, book: String?) async throws -> [ChunkOut] {
-        try await run(request(endpoints.search(q: q, topK: topK, book: book)), as: [ChunkOut].self)
+        var req = try request(endpoints.search(q: q, topK: topK, book: book))
+        req.timeoutInterval = Self.searchTimeout
+        return try await run(req, as: [ChunkOut].self)
     }
 
     func libraryStatus() async throws -> LibraryStatus {
