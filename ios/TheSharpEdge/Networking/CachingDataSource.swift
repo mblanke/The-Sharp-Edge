@@ -129,6 +129,9 @@ final class CachingDataSource: DataSource {
     func parsePassage(_ req: PassageDraftRequest) async throws -> PassageDraft {
         try await upstream.parsePassage(req)
     }
+    func parseText(_ req: TextDraftRequest) async throws -> PassageDraft {
+        try await upstream.parseText(req)
+    }
     func translate(_ body: TranslateRequest) async throws -> TranslateResponse {
         try await upstream.translate(body)
     }

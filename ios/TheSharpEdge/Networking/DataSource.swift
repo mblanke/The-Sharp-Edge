@@ -21,6 +21,8 @@ protocol DataSource: AnyObject {
     /// model on the server. Server mode only; local/sample throw `.localOnly`.
     func parsePhoto(_ jpeg: Data) async throws -> PhotoDraft
     func parsePassage(_ req: PassageDraftRequest) async throws -> PassageDraft
+    /// Pasted recipe text → structured draft. Server mode only; local/sample throw `.localOnly`.
+    func parseText(_ req: TextDraftRequest) async throws -> PassageDraft
     /// A recipe's words in another language. Server mode only.
     func translate(_ body: TranslateRequest) async throws -> TranslateResponse
     /// A cached translation of a saved recipe, if one exists. Reading needs no token.

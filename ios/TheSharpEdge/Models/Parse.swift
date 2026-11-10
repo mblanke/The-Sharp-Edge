@@ -121,6 +121,13 @@ struct PassageDraftRequest: Encodable {
     }
 }
 
+/// Recipe text the cook pasted in (from a chat, a message, a note).
+/// Mirrors POST /recipes/parse-text. The answer is a `PassageDraft`: the same parser
+/// produced it, but it is the cook's own text, so it comes back public with no source.
+struct TextDraftRequest: Encodable {
+    var text: String
+}
+
 struct PassageDraft: Decodable {
     var draft: PhotoDraft          // same shape: our parser produced both
     var source: String?

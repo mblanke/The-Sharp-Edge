@@ -209,6 +209,13 @@ final class APIClient: DataSource {
                              as: PassageDraft.self)
     }
 
+    /// Pasted recipe text -> a notebook draft. Review-first, like every importer.
+    func parseText(_ req: TextDraftRequest) async throws -> PassageDraft {
+        let body = try JSONCoding.encoder.encode(req)
+        return try await run(request(endpoints.parseText(), method: "POST", authed: true, body: body),
+                             as: PassageDraft.self)
+    }
+
     func parsePhoto(_ jpeg: Data) async throws -> PhotoDraft {
         guard let url = endpoints.parsePhoto() else { throw APIError.badURL }
         let boundary = "sharp-edge-\(UUID().uuidString)"

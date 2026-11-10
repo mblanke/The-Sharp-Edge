@@ -59,6 +59,7 @@ struct Endpoints {
         return url("/search", query: query)
     }
     func parsePassage() -> URL? { url("/recipes/parse-passage") }
+    func parseText() -> URL? { url("/recipes/parse-text") }
     func libraryBooks() -> URL? { url("/library/books") }
     func conversations() -> URL? { url("/conversations") }
     func conversation(_ id: UUID) -> URL? { url("/conversations/\(id.uuidString.lowercased())") }

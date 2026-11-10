@@ -83,6 +83,11 @@ final class LocalDataSource: DataSource {
         throw APIError.localOnly("Library import")
     }
 
+    func parseText(_ req: TextDraftRequest) async throws -> PassageDraft {
+        // The line classifier lives on the server; only the ingredient parser is ported.
+        throw APIError.localOnly("Text import")
+    }
+
     func translate(_ body: TranslateRequest) async throws -> TranslateResponse {
         throw APIError.localOnly("Translation")
     }

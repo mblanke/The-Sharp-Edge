@@ -11,6 +11,7 @@ struct SidebarView: View {
 
     @State private var showCapture = false
     @State private var showPhotoCapture = false
+    @State private var showPasteCapture = false
     @State private var draft: RecipeCreate?
     @State private var query = ""
     @State private var searchPresented = false
@@ -137,6 +138,10 @@ struct SidebarView: View {
                         Button { showPhotoCapture = true } label: {
                             Label("Photograph a page", systemImage: "camera")
                         }
+                        // The line classifier runs on the server, like the vision model.
+                        Button { showPasteCapture = true } label: {
+                            Label("Paste recipe text", systemImage: "doc.on.clipboard")
+                        }
                     }
                     Divider()
                     Button { showImportPicker = true } label: {
@@ -153,6 +158,7 @@ struct SidebarView: View {
             switch ProcessInfo.processInfo.environment["UITEST_SHEET"] {
             case "capture": showCapture = true
             case "photo": showPhotoCapture = true
+            case "paste": showPasteCapture = true
             case "create": draft = RecipeCreate()
             case "create-filled":
                 draft = RecipeCreate(
@@ -170,6 +176,13 @@ struct SidebarView: View {
             PhotoCaptureView { captured in
                 showPhotoCapture = false
                 // Same rule as dictation: the draft lands on the editable form.
+                draft = captured
+            }
+        }
+        .sheet(isPresented: $showPasteCapture) {
+            PasteCaptureView { captured in
+                showPasteCapture = false
+                // Same rule again: pasted text lands on the editable form.
                 draft = captured
             }
         }
