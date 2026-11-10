@@ -12,6 +12,14 @@ Handoff notes between machines. Newest entry last. No secrets.
 - iOS: Add recipe → Paste recipe text (`PasteCaptureView`), server mode only.
 - Suites: api 1949 passed / 2 skipped, iOS 273 passed / 1 skipped, fixtures `--check` clean, features manifest in step. Web suites not run here (no web change).
 
+**Shipped**
+- Pushed to `origin/main` and `origin/claude/goofy-franklin-c0443e` (the branch Atlas runs; its five ops fixes are now in main too).
+- Atlas checkout pulled to the new tip; backup `backups/20261110T152052Z` taken and restore drill passed; api + web images built.
+- Migration rehearsal on a scratch copy of that backup: 0009 → 0017 clean, 23 recipes / 29 versions intact.
+- TestFlight build `2611101023` uploaded. `ios/release.sh` needed two fixes first: executable bit, and the empty `AUTH` array under `set -u` on bash 3.2.
+
 **Not done / next**
-- Harvest Baked Rigatoni is not on the server: the `API_TOKEN` in the Mac's local `.env` is not the one Atlas runs with (401). Payload is ready; it needs the Atlas token.
-- Ship order: merge to `main` → Atlas (`git pull --ff-only`, `scripts/backup.sh`, `scripts/restore_drill.sh`, compose build, owner runs `up -d`) → `./ios/release.sh` → update from TestFlight on the phone.
+- **Owner runs on Atlas:** `docker compose -f docker-compose.yml -f docker-compose.atlas.yml up -d` in `/opt/stacks/sharp-edge`. The running api/web containers date from 2026-09-07 (schema 0009), so this applies migrations 0010–0017 and two months of changes, not only parse-text.
+- After that: check `/api/v1/healthz` and `POST /api/v1/recipes/parse-text`.
+- Harvest Baked Rigatoni is not on the server: the `API_TOKEN` in the Mac's local `.env` is not the one Atlas runs with (401). It needs the Atlas token, or paste it through the new screen once the phone is updated.
+- iPhone: re-login to Tailscale (node key expired), then update the app from TestFlight.

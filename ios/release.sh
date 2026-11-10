@@ -36,6 +36,8 @@ cd "$(dirname "$0")"
 
 # Use the API key when it is fully configured; otherwise fall back to the Xcode
 # account, which -allowProvisioningUpdates picks up on its own.
+# An empty array is "unbound" to macOS's bash 3.2 under `set -u`, so every use below
+# is written ${AUTH[@]+"${AUTH[@]}"}: nothing when empty, the words when not.
 AUTH=()
 KEY="${ASC_KEY_ID:+$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8}"
 if [ -n "${ASC_KEY_ID:-}" ] && [ -n "${ASC_ISSUER_ID:-}" ] && [ -f "$KEY" ]; then
@@ -65,12 +67,12 @@ echo "==> Archiving build $BUILD"
 xcodebuild -project TheSharpEdge.xcodeproj -scheme TheSharpEdge \
   -configuration Release -destination 'generic/platform=iOS' \
   -archivePath "$ARCHIVE" CURRENT_PROJECT_VERSION="$BUILD" \
-  -allowProvisioningUpdates "${AUTH[@]}" \
+  -allowProvisioningUpdates ${AUTH[@]+"${AUTH[@]}"} \
   archive
 
 echo "==> Uploading to TestFlight"
 xcodebuild -exportArchive -archivePath "$ARCHIVE" \
   -exportOptionsPlist exportOptions.plist \
-  -allowProvisioningUpdates "${AUTH[@]}"
+  -allowProvisioningUpdates ${AUTH[@]+"${AUTH[@]}"}
 
 echo "==> Build $BUILD uploaded. Processing takes a few minutes before it appears in TestFlight."
