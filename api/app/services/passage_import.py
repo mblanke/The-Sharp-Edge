@@ -62,10 +62,32 @@ _SENTENCE = re.compile(r"[.!?](?:\s|$)")
 #: "Salt, as needed" / "black pepper, to taste" — an ingredient whose amount is 0
 #: (rendered as an em dash, never scaled — CLAUDE.md §5).
 _TO_TASTE = re.compile(r",?\s*(?:as needed|to taste)\s*$", re.I)
+#: "• 500 grams rigatoni" / "- 2 carrots" — list markers a pasted recipe carries. A
+#: hyphen only counts with a space after it, so "-5°C" and a leading fraction survive.
+_BULLET = re.compile(r"^\s*(?:[•·▪◦‣*]|[-–—]\s)\s*")
+#: Pasted text labels its blocks: "INGREDIENTS", "Method:", "NOTES". These name the
+#: block that follows; they are never the title, a row, or an ingredient section.
+_BLOCK_HEADER = re.compile(
+    r"^(?:(ingredients?)|(steps?|method|directions?|instructions?|preparation)|(notes?|tips?))\s*:?$",
+    re.I,
+)
+#: "… until wilted. (15 minutes)" — the step's own time, written after it. It wins over
+#: a duration inside the sentence ("for 2 minutes"), which is a detail of the step.
+_TRAILING_TIME = re.compile(
+    r"\s*\(\s*(?:about\s+|approx\.?\s+)?(\d+\s*(?:hours?|hrs?|h|minutes?|mins?|seconds?|secs?))\s*\)\s*$",
+    re.I,
+)
 
 
 def _clean(line: str) -> str:
-    return _METRIC_TWIN.sub("", " ".join(line.split())).strip()
+    return _METRIC_TWIN.sub("", _BULLET.sub("", " ".join(line.split()))).strip()
+
+
+def _step(text: str) -> DraftStep:
+    """A step and its timer. A bracketed time at the end is lifted out of the text."""
+    if (m := _TRAILING_TIME.search(text)) is not None:
+        return DraftStep(text=text[: m.start()].rstrip(), timer_seconds=_timer_seconds(m.group(1)))
+    return DraftStep(text=text, timer_seconds=_timer_seconds(text))
 
 
 def _is_ingredient(line: str) -> bool:
@@ -91,8 +113,18 @@ def parse_passage(text: str, *, fallback_title: str = "") -> RecipeDraft:
     notes: list[str] = []
     section: str | None = None
     seen_ingredients = False
+    block: str | None = None  # the labelled block we are inside, when the text labels them
 
     for line in lines:
+        if (h := _BLOCK_HEADER.match(line)) is not None:
+            block = "ingredients" if h.group(1) else "steps" if h.group(2) else "notes"
+            continue
+        if block == "notes":
+            notes.append(line)
+            continue
+        if block == "steps":
+            steps.append(_STEP_NUMBER.sub("", line))
+            continue
         if (m := _YIELD_LINE.match(line)) is not None and not meta:
             meta = line
             if (c := _YIELD_COUNT.search(m.group(1))) is not None:
@@ -131,7 +163,7 @@ def parse_passage(text: str, *, fallback_title: str = "") -> RecipeDraft:
         base_yield=base_yield,
         yield_word=yield_word,
         ingredients=ingredients,
-        steps=[DraftStep(text=s, timer_seconds=_timer_seconds(s)) for s in steps],
+        steps=[_step(s) for s in steps],
         notes=notes,
     )
 

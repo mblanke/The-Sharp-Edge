@@ -75,6 +75,12 @@ class ParsePassageRequest(BaseModel):
     page: int | None = Field(default=None, ge=1)
 
 
+class ParseTextRequest(BaseModel):
+    """Recipe text the cook pasted in (from a chat, a message, a note)."""
+
+    text: str = Field(min_length=20, max_length=20_000)
+
+
 class TranslateRequest(BaseModel):
     """A recipe's words on the way to another language. Amounts and units are
     carried through untouched — see services/translate.py."""
@@ -652,6 +658,25 @@ async def parse_passage_endpoint(payload: ParsePassageRequest):
         "draft": draft.model_dump(),
         "source": source,
         "private": True,
+        "gf_risks": _gf_risks(draft.ingredients, draft.steps),
+    }
+
+
+@router.post("/parse-text", dependencies=[Depends(require_token)])
+async def parse_text_endpoint(payload: ParseTextRequest):
+    """Pasted recipe text → structured draft for the editor.
+
+    The same engine as `parse-passage` and the same review-first rule: nothing saves
+    until the cook saves it. The difference is the tier. Pasted text is the cook's own,
+    not the copyrighted shelf, so the draft is not private and carries no source line.
+    """
+    from app.services.passage_import import passage_to_draft
+
+    draft = await passage_to_draft(payload.text)
+    return {
+        "draft": draft.model_dump(),
+        "source": None,
+        "private": False,
         "gf_risks": _gf_risks(draft.ingredients, draft.steps),
     }
 

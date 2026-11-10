@@ -157,6 +157,7 @@ GET    /recipes/{slug}/versions           version history
 POST   /recipes                           create (auth)
 PUT    /recipes/{slug}                    creates new version (auth) — versions are append-only
 POST   /recipes/{slug}/scale              {target_yield} → scaled ingredient list (server-side math)
+POST   /recipes/parse-text                {text} → draft for review (auth); pasted text, never auto-saved
 GET    /recipes/{slug}/qr                 PNG QR pointing at /r/{slug}
 
 GET    /library/books                     list with status (tier-filtered by auth)
