@@ -1,0 +1,489 @@
+{
+  "version": 1,
+  "function": "parse_passage",
+  "note": "Pasted or printed recipe text → a draft. Lines are classified; rows come from parse_ingredient. Nothing here calls a model.",
+  "tolerance": 0.0001,
+  "cases": [
+    {
+      "id": "chat-shaped-bullets-headers-trailing-times",
+      "args": {
+        "text": "\nHarvest Baked Rigatoni\nA fall baked pasta with beef and Italian sausage. Fills a 23×33 cm dish.\n\nINGREDIENTS\n• 500 grams rigatoni\n• 4 tablespoons olive oil (divided)\n• 2.5 teaspoons kosher salt (divided)\n• 450 grams mild Italian sausage, casings removed\n• 1 large onion, diced\n• 2 crushed tomatoes (796 ml cans)\n• 0.3 teaspoons ground nutmeg\n• 50 grams panko breadcrumbs\n\nSTEPS\n1. Brown the meats: In a large Dutch oven over high heat, brown the sausage, breaking it up.\n2. Build the sauce: Stir in the garlic for 2 minutes. Add the tomatoes; simmer partly covered. (15 minutes)\n3. Par-cook the pasta: Cook the rigatoni 3 minutes short of the package time. Drain. (8 minutes)\n4. Bake covered until bubbling. (about 1 hour)\n\nNOTES\nSeasoning: sausage brands vary, so taste the sauce before you add salt.\n\nLeftovers: keeps 4 days in the fridge.\n",
+        "fallback_title": ""
+      },
+      "expect": {
+        "title": "Harvest Baked Rigatoni",
+        "meta": null,
+        "base_yield": 1,
+        "yield_word": "servings",
+        "ingredients": [
+          {
+            "amount": 500.0,
+            "unit": "g",
+            "name": "rigatoni",
+            "section": null
+          },
+          {
+            "amount": 4.0,
+            "unit": "tbsp",
+            "name": "olive oil (divided)",
+            "section": null
+          },
+          {
+            "amount": 2.5,
+            "unit": "tsp",
+            "name": "kosher salt (divided)",
+            "section": null
+          },
+          {
+            "amount": 450.0,
+            "unit": "g",
+            "name": "mild Italian sausage, casings removed",
+            "section": null
+          },
+          {
+            "amount": 1.0,
+            "unit": "",
+            "name": "large onion, diced",
+            "section": null
+          },
+          {
+            "amount": 2.0,
+            "unit": "",
+            "name": "crushed tomatoes (796 ml cans)",
+            "section": null
+          },
+          {
+            "amount": 0.3,
+            "unit": "tsp",
+            "name": "ground nutmeg",
+            "section": null
+          },
+          {
+            "amount": 50.0,
+            "unit": "g",
+            "name": "panko breadcrumbs",
+            "section": null
+          }
+        ],
+        "steps": [
+          {
+            "text": "Brown the meats: In a large Dutch oven over high heat, brown the sausage, breaking it up.",
+            "timer_seconds": null
+          },
+          {
+            "text": "Build the sauce: Stir in the garlic for 2 minutes. Add the tomatoes; simmer partly covered.",
+            "timer_seconds": 900
+          },
+          {
+            "text": "Par-cook the pasta: Cook the rigatoni 3 minutes short of the package time. Drain.",
+            "timer_seconds": 480
+          },
+          {
+            "text": "Bake covered until bubbling.",
+            "timer_seconds": 3600
+          }
+        ],
+        "notes": [
+          "Seasoning: sausage brands vary, so taste the sauce before you add salt.",
+          "Leftovers: keeps 4 days in the fridge."
+        ]
+      }
+    },
+    {
+      "id": "cookbook-page-twins-yield-to-taste-note",
+      "args": {
+        "text": "\nOnion Soup\nMakes 1 gal/3.84 L\n\n5 lb/2.27 kg thinly sliced onions\n2 oz/57 g clarified or whole butter\n4 fl oz/120 mL Calvados or sherry\n1 Standard Sachet d'Epices\nSalt, as needed\nGround black pepper, to taste\n\n1. In a large sauce pot, caramelize the onions in the butter over medium-high heat, until browned, 25 to 30 minutes.\n2. Deglaze the pan with the Calvados and reduce until syrupy.\n3) Add the stock and simmer until the onions are tender, 1 hour.\n\nNOTE: If sherry is used, add it at the end of cooking time.\n",
+        "fallback_title": ""
+      },
+      "expect": {
+        "title": "Onion Soup",
+        "meta": "Makes 1 gal",
+        "base_yield": 1,
+        "yield_word": "gal",
+        "ingredients": [
+          {
+            "amount": 5.0,
+            "unit": "lb",
+            "name": "thinly sliced onions",
+            "section": null
+          },
+          {
+            "amount": 2.0,
+            "unit": "oz",
+            "name": "clarified or whole butter",
+            "section": null
+          },
+          {
+            "amount": 4.0,
+            "unit": "",
+            "name": "fl oz Calvados or sherry",
+            "section": null
+          },
+          {
+            "amount": 1.0,
+            "unit": "",
+            "name": "Standard Sachet d'Epices",
+            "section": null
+          },
+          {
+            "amount": 0.0,
+            "unit": "",
+            "name": "Salt",
+            "section": null
+          },
+          {
+            "amount": 0.0,
+            "unit": "",
+            "name": "Ground black pepper",
+            "section": null
+          }
+        ],
+        "steps": [
+          {
+            "text": "In a large sauce pot, caramelize the onions in the butter over medium-high heat, until browned, 25 to 30 minutes.",
+            "timer_seconds": 1800
+          },
+          {
+            "text": "Deglaze the pan with the Calvados and reduce until syrupy.",
+            "timer_seconds": null
+          },
+          {
+            "text": "Add the stock and simmer until the onions are tender, 1 hour.",
+            "timer_seconds": 3600
+          }
+        ],
+        "notes": [
+          "If sherry is used, add it at the end of cooking time."
+        ]
+      }
+    },
+    {
+      "id": "sections-inside-the-ingredient-list",
+      "args": {
+        "text": "\nBraised Short Ribs\nServes 6\n\n2 lb short ribs\n1 tbsp olive oil\nFOR THE CHEF'S GLAZE:\n1/2 cup red wine\n2 tbsp honey\nGARNISH\n1 bunch parsley\n\nSear the ribs on all sides.\nStep 2: Simmer the glaze for 90 seconds, then pour it over.\n",
+        "fallback_title": ""
+      },
+      "expect": {
+        "title": "Braised Short Ribs",
+        "meta": "Serves 6",
+        "base_yield": 6,
+        "yield_word": "servings",
+        "ingredients": [
+          {
+            "amount": 2.0,
+            "unit": "lb",
+            "name": "short ribs",
+            "section": null
+          },
+          {
+            "amount": 1.0,
+            "unit": "tbsp",
+            "name": "olive oil",
+            "section": null
+          },
+          {
+            "amount": 0.5,
+            "unit": "cup",
+            "name": "red wine",
+            "section": "For The Chef'S Glaze"
+          },
+          {
+            "amount": 2.0,
+            "unit": "tbsp",
+            "name": "honey",
+            "section": "For The Chef'S Glaze"
+          },
+          {
+            "amount": 1.0,
+            "unit": "",
+            "name": "bunch parsley",
+            "section": "Garnish"
+          }
+        ],
+        "steps": [
+          {
+            "text": "Sear the ribs on all sides.",
+            "timer_seconds": null
+          },
+          {
+            "text": "Simmer the glaze for 90 seconds, then pour it over.",
+            "timer_seconds": 90
+          }
+        ],
+        "notes": []
+      }
+    },
+    {
+      "id": "method-and-directions-headers",
+      "args": {
+        "text": "Pancakes\nIngredients:\n- 2 eggs\n- 1 cup flour\n- 250 ml milk\nMethod:\nWhisk everything together\nFry in butter for 3 mins a side\nTips:\nRest the batter",
+        "fallback_title": ""
+      },
+      "expect": {
+        "title": "Pancakes",
+        "meta": null,
+        "base_yield": 1,
+        "yield_word": "servings",
+        "ingredients": [
+          {
+            "amount": 2.0,
+            "unit": "",
+            "name": "eggs",
+            "section": null
+          },
+          {
+            "amount": 1.0,
+            "unit": "cup",
+            "name": "flour",
+            "section": null
+          },
+          {
+            "amount": 250.0,
+            "unit": "ml",
+            "name": "milk",
+            "section": null
+          }
+        ],
+        "steps": [
+          {
+            "text": "Whisk everything together",
+            "timer_seconds": null
+          },
+          {
+            "text": "Fry in butter for 3 mins a side",
+            "timer_seconds": 180
+          }
+        ],
+        "notes": [
+          "Rest the batter"
+        ]
+      }
+    },
+    {
+      "id": "fractions-survive-the-twin-stripper",
+      "args": {
+        "text": "Test\nMakes 4 servings\n1/2 cup heavy cream\n1 lb/450 g flour\nStir together until combined.",
+        "fallback_title": ""
+      },
+      "expect": {
+        "title": "Test",
+        "meta": "Makes 4 servings",
+        "base_yield": 4,
+        "yield_word": "servings",
+        "ingredients": [
+          {
+            "amount": 0.5,
+            "unit": "cup",
+            "name": "heavy cream",
+            "section": null
+          },
+          {
+            "amount": 1.0,
+            "unit": "lb",
+            "name": "flour",
+            "section": null
+          }
+        ],
+        "steps": [
+          {
+            "text": "Stir together until combined.",
+            "timer_seconds": null
+          }
+        ],
+        "notes": []
+      }
+    },
+    {
+      "id": "no-title-takes-the-fallback",
+      "args": {
+        "text": "2 eggs\n1 cup flour\nMix well. Fry until golden.",
+        "fallback_title": "Passage from a note"
+      },
+      "expect": {
+        "title": "Passage from a note",
+        "meta": null,
+        "base_yield": 1,
+        "yield_word": "servings",
+        "ingredients": [
+          {
+            "amount": 2.0,
+            "unit": "",
+            "name": "eggs",
+            "section": null
+          },
+          {
+            "amount": 1.0,
+            "unit": "cup",
+            "name": "flour",
+            "section": null
+          }
+        ],
+        "steps": [
+          {
+            "text": "Mix well. Fry until golden.",
+            "timer_seconds": null
+          }
+        ],
+        "notes": []
+      }
+    },
+    {
+      "id": "no-title-no-fallback-is-untitled",
+      "args": {
+        "text": "2 eggs\n1 cup flour\nMix well.",
+        "fallback_title": ""
+      },
+      "expect": {
+        "title": "Untitled recipe",
+        "meta": null,
+        "base_yield": 1,
+        "yield_word": "servings",
+        "ingredients": [
+          {
+            "amount": 2.0,
+            "unit": "",
+            "name": "eggs",
+            "section": null
+          },
+          {
+            "amount": 1.0,
+            "unit": "cup",
+            "name": "flour",
+            "section": null
+          }
+        ],
+        "steps": [
+          {
+            "text": "Mix well.",
+            "timer_seconds": null
+          }
+        ],
+        "notes": []
+      }
+    },
+    {
+      "id": "prose-only-finds-nothing",
+      "args": {
+        "text": "Caramelizing onions takes patience. The sugars need time, and a wide pan helps.",
+        "fallback_title": ""
+      },
+      "expect": {
+        "title": "Untitled recipe",
+        "meta": null,
+        "base_yield": 1,
+        "yield_word": "servings",
+        "ingredients": [],
+        "steps": [],
+        "notes": []
+      }
+    },
+    {
+      "id": "dashes-as-bullets-and-crlf",
+      "args": {
+        "text": "Vinaigrette\r\n– 3 tbsp olive oil\r\n— 1 tbsp vinegar\r\n* 1 tsp mustard\r\nShake it all in a jar.",
+        "fallback_title": ""
+      },
+      "expect": {
+        "title": "Vinaigrette",
+        "meta": null,
+        "base_yield": 1,
+        "yield_word": "servings",
+        "ingredients": [
+          {
+            "amount": 3.0,
+            "unit": "tbsp",
+            "name": "olive oil",
+            "section": null
+          },
+          {
+            "amount": 1.0,
+            "unit": "tbsp",
+            "name": "vinegar",
+            "section": null
+          },
+          {
+            "amount": 1.0,
+            "unit": "tsp",
+            "name": "mustard",
+            "section": null
+          }
+        ],
+        "steps": [
+          {
+            "text": "Shake it all in a jar.",
+            "timer_seconds": null
+          }
+        ],
+        "notes": []
+      }
+    },
+    {
+      "id": "yield-line-without-a-noun",
+      "args": {
+        "text": "Stock\nYield: 8\n2 kg bones\n1 onion\nSimmer for 4 hours.",
+        "fallback_title": ""
+      },
+      "expect": {
+        "title": "Stock",
+        "meta": "Yield: 8",
+        "base_yield": 8,
+        "yield_word": "servings",
+        "ingredients": [
+          {
+            "amount": 2000.0,
+            "unit": "g",
+            "name": "bones",
+            "section": null
+          },
+          {
+            "amount": 1.0,
+            "unit": "",
+            "name": "onion",
+            "section": null
+          }
+        ],
+        "steps": [
+          {
+            "text": "Simmer for 4 hours.",
+            "timer_seconds": 14400
+          }
+        ],
+        "notes": []
+      }
+    },
+    {
+      "id": "nbsp-and-doubled-spaces",
+      "args": {
+        "text": "Rice\n2 cups   rice\n500 ml  water\nCook covered. (18 min)",
+        "fallback_title": ""
+      },
+      "expect": {
+        "title": "Rice",
+        "meta": null,
+        "base_yield": 1,
+        "yield_word": "servings",
+        "ingredients": [
+          {
+            "amount": 2.0,
+            "unit": "cup",
+            "name": "rice",
+            "section": null
+          },
+          {
+            "amount": 500.0,
+            "unit": "ml",
+            "name": "water",
+            "section": null
+          }
+        ],
+        "steps": [
+          {
+            "text": "Cook covered.",
+            "timer_seconds": 1080
+          }
+        ],
+        "notes": []
+      }
+    }
+  ]
+}

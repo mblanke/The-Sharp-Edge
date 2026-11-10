@@ -151,7 +151,7 @@ final class SampleDataSource: DataSource {
     }
 
     func parseText(_ req: TextDraftRequest) async throws -> PassageDraft {
-        throw APIError.localOnly("Text import")
+        PassageParse.draft(fromPasted: req.text)
     }
 
     func translate(_ body: TranslateRequest) async throws -> TranslateResponse {

@@ -276,7 +276,7 @@ canonical" and the clients "mirror" it. That was a comment, and comments don't f
 by the time this rule was written the iOS gluten-watch list had drifted to 14 terms against
 the server's 23, and `AISLE_ORDER` existed in four hand-copied places.
 
-**Any change to `scaling.py`, `shopping.py`, `aisles.py`, `ingredients.py`, `gf_audit.py`, `menu_structure.py`, `menu_grammar.py`, `pantry.py`, `density.py`, `constraints.py`, `equipment.py`, `substitutions.py`, `season.py`, `knives.py` or `orchestrate.py` must add or
+**Any change to `scaling.py`, `shopping.py`, `aisles.py`, `ingredients.py`, `gf_audit.py`, `menu_structure.py`, `menu_grammar.py`, `pantry.py`, `density.py`, `constraints.py`, `equipment.py`, `substitutions.py`, `season.py`, `knives.py`, `orchestrate.py` or `passage_import.py` must add or
 change a case in `shared/fixtures/`.** Regenerate with `python api/scripts/dump_fixtures.py`;
 every port that hasn't followed then goes red on the exact input that moved. CI enforces both
 halves (`.github/workflows/parity.yml`): `--check` fails on stale fixtures, and the pytest,

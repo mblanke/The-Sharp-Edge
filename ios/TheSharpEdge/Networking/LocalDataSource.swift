@@ -84,8 +84,10 @@ final class LocalDataSource: DataSource {
     }
 
     func parseText(_ req: TextDraftRequest) async throws -> PassageDraft {
-        // The line classifier lives on the server; only the ingredient parser is ported.
-        throw APIError.localOnly("Text import")
+        // Structured on this device: `PassageParse` is the server's line classifier,
+        // fixture-pinned. No model stands behind it here, so prose comes back thin and
+        // the paste screen says so.
+        PassageParse.draft(fromPasted: req.text)
     }
 
     func translate(_ body: TranslateRequest) async throws -> TranslateResponse {

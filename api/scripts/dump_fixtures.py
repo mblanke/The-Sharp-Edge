@@ -58,6 +58,7 @@ from app.services.knives import status as knife_status, steel_family  # noqa: E4
 from app.services.orchestrate import current_entry, orchestrate  # noqa: E402
 from app.services.menu_grammar import check as check_menu  # noqa: E402
 from app.services.menu_grammar import classify, servings_for  # noqa: E402
+from app.services.passage_import import parse_passage  # noqa: E402
 from app.services.pantry import missing_ingredients, rank_recipes  # noqa: E402
 from app.services.scaling import convert_amount, convert_display, format_amount  # noqa: E402
 from app.services.season import in_season, score as season_score, whats_good  # noqa: E402
@@ -414,6 +415,90 @@ PARSE_INPUTS = [
     ("fr-cuillere-a-cafe-abbrev", "1 c. à c. de sel", "fr", False),
     ("de-esslöffel-abbrev", "2 EL Essig", "de", False),
     ("de-teelöffel-abbrev", "1 TL Salz", "de", False),
+]
+
+# --- pasted recipe text → draft (passage_import.parse_passage) -----------------
+# The iPad structures pasted text itself in a device-hosted notebook, so the line
+# classifier is a port like any other and these are its specification.
+
+_PASSAGE_CHAT = """
+Harvest Baked Rigatoni
+A fall baked pasta with beef and Italian sausage. Fills a 23×33 cm dish.
+
+INGREDIENTS
+• 500 grams rigatoni
+• 4 tablespoons olive oil (divided)
+• 2.5 teaspoons kosher salt (divided)
+• 450 grams mild Italian sausage, casings removed
+• 1 large onion, diced
+• 2 crushed tomatoes (796 ml cans)
+• 0.3 teaspoons ground nutmeg
+• 50 grams panko breadcrumbs
+
+STEPS
+1. Brown the meats: In a large Dutch oven over high heat, brown the sausage, breaking it up.
+2. Build the sauce: Stir in the garlic for 2 minutes. Add the tomatoes; simmer partly covered. (15 minutes)
+3. Par-cook the pasta: Cook the rigatoni 3 minutes short of the package time. Drain. (8 minutes)
+4. Bake covered until bubbling. (about 1 hour)
+
+NOTES
+Seasoning: sausage brands vary, so taste the sauce before you add salt.
+
+Leftovers: keeps 4 days in the fridge.
+"""
+
+_PASSAGE_BOOK = """
+Onion Soup
+Makes 1 gal/3.84 L
+
+5 lb/2.27 kg thinly sliced onions
+2 oz/57 g clarified or whole butter
+4 fl oz/120 mL Calvados or sherry
+1 Standard Sachet d'Epices
+Salt, as needed
+Ground black pepper, to taste
+
+1. In a large sauce pot, caramelize the onions in the butter over medium-high heat, until browned, 25 to 30 minutes.
+2. Deglaze the pan with the Calvados and reduce until syrupy.
+3) Add the stock and simmer until the onions are tender, 1 hour.
+
+NOTE: If sherry is used, add it at the end of cooking time.
+"""
+
+_PASSAGE_SECTIONS = """
+Braised Short Ribs
+Serves 6
+
+2 lb short ribs
+1 tbsp olive oil
+FOR THE CHEF'S GLAZE:
+1/2 cup red wine
+2 tbsp honey
+GARNISH
+1 bunch parsley
+
+Sear the ribs on all sides.
+Step 2: Simmer the glaze for 90 seconds, then pour it over.
+"""
+
+PASSAGE_INPUTS = [
+    ("chat-shaped-bullets-headers-trailing-times", _PASSAGE_CHAT, ""),
+    ("cookbook-page-twins-yield-to-taste-note", _PASSAGE_BOOK, ""),
+    ("sections-inside-the-ingredient-list", _PASSAGE_SECTIONS, ""),
+    ("method-and-directions-headers",
+     "Pancakes\nIngredients:\n- 2 eggs\n- 1 cup flour\n- 250 ml milk\nMethod:\nWhisk everything together\nFry in butter for 3 mins a side\nTips:\nRest the batter", ""),
+    ("fractions-survive-the-twin-stripper",
+     "Test\nMakes 4 servings\n1/2 cup heavy cream\n1 lb/450 g flour\nStir together until combined.", ""),
+    ("no-title-takes-the-fallback",
+     "2 eggs\n1 cup flour\nMix well. Fry until golden.", "Passage from a note"),
+    ("no-title-no-fallback-is-untitled", "2 eggs\n1 cup flour\nMix well.", ""),
+    ("prose-only-finds-nothing",
+     "Caramelizing onions takes patience. The sugars need time, and a wide pan helps.", ""),
+    ("dashes-as-bullets-and-crlf",
+     "Vinaigrette\r\n– 3 tbsp olive oil\r\n— 1 tbsp vinegar\r\n* 1 tsp mustard\r\nShake it all in a jar.", ""),
+    ("yield-line-without-a-noun", "Stock\nYield: 8\n2 kg bones\n1 onion\nSimmer for 4 hours.", ""),
+    ("nbsp-and-doubled-spaces",
+     "Rice\n2 cups   rice\n500 ml  water\nCook covered. (18 min)", ""),
 ]
 
 NORMALISE_SPOKEN_INPUTS = [
@@ -1779,6 +1864,18 @@ def build() -> dict[str, dict]:
             {"id": i, "args": {"line": line, "lang": lang, "spoken": spoken},
              "expect": parse_ingredient(line, lang=lang, spoken=spoken)}
             for i, line, lang, spoken in PARSE_INPUTS
+        ],
+    }
+
+    out["passage_import.parse_passage"] = {
+        "version": 1, "function": "parse_passage",
+        "note": "Pasted or printed recipe text → a draft. Lines are classified; rows come "
+                "from parse_ingredient. Nothing here calls a model.",
+        "tolerance": 0.0001,
+        "cases": [
+            {"id": i, "args": {"text": text, "fallback_title": fallback},
+             "expect": parse_passage(text, fallback_title=fallback).model_dump()}
+            for i, text, fallback in PASSAGE_INPUTS
         ],
     }
 

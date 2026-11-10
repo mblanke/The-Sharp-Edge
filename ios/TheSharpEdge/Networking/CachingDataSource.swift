@@ -129,8 +129,20 @@ final class CachingDataSource: DataSource {
     func parsePassage(_ req: PassageDraftRequest) async throws -> PassageDraft {
         try await upstream.parsePassage(req)
     }
+    /// The server's own order, run from here: the deterministic pass first, and the
+    /// model only for text that pass could not structure. A regular recipe therefore
+    /// costs no round trip and works with the server away; when the server cannot be
+    /// asked, whatever the device did read is still offered for review.
     func parseText(_ req: TextDraftRequest) async throws -> PassageDraft {
-        try await upstream.parseText(req)
+        let local = PassageParse.draft(fromPasted: req.text)
+        if PassageParse.foundARecipe(local.draft) { return local }
+        do {
+            return try await upstream.parseText(req)
+        } catch {
+            if error is CancellationError { throw error }
+            if local.draft.ingredients.isEmpty && local.draft.steps.isEmpty { throw error }
+            return local
+        }
     }
     func translate(_ body: TranslateRequest) async throws -> TranslateResponse {
         try await upstream.translate(body)

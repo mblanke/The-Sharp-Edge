@@ -95,6 +95,20 @@ parses locally, because local notebook mode has no server to post to.
 ios_view = "ios/TheSharpEdge/Features/Capture/VoiceCaptureView.swift"
 
 [[feature]]
+id = "paste-import"
+title = "Paste recipe text"
+why = "A recipe written in a chat or a note becomes a reviewed draft, with or without a server."
+api = "api/app/services/passage_import.py"
+ios = "ios/TheSharpEdge/Domain/PassageParse.swift"
+fixtures = ["passage_import.parse_passage"]
+parity_gap = """
+No web port. The web has no paste box yet (DECISIONS.md, 2026-11-10); when it gets one it
+can post to /recipes/parse-text. The Swift port exists because local notebook mode has no
+server, and it runs first in server mode so a regular recipe costs no round trip.
+"""
+ios_view = "ios/TheSharpEdge/Features/Capture/PasteCaptureView.swift"
+
+[[feature]]
 id = "gluten-audit"
 title = "Find hidden gluten"
 why = "CLAUDE.md §1: GF is load-bearing. A missed term is a bad week, not a cosmetic bug."

@@ -28,3 +28,10 @@ Handoff notes between machines. Newest entry last. No secrets.
 - Owner reported `up -d` done; checked from the Mac and it has **not** taken effect: api and web containers still created 2026-09-06, alembic at 0009, `POST /recipes/parse-text` answers 405, route absent from openapi. New images (built 2026-11-10 10:22) are present and unused.
 - `/api/v1/healthz` timed out at 10 s while `/recipes` answered in 5 s; not diagnosed (old container).
 - Next step: owner runs `docker compose -f docker-compose.yml -f docker-compose.atlas.yml up -d` in `/opt/stacks/sharp-edge` (both `-f` flags), then re-verify healthz, alembic 0017, parse-text.
+
+### 2026-11-10 (evening) — Mac — paste import runs on the device
+- Correction to the entry above: the owner had **not** run `up -d`; Atlas restart is deferred by choice. Atlas still serves the 2026-09-06 containers at schema 0009. Take a fresh `scripts/backup.sh` before restarting.
+- Done: `ios/TheSharpEdge/Domain/PassageParse.swift` (Swift port of `parse_passage`), fixture `passage_import.parse_passage` + Python and Swift consumers, `features.toml` entry `paste-import`, local and sample data sources parse on device, `CachingDataSource.parseText` is device-first, "Paste recipe text" shows in both notebook modes.
+- Not shipped: this is not in TestFlight build 2611101023 (that build still needs the server route). Needs a new `ios/release.sh` run.
+- Not on the server: Harvest Baked Rigatoni (local write token is not the Atlas one).
+- Known, pinned not fixed: section title "Chef'S", "4 fl oz" read as a count (see DECISIONS.md).

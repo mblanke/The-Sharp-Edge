@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// Paste recipe text (from a chat, a message, a note) and let the server structure
-/// it. Same contract as photo import and dictation: the result seeds the editor for
-/// review, and nothing here saves.
+/// Paste recipe text (from a chat, a message, a note) and have it structured. Same
+/// contract as photo import and dictation: the result seeds the editor for review,
+/// and nothing here saves.
 ///
-/// Server mode only; the menu entry that presents this sheet is hidden on a
-/// device-hosted notebook.
+/// Works in both notebook modes. The device structures the text itself
+/// (`PassageParse`); with a server, text it cannot read goes to the local model there.
 struct PasteCaptureView: View {
     @EnvironmentObject var env: AppEnvironment
     @Environment(\.dismiss) private var dismiss
@@ -17,7 +17,7 @@ struct PasteCaptureView: View {
     @State private var error: String?
     @FocusState private var editing: Bool
 
-    /// The server refuses anything shorter; no recipe fits in fewer characters.
+    /// The server refuses anything shorter, and no recipe fits in fewer characters.
     static let minimumLength = 20
 
     static func isReadable(_ text: String) -> Bool {

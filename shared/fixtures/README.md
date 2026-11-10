@@ -30,7 +30,7 @@ the one a cook acts on. "Canonical" needs teeth.
 
 ## The rule
 
-**Any change to `scaling.py`, `shopping.py`, `aisles.py`, `ingredients.py`, `gf_audit.py`, `menu_structure.py`, `menu_grammar.py`, `pantry.py`, `density.py`, `constraints.py`, `equipment.py`, `substitutions.py`, `season.py`, `knives.py` or `orchestrate.py` must add or
+**Any change to `scaling.py`, `shopping.py`, `aisles.py`, `ingredients.py`, `gf_audit.py`, `menu_structure.py`, `menu_grammar.py`, `pantry.py`, `density.py`, `constraints.py`, `equipment.py`, `substitutions.py`, `season.py`, `knives.py`, `orchestrate.py` or `passage_import.py` must add or
 change a fixture case.** Regenerate, and every port that has not followed goes red on
 the exact input that moved.
 

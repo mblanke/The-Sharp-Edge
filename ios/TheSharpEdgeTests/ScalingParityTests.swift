@@ -69,6 +69,7 @@ final class FixtureHygieneTests: XCTestCase {
         "ingredients.strip_diacritics",
         "ingredients.normalise_spoken",
         "ingredients.parse_ingredient",
+        "passage_import.parse_passage",
         "ingredients.split_run_on",
         "ingredients.slugify",
         "ingredients.match_category",

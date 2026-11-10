@@ -138,10 +138,10 @@ struct SidebarView: View {
                         Button { showPhotoCapture = true } label: {
                             Label("Photograph a page", systemImage: "camera")
                         }
-                        // The line classifier runs on the server, like the vision model.
-                        Button { showPasteCapture = true } label: {
-                            Label("Paste recipe text", systemImage: "doc.on.clipboard")
-                        }
+                    }
+                    // Pasted text is structured on the device; no server needed.
+                    Button { showPasteCapture = true } label: {
+                        Label("Paste recipe text", systemImage: "doc.on.clipboard")
                     }
                     Divider()
                     Button { showImportPicker = true } label: {

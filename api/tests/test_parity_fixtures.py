@@ -74,6 +74,7 @@ CONSUMED = {
     "ingredients.strip_diacritics",
     "ingredients.normalise_spoken",
     "ingredients.parse_ingredient",
+    "passage_import.parse_passage",
     "ingredients.split_run_on",
     "ingredients.slugify",
     "ingredients.match_category",
@@ -433,6 +434,18 @@ def test_slugify_matches_fixture(case_id, args, expect):
 @pytest.mark.parametrize("case_id,args,expect", cases("ingredients.match_category"))
 def test_match_category_matches_fixture(case_id, args, expect):
     assert match_category(args["spoken"], args["lang"]) == expect
+
+
+@pytest.mark.parametrize("case_id,args,expect", cases("passage_import.parse_passage"))
+def test_parse_passage_matches_fixture(case_id, args, expect):
+    from app.services.passage_import import parse_passage
+
+    got = parse_passage(args["text"], fallback_title=args["fallback_title"]).model_dump()
+    tol = load("passage_import.parse_passage").get("tolerance", 0.0001)
+    for mine, theirs in zip(got["ingredients"], expect["ingredients"], strict=True):
+        assert mine["amount"] == pytest.approx(theirs["amount"], abs=tol)
+        assert {**mine, "amount": 0} == {**theirs, "amount": 0}
+    assert {**got, "ingredients": []} == {**expect, "ingredients": []}
 
 
 # ------------------------------------------------------------------- the net
