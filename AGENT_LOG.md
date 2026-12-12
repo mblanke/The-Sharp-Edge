@@ -36,3 +36,8 @@ Handoff notes between machines. Newest entry last. No secrets.
 - Not on the server: Harvest Baked Rigatoni (local write token is not the Atlas one).
 - Known, pinned not fixed: section title "Chef'S", "4 fl oz" read as a count (see DECISIONS.md).
 - Shipped after the entry above: `885be33` pushed to `main`, the deploy branch and this branch; TestFlight build **2611101604** uploaded (device-side paste import). Atlas checkout not pulled, stack not restarted.
+
+### 2026-12-12 — Mac — next-version (v3) plan
+- Wrote `docs/next-version.md`: measured baseline + 10x targets per metric, six slices. It reverses roadmap-v2's "10x arc abandoned" line on purpose and says so; needs owner yes.
+- Measured live (Atlas still on 2026-09-06 containers): `/search` 6.9–7.4 s (rag-api rerank-bound: 3.3 s at top_k 8, 6.1 s at 20); recipe reads ~80 ms idle; web `/` 0.2–8.5 s, unexplained (Atlas under load).
+- No code changed. Next step: owner approves, then slice 1 (in-process retrieval cache in `atlas_rag.py`).
