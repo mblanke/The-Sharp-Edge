@@ -51,8 +51,11 @@ A dict on `AtlasRag` in `api/app/services/atlas_rag.py`. No new module, setting 
 
 ## Slice 2 — Server-Timing on every route, then decide the web target
 
-- [ ] FastAPI middleware emits `Server-Timing: app;dur=…, rag;dur=…`. A new SvelteKit `web/src/hooks.server.ts` (none exists yet) passes it through and adds `ssr;dur=…`.
-- [ ] Take 50 samples each of `/` and `/r/goulash` when Atlas is idle and when it is loaded. Write p50 and p95 into this table.
+- [x] api: `Server-Timing: app;dur=<ms>` from a plain ASGI middleware in `api/app/main.py` (not `@app.middleware`, which mishandles the streamed `/ask` and `/live` responses; for a stream the figure is time to first byte). Built 2026-12-12.
+- [x] web: `web/src/hooks.server.ts` appends `ssr;dur=<ms>` to every rendered page. Static assets skip the hook. Built 2026-12-12.
+- [ ] After slice 0, take 50 samples each of `/` and `/r/goulash`, when Atlas is idle and during an ingest sweep. Write p50 and p95 here:
+  `curl -s -o /dev/null -D - -w "total=%{time_total}\n" http://100.110.190.10:3010/ | grep -iE "server-timing|total"`.
+  `ssr` minus the api's `app` time (curl the api route directly) is render time; `total` minus `ssr` is network.
 - [ ] Only then set a web target. If `/recipes` itself is slow under load, that is Atlas contention, not app code; write it down and do not "optimise" it here.
 
 ## Slice 3 — First results in under 0.7 s (needs Atlas)

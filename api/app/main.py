@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import time
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 
@@ -70,6 +71,34 @@ def _mount_uploads(app: FastAPI) -> None:
     )
 
 
+class ServerTiming:
+    """Adds `Server-Timing: app;dur=<ms>` to every response (docs/next-version.md, slice 2).
+
+    Plain ASGI rather than @app.middleware("http"): Starlette's BaseHTTPMiddleware is
+    unreliable around the streamed /ask and /live responses. For a stream the figure is
+    time to first byte, not the whole stream.
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        start = time.perf_counter()
+
+        async def timed_send(message):
+            if message["type"] == "http.response.start":
+                dur = (time.perf_counter() - start) * 1000
+                message["headers"] = [
+                    *message.get("headers", []),
+                    (b"server-timing", f"app;dur={dur:.1f}".encode()),
+                ]
+            await send(message)
+
+        await self.app(scope, receive, timed_send)
+
+
 def create_app() -> FastAPI:
     app = FastAPI(
         title="The Sharp Edge API", version="0.1.0", docs_url="/api/docs", lifespan=lifespan
@@ -86,6 +115,7 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    app.add_middleware(ServerTiming)  # added last, so it is outermost and times CORS too
     install_problem_handlers(app)
 
     app.include_router(recipes.router, prefix="/api/v1")

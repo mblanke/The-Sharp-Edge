@@ -45,3 +45,8 @@ Handoff notes between machines. Newest entry last. No secrets.
 ### 2026-12-12 (later) — Mac — slice 1: search cache
 - `AtlasRag.retrieve` now answers repeated questions from an in-process cache (6 h TTL, 512 entries, empties and 502s never stored). Six tests added; api suite 1966 passed / 2 skipped.
 - Not verified live: Atlas still runs the September containers. Next step: owner runs slice 0 (backup → `up -d`), then time a repeated `/search`.
+
+### 2026-12-12 (later) — Mac — slice 2: Server-Timing
+- api responses carry `Server-Timing: app;dur=`; web pages carry `ssr;dur=` (new `web/src/hooks.server.ts`). api 1968 passed / 2 skipped; vitest 770; svelte-check 0 errors (17 old warnings in RecipeForm.svelte); production build checked by curl.
+- **Playwright not run:** Docker's port forward holds 127.0.0.1:8001, so the e2e API cannot bind. Free that port, then `cd web && npx playwright test`.
+- Next step: slice 0 (owner deploy), then the 50-sample measurement in `docs/next-version.md` slice 2.
