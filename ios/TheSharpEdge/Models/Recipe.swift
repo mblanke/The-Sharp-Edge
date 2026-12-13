@@ -69,6 +69,8 @@ struct RecipeCard: Codable, Hashable, Identifiable {
     var gf: Bool
     var noscale: Bool
     var status: String
+    /// Hidden-gluten lines in a draft; only the review queue fills it.
+    var gfRisks: Int? = nil
 
     var id: String { slug }
 
@@ -77,7 +79,24 @@ struct RecipeCard: Codable, Hashable, Identifiable {
         case baseYield = "base_yield"
         case yieldWord = "yield_word"
         case gf, noscale, status
+        case gfRisks = "gf_risks"
     }
+}
+
+/// What a batch import landed: drafts, each with the audit's findings, and what failed.
+struct BatchResult: Codable, Hashable {
+    struct Created: Codable, Hashable, Identifiable {
+        var slug: String
+        var title: String
+        var source: String?
+        var gfRisks: [GFRisk]
+        var id: String { slug }
+        enum CodingKeys: String, CodingKey { case slug, title, source; case gfRisks = "gf_risks" }
+    }
+    struct GFRisk: Codable, Hashable { var ingredient: String; var term: String; var why: String }
+    struct Failed: Codable, Hashable { var item: String; var error: String }
+    var created: [Created]
+    var failed: [Failed]
 }
 
 struct VersionOut: Codable, Hashable, Identifiable {
@@ -89,12 +108,32 @@ struct VersionOut: Codable, Hashable, Identifiable {
     var notes: [String]
     var isCurrent: Bool
     var createdAt: Date
+    /// What this version needs from the batterie. Optional: older payloads and local
+    /// recipes written before slice 4 carry none.
+    var equipment: [EquipmentNeed]?
 
     enum CodingKeys: String, CodingKey {
-        case id, version, label, ingredients, steps, notes
+        case id, version, label, ingredients, steps, notes, equipment
         case isCurrent = "is_current"
         case createdAt = "created_at"
     }
+}
+
+/// One thing a recipe version needs (api/app/schemas/equipment.py `EquipmentNeed`).
+struct EquipmentNeed: Codable, Hashable {
+    var kind: String
+    var name: String?
+    var minCapacityMl: Double?
+    /// 0-based into `steps`.
+    var stepIndex: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case kind, name
+        case minCapacityMl = "min_capacity_ml"
+        case stepIndex = "step_index"
+    }
+
+    var asDomain: Equipment.Need { Equipment.Need(kind: kind, name: name, minCapacityMl: minCapacityMl, stepIndex: stepIndex) }
 }
 
 struct VersionSummary: Codable, Hashable, Identifiable {

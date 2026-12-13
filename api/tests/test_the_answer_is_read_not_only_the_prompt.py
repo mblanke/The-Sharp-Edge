@@ -22,6 +22,8 @@ import pytest
 from app.routers import ask as ask_module
 from app.routers.ask import _asks_about_gluten, gf_correction
 
+pytestmark = pytest.mark.usefixtures("rows_past_the_gate")
+
 BASE = {"category": "Entrées", "base_yield": 4, "yield_word": "servings"}
 TERIYAKI = {
     **BASE, "slug": "teriyaki", "title": "Teriyaki", "gf": True,

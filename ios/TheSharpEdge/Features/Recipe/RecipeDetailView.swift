@@ -175,6 +175,15 @@ struct RecipeDetailView: View {
                                 Text("scaled from \(recipe.baseYield)")
                                     .font(Typography.mono(12)).foregroundStyle(Theme.faint)
                             }
+                            if let c = store.ceiling, let pot = c.limiting, let f = c.maxFactor, f < 1 {
+                                // Even the recipe as written overflows: the stepper still allows it, the note says so.
+                                Text("too much for the \(pot) as written — use a bigger pot or two")
+                                    .font(Typography.mono(12)).foregroundStyle(Theme.accent)
+                            } else if let c = store.ceiling, let pot = c.limiting, store.maxYield < recipe.baseYield * 4 {
+                                // The server calls the ceiling advisory (routers/recipes.py); the stepper clamps and says why.
+                                Text("up to \(store.maxYield) — the \(pot) is the largest that fits")
+                                    .font(Typography.mono(12)).foregroundStyle(Theme.faint)
+                            }
                             Picker("Units", selection: Binding(
                                 get: { config.units }, set: { config.units = $0 })) {
                                 ForEach(UnitSystem.allCases) { Text($0.label).tag($0) }
@@ -182,6 +191,14 @@ struct RecipeDetailView: View {
                             .pickerStyle(.segmented)
                             .frame(maxWidth: 360)
                             .accessibilityLabel("Show amounts as written, metric, or imperial")
+                            Toggle("Grams", isOn: $store.weights)
+                                .font(Typography.mono(12))
+                                .tint(Theme.primary)
+                                .frame(maxWidth: 160)
+                            if let f = store.formula {
+                                Text("\(Self.number(f.hydration))% hydration · \(Self.number(f.flourG)) g flour")
+                                    .font(Typography.mono(12)).foregroundStyle(Theme.faint)
+                            }
                         }
                         .frame(maxWidth: .infinity)
                     }
@@ -238,6 +255,8 @@ struct RecipeDetailView: View {
         VStack(alignment: .leading, spacing: Theme.Space.m) {
             Text("Ingredients").font(Typography.display(22)).foregroundStyle(Theme.ink)
             GlutenRiskBanner(risks: glutenRisks)
+            TableVerdictCard(verdict: store.verdict, sharedGear: store.sharedGear,
+                             steps: store.recipe?.currentVersion.steps ?? [], unknown: store.kitchenUnknown)
             GlutenMethodBanner(risks: glutenScanned.methodRisks)
             GlutenCheckedNote(scanned: glutenScanned)
             GlutenLabelNote(names: glutenScanned.labelChecks)
@@ -264,7 +283,8 @@ struct RecipeDetailView: View {
 
     private func ingredientRow(_ row: ScaledRow) -> some View {
         let isChecked = checked.contains(row.id)
-        return Button {
+        return HStack(alignment: .firstTextBaseline, spacing: 0) {
+        Button {
             if isChecked { checked.remove(row.id) } else { checked.insert(row.id) }
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: Theme.Space.m) {
@@ -297,6 +317,29 @@ struct RecipeDetailView: View {
         }
         .buttonStyle(.plain)
         .hoverEffect(.highlight)
+        swapMenu(row.name)
+        }
+    }
+
+    @ViewBuilder private func swapMenu(_ name: String) -> some View {
+        if let swap = store.swaps(for: name) {
+            Menu {
+                if swap.options.isEmpty {
+                    Text("No swap here suits everyone at the table")
+                }
+                ForEach(swap.options, id: \.name) { o in
+                    Text("\(o.name) — \(o.ratio)" + (o.note.isEmpty ? "" : " · \(o.note)"))
+                }
+            } label: {
+                Text("swap").font(Typography.mono(11)).foregroundStyle(Theme.faint)
+                    .frame(minWidth: Theme.minTouch, minHeight: Theme.minTouch)
+            }
+            .accessibilityLabel("Swaps for \(name)")
+        }
+    }
+
+    private static func number(_ x: Double) -> String {
+        x.rounded() == x ? String(Int(x)) : String(format: "%.1f", x)
     }
 
     /// Read a recipe kept in another language. Nothing here edits the recipe —

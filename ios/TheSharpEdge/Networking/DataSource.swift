@@ -20,6 +20,12 @@ protocol DataSource: AnyObject {
     /// A photo of the cook's own page → structured draft, read by the local vision
     /// model on the server. Server mode only; local/sample throw `.localOnly`.
     func parsePhoto(_ jpeg: Data) async throws -> PhotoDraft
+    // Batch import (slice 5): many links or photographed pages land as drafts on the
+    // server, each reviewed before it goes live. Server mode only.
+    /// The review queue, each card with its hidden-gluten count.
+    func drafts() async throws -> [RecipeCard]
+    func importLinks(_ urls: [String]) async throws -> BatchResult
+    func importPhotos(_ jpegs: [Data]) async throws -> BatchResult
     func parsePassage(_ req: PassageDraftRequest) async throws -> PassageDraft
     /// Pasted recipe text → structured draft. Server mode only; local/sample throw `.localOnly`.
     func parseText(_ req: TextDraftRequest) async throws -> PassageDraft
@@ -49,7 +55,23 @@ protocol DataSource: AnyObject {
     /// Push every planned recipe at its scale into the running shopping list.
     func planPushToShopping(week: String) async throws -> [ShoppingItem]
 
-    func search(_ q: String, topK: Int, book: String?) async throws -> [ChunkOut]
+    /// `fast`: hybrid order with no rerank, ~10x quicker; the full search replaces it.
+    func search(_ q: String, topK: Int, book: String?, fast: Bool) async throws -> [ChunkOut]
+
+    // MARK: The kitchen (slice 4) — who eats, what is in the house, the gear it owns.
+    // Each list comes back without removed rows; `id: nil` creates, an id updates.
+    func diners() async throws -> [Diner]
+    func saveDiner(id: UUID?, _ body: DinerIn) async throws -> Diner
+    func deleteDiner(_ id: UUID) async throws
+    func pantry() async throws -> [PantryItem]
+    /// Returns the whole pantry, as the server does.
+    func pantryAdd(_ names: [String]) async throws -> [PantryItem]
+    func pantryRemove(_ key: String) async throws
+    func gear() async throws -> [Gear]
+    func saveGear(id: UUID?, _ body: GearIn) async throws -> Gear
+    func deleteGear(_ id: UUID) async throws
+    /// Recipes in "what can I make" order: fewest missing ingredients first.
+    func whatCanIMake() async throws -> [PantryMatch]
     /// One page of a source book as PDF bytes. Fetched rather than linked because the
     /// route needs the bearer token — it returns actual book content (CLAUDE.md §1).
     func sourcePage(path: String, page: Int) async throws -> Data

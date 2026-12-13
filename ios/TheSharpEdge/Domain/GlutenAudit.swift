@@ -830,6 +830,13 @@ enum GlutenAudit {
         return out
     }
 
+    /// Every flagged line, rows then method, as "soy sauce (why)" / "step 3 (why)" —
+    /// the shape of the server's `risks_for`, which the draft gate reads.
+    static func riskLines(_ ingredients: [Ingredient], _ steps: [Step]) -> [String] {
+        scan(ingredients).map { "\($0.ingredient) (\($0.why))" }
+            + scanSteps(steps).map { "step \($0.step + 1) (\($0.why))" }
+    }
+
     struct MethodRisk: Equatable {
         let step: Int
         let text: String

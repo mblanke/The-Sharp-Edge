@@ -189,7 +189,7 @@ struct LibraryView: View {
 
     @ViewBuilder
     private var results: some View {
-        if store.isSearching {
+        if store.isSearching && !store.isRefining {
             ProgressView().tint(Theme.primary).frame(maxWidth: .infinity).padding(.top, 40)
         } else if let error = store.searchError {
             ErrorStateView(message: error) { Task { await store.search(env.dataSource) } }

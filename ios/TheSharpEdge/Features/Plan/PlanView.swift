@@ -10,6 +10,8 @@ struct PlanView: View {
 
     /// The slot the picker is open for.
     @State private var picking: (date: String, meal: Meal)?
+    /// The day's dishes, opened in the cook-together timeline.
+    @State private var together: CookTogether?
     @State private var pickerQuery = ""
     @State private var undo: PlanEntry?
     @State private var pushed = false
@@ -48,6 +50,7 @@ struct PlanView: View {
         .sheet(isPresented: Binding(get: { picking != nil }, set: { if !$0 { picking = nil } })) {
             picker
         }
+        .fullScreenCover(item: $together) { CookTogetherView(slugs: $0.slugs) }
         .alert("The week is on the list", isPresented: $pushed) {
             Button("Open the list") { onOpenShopping() }
             Button("Stay here", role: .cancel) {}
@@ -141,6 +144,15 @@ struct PlanView: View {
                         Text("today").font(Typography.mono(11)).foregroundStyle(Theme.accent)
                     }
                     Spacer()
+                    // Like the web: two or more distinct dishes on a day can be cooked onto one plating time.
+                    let slugs = store.distinctSlugs(on: day)
+                    if slugs.count > 1 {
+                        Button { together = CookTogether(slugs: slugs) } label: {
+                            Label("Cook together", systemImage: "timer").font(Typography.mono(11))
+                                .frame(minHeight: Theme.minTouch)
+                                .contentShape(Rectangle())
+                        }
+                    }
                 }
                 ForEach(Meal.allCases) { meal in
                     slot(day, meal)
@@ -262,3 +274,9 @@ struct PlanView: View {
         .presentationDetents([.medium, .large])
     }
 }
+
+struct CookTogether: Identifiable {
+    let slugs: [String]
+    var id: String { slugs.joined(separator: ",") }
+}
+

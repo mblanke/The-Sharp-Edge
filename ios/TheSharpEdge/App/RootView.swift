@@ -8,6 +8,8 @@ enum SidebarRoute: Hashable {
     case plan
     case ask(String?)     // optional recipe scope slug
     case glutenGuide
+    case kitchen
+    case drafts
     case settings
 }
 
@@ -22,6 +24,8 @@ extension SidebarRoute {
         case .plan: return "plan"
         case let .ask(scope): return scope.map { "ask:\($0)" } ?? "ask"
         case .glutenGuide: return "gluten"
+        case .kitchen: return "kitchen"
+        case .drafts: return "drafts"
         case .settings: return "settings"
         }
     }
@@ -34,6 +38,8 @@ extension SidebarRoute {
         case "plan": self = .plan
         case "ask": self = .ask(nil)
         case "gluten": self = .glutenGuide
+        case "kitchen": self = .kitchen
+        case "drafts": self = .drafts
         case "settings": self = .settings
         default:
             if storageKey.hasPrefix("recipe:") {
@@ -219,6 +225,10 @@ struct RootView: View {
                 .id(scope ?? "all")
         case .glutenGuide:
             GlutenGuideView()
+        case .kitchen:
+            KitchenView(onOpenRecipe: { selection = .recipe($0) })
+        case .drafts:
+            DraftsView(onOpenRecipe: { selection = .recipe($0) })
         case .settings:
             SettingsView()
         case .none:

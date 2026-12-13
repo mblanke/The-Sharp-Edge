@@ -142,6 +142,19 @@ final class SampleDataSource: DataSource {
     // The full parser, not an approximation — IngredientParse is fixture-pinned to
     // /parse/* case for case, so the DEBUG path behaves exactly like the server and like
     // a device-hosted notebook.
+    func drafts() async throws -> [RecipeCard] {
+        Self.created.values.filter { $0.status == "draft" }.map {
+            var card = RecipeCard(slug: $0.slug, title: $0.title, category: $0.category, meta: $0.meta,
+                                  baseYield: $0.baseYield, yieldWord: $0.yieldWord, gf: $0.gf,
+                                  noscale: $0.noscale, status: $0.status)
+            card.gfRisks = GlutenAudit.riskLines($0.currentVersion.ingredients, $0.currentVersion.steps).count
+            return card
+        }
+    }
+
+    func importLinks(_ urls: [String]) async throws -> BatchResult { throw APIError.localOnly("Batch import") }
+    func importPhotos(_ jpegs: [Data]) async throws -> BatchResult { throw APIError.localOnly("Batch import") }
+
     func parsePhoto(_ jpeg: Data) async throws -> PhotoDraft {
         throw APIError.localOnly("Photo import")
     }
@@ -185,7 +198,41 @@ final class SampleDataSource: DataSource {
         throw APIError.localOnly("Opening a cookbook page")
     }
 
-    func search(_ q: String, topK: Int, book: String?) async throws -> [ChunkOut] {
+    // MARK: - The kitchen (slice 4): the same rules as local notebook mode, in memory
+    private static var dinerRows: [Diner] = [
+        Diner(id: UUID(), name: "Sam", constraints: ["celiac"], household: true),
+    ]
+    private static var pantryRows: [PantryItem] = []
+    private static var gearRows: [Gear] = []
+
+    func diners() async throws -> [Diner] { KitchenRows.liveDiners(Self.dinerRows) }
+    func saveDiner(id: UUID?, _ body: DinerIn) async throws -> Diner { try KitchenRows.saveDiner(&Self.dinerRows, id: id, body) }
+    func deleteDiner(_ id: UUID) async throws {
+        try KitchenRows.remove(&Self.dinerRows, where: { $0.id == id && $0.removedAt == nil }) { $0.removedAt = Date() }
+    }
+    func pantry() async throws -> [PantryItem] { KitchenRows.livePantry(Self.pantryRows) }
+    func pantryAdd(_ names: [String]) async throws -> [PantryItem] {
+        KitchenRows.addPantry(&Self.pantryRows, names: names)
+        return KitchenRows.livePantry(Self.pantryRows)
+    }
+    func pantryRemove(_ key: String) async throws {
+        try KitchenRows.remove(&Self.pantryRows, where: { $0.key == key && $0.removedAt == nil }) { $0.removedAt = Date() }
+    }
+    func gear() async throws -> [Gear] { KitchenRows.liveGear(Self.gearRows) }
+    func saveGear(id: UUID?, _ body: GearIn) async throws -> Gear { try KitchenRows.saveGear(&Self.gearRows, id: id, body) }
+    func deleteGear(_ id: UUID) async throws {
+        try KitchenRows.remove(&Self.gearRows, where: { $0.id == id && $0.removedAt == nil }) { $0.removedAt = Date() }
+    }
+
+    func whatCanIMake() async throws -> [PantryMatch] {
+        var rows: [(card: RecipeCard, ingredients: [Ingredient])] = []
+        for card in try await listRecipes() {
+            rows.append((card, try await recipe(card.slug).currentVersion.ingredients))
+        }
+        return PantryMatch.rank(rows, pantry: KitchenRows.livePantry(Self.pantryRows))
+    }
+
+    func search(_ q: String, topK: Int, book: String?, fast: Bool) async throws -> [ChunkOut] {
         try? await Task.sleep(nanoseconds: 250_000_000)
         let hits = SampleData.searchHits(q)
         guard let book, !book.isEmpty else { return hits }

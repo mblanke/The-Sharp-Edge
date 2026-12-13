@@ -4,7 +4,9 @@ import {
   addRecipeToShopping,
   ApiError,
   checkEquipment,
+  getCeiling,
   getCookSessions,
+  getVerdict,
   getRecipe,
   getVersions,
   listDiners,
@@ -34,7 +36,9 @@ export interface Annotation {
 }
 
 export const load: PageServerLoad = async ({ fetch, params }) => {
-  const [recipe, versions, sessions, annotations, english] = await Promise.all([
+  // One batch for everything that does not depend on another answer: this is the QR
+  // landing, and every serial round trip here is felt at the counter.
+  const [recipe, versions, sessions, annotations, english, diners, ceiling] = await Promise.all([
     getRecipe(fetch, params.slug),
     getVersions(fetch, params.slug),
     getCookSessions(fetch, params.slug, 1).catch(() => []),
@@ -43,35 +47,39 @@ export const load: PageServerLoad = async ({ fetch, params }) => {
       .catch(() => ({ annotated: false, annotations: [] })),
     fetch(`${API_URL}/api/v1/recipes/${encodeURIComponent(params.slug)}/translations/en`)
       .then((r) => (r.ok ? r.json() : { available: false }))
-      .catch(() => ({ available: false }))
+      .catch(() => ({ available: false })),
+    listDiners(fetch).catch(() => null),
+    getCeiling(fetch, params.slug).catch(() => null)
   ]);
-  // Shared gear, for the household's celiac members. The server has computed this on
-  // request for weeks and nothing ever requested it, so a cutting board shared with
-  // bread never reached the one person it matters to (CLAUDE.md §1).
-  //
-  // Three states, not two. No celiac at the table: nothing to say. A celiac, and the
-  // check ran: the list, possibly empty. A celiac, and the check *failed*: that has to
-  // be said, because rendering nothing would look exactly like "nothing shared".
-  const diners = await listDiners(fetch).catch(() => null);
-  // Every celiac on the list, guest or household. This filtered on `household`, so
-  // a celiac guest typed into /table was the one person the check was for and the
-  // one person it silently skipped — the server names the colander for any diner it
-  // is asked about, and nothing else consumes that answer (CLAUDE.md §1).
-  const celiac = (diners ?? [])
-    .filter((d) => d.constraints.includes('celiac'))
-    .map((d) => d.id);
-  let sharedGear: SharedGear[] | null = [];
-  if (diners === null) {
-    sharedGear = null;
-  } else if (celiac.length) {
-    sharedGear = await checkEquipment(fetch, params.slug, celiac)
-      .then((c) => c.cross_contamination)
-      .catch(() => null);
-  }
+  // Shared gear and the verdict, for everyone on the list. Three states, not two:
+  // nobody with a constraint (nothing to say), the check ran (possibly empty), and the
+  // check *failed* (null) — rendering nothing then would read as "all clear" (CLAUDE.md §1).
+  // Every diner, guest or household: a celiac guest typed into /table is the one
+  // person the check is for, and filtering on `household` once skipped exactly them.
+  const celiac = (diners ?? []).filter((d) => d.constraints.includes('celiac')).map((d) => d.id);
+  const constrained = (diners ?? []).filter((d) => d.constraints.length).map((d) => d.id);
+  const [sharedGear, verdict] = await Promise.all([
+    diners === null
+      ? null
+      : celiac.length
+        ? checkEquipment(fetch, params.slug, celiac).then((c) => c.cross_contamination).catch(() => null)
+        : ([] as SharedGear[]),
+    // A reference card is not a meal; no constraint means no verdict, never a green "ok".
+    recipe.category === 'Reference' || (diners !== null && !constrained.length)
+      ? undefined
+      : diners === null
+        ? null
+        : getVerdict(fetch, params.slug, constrained).catch(() => null)
+  ]);
 
   return {
     recipe,
+    verdict,
+    ceiling,
     celiacAtTable: celiac.length > 0,
+    // The union of everyone's constraints, so a swap never offers what one of them avoids.
+    // null when the table could not be read: the page then offers no swaps at all.
+    tableConstraints: diners === null ? null : [...new Set(diners.flatMap((d) => d.constraints))],
     sharedGear,
     // API order is oldest-first (the iOS contract); the switcher shows newest first
     versions: [...versions].sort((a, b) => b.version - a.version),

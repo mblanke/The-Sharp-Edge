@@ -22,6 +22,8 @@ export interface RecipeCard {
   noscale: boolean;
   status: string;
   tags: string[];
+  /** Hidden-gluten lines in a draft — only on a `?status=draft` list. */
+  gf_risks?: number | null;
 }
 
 /** Notebook page mapping — feeds the cards.pdf glue-in index (§10). */

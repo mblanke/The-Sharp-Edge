@@ -33,11 +33,14 @@ async def search(
     q: str = Query(min_length=2),
     top_k: int = Query(default=8, ge=1, le=20),
     book: str | None = None,
+    fast: bool = False,
 ):
     """Fast retrieval from the Cooking corpus — vector + rerank, no LLM.
+    `fast=true` is the first stage of a two-stage search: hybrid order, no rerank,
+    ~10x quicker; clients replace it with the full result when that arrives.
     `book` restricts to one source file (client-side filter; `kind=` awaits
     chunk metadata from Atlas)."""
-    chunks = await atlas_rag.retrieve(q, top_k=top_k, books=[book] if book else None)
+    chunks = await atlas_rag.retrieve(q, top_k=top_k, books=[book] if book else None, fast=fast)
     return [ChunkOut.model_validate(c) for c in chunks]
 
 

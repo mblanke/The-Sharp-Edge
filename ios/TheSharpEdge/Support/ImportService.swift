@@ -145,7 +145,8 @@ enum ImportService {
         return ordered.enumerated().map { index, v in
             VersionOut(id: UUID(), version: index + 1, label: v.label,
                        ingredients: v.ingredients, steps: v.steps, notes: v.notes,
-                       isCurrent: index == ordered.count - 1, createdAt: v.createdAt)
+                       isCurrent: index == ordered.count - 1, createdAt: v.createdAt,
+                       equipment: v.equipment)
         }
     }
 }

@@ -16,10 +16,50 @@ final class RecipeDetailStore: ObservableObject {
     @Published var readEnglish = false
     @Published var translating = false
 
+    /// The kitchen (slice 4). Best-effort: a recipe page never fails because the
+    /// table or the batterie could not be read.
+    @Published var diners: [Diner] = []
+    @Published var gear: [Gear] = []
+    /// The lists could not be read. Saying nothing then would read as "all clear" (CLAUDE.md §1).
+    @Published var kitchenUnknown = false
+    /// Show weights: rows the density table can't weigh keep their own measure.
+    @Published var weights = false
+
     private(set) var slug: String = ""
 
     var base: Int { recipe?.baseYield ?? 1 }
-    var maxYield: Int { max(base, base * 4) }
+
+    /// Can everyone on the list eat this as written? Guests too, as the web does: a celiac
+    /// guest is the one person the check is for. nil when nobody has a constraint or the
+    /// recipe is a reference card — "ok" must never mean "nobody asked".
+    var verdict: Constraints.Result? {
+        guard let recipe, recipe.category != "Reference",
+              diners.contains(where: { !$0.constraints.isEmpty }) else { return nil }
+        let v = recipe.currentVersion
+        return Constraints.evaluate(gf: recipe.gf, ingredients: v.ingredients, steps: v.steps,
+                                    diners: diners.map(\.asDomain))
+    }
+
+    /// Shared gear this recipe reaches for, shown only when a celiac is on the list.
+    var sharedGear: [Equipment.Contamination] {
+        guard let v = recipe?.currentVersion, diners.contains(where: { $0.constraints.contains("celiac") }) else { return [] }
+        return Equipment.crossContamination((v.equipment ?? []).map(\.asDomain), inventory: gear.map(\.asDomain))
+    }
+
+    /// How far the recipe scales before it outgrows the largest vessel owned.
+    var ceiling: Equipment.Ceiling? {
+        guard let v = recipe?.currentVersion, !gear.isEmpty else { return nil }
+        let c = Equipment.scaleCeiling(v.ingredients, inventory: gear.map(\.asDomain))
+        return c.maxFactor == nil ? nil : c
+    }
+
+    /// 4× base, or less when the largest pot says so. Never below the base itself:
+    /// the recipe as written is always reachable, even in a small kitchen.
+    var maxYield: Int {
+        let cap = max(base, base * 4)
+        guard let f = ceiling?.maxFactor else { return cap }
+        return min(cap, max(base, Int((Double(base) * f).rounded(.down))))
+    }
     var factor: Double { base > 0 ? Double(target) / Double(base) : 1 }
 
     func load(_ source: DataSource, slug: String) async {
@@ -35,6 +75,12 @@ final class RecipeDetailStore: ObservableObject {
             }
             // versions are best-effort; don't fail the screen if unavailable
             versions = (try? await source.versions(slug)) ?? []
+            do {
+                (diners, gear) = (try await source.diners(), try await source.gear())
+                kitchenUnknown = false
+            } catch {
+                (diners, gear, kitchenUnknown) = ([], [], true)
+            }
             // a translation may already be cached from an earlier read
             let cached = try? await source.translation(slug, lang: "en")
             english = (cached?.available == true) ? cached : nil
@@ -94,8 +140,30 @@ final class RecipeDetailStore: ObservableObject {
     /// Scaled ingredient rows via the client mirror (instant; server /scale is canonical for export).
     var scaledRows: [ScaledRow] {
         guard let recipe else { return [] }
-        return ScalingEngine.scale(recipe.currentVersion.ingredients, baseYield: recipe.baseYield,
-                                   targetYield: target, units: units)
+        let rows = ScalingEngine.scale(recipe.currentVersion.ingredients, baseYield: recipe.baseYield,
+                                       targetYield: target, units: units)
+        guard weights else { return rows }
+        return rows.map { row in
+            var row = row
+            let i = row.ingredient
+            // "0 g" (two bay leaves) reads as "none": keep the written measure instead.
+            if i.amount != 0, let g = Density.gramsDisplay(i.amount * factor, unit: i.unit, name: i.name), g != "0 g" { row.display = g }
+            return row
+        }
+    }
+
+    /// Baker's percentages, only for a dough: nil when there is no flour or it can't be weighed.
+    var formula: Density.Formula? {
+        guard let v = recipe?.currentVersion else { return nil }
+        return Density.bakersPercent(v.ingredients.map { var x = $0; x.amount *= factor; return x })
+    }
+
+    /// Swaps safe for everyone on the list (Substitutions.forConstraints), nil when the table has none.
+    /// None at all when the table could not be read: an unfiltered list could offer a celiac
+    /// the wheat flour it avoids, on the very page that says it couldn't check.
+    func swaps(for name: String) -> Substitutions.Match? {
+        if kitchenUnknown { return nil }
+        return Substitutions.forConstraints(name, constraints: Array(Set(diners.flatMap(\.constraints))))
     }
 
     var sections: [Grouping.IngredientSection] { Grouping.sections(scaledRows) }

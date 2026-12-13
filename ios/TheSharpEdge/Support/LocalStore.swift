@@ -131,6 +131,15 @@ actor LocalStore {
             }
     }
 
+    /// The review queue, each with its hidden-gluten count, newest first like the server's.
+    func drafts() -> [RecipeCard] {
+        all().filter { $0.status == "draft" }.map { r in
+            var card = r.card
+            if let v = r.current { card.gfRisks = GlutenAudit.riskLines(v.ingredients, v.steps).count }
+            return card
+        }.sorted { $0.title < $1.title }
+    }
+
     func recipe(_ slug: String) throws -> LocalRecipe {
         guard let found = store.read(LocalRecipe.self, from: name(for: slug)) else {
             throw APIError.notFound
@@ -157,6 +166,7 @@ actor LocalStore {
         guard !has(body.slug) else {
             throw APIError.slugTaken("Slug '\(body.slug)' already exists")
         }
+        try Self.gfGate(status: body.status, gf: body.gf, body.ingredients, body.steps)
         let now = Date()
         let version = VersionOut(id: UUID(), version: 1, label: body.label,
                                  ingredients: body.ingredients, steps: body.steps,
@@ -175,6 +185,8 @@ actor LocalStore {
     /// server's PUT. Nothing is ever overwritten, so any edit is undoable.
     func update(_ slug: String, _ body: RecipeUpdate) throws -> RecipeFull {
         var recipe = try self.recipe(slug)
+        try Self.gfGate(status: body.status ?? recipe.status, gf: body.gf ?? recipe.gf,
+                        body.ingredients, body.steps, wasLiveGF: recipe.status == "active" && recipe.gf)
         if let v = body.title { recipe.title = v }
         if let v = body.category { recipe.category = v }
         if let v = body.meta { recipe.meta = v }
@@ -211,15 +223,33 @@ actor LocalStore {
         return full
     }
 
+    /// The server's GF gate (routers/recipes.py `_gf_gate`): nothing *becomes* live and tagged
+    /// gluten-free while the audit flags a line — created active, going active, or tagged
+    /// while live. A recipe already live and tagged edits freely (CLAUDE.md §1).
+    static func gfGate(status: String, gf: Bool, _ ingredients: [Ingredient], _ steps: [Step],
+                       wasLiveGF: Bool = false) throws {
+        guard status == "active", gf, !wasLiveGF else { return }
+        let lines = GlutenAudit.riskLines(ingredients, steps)
+        guard lines.isEmpty else {
+            throw APIError.server(status: 422, detail: "Tagged gluten-free, but the audit flags: "
+                + lines.joined(separator: "; ")
+                + ". Write the line as gluten-free or untick GF before this goes live.")
+        }
+    }
+
     /// The single entry point that enforces append-only. Not a convention — a function,
     /// so there is no way to write a version without going through it.
     private func appendVersion(_ recipe: inout LocalRecipe, label: String?,
                                ingredients: [Ingredient], steps: [Step], notes: [String]) {
         let next = (recipe.versions.map(\.version).max() ?? 0) + 1
+        // Equipment needs carry forward, as the server's PUT does: no iPad screen edits them,
+        // and they are the only input the celiac shared-gear warning has (CLAUDE.md §1).
+        let equipment = recipe.current?.equipment
         for i in recipe.versions.indices { recipe.versions[i].isCurrent = false }
         recipe.versions.append(
             VersionOut(id: UUID(), version: next, label: label, ingredients: ingredients,
-                       steps: steps, notes: notes, isCurrent: true, createdAt: Date()))
+                       steps: steps, notes: notes, isCurrent: true, createdAt: Date(),
+                       equipment: equipment))
     }
 
     // MARK: - Shopping
@@ -241,6 +271,21 @@ actor LocalStore {
     func savePlan(_ plan: PlanBook) {
         store.write(plan, to: planFile)
     }
+
+    // MARK: - The kitchen (slice 4)
+    // Deletions set `removedAt` instead of erasing: a physical delete cannot be merged
+    // with another device's list later (roadmap-v2). Readers filter removed rows.
+
+    private let dinersFile = "diners.json"
+    private let pantryFile = "pantry.json"
+    private let gearFile = "gear.json"
+
+    func diners() -> [Diner] { store.read([Diner].self, from: dinersFile) ?? [] }
+    func saveDiners(_ rows: [Diner]) { store.write(rows, to: dinersFile) }
+    func pantry() -> [PantryItem] { store.read([PantryItem].self, from: pantryFile) ?? [] }
+    func savePantry(_ rows: [PantryItem]) { store.write(rows, to: pantryFile) }
+    func gear() -> [Gear] { store.read([Gear].self, from: gearFile) ?? [] }
+    func saveGear(_ rows: [Gear]) { store.write(rows, to: gearFile) }
 
     // MARK: - Maintenance
 

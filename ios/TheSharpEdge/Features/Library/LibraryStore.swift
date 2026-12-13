@@ -8,6 +8,8 @@ final class LibraryStore: ObservableObject {
     @Published var isSearching = false
     @Published var searchError: String?
     @Published var didSearch = false
+    /// True while the fast (unreranked) results are on screen and the full ones are loading.
+    @Published var isRefining = false
     /// Restrict the search to one source file. Empty = the whole shelf.
     @Published var bookFilter = "" {
         didSet { if didSearch { pendingRefilter = true } }
@@ -31,13 +33,27 @@ final class LibraryStore: ObservableObject {
         isSearching = true
         searchError = nil
         didSearch = true
-        do {
-            let hits = try await source.search(q, topK: 20, book: bookFilter.isEmpty ? nil : bookFilter)
+        groups = []
+        let book = bookFilter.isEmpty ? nil : bookFilter
+        // Two stages at once (docs/next-version.md, slice 3): the unreranked hits show as
+        // soon as they land, and the reranked ones always replace them. A failed fast
+        // stage is silent; the full stage reports any real failure.
+        let fast = Task {
+            guard let hits = try? await source.search(q, topK: 20, book: book, fast: true),
+                  !hits.isEmpty, !Task.isCancelled, isSearching else { return }
             groups = Grouping.byBook(hits)
+            isRefining = true
+        }
+        do {
+            let hits = try await source.search(q, topK: 20, book: book, fast: false)
+            fast.cancel()
+            withAnimation(Motion.settle.animation) { groups = Grouping.byBook(hits) }
         } catch {
+            fast.cancel()
             groups = []
             searchError = (error as? APIError)?.errorDescription ?? error.localizedDescription
         }
+        isRefining = false
         isSearching = false
     }
 }

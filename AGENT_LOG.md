@@ -36,3 +36,38 @@ Handoff notes between machines. Newest entry last. No secrets.
 - Not on the server: Harvest Baked Rigatoni (local write token is not the Atlas one).
 - Known, pinned not fixed: section title "Chef'S", "4 fl oz" read as a count (see DECISIONS.md).
 - Shipped after the entry above: `885be33` pushed to `main`, the deploy branch and this branch; TestFlight build **2611101604** uploaded (device-side paste import). Atlas checkout not pulled, stack not restarted.
+
+### 2026-12-12 — Mac — next-version (v3) plan
+- Wrote `docs/next-version.md`: measured baseline + 10x targets per metric, six slices. It reverses roadmap-v2's "10x arc abandoned" line on purpose and says so; needs owner yes.
+- Measured live (Atlas still on 2026-09-06 containers): `/search` 6.9–7.4 s (rag-api rerank-bound: 3.3 s at top_k 8, 6.1 s at 20); recipe reads ~80 ms idle; web `/` 0.2–8.5 s, unexplained (Atlas under load).
+- No code changed. Next step: owner approves, then slice 1 (in-process retrieval cache in `atlas_rag.py`).
+
+### 2026-12-12 (later) — Mac — slice 1: search cache
+- `AtlasRag.retrieve` now answers repeated questions from an in-process cache (6 h TTL, 512 entries, empties and 502s never stored). Six tests added; api suite 1966 passed / 2 skipped.
+- Not verified live: Atlas still runs the September containers. Next step: owner runs slice 0 (backup → `up -d`), then time a repeated `/search`.
+
+### 2026-12-12 (later) — Mac — slice 2: Server-Timing
+- api responses carry `Server-Timing: app;dur=`; web pages carry `ssr;dur=` (new `web/src/hooks.server.ts`). api 1968 passed / 2 skipped; vitest 770; svelte-check 0 errors (17 old warnings in RecipeForm.svelte); production build checked by curl.
+- **Playwright not run:** Docker's port forward holds 127.0.0.1:8001, so the e2e API cannot bind. Free that port, then `cd web && npx playwright test`.
+- Next step: slice 0 (owner deploy), then the 50-sample measurement in `docs/next-version.md` slice 2.
+
+### 2026-12-13 — Mac — slice 3: two-stage library search
+- rag-api `/retrieve` got `expand` and `rerank` flags from the RAG session (Atlas commit 380ec98, restarted 08:30 EST).
+- App: searches send `expand: false`; `rag_fetch_k` 24 → 12; `/search?fast=true` skips rerank; web library and iPad library show fast results first, then the reranked ones. Live: first results 0.19–0.30 s (was ~7 s), reranked 2.0–3.1 s.
+- Ratchet: 25/26 in all three configurations; the one miss (GF flour substitution) predates this change → Kanzo the-sharp-edge#155.
+- Suites: api 1972 / 2 skipped, vitest 773, svelte-check 0 errors, iOS 281 / 1 skipped, fixtures/features/design checks clean. Playwright not run (Docker holds :8001).
+- **Owner, at slice 0:** set `RAG_FETCH_K=12` in `/opt/stacks/sharp-edge/.env` (it pins 24 and overrides the new default).
+
+### 2026-12-13 (later) — Mac — slice 4: reach 15/18
+- Six local commits from `d17e5bd` on: iPad Kitchen (diners, pantry, gear) on the DataSource seam; recipe page verdict, shared gear, pot-clamped stepper, grams, hydration, swaps; Kitchen "what you can make" and season; iPad cook-together from Plan. Web: pantry, litres, can-make and season on /kitchen; verdict, ceiling, grams, hydration and swaps on the recipe page.
+- `features_check --list`: 15/18. menu-structure, menu-grammar and knives are recorded as decisions.
+- Suites: api 1972 / 2 skipped, vitest 773, svelte-check 0 errors, iOS 291 / 1 skipped, fixtures/features/design clean. Simulator pass (sample data): pantry, ranking, season, 2 L pot clamp, verdict, grams, swaps and cook-together all seen working.
+- Review fixes: local mode kept equipment needs off new versions and imports (the shared-gear warning could never fire on a local iPad), now carried and tested; swaps hidden when the table can't be read; "too much for the pot as written" copy; 0 g rows keep their measure. iOS 294 / 1 skipped.
+- Web checked by hand against the seeded e2e API on :8011 (PORT env, config untouched). Playwright itself not run (Docker holds :8001).
+- Owed (in docs/next-version.md slice 4): pan sheet, missing-gear list, pantry-ranked home, literal pantry matching.
+- Next step: owner runs slice 0 deploy; then slice 5 (content) or the owed items.
+
+## 2026-12-13 — Mac — slice 5 (content intake)
+- Built: iPad Drafts screen (queue with GF counts, batch links + photos), web /drafts photo batch and GF warnings, `gf_risks` on draft cards, and the hard GF gate on *becoming* live and GF-tagged (create active, going active, tagging a live recipe), on the server (422) and in the local notebook. Owner chose this over the wide gate, which would have locked 5 flagged GF seed recipes. Safety tests that need such rows use the `rows_past_the_gate` fixture.
+- Tests: api 1976 / 2 skipped, vitest 773, iOS 298 / 1 skipped. Web gate and queues checked by hand on :8011. Playwright not run (Docker holds :8001).
+- Next: owner cooks from it; Atlas deploy (slice 0) still the owner's.

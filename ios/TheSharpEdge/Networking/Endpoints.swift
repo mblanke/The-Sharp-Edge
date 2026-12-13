@@ -31,6 +31,8 @@ struct Endpoints {
     func qr(_ slug: String) -> URL? { url("/recipes/\(slug)/qr") }
     func createRecipe() -> URL? { url("/recipes") }
     func parsePhoto() -> URL? { url("/recipes/parse-photo") }
+    func importBatch() -> URL? { url("/import/batch") }
+    func importBatchPhotos() -> URL? { url("/import/batch/photos") }
     func translate() -> URL? { url("/recipes/translate") }
     func translation(_ slug: String, _ lang: String) -> URL? {
         url("/recipes/\(slug)/translations/\(lang)")
@@ -53,11 +55,20 @@ struct Endpoints {
     func planEntry(_ id: UUID) -> URL? { url("/plan/\(id.uuidString.lowercased())") }
     func planShopping(week: String) -> URL? { url("/plan/shopping-list", query: ["week": week]) }
 
-    func search(q: String, topK: Int, book: String? = nil) -> URL? {
+    /// `fast`: the unreranked first stage of a two-stage search (docs/next-version.md, slice 3).
+    func search(q: String, topK: Int, book: String? = nil, fast: Bool = false) -> URL? {
         var query = ["q": q, "top_k": String(topK)]
         if let book, !book.isEmpty { query["book"] = book }
+        if fast { query["fast"] = "true" }
         return url("/search", query: query)
     }
+    func diners() -> URL? { url("/diners") }
+    func diner(_ id: UUID) -> URL? { url("/diners/\(id.uuidString.lowercased())") }
+    func pantry() -> URL? { url("/pantry") }
+    func pantryItem(_ key: String) -> URL? { url("/pantry/\(key.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? key)") }
+    func gear() -> URL? { url("/equipment") }
+    func rankedByPantry() -> URL? { url("/recipes", query: ["rank": "pantry", "status": "active"]) }
+    func gearItem(_ id: UUID) -> URL? { url("/equipment/\(id.uuidString.lowercased())") }
     func parsePassage() -> URL? { url("/recipes/parse-passage") }
     func parseText() -> URL? { url("/recipes/parse-text") }
     func libraryBooks() -> URL? { url("/library/books") }

@@ -126,6 +126,9 @@ final class CachingDataSource: DataSource {
     }
     func slug(for title: String) async throws -> SlugResponse { try await upstream.slug(for: title) }
     func parsePhoto(_ jpeg: Data) async throws -> PhotoDraft { try await upstream.parsePhoto(jpeg) }
+    func drafts() async throws -> [RecipeCard] { try await upstream.drafts() }
+    func importLinks(_ urls: [String]) async throws -> BatchResult { try await upstream.importLinks(urls) }
+    func importPhotos(_ jpegs: [Data]) async throws -> BatchResult { try await upstream.importPhotos(jpegs) }
     func parsePassage(_ req: PassageDraftRequest) async throws -> PassageDraft {
         try await upstream.parsePassage(req)
     }
@@ -173,8 +176,18 @@ final class CachingDataSource: DataSource {
     func planPushToShopping(week: String) async throws -> [ShoppingItem] {
         try await upstream.planPushToShopping(week: week)
     }
-    func search(_ q: String, topK: Int, book: String?) async throws -> [ChunkOut] {
-        try await upstream.search(q, topK: topK, book: book)
+    func diners() async throws -> [Diner] { try await upstream.diners() }
+    func saveDiner(id: UUID?, _ body: DinerIn) async throws -> Diner { try await upstream.saveDiner(id: id, body) }
+    func deleteDiner(_ id: UUID) async throws { try await upstream.deleteDiner(id) }
+    func pantry() async throws -> [PantryItem] { try await upstream.pantry() }
+    func pantryAdd(_ names: [String]) async throws -> [PantryItem] { try await upstream.pantryAdd(names) }
+    func pantryRemove(_ key: String) async throws { try await upstream.pantryRemove(key) }
+    func gear() async throws -> [Gear] { try await upstream.gear() }
+    func saveGear(id: UUID?, _ body: GearIn) async throws -> Gear { try await upstream.saveGear(id: id, body) }
+    func deleteGear(_ id: UUID) async throws { try await upstream.deleteGear(id) }
+    func whatCanIMake() async throws -> [PantryMatch] { try await upstream.whatCanIMake() }
+    func search(_ q: String, topK: Int, book: String?, fast: Bool) async throws -> [ChunkOut] {
+        try await upstream.search(q, topK: topK, book: book, fast: fast)
     }
     /// Not cached: a book page is only worth fetching when someone asks to read it, and
     /// caching pages of copyrighted books on the device is not something to do casually.

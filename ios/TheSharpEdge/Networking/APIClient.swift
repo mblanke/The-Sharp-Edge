@@ -217,14 +217,36 @@ final class APIClient: DataSource {
     }
 
     func parsePhoto(_ jpeg: Data) async throws -> PhotoDraft {
-        guard let url = endpoints.parsePhoto() else { throw APIError.badURL }
+        try await upload(endpoints.parsePhoto(), field: "photo", jpegs: [jpeg], as: PhotoDraft.self)
+    }
+
+    func drafts() async throws -> [RecipeCard] {
+        try await run(request(endpoints.recipes(status: "draft")), as: [RecipeCard].self)
+    }
+
+    func importLinks(_ urls: [String]) async throws -> BatchResult {
+        try await run(request(endpoints.importBatch(), method: "POST", authed: true,
+                              body: try JSONCoding.encoder.encode(["urls": urls])),
+                      as: BatchResult.self)
+    }
+
+    func importPhotos(_ jpegs: [Data]) async throws -> BatchResult {
+        try await upload(endpoints.importBatchPhotos(), field: "photos", jpegs: jpegs, as: BatchResult.self)
+    }
+
+    /// JPEGs as multipart parts under one field name, streamed.
+    private func upload<T: Decodable>(_ url: URL?, field: String, jpegs: [Data], as type: T.Type) async throws -> T {
+        guard let url else { throw APIError.badURL }
         let boundary = "sharp-edge-\(UUID().uuidString)"
         var body = Data()
-        body.append(Data("--\(boundary)\r\n".utf8))
-        body.append(Data("Content-Disposition: form-data; name=\"photo\"; filename=\"page.jpg\"\r\n".utf8))
-        body.append(Data("Content-Type: image/jpeg\r\n\r\n".utf8))
-        body.append(jpeg)
-        body.append(Data("\r\n--\(boundary)--\r\n".utf8))
+        for (i, jpeg) in jpegs.enumerated() {
+            body.append(Data("--\(boundary)\r\n".utf8))
+            body.append(Data("Content-Disposition: form-data; name=\"\(field)\"; filename=\"page-\(i + 1).jpg\"\r\n".utf8))
+            body.append(Data("Content-Type: image/jpeg\r\n\r\n".utf8))
+            body.append(jpeg)
+            body.append(Data("\r\n".utf8))
+        }
+        body.append(Data("--\(boundary)--\r\n".utf8))
 
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
@@ -233,8 +255,9 @@ final class APIClient: DataSource {
         if let token = tokenProvider(), !token.isEmpty {
             req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
-        // The first read after idle waits for the vision model to load on the GB10s.
-        req.timeoutInterval = 300
+        // The first read after idle waits for the vision model to load; a batch reads
+        // each page in turn, about 15 s apiece.
+        req.timeoutInterval = 300 + 20 * Double(max(jpegs.count - 1, 0))
 
         let data: Data
         let response: URLResponse
@@ -251,7 +274,7 @@ final class APIClient: DataSource {
             throw mapError(status: http.statusCode, data: data)
         }
         do {
-            return try JSONCoding.decoder.decode(PhotoDraft.self, from: data)
+            return try JSONCoding.decoder.decode(T.self, from: data)
         } catch {
             throw APIError.decoding(String(describing: error))
         }
@@ -321,10 +344,45 @@ final class APIClient: DataSource {
         }
     }
 
-    func search(_ q: String, topK: Int, book: String?) async throws -> [ChunkOut] {
-        var req = try request(endpoints.search(q: q, topK: topK, book: book))
+    func search(_ q: String, topK: Int, book: String?, fast: Bool) async throws -> [ChunkOut] {
+        var req = try request(endpoints.search(q: q, topK: topK, book: book, fast: fast))
         req.timeoutInterval = Self.searchTimeout
         return try await run(req, as: [ChunkOut].self)
+    }
+
+    // MARK: - The kitchen
+
+    func diners() async throws -> [Diner] { try await run(request(endpoints.diners()), as: [Diner].self) }
+    func saveDiner(id: UUID?, _ body: DinerIn) async throws -> Diner {
+        let data = try JSONCoding.encoder.encode(body)
+        let req = try id.map { try request(endpoints.diner($0), method: "PUT", authed: true, body: data) }
+            ?? request(endpoints.diners(), method: "POST", authed: true, body: data)
+        return try await run(req, as: Diner.self)
+    }
+    func deleteDiner(_ id: UUID) async throws {
+        _ = try await perform(request(endpoints.diner(id), method: "DELETE", authed: true))
+    }
+    func pantry() async throws -> [PantryItem] { try await run(request(endpoints.pantry()), as: [PantryItem].self) }
+    func pantryAdd(_ names: [String]) async throws -> [PantryItem] {
+        let data = try JSONCoding.encoder.encode(PantryAdd(names: names))
+        return try await run(request(endpoints.pantry(), method: "POST", authed: true, body: data), as: [PantryItem].self)
+    }
+    func pantryRemove(_ key: String) async throws {
+        _ = try await perform(request(endpoints.pantryItem(key), method: "DELETE", authed: true))
+    }
+    func gear() async throws -> [Gear] { try await run(request(endpoints.gear()), as: [Gear].self) }
+    func saveGear(id: UUID?, _ body: GearIn) async throws -> Gear {
+        let data = try JSONCoding.encoder.encode(body)
+        let req = try id.map { try request(endpoints.gearItem($0), method: "PUT", authed: true, body: data) }
+            ?? request(endpoints.gear(), method: "POST", authed: true, body: data)
+        return try await run(req, as: Gear.self)
+    }
+    func deleteGear(_ id: UUID) async throws {
+        _ = try await perform(request(endpoints.gearItem(id), method: "DELETE", authed: true))
+    }
+
+    func whatCanIMake() async throws -> [PantryMatch] {
+        try await run(request(endpoints.rankedByPantry()), as: [PantryMatch].self)
     }
 
     func libraryStatus() async throws -> LibraryStatus {

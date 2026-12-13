@@ -31,7 +31,12 @@ export const listDrafts = (fetchFn: typeof fetch) =>
   listRecipes(fetchFn, 'draft').catch(() => [] as RecipeCard[]);
 
 export interface BatchResult {
-  created: { slug: string; title: string; source: string | null }[];
+  created: {
+    slug: string;
+    title: string;
+    source?: string | null;
+    gf_risks: { ingredient: string; term: string; why: string }[];
+  }[];
   failed: { item: string; error: string }[];
 }
 
@@ -41,6 +46,19 @@ export async function batchImportUrls(fetchFn: typeof fetch, urls: string[]): Pr
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${env.API_TOKEN ?? ''}` },
     body: JSON.stringify({ urls })
+  });
+  if (!res.ok) throw new ApiError(await problemDetail(res), res.status);
+  return res.json();
+}
+
+/** Many photographed pages → drafts, read by the local vision model. */
+export async function batchImportPhotos(fetchFn: typeof fetch, photos: File[]): Promise<BatchResult> {
+  const body = new FormData();
+  for (const p of photos) body.append('photos', p, p.name);
+  const res = await fetchFn(`${API_URL}/api/v1/import/batch/photos`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${env.API_TOKEN ?? ''}` },
+    body
   });
   if (!res.ok) throw new ApiError(await problemDetail(res), res.status);
   return res.json();
@@ -349,8 +367,24 @@ export const listGear = async (fetchFn: typeof fetch) =>
 
 export const createGear = (
   fetchFn: typeof fetch,
-  body: { kind: string; name: string; gf_dedicated: boolean }
+  body: { kind: string; name: string; gf_dedicated: boolean; capacity_ml?: number | null }
 ) => authed(fetchFn, 'POST', '/equipment', body);
+
+/** What is in the house, one item per merge key (`/pantry`). */
+export interface PantryItem {
+  key: string;
+  name: string;
+  added_at: string;
+}
+
+export const listPantry = async (fetchFn: typeof fetch) =>
+  (await authed(fetchFn, 'GET', '/pantry')).json() as Promise<PantryItem[]>;
+
+export const addPantry = (fetchFn: typeof fetch, names: string[]) =>
+  authed(fetchFn, 'POST', '/pantry', { names });
+
+export const removePantry = (fetchFn: typeof fetch, key: string) =>
+  authed(fetchFn, 'DELETE', `/pantry/${encodeURIComponent(key)}`);
 
 // A PUT replaces the record, so every field goes back — leaving out capacity and size
 // would wipe them on a toggle, the same shape as the equipment-needs wipe fixed earlier.
@@ -368,6 +402,32 @@ export const updateGear = (fetchFn: typeof fetch, gear: Gear) =>
 
 export const deleteGear = (fetchFn: typeof fetch, id: string) =>
   authed(fetchFn, 'DELETE', `/equipment/${encodeURIComponent(id)}`);
+
+/** Can these diners eat it (services/constraints.py), and why not. */
+export interface Verdict {
+  verdict: 'ok' | 'warn' | 'swap' | 'fail';
+  issues: { constraint: string; ingredient?: string | null; reason: string; severity: string; diners: string[] }[];
+}
+
+export const getVerdict = async (fetchFn: typeof fetch, slug: string, dinerIds: string[]) =>
+  (await authed(
+    fetchFn,
+    'GET',
+    `/recipes/${encodeURIComponent(slug)}/constraints?diners=${dinerIds.map(encodeURIComponent).join(',')}`
+  )).json() as Promise<Verdict>;
+
+/** How far a recipe scales before it outgrows the largest vessel owned. */
+export interface Ceiling {
+  max_factor: number | null;
+  limiting: string | null;
+}
+
+export const getCeiling = (fetchFn: typeof fetch, slug: string) =>
+  get<Ceiling>(fetchFn, `/recipes/${encodeURIComponent(slug)}/ceiling`);
+
+/** Recipes in "what can I make" order, each naming what the pantry lacks. */
+export const rankByPantry = (fetchFn: typeof fetch) =>
+  get<(RecipeCard & { missing: number; missing_names: string[] })[]>(fetchFn, '/recipes?rank=pantry');
 
 /** What the kitchen lacks for a recipe, and — when a diner is celiac — the shared gear. */
 export const checkEquipment = async (fetchFn: typeof fetch, slug: string, dinerIds: string[]) =>

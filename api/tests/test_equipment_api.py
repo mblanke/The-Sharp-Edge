@@ -9,8 +9,12 @@ missing-equipment count on a pantry-ranked list.
 import asyncio
 import uuid
 
+import pytest
+
 from app.services.events import bus
 from tests.test_diners_api import diner
+
+pytestmark = pytest.mark.usefixtures("rows_past_the_gate")
 
 STEW = {
     "slug": "big-stew", "title": "Big Stew", "category": "Soups & Stews",

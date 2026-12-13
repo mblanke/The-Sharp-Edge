@@ -14,8 +14,12 @@ original rows' risks beside its words, as the ad-hoc route always did.
 
 from __future__ import annotations
 
+import pytest
+
 from app.services.gf_audit import risks_for
 from app.services.translate import carry_risks
+
+pytestmark = pytest.mark.usefixtures("rows_past_the_gate")
 
 ORIGINAL = {
     "title": "Braten",

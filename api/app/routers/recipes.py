@@ -233,7 +233,7 @@ async def list_recipes(
 ):
     table = as_table(await load_diners(session, diners))
     query = select(Recipe).order_by(Recipe.category, Recipe.title)
-    if rank is not None or table:
+    if rank is not None or table or status == "draft":
         query = query.options(selectinload(Recipe.versions))
     if status != "all":
         query = query.where(Recipe.status == status)
@@ -282,6 +282,12 @@ async def list_recipes(
         cards = [RecipeCard.model_validate(r) for r in recipes]
     if table:
         _annotate_verdicts(cards, recipes, table)
+    if status == "draft":
+        from app.services.gf_audit import risks_for
+
+        for card, recipe in zip(cards, recipes, strict=True):
+            current = next((v for v in recipe.versions if v.is_current), None)
+            card.gf_risks = len(risks_for(current.ingredients, current.steps)) if current else 0
     return cards
 
 
@@ -390,6 +396,7 @@ async def create_recipe(payload: RecipeCreate, session: AsyncSession = Depends(g
     ).scalar_one()
     if exists:
         raise HTTPException(409, f"Slug '{payload.slug}' already exists")
+    _gf_gate(payload.status, payload.gf, payload.ingredients, payload.steps)
     recipe = Recipe(
         slug=payload.slug,
         title=payload.title,
@@ -423,6 +430,8 @@ async def create_recipe(payload: RecipeCreate, session: AsyncSession = Depends(g
 async def update_recipe(slug: str, payload: RecipeUpdate, session: AsyncSession = Depends(get_session)):
     """Append-only: every PUT creates a new version and marks it current."""
     recipe = await _resolve(session, slug, with_versions=True)
+    _gf_gate(payload.status or recipe.status, recipe.gf if payload.gf is None else payload.gf,
+             payload.ingredients, payload.steps, was_live_gf=recipe.status == "active" and recipe.gf)
     apply_recipe_fields(recipe, payload)
     append_version(
         recipe,
@@ -445,6 +454,30 @@ async def update_recipe(slug: str, payload: RecipeUpdate, session: AsyncSession 
     await session.commit()
     await session.refresh(recipe, ["versions", "tag_rows", "pages"])
     return _full(recipe)
+
+
+def _gf_gate(status: str, gf: bool, ingredients, steps, *, was_live_gf: bool = False) -> None:
+    """Nothing *becomes* live and tagged gluten-free while the audit flags a line.
+
+    Becoming means: created as active, a draft or archived recipe going active, or the
+    GF tag added to a live recipe — so no order of steps gets around it. A recipe that
+    is already live and tagged edits freely (the owner's call, 2026-12-13): five seed
+    recipes carry flagged lines today, and its warnings keep showing everywhere else.
+    No override: write the line honestly ("gluten-free tamari") or untick GF. 422 rather
+    than 409, which on a create already means the slug is taken (CLAUDE.md §1).
+    """
+    from app.services.gf_audit import risks_for
+
+    if status != "active" or not gf or was_live_gf:
+        return
+    risks = risks_for(ingredients, steps)
+    if risks:
+        lines = "; ".join(f"{r['ingredient']} ({r['why']})" for r in risks)
+        raise HTTPException(
+            422,
+            f"Tagged gluten-free, but the audit flags: {lines}. Write the line as gluten-free "
+            "or untick GF before this goes live.",
+        )
 
 
 @router.post("/{slug}/scale", response_model=ScaleResponse)

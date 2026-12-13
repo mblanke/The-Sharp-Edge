@@ -2,6 +2,8 @@
   import { onMount } from 'svelte';
   import { enhance } from '$app/forms';
   import { gfRisks, scanned } from '$lib/gf';
+  import { bakersPercent, gramsDisplay } from '$lib/density';
+  import { forConstraints } from '$lib/substitutions';
   import { notify } from '$lib/toast';
   import { convertDisplay, scaledDisplay, UNIT_SYSTEMS, type UnitSystem } from '$lib/scaling';
   import { recordRecent } from '$lib/prefs';
@@ -92,6 +94,10 @@
     }
   }
   const UNIT_LABEL: Record<UnitSystem, string> = { recipe: 'as written', metric: 'metric', imperial: 'imperial' };
+  let weights = $state(false);
+  let swapOpen = $state<number | null>(null);
+  // Baker's percentages, only for a dough: null when there is no flour or it can't be weighed.
+  const formula = $derived(bakersPercent(shown.ingredients.map((x) => ({ ...x, amount: x.amount * factor }))));
 
   onMount(() => {
     recordRecent(recipe.slug, recipe.title);
@@ -109,6 +115,12 @@
    *  otherwise the client mirror (which the unit lens always goes through). */
   function rowDisplay(ing: Ingredient, i: number): string {
     if (ing.amount === 0) return '—';
+    // Weights: rows the density table can't weigh keep their own measure.
+    if (weights) {
+      const g = gramsDisplay(ing.amount * factor, ing.unit, ing.name);
+      // "0 g" (two bay leaves) reads as "none": keep the written measure instead.
+      if (g && g !== '0 g') return g;
+    }
     if (units === 'recipe') return serverDisplays?.[i] ?? scaledDisplay(ing.amount, ing.unit, factor);
     return convertDisplay(ing.amount * factor, ing.unit, units);
   }
@@ -173,7 +185,13 @@
   });
 
   const factor = $derived(target / recipe.base_yield);
-  const maxYield = $derived(recipe.base_yield * 4);
+  // 4× base, or less when the largest pot says so — never below the base itself.
+  const maxYield = $derived(
+    data.ceiling?.max_factor
+      ? Math.min(recipe.base_yield * 4, Math.max(recipe.base_yield, Math.floor(recipe.base_yield * data.ceiling.max_factor)))
+      : recipe.base_yield * 4
+  );
+  const VERDICT_HEAD = { ok: 'everyone here can eat this', swap: 'fine with a swap', warn: 'check before serving', fail: 'not as written' };
 
   // the ripple: an ochre flash sweeps the list top to bottom, one row every 20 ms
   let flashing = $state(false);
@@ -409,10 +427,37 @@
           {UNIT_LABEL[u]}
         </Chip>
       {/each}
+      <Chip size="sm" tone="quiet" selected={weights} onclick={() => (weights = !weights)} data-testid="units-grams">
+        grams
+      </Chip>
     </div>
   {/if}
 
+  {#if data.ceiling?.limiting && data.ceiling.max_factor != null && data.ceiling.max_factor < 1}
+    <p class="mt-1 font-mono text-[11px] text-accent" data-testid="ceiling">
+      too much for the {data.ceiling.limiting} as written — use a bigger pot or two
+    </p>
+  {:else if data.ceiling?.limiting && maxYield < recipe.base_yield * 4}
+    <p class="mt-1 font-mono text-[11px] text-faint" data-testid="ceiling">
+      up to {maxYield} — the {data.ceiling.limiting} is the largest that fits
+    </p>
+  {/if}
+
   <div class="recipe-body mt-6" class:two-column={shown.ingredients.length > 0} data-testid="recipe-body">
+    {#if data.verdict === null}
+      <Card tone="warning" size="sm" class="mb-3 text-[12.5px]" data-testid="verdict-unknown">
+        <Icon name="alert" size={16} /> couldn't check this against who's eating
+      </Card>
+    {:else if data.verdict}
+      <Card tone={data.verdict.verdict === 'ok' ? undefined : 'warning'} size="sm" class="mb-3 text-[12.5px]" data-testid="verdict">
+        <strong>{VERDICT_HEAD[data.verdict.verdict]}</strong>
+        {#each data.verdict.issues as issue, i (i)}
+          <div>
+            {issue.diners.length ? `${issue.diners.join(', ')}: ` : ''}{issue.ingredient ? `${issue.ingredient} — ` : ''}{issue.reason}
+          </div>
+        {/each}
+      </Card>
+    {/if}
     {#if data.sharedGear === null}
       <!-- The check could not run. Saying nothing would read as "nothing shared". -->
       <Card tone="warning" size="sm" class="mb-3 text-[12.5px]" data-testid="shared-gear-unknown">
@@ -509,14 +554,20 @@
               .join(' · ')}
           </Card>
         {/if}
+        {#if formula}
+          <p class="mt-2 font-mono text-[11px] text-faint" data-testid="bakers-percent">
+            {formula.hydration}% hydration · {formula.flour_g} g flour
+          </p>
+        {/if}
         <ul class="list-none p-0">
           {#each shown.ingredients as ing, i (i)}
+            {@const swap = data.tableConstraints ? forConstraints(ing.name, data.tableConstraints) : null}
             {#if sectionChanged(shown.ingredients, i)}
               <li class="pt-3 pb-1 font-mono text-[10.5px] text-accent uppercase tracking-widest">
                 {ing.section}
               </li>
             {/if}
-            <li class="flex items-baseline gap-2 text-body">
+            <li class="flex flex-wrap items-baseline gap-x-2 text-body">
               <button
                 class="flex min-h-[44px] min-w-0 flex-1 items-baseline gap-2 text-left"
                 data-print="keep"
@@ -551,6 +602,25 @@
                   {rowDisplay(ing, i)}
                 </span>
               </button>
+              {#if swap}
+                <button
+                  class="min-h-[44px] shrink-0 px-1 font-mono text-[10.5px] text-faint uppercase tracking-widest hover:text-primary"
+                  aria-expanded={swapOpen === i}
+                  aria-label="Swaps for {ing.name}"
+                  onclick={() => (swapOpen = swapOpen === i ? null : i)}
+                  data-print="hide"
+                  data-testid="swap-toggle">swap</button
+                >
+              {/if}
+              {#if swap && swapOpen === i}
+                <ul class="mb-2 w-full list-none border-l-2 border-accent pl-3 text-[12.5px]" data-testid="swap-options">
+                  {#each swap.options as opt (opt.name)}
+                    <li><strong>{opt.name}</strong> <span class="font-mono text-faint">{opt.ratio}</span>{opt.note ? ` — ${opt.note}` : ''}</li>
+                  {:else}
+                    <li class="text-faint">no swap here suits everyone at the table</li>
+                  {/each}
+                </ul>
+              {/if}
             </li>
           {/each}
         </ul>

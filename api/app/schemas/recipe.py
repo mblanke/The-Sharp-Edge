@@ -66,6 +66,9 @@ class RecipeCard(BaseModel):
     #: reference card, which is not a meal.
     verdict: Literal["ok", "warn", "swap", "fail"] | None = None
     issues: list[ConstraintIssueOut] | None = None
+    #: Hidden-gluten lines the audit flags in the current version — only on a
+    #: `?status=draft` list, so the review queue shows them before a draft is opened.
+    gf_risks: int | None = None
 
 
 class StepPhotoOut(BaseModel):
