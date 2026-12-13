@@ -11,6 +11,9 @@
     n: { href: '/new', label: 'Add a recipe' }
   };
 
+  /** Whether the sheet is up: cook mode reads it, so its keys stop acting behind the sheet. */
+  export const sheet = $state({ open: false });
+
   /** Typing in a field must never trigger a shortcut. */
   export function isTyping(target: EventTarget | null): boolean {
     const el = target as HTMLElement | null;
@@ -25,7 +28,6 @@
 
   let { inCookMode = false }: { inCookMode?: boolean } = $props();
 
-  let open = $state(false);
   // a pending `g` waits one second for its letter
   let leader = false;
   let leaderTimer: ReturnType<typeof setTimeout> | undefined;
@@ -34,11 +36,11 @@
     if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
     if (e.key === '?') {
       e.preventDefault();
-      open = !open;
+      sheet.open = !sheet.open;
       return;
     }
     // cook mode owns its single keys (space, t, i, arrows); only `?` reaches it
-    if (open || inCookMode) return;
+    if (sheet.open || inCookMode) return;
     if (leader) {
       leader = false;
       clearTimeout(leaderTimer);
@@ -87,7 +89,7 @@
   </dl>
 {/snippet}
 
-<Drawer bind:open side="right" title="Keyboard" data-testid="shortcuts">
+<Drawer bind:open={sheet.open} side="right" title="Keyboard" data-testid="shortcuts">
   <h4 class="mt-4 font-mono text-label text-accent uppercase">Anywhere</h4>
   {@render keys(ANYWHERE)}
   <h4 class="mt-6 font-mono text-label text-accent uppercase">Cook mode</h4>

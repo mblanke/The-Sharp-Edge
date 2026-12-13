@@ -17,6 +17,7 @@
   import { speech, spoken } from '$lib/speech';
   import { readSse } from '$lib/sse';
   import { keepAwake, type WakeLockHandle } from '$lib/wakelock';
+  import { sheet } from '$lib/components/ShortcutsSheet.svelte';
 
   let { data } = $props();
 
@@ -290,7 +291,8 @@
   function onKey(e: KeyboardEvent) {
     const tag = (e.target as HTMLElement | null)?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-    if (drawerOpen) return; // the Drawer owns Escape (and the focus) while it is open
+    // a Drawer (ingredients, or the shortcut sheet) owns Escape and the focus while open
+    if (drawerOpen || sheet.open) return;
     if (e.key === 'Escape') {
       if (ask) ask = null;
       else exit();

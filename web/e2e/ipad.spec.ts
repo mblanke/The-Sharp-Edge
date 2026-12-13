@@ -114,3 +114,21 @@ test('shortcuts never fire while typing', async ({ page }) => {
   await expect(page).not.toHaveURL(/\/shopping/);
   await expect(page.getByRole('dialog', { name: 'Keyboard' })).toHaveCount(0);
 });
+
+test('cook-mode keys stay put while the shortcut sheet is open', async ({ page }) => {
+  await page.goto('/r/goulash/cook');
+  const sheet = page.getByRole('dialog', { name: 'Keyboard' });
+  await expect(async () => {
+    await page.keyboard.press('Shift+?');
+    await expect(sheet).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  const before = page.url();
+  const step = await page.getByTestId('cook-step').textContent();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('i');
+  await expect(page.getByTestId('cook-step')).toHaveText(step ?? '');
+  await expect(page.getByRole('dialog')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  expect(page.url()).toBe(before);
+});
