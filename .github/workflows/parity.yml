@@ -113,8 +113,10 @@ jobs:
       # Twelve spec files existed and none of them had ever run here: `npm test` is
       # vitest alone. Cook mode, offline, the iPad layouts, the theme toggle and the
       # design gallery are all only covered end to end.
+      # The iphone and ipad projects emulate Safari, so they need WebKit; only
+      # `offline` runs on Chromium.
       - working-directory: web
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium webkit
       - working-directory: web
         run: npx playwright test
 
@@ -177,8 +179,10 @@ jobs:
                 | sed -n 's/^ *\(iPad .*\) ([0-9A-F-]\{36\}).*/\1/p' | head -1)
           test -n "$SIM" || { echo "No iPad simulator available"; exit 1; }
           echo "Simulator: $SIM"
+          # Ad-hoc signed, not unsigned: no team or profile needed, but the App Group
+          # entitlement is still embedded, so TargetSmokeTests can check it.
           xcodebuild test \
             -project TheSharpEdge.xcodeproj \
             -scheme TheSharpEdge \
             -destination "platform=iOS Simulator,name=$SIM" \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER=
