@@ -65,3 +65,70 @@ test('the regular type scale applies, and ⌘N starts a new recipe', async ({ pa
   await page.keyboard.press('ControlOrMeta+n');
   await expect(page).toHaveURL(/\/new$/);
 });
+
+test('the shopping list flows its aisles into two columns, never splitting one', async ({ page, request }) => {
+  // goulash spans several aisles; adding it again only merges quantities
+  const added = await request.post('/api/shopping/add', {
+    headers: { authorization: 'Bearer e2e-token', 'content-type': 'application/json' },
+    data: { slug: 'goulash' }
+  });
+  expect(added.ok()).toBeTruthy();
+  await page.goto('/shopping');
+
+  await expect(page.getByTestId('aisles')).toHaveCSS('column-count', '2');
+  const boxes = await page
+    .getByTestId('aisle')
+    .evaluateAll((els) => els.map((el) => ({ x: el.getBoundingClientRect().x, rects: el.getClientRects().length })));
+  expect(boxes.length).toBeGreaterThan(1);
+  // an aisle split across columns would report one rect per fragment
+  expect(boxes.every((b) => b.rects === 1)).toBeTruthy();
+  expect(new Set(boxes.map((b) => Math.round(b.x))).size).toBe(2);
+});
+
+test('? lists every shortcut, and g then a letter jumps to a section', async ({ page }) => {
+  await page.goto('/plan');
+  const sheet = page.getByRole('dialog', { name: 'Keyboard' });
+  // the handler exists once the page hydrates; retry the press rather than guess a delay
+  await expect(async () => {
+    await page.keyboard.press('Shift+?');
+    await expect(sheet).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expect(sheet.getByText('find a recipe')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+
+  await page.keyboard.press('g');
+  await page.keyboard.press('s');
+  await expect(page).toHaveURL(/\/shopping$/);
+  await page.keyboard.press('g');
+  await page.keyboard.press('k');
+  await expect(page).toHaveURL(/\/kitchen$/);
+});
+
+test('shortcuts never fire while typing', async ({ page }) => {
+  await page.goto('/');
+  const box = page.getByRole('searchbox', { name: 'Search recipes' });
+  await box.fill('');
+  await box.pressSequentially('gs?');
+  await expect(box).toHaveValue('gs?');
+  await expect(page).not.toHaveURL(/\/shopping/);
+  await expect(page.getByRole('dialog', { name: 'Keyboard' })).toHaveCount(0);
+});
+
+test('cook-mode keys stay put while the shortcut sheet is open', async ({ page }) => {
+  await page.goto('/r/goulash/cook');
+  const sheet = page.getByRole('dialog', { name: 'Keyboard' });
+  await expect(async () => {
+    await page.keyboard.press('Shift+?');
+    await expect(sheet).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  const before = page.url();
+  const step = await page.getByTestId('cook-step').textContent();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('i');
+  await expect(page.getByTestId('cook-step')).toHaveText(step ?? '');
+  await expect(page.getByRole('dialog')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  expect(page.url()).toBe(before);
+});

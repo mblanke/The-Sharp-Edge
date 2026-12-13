@@ -144,50 +144,56 @@
       </Card>
     {/if}
 
-    {#each groups as group (group.aisle)}
-      <h3 class="mt-7 font-mono text-label text-accent uppercase">{group.aisle}</h3>
-      <ul class="mt-2 list-none divide-y divide-line p-0">
-        {#each group.items as item (item.id)}
-          <li class="flex items-start gap-1 py-2">
-            <form
-              method="POST"
-              action="?/toggle"
-              use:enhance={() => {
-                const next = !item.checked;
-                overrides = { ...overrides, [item.id]: next };
-                return async ({ result }) => {
-                  // no update(): the optimistic tick already shows the state; a reload
-                  // from the server here would flicker every other row
-                  if (result.type !== 'success') {
-                    overrides = { ...overrides, [item.id]: !next };
-                    notify.error('Could not save the tick — is the server reachable?');
-                  }
-                };
-              }}
-            >
-              <input type="hidden" name="id" value={item.id} />
-              <input type="hidden" name="checked" value={String(!item.checked)} />
-              <Checkbox
-                checked={item.checked}
-                submitOnChange
-                aria-label={item.checked ? `Untick ${item.name}` : `Tick ${item.name}`}
-              />
-            </form>
-            <div class="min-w-0 flex-1 pt-2" class:opacity-45={item.checked}>
-              <div class="flex flex-wrap items-baseline gap-2">
-                <span class="qty text-[14px]">{item.display}</span>
-                <span class="text-body text-ink" class:line-through={item.checked}>{item.name}</span>
-              </div>
-              {#if item.check_gluten}
-                <p class="mt-1 font-mono text-[11px] text-accent">check the label for gluten</p>
-              {/if}
-              {#if item.recipes.length}
-                <p class="mt-1 text-[12px] text-faint">for {item.recipes.join(', ')}</p>
-              {/if}
-            </div>
-          </li>
-        {/each}
-      </ul>
-    {/each}
+    <!-- aisles flow into two columns on an iPad (`wide` asks the shell for the width);
+         an aisle never splits across them -->
+    <div class="wide min-[900px]:columns-2 min-[900px]:gap-x-12" data-testid="aisles">
+      {#each groups as group (group.aisle)}
+        <div class="break-inside-avoid pt-7" data-testid="aisle">
+          <h3 class="font-mono text-label text-accent uppercase">{group.aisle}</h3>
+          <ul class="mt-2 list-none divide-y divide-line p-0">
+            {#each group.items as item (item.id)}
+              <li class="flex items-start gap-1 py-2">
+                <form
+                  method="POST"
+                  action="?/toggle"
+                  use:enhance={() => {
+                    const next = !item.checked;
+                    overrides = { ...overrides, [item.id]: next };
+                    return async ({ result }) => {
+                      // no update(): the optimistic tick already shows the state; a reload
+                      // from the server here would flicker every other row
+                      if (result.type !== 'success') {
+                        overrides = { ...overrides, [item.id]: !next };
+                        notify.error('Could not save the tick — is the server reachable?');
+                      }
+                    };
+                  }}
+                >
+                  <input type="hidden" name="id" value={item.id} />
+                  <input type="hidden" name="checked" value={String(!item.checked)} />
+                  <Checkbox
+                    checked={item.checked}
+                    submitOnChange
+                    aria-label={item.checked ? `Untick ${item.name}` : `Tick ${item.name}`}
+                  />
+                </form>
+                <div class="min-w-0 flex-1 pt-2" class:opacity-45={item.checked}>
+                  <div class="flex flex-wrap items-baseline gap-2">
+                    <span class="qty text-[14px]">{item.display}</span>
+                    <span class="text-body text-ink" class:line-through={item.checked}>{item.name}</span>
+                  </div>
+                  {#if item.check_gluten}
+                    <p class="mt-1 font-mono text-[11px] text-accent">check the label for gluten</p>
+                  {/if}
+                  {#if item.recipes.length}
+                    <p class="mt-1 text-[12px] text-faint">for {item.recipes.join(', ')}</p>
+                  {/if}
+                </div>
+              </li>
+            {/each}
+          </ul>
+        </div>
+      {/each}
+    </div>
   {/if}
 </section>

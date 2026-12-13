@@ -232,26 +232,77 @@ struct RootView: View {
         case .settings:
             SettingsView()
         case .none:
-            WelcomeDetail(local: config.mode == .local)
+            NotebookHome(store: store, local: config.mode == .local) { selection = .recipe($0) }
         }
     }
 }
 
-private struct WelcomeDetail: View {
+/// What the detail pane shows before a recipe is picked: the notebook as a grid of
+/// cards in glue-in order, instead of two lines of text beside a sidebar holding the same
+/// recipes. Reads the sidebar's sections, so the GF toggle carries over.
+private struct NotebookHome: View {
+    @ObservedObject var store: RecipeListStore
     /// A device-hosted notebook has no printed cards to scan, so the standard line
     /// would be describing a thing this iPad cannot do.
     var local = false
+    var onOpen: (String) -> Void
+
+    private let columns = [GridItem(.adaptive(minimum: 240, maximum: 360), spacing: Theme.Space.m)]
 
     var body: some View {
-        VStack(spacing: 14) {
-            Text("The Sharp Edge")
-                .font(Typography.display(40))
-                .foregroundStyle(Theme.ink)
-            Text(local ? "Your recipes, on this iPad." : "Scan a card, scale the dish, cook.")
-                .font(Typography.body(17))
-                .foregroundStyle(Theme.faint)
+        ScrollView {
+            VStack(alignment: .leading, spacing: Theme.Space.xl) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("The Sharp Edge")
+                        .font(Typography.display(40))
+                        .foregroundStyle(Theme.ink)
+                    Text(local ? "Your recipes, on this iPad." : "Scan a card, scale the dish, cook.")
+                        .font(Typography.body(17))
+                        .foregroundStyle(Theme.faint)
+                }
+                // one grid in glue-in order, each card naming its category: a category
+                // per row left most of a landscape iPad empty beside one-recipe sections
+                LazyVGrid(columns: columns, alignment: .leading, spacing: Theme.Space.m) {
+                    ForEach(store.sections) { section in
+                        ForEach(section.recipes) { recipe in
+                            Button { onOpen(recipe.slug) } label: { tile(recipe, category: section.name) }
+                                .buttonStyle(.plain)
+                                .hoverEffect(.lift)
+                        }
+                    }
+                }
+            }
+            .padding(Theme.Space.xxl)
+            .frame(maxWidth: 1180, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Theme.paper.ignoresSafeArea())
+    }
+
+    private func tile(_ recipe: RecipeCard, category: String) -> some View {
+        CardSurface {
+            VStack(alignment: .leading, spacing: 6) {
+                Eyebrow(text: category)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(recipe.title)
+                        .font(Typography.display(20))
+                        .foregroundStyle(Theme.ink)
+                        .multilineTextAlignment(.leading)
+                        .lineLimit(2)
+                    Spacer(minLength: 6)
+                    GFBadge(gf: recipe.gf)
+                }
+                if let meta = recipe.meta, !meta.isEmpty {
+                    Text(meta)
+                        .font(Typography.body(13))
+                        .foregroundStyle(Theme.faint)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 }

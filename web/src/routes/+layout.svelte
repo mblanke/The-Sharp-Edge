@@ -6,6 +6,7 @@
   import OfflineBanner from '$lib/components/OfflineBanner.svelte';
   import Toast from '$lib/components/Toast.svelte';
   import TimerTray from '$lib/components/TimerTray.svelte';
+  import ShortcutsSheet from '$lib/components/ShortcutsSheet.svelte';
   import Button from '$lib/components/ui/Button.svelte';
   import Chip from '$lib/components/ui/Chip.svelte';
   import Icon from '$lib/components/ui/Icon.svelte';
@@ -21,6 +22,7 @@
   // Keyboard, for the iPad with a Magic Keyboard (docs/design-language.md):
   // ⌘K finds a recipe from anywhere (home handles it locally), ⌘N starts a new one.
   // Cook mode owns the rest — ← → space, T, I, Esc — while it is on screen.
+  // `?` and `g` + letter live in ShortcutsSheet.
   function onKey(e: KeyboardEvent) {
     if (!(e.metaKey || e.ctrlKey)) return;
     const key = e.key.toLowerCase();
@@ -135,3 +137,4 @@
   <TimerTray />
 {/if}
 <Toast />
+<ShortcutsSheet {inCookMode} />
