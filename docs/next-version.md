@@ -17,9 +17,9 @@ September code unless it is marked as HEAD.
 
 | Metric | Now | v3 target | Factor | How |
 |---|---|---|---|---|
-| `GET /search` (library), cold query | **6.9–7.4 s** | ≤ 3.5 s | 2x | Needs new work. HEAD still fetches `rag_fetch_k=24`. Direct rag-api time scales with `top_k` (3.3 s at 8, 6.1 s at 20), so the reranker on Atlas is the cost. Deploying HEAD does not fix it. |
+| `GET /search` (library), cold query, reranked | **6.9–7.4 s** | ≤ 3.5 s → **2.0–3.1 s measured** | 2–3x | Slice 3: no query expansion, fetch_k 12. |
 | `GET /search`, repeated query | 6.9–7.4 s | ≤ 0.05 s | **>100x** | Needs new work: result cache (slice 1). |
-| `GET /search`, cold, first results on screen | 7 s | ≤ 0.7 s → **0.19–0.30 s measured** | **~25x** | Needs an Atlas change: a rerank-off flag on rag-api, so results stream vector-first and reranked results replace them. Outside this repo. |
+| `GET /search`, cold, first results on screen | 7 s | ≤ 0.7 s → **0.19–0.30 s measured** | **~25x** | Slice 3: rag-api `rerank: false` fast stage. |
 | `/ask` time to first token | not measured | — | — | Not measured: no GPU load test from this app (CLAUDE.md §9). |
 | `GET /recipes`, `/recipes/{slug}`, `/healthz` | 77–100 ms when Atlas is idle | — | **none available** | Mostly network. There is no 10x here. |
 | `GET /library/books` | 0.28–1.17 s | ≤ 0.1 s | ~10x | Needs new work: cache the coverage facet per ingest pass. |
