@@ -132,7 +132,7 @@ Cut or moved, still owed:
 
 Not built: splitting one long paste into several recipes. Paste and library-passage import stay
 one recipe at a time.
-Checked by hand against the seeded API on :8011: the web queue count and the gate's 409 in the
+Checked by hand against the seeded API on :8011: the web queue count and the gate refusing in the
 editor, and the iPad queue with its count. The iPad could not open a recipe page on that server,
 because SQLite returns dates without a timezone. Postgres sends the offset, so this does not
 happen in production. The iPad gate is covered by XCTest, not seen on screen. Playwright not run.
