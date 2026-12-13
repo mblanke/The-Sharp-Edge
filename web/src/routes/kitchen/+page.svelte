@@ -2,6 +2,7 @@
   import { enhance } from '$app/forms';
   import type { ActionData, PageData } from './$types';
   import { EQUIPMENT_KINDS } from '$lib/equipment';
+  import { whatsGood } from '$lib/season';
   import Button from '$lib/components/ui/Button.svelte';
   import Card from '$lib/components/ui/Card.svelte';
   import Checkbox from '$lib/components/ui/Checkbox.svelte';
@@ -12,6 +13,8 @@
   let { data, form }: { data: PageData; form: ActionData } = $props();
   let name = $state('');
   let pantryText = $state('');
+  // The device clock and the default region: no setting until someone lives elsewhere.
+  const inSeason = whatsGood(new Date().getMonth() + 1);
 </script>
 
 <svelte:head><title>Kitchen · The Sharp Edge</title></svelte:head>
@@ -140,5 +143,10 @@
       </li>
     {/each}
   </ul>
+{/if}
+
+{#if inSeason.length}
+  <h3 class="mt-8 border-b border-line pb-1 font-mono text-label text-primary uppercase">In season now</h3>
+  <p class="mt-2 text-body text-ink" data-testid="in-season">{inSeason.join(' · ')}</p>
 {/if}
 

@@ -22,6 +22,8 @@ final class RecipeDetailStore: ObservableObject {
     @Published var gear: [Gear] = []
     /// The lists could not be read. Saying nothing then would read as "all clear" (CLAUDE.md §1).
     @Published var kitchenUnknown = false
+    /// Show weights: rows the density table can't weigh keep their own measure.
+    @Published var weights = false
 
     private(set) var slug: String = ""
 
@@ -138,8 +140,26 @@ final class RecipeDetailStore: ObservableObject {
     /// Scaled ingredient rows via the client mirror (instant; server /scale is canonical for export).
     var scaledRows: [ScaledRow] {
         guard let recipe else { return [] }
-        return ScalingEngine.scale(recipe.currentVersion.ingredients, baseYield: recipe.baseYield,
-                                   targetYield: target, units: units)
+        let rows = ScalingEngine.scale(recipe.currentVersion.ingredients, baseYield: recipe.baseYield,
+                                       targetYield: target, units: units)
+        guard weights else { return rows }
+        return rows.map { row in
+            var row = row
+            let i = row.ingredient
+            if i.amount != 0, let g = Density.gramsDisplay(i.amount * factor, unit: i.unit, name: i.name) { row.display = g }
+            return row
+        }
+    }
+
+    /// Baker's percentages, only for a dough: nil when there is no flour or it can't be weighed.
+    var formula: Density.Formula? {
+        guard let v = recipe?.currentVersion else { return nil }
+        return Density.bakersPercent(v.ingredients.map { var x = $0; x.amount *= factor; return x })
+    }
+
+    /// Swaps safe for everyone on the list (Substitutions.forConstraints), nil when the table has none.
+    func swaps(for name: String) -> Substitutions.Match? {
+        Substitutions.forConstraints(name, constraints: Array(Set(diners.flatMap(\.constraints))))
     }
 
     var sections: [Grouping.IngredientSection] { Grouping.sections(scaledRows) }

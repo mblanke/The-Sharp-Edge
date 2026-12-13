@@ -127,6 +127,15 @@ struct KitchenView: View {
             } header: { SectionHeaderLabel(text: "What you can make") }
             .paperRow()
         }
+        // The device clock and the default region: no setting until someone lives elsewhere.
+        let good = Season.whatsGood(month: Calendar.current.component(.month, from: Date()))
+        if !good.isEmpty {
+            Section {
+                Text(good.joined(separator: " · "))
+                    .font(Typography.body(15)).foregroundStyle(Theme.ink)
+            } header: { SectionHeaderLabel(text: "In season now") }
+            .paperRow()
+        }
     }
 
     private func addPantry() {

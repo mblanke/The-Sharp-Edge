@@ -2,6 +2,8 @@
   import { onMount } from 'svelte';
   import { enhance } from '$app/forms';
   import { gfRisks, scanned } from '$lib/gf';
+  import { bakersPercent, gramsDisplay } from '$lib/density';
+  import { forConstraints } from '$lib/substitutions';
   import { notify } from '$lib/toast';
   import { convertDisplay, scaledDisplay, UNIT_SYSTEMS, type UnitSystem } from '$lib/scaling';
   import { recordRecent } from '$lib/prefs';
@@ -92,6 +94,10 @@
     }
   }
   const UNIT_LABEL: Record<UnitSystem, string> = { recipe: 'as written', metric: 'metric', imperial: 'imperial' };
+  let weights = $state(false);
+  let swapOpen = $state<number | null>(null);
+  // Baker's percentages, only for a dough: null when there is no flour or it can't be weighed.
+  const formula = $derived(bakersPercent(shown.ingredients.map((x) => ({ ...x, amount: x.amount * factor }))));
 
   onMount(() => {
     recordRecent(recipe.slug, recipe.title);
@@ -109,6 +115,8 @@
    *  otherwise the client mirror (which the unit lens always goes through). */
   function rowDisplay(ing: Ingredient, i: number): string {
     if (ing.amount === 0) return '—';
+    // Weights: rows the density table can't weigh keep their own measure.
+    if (weights) return gramsDisplay(ing.amount * factor, ing.unit, ing.name) ?? convertDisplay(ing.amount * factor, ing.unit, 'metric');
     if (units === 'recipe') return serverDisplays?.[i] ?? scaledDisplay(ing.amount, ing.unit, factor);
     return convertDisplay(ing.amount * factor, ing.unit, units);
   }
@@ -415,6 +423,9 @@
           {UNIT_LABEL[u]}
         </Chip>
       {/each}
+      <Chip size="sm" tone="quiet" selected={weights} onclick={() => (weights = !weights)} data-testid="units-grams">
+        grams
+      </Chip>
     </div>
   {/if}
 
@@ -535,14 +546,20 @@
               .join(' · ')}
           </Card>
         {/if}
+        {#if formula}
+          <p class="mt-2 font-mono text-[11px] text-faint" data-testid="bakers-percent">
+            {formula.hydration}% hydration · {formula.flour_g} g flour
+          </p>
+        {/if}
         <ul class="list-none p-0">
           {#each shown.ingredients as ing, i (i)}
+            {@const swap = forConstraints(ing.name, data.tableConstraints)}
             {#if sectionChanged(shown.ingredients, i)}
               <li class="pt-3 pb-1 font-mono text-[10.5px] text-accent uppercase tracking-widest">
                 {ing.section}
               </li>
             {/if}
-            <li class="flex items-baseline gap-2 text-body">
+            <li class="flex flex-wrap items-baseline gap-x-2 text-body">
               <button
                 class="flex min-h-[44px] min-w-0 flex-1 items-baseline gap-2 text-left"
                 data-print="keep"
@@ -577,6 +594,25 @@
                   {rowDisplay(ing, i)}
                 </span>
               </button>
+              {#if swap}
+                <button
+                  class="min-h-[44px] shrink-0 px-1 font-mono text-[10.5px] text-faint uppercase tracking-widest hover:text-primary"
+                  aria-expanded={swapOpen === i}
+                  aria-label="Swaps for {ing.name}"
+                  onclick={() => (swapOpen = swapOpen === i ? null : i)}
+                  data-print="hide"
+                  data-testid="swap-toggle">swap</button
+                >
+              {/if}
+              {#if swap && swapOpen === i}
+                <ul class="mb-2 w-full list-none border-l-2 border-accent pl-3 text-[12.5px]" data-testid="swap-options">
+                  {#each swap.options as opt (opt.name)}
+                    <li><strong>{opt.name}</strong> <span class="font-mono text-faint">{opt.ratio}</span>{opt.note ? ` — ${opt.note}` : ''}</li>
+                  {:else}
+                    <li class="text-faint">no swap here suits everyone at the table</li>
+                  {/each}
+                </ul>
+              {/if}
             </li>
           {/each}
         </ul>

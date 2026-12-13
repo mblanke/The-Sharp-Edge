@@ -77,6 +77,8 @@ export const load: PageServerLoad = async ({ fetch, params }) => {
     verdict,
     ceiling,
     celiacAtTable: celiac.length > 0,
+    // The union of everyone's constraints, so a swap never offers what one of them avoids.
+    tableConstraints: [...new Set((diners ?? []).flatMap((d) => d.constraints))],
     sharedGear,
     // API order is oldest-first (the iOS contract); the switcher shows newest first
     versions: [...versions].sort((a, b) => b.version - a.version),

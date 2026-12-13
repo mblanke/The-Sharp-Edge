@@ -40,12 +40,7 @@ web = "web/src/lib/names.ts"
 ios = "ios/TheSharpEdge/Domain/ShoppingMerge.swift"
 fixtures = ["shopping.normalise_name"]
 ios_view = "ios/TheSharpEdge/Features/Shopping/ShoppingView.swift"
-surface_gap = """
-Reached on iOS through the shopping list, which merges locally. On the web it is
-infrastructure rather than a screen: constraints, season, density, menu-grammar,
-substitutions and equipment all import normaliseName, and none of those has a route
-yet either. It becomes reachable exactly when they do, so it carries their gap.
-"""
+web_route = "web/src/routes/r/[slug]/+page.svelte"
 
 [[feature]]
 id = "shopping-list"
@@ -151,12 +146,8 @@ api = "api/app/services/density.py"
 web = "web/src/lib/density.ts"
 ios = "ios/TheSharpEdge/Domain/Density.swift"
 fixtures = ["density.to_grams", "density.bakers_percent", "density.pan_factor"]
-surface_gap = """
-No screen on either client: grams, baker's percentages and pan scaling are all computed
-and returned by the API and rendered by nothing. Stage 1 of the v2 plan is exactly this
-backlog: the port is written, pinned and correct, and no screen puts it in front of a
-cook.
-"""
+web_route = "web/src/routes/r/[slug]/+page.svelte"
+ios_view = "ios/TheSharpEdge/Features/Recipe/RecipeDetailView.swift"
 
 [[feature]]
 id = "equipment"
@@ -182,11 +173,8 @@ api = "api/app/services/substitutions.py"
 web = "web/src/lib/substitutions.ts"
 ios = "ios/TheSharpEdge/Domain/Substitutions.swift"
 fixtures = ["substitutions.lookup", "substitutions.for_constraints", "substitutions.equipment"]
-surface_gap = """
-No screen on either client, so the swap a cook wants mid-recipe is a table only the API
-can read. Stage 1 of the v2 plan is exactly this backlog: the port is written, pinned
-and correct, and no screen puts it in front of a cook.
-"""
+web_route = "web/src/routes/r/[slug]/+page.svelte"
+ios_view = "ios/TheSharpEdge/Features/Recipe/RecipeDetailView.swift"
 
 [[feature]]
 id = "menu-structure"
@@ -229,12 +217,8 @@ api = "api/app/services/season.py"
 web = "web/src/lib/season.ts"
 ios = "ios/TheSharpEdge/Domain/Season.swift"
 fixtures = ["season.in_season", "season.score", "season.whats_good"]
-surface_gap = """
-No screen on either client, and no HTTP route at all — 'what's good now' exists as a
-calendar on three surfaces and is asked by nothing. Stage 1 of the v2 plan is exactly
-this backlog: the port is written, pinned and correct, and no screen puts it in front of
-a cook.
-"""
+web_route = "web/src/routes/kitchen/+page.svelte"
+ios_view = "ios/TheSharpEdge/Features/Kitchen/KitchenView.swift"
 
 [[feature]]
 id = "orchestration"

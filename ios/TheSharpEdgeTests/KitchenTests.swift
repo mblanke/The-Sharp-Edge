@@ -100,3 +100,31 @@ final class RecipeKitchenTests: XCTestCase {
         XCTAssertEqual(ranked.map(\.missing), ranked.map(\.missing).sorted())
     }
 }
+
+/// Weights, baker's % and swaps on the recipe page (slice 4d).
+final class RecipeDensityTests: XCTestCase {
+    @MainActor
+    func testACeliacTableIsNeverOfferedASwapItAvoids() async throws {
+        let source = SampleDataSource()   // one celiac diner
+        let store = RecipeDetailStore()
+        await store.load(source, slug: try await source.listRecipes().first!.slug)
+        let all = try XCTUnwrap(Substitutions.lookup("bread flour"))
+        XCTAssertTrue(all.options.contains { $0.avoid.contains("celiac") }, "the test needs a gluten option to filter")
+        let safe = try XCTUnwrap(store.swaps(for: "bread flour"))
+        XCTAssertFalse(safe.options.contains { $0.avoid.contains("celiac") })
+    }
+
+    @MainActor
+    func testGramsReplaceMeasuresTheTableCanWeigh() async throws {
+        let source = SampleDataSource()
+        let store = RecipeDetailStore()
+        await store.load(source, slug: try await source.listRecipes().first!.slug)
+        let before = store.scaledRows.map(\.display)
+        store.weights = true
+        let after = store.scaledRows
+        XCTAssertEqual(after.count, before.count)
+        for (row, old) in zip(after, before) where row.ingredient.amount == 0 {
+            XCTAssertEqual(row.display, old, "to taste stays an em dash")
+        }
+    }
+}
