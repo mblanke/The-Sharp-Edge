@@ -197,3 +197,55 @@ final class LocalKitchenAcceptanceTests: XCTestCase {
         XCTAssertNil(page.swaps(for: "bread flour"), "an unfiltered list could offer a celiac wheat")
     }
 }
+
+/// Slice 5, in local notebook mode: the draft queue and the GF gate the server also runs.
+final class LocalDraftGateTests: XCTestCase {
+    private var directory: URL!
+    private var source: LocalDataSource!
+
+    override func setUp() async throws {
+        directory = FileManager.default.temporaryDirectory.appendingPathComponent("drafts-\(UUID().uuidString)")
+        source = LocalDataSource(store: LocalStore(directory: directory))
+        _ = try await source.createRecipe(RecipeCreate(
+            slug: "teriyaki", title: "Teriyaki", category: "Entrées", baseYield: 4, yieldWord: "servings",
+            gf: true, status: "draft",
+            ingredients: [Ingredient(amount: 2, unit: "tbsp", name: "soy sauce")],
+            steps: [Step(text: "Simmer.")], notes: []))
+    }
+
+    override func tearDown() async throws { try? FileManager.default.removeItem(at: directory) }
+
+    private func goingLive(_ name: String, gf: Bool = true) -> RecipeUpdate {
+        RecipeUpdate(gf: gf, status: "active", ingredients: [Ingredient(amount: 2, unit: "tbsp", name: name)],
+                     steps: [Step(text: "Simmer.")], notes: [])
+    }
+
+    func testTheQueueCountsHiddenGluten() async throws {
+        let drafts = try await source.drafts()
+        XCTAssertEqual(drafts.map(\.slug), ["teriyaki"])
+        XCTAssertEqual(drafts.first?.gfRisks, 1)
+        let live = try await source.listRecipes()
+        XCTAssertFalse(live.contains { $0.slug == "teriyaki" }, "drafts stay out of the index")
+    }
+
+    func testAGFDraftWithHiddenGlutenCannotGoLive() async throws {
+        do {
+            _ = try await source.updateRecipe("teriyaki", goingLive("soy sauce"))
+            XCTFail("the gate let a flagged GF draft go live")
+        } catch let APIError.server(status, detail) {
+            XCTAssertEqual(status, 409)
+            XCTAssertTrue(detail?.contains("soy sauce") == true)
+        }
+        let still = try await source.recipe("teriyaki")
+        XCTAssertEqual(still.status, "draft", "nothing written")
+
+        let fixed = try await source.updateRecipe("teriyaki", goingLive("gluten-free tamari"))
+        XCTAssertEqual(fixed.status, "active")
+    }
+
+    func testUntaggedGoesLiveAndLiveEditsAreNotGated() async throws {
+        _ = try await source.updateRecipe("teriyaki", goingLive("soy sauce", gf: false))
+        let edited = try await source.updateRecipe("teriyaki", goingLive("soy sauce"))
+        XCTAssertEqual(edited.status, "active")
+    }
+}

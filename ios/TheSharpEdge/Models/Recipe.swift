@@ -69,6 +69,8 @@ struct RecipeCard: Codable, Hashable, Identifiable {
     var gf: Bool
     var noscale: Bool
     var status: String
+    /// Hidden-gluten lines in a draft; only the review queue fills it.
+    var gfRisks: Int? = nil
 
     var id: String { slug }
 
@@ -77,7 +79,24 @@ struct RecipeCard: Codable, Hashable, Identifiable {
         case baseYield = "base_yield"
         case yieldWord = "yield_word"
         case gf, noscale, status
+        case gfRisks = "gf_risks"
     }
+}
+
+/// What a batch import landed: drafts, each with the audit's findings, and what failed.
+struct BatchResult: Codable, Hashable {
+    struct Created: Codable, Hashable, Identifiable {
+        var slug: String
+        var title: String
+        var source: String?
+        var gfRisks: [GFRisk]
+        var id: String { slug }
+        enum CodingKeys: String, CodingKey { case slug, title, source; case gfRisks = "gf_risks" }
+    }
+    struct GFRisk: Codable, Hashable { var ingredient: String; var term: String; var why: String }
+    struct Failed: Codable, Hashable { var item: String; var error: String }
+    var created: [Created]
+    var failed: [Failed]
 }
 
 struct VersionOut: Codable, Hashable, Identifiable {

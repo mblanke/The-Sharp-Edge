@@ -31,7 +31,12 @@ export const listDrafts = (fetchFn: typeof fetch) =>
   listRecipes(fetchFn, 'draft').catch(() => [] as RecipeCard[]);
 
 export interface BatchResult {
-  created: { slug: string; title: string; source: string | null }[];
+  created: {
+    slug: string;
+    title: string;
+    source?: string | null;
+    gf_risks: { ingredient: string; term: string; why: string }[];
+  }[];
   failed: { item: string; error: string }[];
 }
 
@@ -41,6 +46,19 @@ export async function batchImportUrls(fetchFn: typeof fetch, urls: string[]): Pr
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${env.API_TOKEN ?? ''}` },
     body: JSON.stringify({ urls })
+  });
+  if (!res.ok) throw new ApiError(await problemDetail(res), res.status);
+  return res.json();
+}
+
+/** Many photographed pages → drafts, read by the local vision model. */
+export async function batchImportPhotos(fetchFn: typeof fetch, photos: File[]): Promise<BatchResult> {
+  const body = new FormData();
+  for (const p of photos) body.append('photos', p, p.name);
+  const res = await fetchFn(`${API_URL}/api/v1/import/batch/photos`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${env.API_TOKEN ?? ''}` },
+    body
   });
   if (!res.ok) throw new ApiError(await problemDetail(res), res.status);
   return res.json();

@@ -68,3 +68,49 @@ async def test_unique_slug_skips_every_taken_suffix(session_factory):
         await session.commit()
         assert await unique_slug(session, "Pancakes") == "pancakes-4"
         assert await unique_slug(session, "Vișinată") == "visinata"
+
+
+async def _soy_draft(client, auth, monkeypatch, gf=True):
+    async def fake_import(url, provider):
+        body = canned("Teriyaki", [{"amount": 2, "unit": "tbsp", "name": "soy sauce"}])
+        body["draft"]["gf"] = gf
+        return body
+
+    monkeypatch.setattr(imports_module, "import_from_url", fake_import)
+    monkeypatch.setattr(imports_module, "get_provider", lambda: object())
+    res = await client.post("/api/v1/import/batch", json={"urls": ["https://example.com/t"]}, headers=auth)
+    return res.json()["created"][0]["slug"]
+
+
+def _going_live(name, gf=True):
+    return {"status": "active", "gf": gf, "ingredients": [{"amount": 2, "unit": "tbsp", "name": name}],
+            "steps": [{"text": "Simmer."}], "notes": []}
+
+
+async def test_draft_list_counts_hidden_gluten(client, auth, monkeypatch):
+    slug = await _soy_draft(client, auth, monkeypatch)
+    drafts = {r["slug"]: r for r in (await client.get("/api/v1/recipes?status=draft")).json()}
+    assert drafts[slug]["gf_risks"] == 1
+    active = (await client.get("/api/v1/recipes")).json()
+    assert all(r["gf_risks"] is None for r in active), "only the review queue carries the count"
+
+
+async def test_a_gf_draft_with_hidden_gluten_cannot_go_live(client, auth, monkeypatch):
+    slug = await _soy_draft(client, auth, monkeypatch)
+    res = await client.put(f"/api/v1/recipes/{slug}", json=_going_live("soy sauce"), headers=auth)
+    assert res.status_code == 409
+    assert "soy sauce" in res.json()["detail"]
+    assert (await client.get(f"/api/v1/recipes/{slug}")).json()["status"] == "draft", "nothing written"
+
+    # either way through: an honest line, or no GF tag
+    assert (await client.put(f"/api/v1/recipes/{slug}", json=_going_live("gluten-free tamari"),
+                             headers=auth)).status_code == 200
+
+
+async def test_untagged_drafts_and_live_edits_are_not_gated(client, auth, monkeypatch):
+    slug = await _soy_draft(client, auth, monkeypatch)
+    assert (await client.put(f"/api/v1/recipes/{slug}", json=_going_live("soy sauce", gf=False),
+                             headers=auth)).status_code == 200
+    # now live and untagged; tagging a live recipe is an edit, not an activation
+    assert (await client.put(f"/api/v1/recipes/{slug}", json=_going_live("soy sauce"),
+                             headers=auth)).status_code == 200

@@ -31,6 +31,8 @@ struct Endpoints {
     func qr(_ slug: String) -> URL? { url("/recipes/\(slug)/qr") }
     func createRecipe() -> URL? { url("/recipes") }
     func parsePhoto() -> URL? { url("/recipes/parse-photo") }
+    func importBatch() -> URL? { url("/import/batch") }
+    func importBatchPhotos() -> URL? { url("/import/batch/photos") }
     func translate() -> URL? { url("/recipes/translate") }
     func translation(_ slug: String, _ lang: String) -> URL? {
         url("/recipes/\(slug)/translations/\(lang)")

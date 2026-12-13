@@ -111,11 +111,28 @@ Cut or moved, still owed:
 - Pantry "missing" names from the server can come out mangled ("1 3 cup fresh raspberrie"); this
   predates slice 4.
 
-## Slice 5 — Content: 26 → 260 recipes (roadmap-v2 Phase 3)
+## Slice 5 — Content: 26 → 260 recipes (roadmap-v2 Phase 3) — ✅ built 2026-12-13
 
-- [ ] Batch paste and photo import on the iPad: a queue screen over `passage_import` / `photo_import`, with every draft reviewed before it is saved (never auto-saved, §6).
-- [ ] Every imported draft passes the GF audit before it can go active. The import screen names its warnings, so a GF tag never comes in unchecked.
-- [ ] Cook from it for some weeks. That decides what comes after v3.
+- [x] Batch import on the iPad: a **Drafts** screen (sidebar → Drafts) with the review queue, an
+  "Import links" box (`/import/batch`) and "Import photos" (multi-select, `/import/batch/photos`).
+  Server mode only; on a local notebook the screen says why and still lists local drafts.
+- [x] Web `/drafts` gets the photo batch (the first client of that endpoint) and shows each new
+  draft's hidden-gluten lines. Before this the endpoint returned them and the page dropped them.
+- [x] **The GF gate (hard).** A draft cannot go live tagged gluten-free while the audit flags a line:
+  `PUT` answers 409 naming the lines, and the editor shows it. There is no override. The way
+  through is to write the line honestly ("gluten-free tamari") or untick GF. Only draft → active is
+  gated, so editing a live recipe is never blocked. The local notebook runs the same gate
+  (`LocalStore.update`).
+- [x] Draft cards carry `gf_risks` (only on `?status=draft`), so the queue shows the count without
+  opening each draft (web and iPad).
+- [ ] Cook from it for some weeks. That decides what comes after v3 (owner).
+
+Not built: splitting one long paste into several recipes. Paste and library-passage import stay
+one recipe at a time.
+Checked by hand against the seeded API on :8011: the web queue count and the gate's 409 in the
+editor, and the iPad queue with its count. The iPad could not open a recipe page on that server,
+because SQLite returns dates without a timezone. Postgres sends the offset, so this does not
+happen in production. The iPad gate is covered by XCTest, not seen on screen. Playwright not run.
 
 ## Skills used and skipped
 

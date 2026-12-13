@@ -424,7 +424,8 @@ struct RecipeEditorView: View {
             dismiss()
         } catch let error as APIError {
             Haptics.warning()
-            if case let .slugTaken(detail) = error {
+            // A 409 on create is a taken slug; on an edit it is the GF gate, whose detail says what to fix.
+            if case let .slugTaken(detail) = error, existing == nil {
                 slugWarning = detail
                 errorText = "Pick a different web address and save again."
             } else {

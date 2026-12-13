@@ -20,6 +20,12 @@ protocol DataSource: AnyObject {
     /// A photo of the cook's own page → structured draft, read by the local vision
     /// model on the server. Server mode only; local/sample throw `.localOnly`.
     func parsePhoto(_ jpeg: Data) async throws -> PhotoDraft
+    // Batch import (slice 5): many links or photographed pages land as drafts on the
+    // server, each reviewed before it goes live. Server mode only.
+    /// The review queue, each card with its hidden-gluten count.
+    func drafts() async throws -> [RecipeCard]
+    func importLinks(_ urls: [String]) async throws -> BatchResult
+    func importPhotos(_ jpegs: [Data]) async throws -> BatchResult
     func parsePassage(_ req: PassageDraftRequest) async throws -> PassageDraft
     /// Pasted recipe text → structured draft. Server mode only; local/sample throw `.localOnly`.
     func parseText(_ req: TextDraftRequest) async throws -> PassageDraft

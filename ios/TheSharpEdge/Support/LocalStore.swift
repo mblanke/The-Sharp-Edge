@@ -131,6 +131,15 @@ actor LocalStore {
             }
     }
 
+    /// The review queue, each with its hidden-gluten count, newest first like the server's.
+    func drafts() -> [RecipeCard] {
+        all().filter { $0.status == "draft" }.map { r in
+            var card = r.card
+            if let v = r.current { card.gfRisks = GlutenAudit.riskLines(v.ingredients, v.steps).count }
+            return card
+        }.sorted { $0.title < $1.title }
+    }
+
     func recipe(_ slug: String) throws -> LocalRecipe {
         guard let found = store.read(LocalRecipe.self, from: name(for: slug)) else {
             throw APIError.notFound
@@ -175,6 +184,16 @@ actor LocalStore {
     /// server's PUT. Nothing is ever overwritten, so any edit is undoable.
     func update(_ slug: String, _ body: RecipeUpdate) throws -> RecipeFull {
         var recipe = try self.recipe(slug)
+        // The server's draft → active gate (routers/recipes.py `_gf_gate`), so a local
+        // notebook can't put an unchecked GF tag live either (CLAUDE.md §1).
+        if recipe.status == "draft", (body.status ?? recipe.status) == "active", body.gf ?? recipe.gf {
+            let lines = GlutenAudit.riskLines(body.ingredients, body.steps)
+            if !lines.isEmpty {
+                throw APIError.server(status: 409, detail: "Tagged gluten-free, but the audit flags: "
+                    + lines.joined(separator: "; ")
+                    + ". Write the line as gluten-free or untick GF before this goes live.")
+            }
+        }
         if let v = body.title { recipe.title = v }
         if let v = body.category { recipe.category = v }
         if let v = body.meta { recipe.meta = v }

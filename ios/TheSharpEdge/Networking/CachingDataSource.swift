@@ -126,6 +126,9 @@ final class CachingDataSource: DataSource {
     }
     func slug(for title: String) async throws -> SlugResponse { try await upstream.slug(for: title) }
     func parsePhoto(_ jpeg: Data) async throws -> PhotoDraft { try await upstream.parsePhoto(jpeg) }
+    func drafts() async throws -> [RecipeCard] { try await upstream.drafts() }
+    func importLinks(_ urls: [String]) async throws -> BatchResult { try await upstream.importLinks(urls) }
+    func importPhotos(_ jpegs: [Data]) async throws -> BatchResult { try await upstream.importPhotos(jpegs) }
     func parsePassage(_ req: PassageDraftRequest) async throws -> PassageDraft {
         try await upstream.parsePassage(req)
     }

@@ -78,6 +78,14 @@ final class LocalDataSource: DataSource {
         throw APIError.localOnly("Photo import")
     }
 
+    func drafts() async throws -> [RecipeCard] {
+        await store.drafts()
+    }
+
+    // The importers fetch pages and run the vision model; a notebook on the device has neither.
+    func importLinks(_ urls: [String]) async throws -> BatchResult { throw APIError.localOnly("Batch import") }
+    func importPhotos(_ jpegs: [Data]) async throws -> BatchResult { throw APIError.localOnly("Batch import") }
+
     func parsePassage(_ req: PassageDraftRequest) async throws -> PassageDraft {
         // A device-hosted notebook has no corpus to draft from (CLAUDE.md §1).
         throw APIError.localOnly("Library import")

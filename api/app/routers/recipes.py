@@ -233,7 +233,7 @@ async def list_recipes(
 ):
     table = as_table(await load_diners(session, diners))
     query = select(Recipe).order_by(Recipe.category, Recipe.title)
-    if rank is not None or table:
+    if rank is not None or table or status == "draft":
         query = query.options(selectinload(Recipe.versions))
     if status != "all":
         query = query.where(Recipe.status == status)
@@ -282,6 +282,12 @@ async def list_recipes(
         cards = [RecipeCard.model_validate(r) for r in recipes]
     if table:
         _annotate_verdicts(cards, recipes, table)
+    if status == "draft":
+        from app.services.gf_audit import risks_for
+
+        for card, recipe in zip(cards, recipes, strict=True):
+            current = next((v for v in recipe.versions if v.is_current), None)
+            card.gf_risks = len(risks_for(current.ingredients, current.steps)) if current else 0
     return cards
 
 
@@ -423,6 +429,7 @@ async def create_recipe(payload: RecipeCreate, session: AsyncSession = Depends(g
 async def update_recipe(slug: str, payload: RecipeUpdate, session: AsyncSession = Depends(get_session)):
     """Append-only: every PUT creates a new version and marks it current."""
     recipe = await _resolve(session, slug, with_versions=True)
+    _gf_gate(recipe, payload)
     apply_recipe_fields(recipe, payload)
     append_version(
         recipe,
@@ -445,6 +452,30 @@ async def update_recipe(slug: str, payload: RecipeUpdate, session: AsyncSession 
     await session.commit()
     await session.refresh(recipe, ["versions", "tag_rows", "pages"])
     return _full(recipe)
+
+
+def _gf_gate(recipe: Recipe, payload: RecipeUpdate) -> None:
+    """A draft does not go live tagged gluten-free while the audit flags a line.
+
+    Imports land as drafts by the dozen; a GF tag that came in with one must not reach
+    the index unchecked (CLAUDE.md §1). No override on purpose: the way through is to
+    write the line honestly ("gluten-free tamari", which the audit clears) or untick GF.
+    Only the draft → active step is gated, so editing a live recipe is never blocked.
+    """
+    from app.services.gf_audit import risks_for
+
+    going_live = recipe.status == "draft" and (payload.status or recipe.status) == "active"
+    tagged = payload.gf if payload.gf is not None else recipe.gf
+    if not (going_live and tagged):
+        return
+    risks = risks_for(payload.ingredients, payload.steps)
+    if risks:
+        lines = "; ".join(f"{r['ingredient']} ({r['why']})" for r in risks)
+        raise HTTPException(
+            409,
+            f"Tagged gluten-free, but the audit flags: {lines}. Write the line as gluten-free "
+            "or untick GF before this goes live.",
+        )
 
 
 @router.post("/{slug}/scale", response_model=ScaleResponse)

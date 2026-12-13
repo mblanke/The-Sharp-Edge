@@ -66,3 +66,8 @@ Handoff notes between machines. Newest entry last. No secrets.
 - Web checked by hand against the seeded e2e API on :8011 (PORT env, config untouched). Playwright itself not run (Docker holds :8001).
 - Owed (in docs/next-version.md slice 4): pan sheet, missing-gear list, pantry-ranked home, literal pantry matching.
 - Next step: owner runs slice 0 deploy; then slice 5 (content) or the owed items.
+
+## 2026-12-13 — Mac — slice 5 (content intake)
+- Built: iPad Drafts screen (queue with GF counts, batch links + photos), web /drafts photo batch and GF warnings, `gf_risks` on draft cards, and the hard GF gate on draft → active (server 409; the local notebook runs the same rule).
+- Tests: api 1975 / 2 skipped, vitest 773, iOS 297 / 1 skipped. Web gate and queues checked by hand on :8011. Playwright not run (Docker holds :8001).
+- Next: owner cooks from it; Atlas deploy (slice 0) still the owner's.

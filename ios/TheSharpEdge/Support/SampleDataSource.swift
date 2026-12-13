@@ -142,6 +142,19 @@ final class SampleDataSource: DataSource {
     // The full parser, not an approximation — IngredientParse is fixture-pinned to
     // /parse/* case for case, so the DEBUG path behaves exactly like the server and like
     // a device-hosted notebook.
+    func drafts() async throws -> [RecipeCard] {
+        Self.created.values.filter { $0.status == "draft" }.map {
+            var card = RecipeCard(slug: $0.slug, title: $0.title, category: $0.category, meta: $0.meta,
+                                  baseYield: $0.baseYield, yieldWord: $0.yieldWord, gf: $0.gf,
+                                  noscale: $0.noscale, status: $0.status)
+            card.gfRisks = GlutenAudit.riskLines($0.currentVersion.ingredients, $0.currentVersion.steps).count
+            return card
+        }
+    }
+
+    func importLinks(_ urls: [String]) async throws -> BatchResult { throw APIError.localOnly("Batch import") }
+    func importPhotos(_ jpegs: [Data]) async throws -> BatchResult { throw APIError.localOnly("Batch import") }
+
     func parsePhoto(_ jpeg: Data) async throws -> PhotoDraft {
         throw APIError.localOnly("Photo import")
     }

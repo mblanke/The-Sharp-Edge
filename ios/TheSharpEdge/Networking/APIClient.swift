@@ -217,14 +217,36 @@ final class APIClient: DataSource {
     }
 
     func parsePhoto(_ jpeg: Data) async throws -> PhotoDraft {
-        guard let url = endpoints.parsePhoto() else { throw APIError.badURL }
+        try await upload(endpoints.parsePhoto(), field: "photo", jpegs: [jpeg], as: PhotoDraft.self)
+    }
+
+    func drafts() async throws -> [RecipeCard] {
+        try await run(request(endpoints.recipes(status: "draft")), as: [RecipeCard].self)
+    }
+
+    func importLinks(_ urls: [String]) async throws -> BatchResult {
+        try await run(request(endpoints.importBatch(), method: "POST", authed: true,
+                              body: try JSONCoding.encoder.encode(["urls": urls])),
+                      as: BatchResult.self)
+    }
+
+    func importPhotos(_ jpegs: [Data]) async throws -> BatchResult {
+        try await upload(endpoints.importBatchPhotos(), field: "photos", jpegs: jpegs, as: BatchResult.self)
+    }
+
+    /// JPEGs as multipart parts under one field name, streamed.
+    private func upload<T: Decodable>(_ url: URL?, field: String, jpegs: [Data], as type: T.Type) async throws -> T {
+        guard let url else { throw APIError.badURL }
         let boundary = "sharp-edge-\(UUID().uuidString)"
         var body = Data()
-        body.append(Data("--\(boundary)\r\n".utf8))
-        body.append(Data("Content-Disposition: form-data; name=\"photo\"; filename=\"page.jpg\"\r\n".utf8))
-        body.append(Data("Content-Type: image/jpeg\r\n\r\n".utf8))
-        body.append(jpeg)
-        body.append(Data("\r\n--\(boundary)--\r\n".utf8))
+        for (i, jpeg) in jpegs.enumerated() {
+            body.append(Data("--\(boundary)\r\n".utf8))
+            body.append(Data("Content-Disposition: form-data; name=\"\(field)\"; filename=\"page-\(i + 1).jpg\"\r\n".utf8))
+            body.append(Data("Content-Type: image/jpeg\r\n\r\n".utf8))
+            body.append(jpeg)
+            body.append(Data("\r\n".utf8))
+        }
+        body.append(Data("--\(boundary)--\r\n".utf8))
 
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
@@ -233,8 +255,9 @@ final class APIClient: DataSource {
         if let token = tokenProvider(), !token.isEmpty {
             req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }
-        // The first read after idle waits for the vision model to load on the GB10s.
-        req.timeoutInterval = 300
+        // The first read after idle waits for the vision model to load; a batch reads
+        // each page in turn, about 15 s apiece.
+        req.timeoutInterval = 300 + 20 * Double(max(jpegs.count - 1, 0))
 
         let data: Data
         let response: URLResponse
@@ -251,7 +274,7 @@ final class APIClient: DataSource {
             throw mapError(status: http.statusCode, data: data)
         }
         do {
-            return try JSONCoding.decoder.decode(PhotoDraft.self, from: data)
+            return try JSONCoding.decoder.decode(T.self, from: data)
         } catch {
             throw APIError.decoding(String(describing: error))
         }
