@@ -242,6 +242,21 @@ actor LocalStore {
         store.write(plan, to: planFile)
     }
 
+    // MARK: - The kitchen (slice 4)
+    // Deletions set `removedAt` instead of erasing: a physical delete cannot be merged
+    // with another device's list later (roadmap-v2). Readers filter removed rows.
+
+    private let dinersFile = "diners.json"
+    private let pantryFile = "pantry.json"
+    private let gearFile = "gear.json"
+
+    func diners() -> [Diner] { store.read([Diner].self, from: dinersFile) ?? [] }
+    func saveDiners(_ rows: [Diner]) { store.write(rows, to: dinersFile) }
+    func pantry() -> [PantryItem] { store.read([PantryItem].self, from: pantryFile) ?? [] }
+    func savePantry(_ rows: [PantryItem]) { store.write(rows, to: pantryFile) }
+    func gear() -> [Gear] { store.read([Gear].self, from: gearFile) ?? [] }
+    func saveGear(_ rows: [Gear]) { store.write(rows, to: gearFile) }
+
     // MARK: - Maintenance
 
     func clear() {

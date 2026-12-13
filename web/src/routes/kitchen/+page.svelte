@@ -11,6 +11,7 @@
 
   let { data, form }: { data: PageData; form: ActionData } = $props();
   let name = $state('');
+  let pantryText = $state('');
 </script>
 
 <svelte:head><title>Kitchen · The Sharp Edge</title></svelte:head>
@@ -81,8 +82,48 @@
       <Field label="Name" class="min-w-0 flex-1">
         <Input name="name" bind:value={name} placeholder="colander, cutting board…" maxlength={120} />
       </Field>
+      <Field label="Litres" class="w-24">
+        <Input name="litres" inputmode="decimal" placeholder="5.5" />
+      </Field>
     </div>
     <Checkbox name="gf_dedicated" label="GF only — never touches gluten" />
     <div><Button type="submit" variant="primary" icon="plus">add</Button></div>
   </form>
 </Card>
+
+<h2 class="mt-10 font-display text-display text-ink">In the house</h2>
+<p class="mt-1 text-body text-faint">What you have on hand. Home can sort recipes by how little you'd need to buy.</p>
+
+<ul class="mt-4 flex list-none flex-wrap gap-2 p-0" data-testid="pantry">
+  {#each data.pantry as item (item.key)}
+    <li>
+      <form method="POST" action="?/unstock" use:enhance class="inline">
+        <input type="hidden" name="key" value={item.key} />
+        <button
+          type="submit"
+          class="inline-flex min-h-11 items-center gap-1 rounded-full border border-line bg-card px-3 text-body text-ink hover:border-primary"
+          aria-label="Remove {item.name}"
+        >
+          {item.name}<span aria-hidden="true" class="text-faint">×</span>
+        </button>
+      </form>
+    </li>
+  {:else}
+    <li class="py-2 text-body text-faint">Nothing recorded yet.</li>
+  {/each}
+</ul>
+
+<form
+  method="POST"
+  action="?/stock"
+  use:enhance={() =>
+    async ({ update }) => {
+      await update();
+      pantryText = '';
+    }}
+  class="mt-4 flex gap-3"
+  data-testid="add-pantry"
+>
+  <Input name="names" bind:value={pantryText} placeholder="eggs, butter, flour" class="min-w-0 flex-1" />
+  <Button type="submit" variant="primary" icon="plus">add</Button>
+</form>

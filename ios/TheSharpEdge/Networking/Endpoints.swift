@@ -60,6 +60,12 @@ struct Endpoints {
         if fast { query["fast"] = "true" }
         return url("/search", query: query)
     }
+    func diners() -> URL? { url("/diners") }
+    func diner(_ id: UUID) -> URL? { url("/diners/\(id.uuidString.lowercased())") }
+    func pantry() -> URL? { url("/pantry") }
+    func pantryItem(_ key: String) -> URL? { url("/pantry/\(key.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? key)") }
+    func gear() -> URL? { url("/equipment") }
+    func gearItem(_ id: UUID) -> URL? { url("/equipment/\(id.uuidString.lowercased())") }
     func parsePassage() -> URL? { url("/recipes/parse-passage") }
     func parseText() -> URL? { url("/recipes/parse-text") }
     func libraryBooks() -> URL? { url("/library/books") }

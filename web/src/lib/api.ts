@@ -349,8 +349,24 @@ export const listGear = async (fetchFn: typeof fetch) =>
 
 export const createGear = (
   fetchFn: typeof fetch,
-  body: { kind: string; name: string; gf_dedicated: boolean }
+  body: { kind: string; name: string; gf_dedicated: boolean; capacity_ml?: number | null }
 ) => authed(fetchFn, 'POST', '/equipment', body);
+
+/** What is in the house, one item per merge key (`/pantry`). */
+export interface PantryItem {
+  key: string;
+  name: string;
+  added_at: string;
+}
+
+export const listPantry = async (fetchFn: typeof fetch) =>
+  (await authed(fetchFn, 'GET', '/pantry')).json() as Promise<PantryItem[]>;
+
+export const addPantry = (fetchFn: typeof fetch, names: string[]) =>
+  authed(fetchFn, 'POST', '/pantry', { names });
+
+export const removePantry = (fetchFn: typeof fetch, key: string) =>
+  authed(fetchFn, 'DELETE', `/pantry/${encodeURIComponent(key)}`);
 
 // A PUT replaces the record, so every field goes back — leaving out capacity and size
 // would wipe them on a toggle, the same shape as the equipment-needs wipe fixed earlier.

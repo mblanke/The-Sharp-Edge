@@ -199,6 +199,45 @@ final class LocalDataSource: DataSource {
         throw APIError.localOnly("Opening a cookbook page")
     }
 
+    // MARK: - The kitchen (slice 4): kept on the device, deletions marked not erased
+
+    func diners() async throws -> [Diner] { KitchenRows.liveDiners(await store.diners()) }
+    func saveDiner(id: UUID?, _ body: DinerIn) async throws -> Diner {
+        var rows = await store.diners()
+        let row = try KitchenRows.saveDiner(&rows, id: id, body)
+        await store.saveDiners(rows)
+        return row
+    }
+    func deleteDiner(_ id: UUID) async throws {
+        var rows = await store.diners()
+        try KitchenRows.remove(&rows, where: { $0.id == id && $0.removedAt == nil }) { $0.removedAt = Date() }
+        await store.saveDiners(rows)
+    }
+    func pantry() async throws -> [PantryItem] { KitchenRows.livePantry(await store.pantry()) }
+    func pantryAdd(_ names: [String]) async throws -> [PantryItem] {
+        var rows = await store.pantry()
+        KitchenRows.addPantry(&rows, names: names)
+        await store.savePantry(rows)
+        return KitchenRows.livePantry(rows)
+    }
+    func pantryRemove(_ key: String) async throws {
+        var rows = await store.pantry()
+        try KitchenRows.remove(&rows, where: { $0.key == key && $0.removedAt == nil }) { $0.removedAt = Date() }
+        await store.savePantry(rows)
+    }
+    func gear() async throws -> [Gear] { KitchenRows.liveGear(await store.gear()) }
+    func saveGear(id: UUID?, _ body: GearIn) async throws -> Gear {
+        var rows = await store.gear()
+        let row = try KitchenRows.saveGear(&rows, id: id, body)
+        await store.saveGear(rows)
+        return row
+    }
+    func deleteGear(_ id: UUID) async throws {
+        var rows = await store.gear()
+        try KitchenRows.remove(&rows, where: { $0.id == id && $0.removedAt == nil }) { $0.removedAt = Date() }
+        await store.saveGear(rows)
+    }
+
     func search(_ q: String, topK: Int, book: String?, fast: Bool) async throws -> [ChunkOut] {
         throw APIError.localOnly("Library search")
     }

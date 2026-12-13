@@ -327,6 +327,37 @@ final class APIClient: DataSource {
         return try await run(req, as: [ChunkOut].self)
     }
 
+    // MARK: - The kitchen
+
+    func diners() async throws -> [Diner] { try await run(request(endpoints.diners()), as: [Diner].self) }
+    func saveDiner(id: UUID?, _ body: DinerIn) async throws -> Diner {
+        let data = try JSONCoding.encoder.encode(body)
+        let req = try id.map { try request(endpoints.diner($0), method: "PUT", authed: true, body: data) }
+            ?? request(endpoints.diners(), method: "POST", authed: true, body: data)
+        return try await run(req, as: Diner.self)
+    }
+    func deleteDiner(_ id: UUID) async throws {
+        _ = try await perform(request(endpoints.diner(id), method: "DELETE", authed: true))
+    }
+    func pantry() async throws -> [PantryItem] { try await run(request(endpoints.pantry()), as: [PantryItem].self) }
+    func pantryAdd(_ names: [String]) async throws -> [PantryItem] {
+        let data = try JSONCoding.encoder.encode(PantryAdd(names: names))
+        return try await run(request(endpoints.pantry(), method: "POST", authed: true, body: data), as: [PantryItem].self)
+    }
+    func pantryRemove(_ key: String) async throws {
+        _ = try await perform(request(endpoints.pantryItem(key), method: "DELETE", authed: true))
+    }
+    func gear() async throws -> [Gear] { try await run(request(endpoints.gear()), as: [Gear].self) }
+    func saveGear(id: UUID?, _ body: GearIn) async throws -> Gear {
+        let data = try JSONCoding.encoder.encode(body)
+        let req = try id.map { try request(endpoints.gearItem($0), method: "PUT", authed: true, body: data) }
+            ?? request(endpoints.gear(), method: "POST", authed: true, body: data)
+        return try await run(req, as: Gear.self)
+    }
+    func deleteGear(_ id: UUID) async throws {
+        _ = try await perform(request(endpoints.gearItem(id), method: "DELETE", authed: true))
+    }
+
     func libraryStatus() async throws -> LibraryStatus {
         try await run(request(endpoints.libraryBooks()), as: LibraryStatus.self)
     }

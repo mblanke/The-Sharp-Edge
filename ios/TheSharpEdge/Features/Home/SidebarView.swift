@@ -103,6 +103,7 @@ struct SidebarView: View {
             Section {
                 navRow("Meal plan", systemImage: "calendar", route: .plan)
                 navRow("Shopping list", systemImage: "cart", route: .shopping)
+                navRow("Kitchen", systemImage: "refrigerator", route: .kitchen)
                 // Absent rather than disabled on a device-hosted notebook. These read
                 // the owner's private cookbook corpus, which is not part of what gets
                 // shared (CLAUDE.md §1) — and a greyed-out row advertises it.

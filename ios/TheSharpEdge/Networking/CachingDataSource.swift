@@ -173,6 +173,15 @@ final class CachingDataSource: DataSource {
     func planPushToShopping(week: String) async throws -> [ShoppingItem] {
         try await upstream.planPushToShopping(week: week)
     }
+    func diners() async throws -> [Diner] { try await upstream.diners() }
+    func saveDiner(id: UUID?, _ body: DinerIn) async throws -> Diner { try await upstream.saveDiner(id: id, body) }
+    func deleteDiner(_ id: UUID) async throws { try await upstream.deleteDiner(id) }
+    func pantry() async throws -> [PantryItem] { try await upstream.pantry() }
+    func pantryAdd(_ names: [String]) async throws -> [PantryItem] { try await upstream.pantryAdd(names) }
+    func pantryRemove(_ key: String) async throws { try await upstream.pantryRemove(key) }
+    func gear() async throws -> [Gear] { try await upstream.gear() }
+    func saveGear(id: UUID?, _ body: GearIn) async throws -> Gear { try await upstream.saveGear(id: id, body) }
+    func deleteGear(_ id: UUID) async throws { try await upstream.deleteGear(id) }
     func search(_ q: String, topK: Int, book: String?, fast: Bool) async throws -> [ChunkOut] {
         try await upstream.search(q, topK: topK, book: book, fast: fast)
     }
