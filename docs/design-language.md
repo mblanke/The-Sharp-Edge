@@ -159,7 +159,7 @@ Slide Over and Stage Manager windows get the layout their width earns.
 | < 640 px | phone; Slide Over | single column, compact type; cook mode fills the screen |
 | 640–743 px | phone landscape; narrow Split View | single column, compact type |
 | 744–899 px | iPad portrait (mini 744, Air 820, 11" 834); half Split View | single 680 px column, **regular** type |
-| ≥ 900 px | iPad landscape, 13" portrait (1024), two-thirds Split View, Stage Manager | shell widens to 960 px; **recipe page in two columns** — ingredients left, method right, notes below; **cook mode in two columns** — the step left, live scaled ingredients right |
+| ≥ 900 px | iPad landscape, 13" portrait (1024), two-thirds Split View, Stage Manager | shell widens to 960 px; **recipe page in two columns** — ingredients left, method right, notes below; **cook mode in two columns** — the step left, live scaled ingredients right; **shopping list in two columns**, an aisle never split |
 | 1024–1366 px landscape | `/kitchen` — the counter display | no nav; the current step, the running timers and the shopping list at `cook` size |
 
 Rules for every width:
@@ -169,7 +169,8 @@ Rules for every width:
   gets a stuck hover.
 - **Keyboard.** ⌘K search from anywhere; ⌘N new recipe; ← → and space move between steps
   in cook mode; T starts or pauses the step timer; I opens the ingredients; Esc exits;
-  ⌘Z undoes a stray step. The list lives in Settings → Keyboard.
+  ⌘Z undoes a stray step; `g` then a letter jumps between sections; `?` opens the full
+  list as a sheet on any page. The list also lives in Settings → Keyboard.
 - **Safe area.** `viewport-fit=cover`; the shell pads by `env(safe-area-inset-*)`; the
   timer tray and toasts sit above the home indicator.
 - **PWA.** `display: standalone`, `orientation: any` — the iPad in its stand is in either

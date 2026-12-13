@@ -213,5 +213,10 @@
       <span class="qty text-ink">Esc</span> · close a sheet, or leave cook mode
     </li>
     <li class="py-1"><span class="qty text-ink">⌘Z</span> · undo a stray step</li>
+    <li class="py-1">
+      <span class="qty text-ink">g</span> then <span class="qty text-ink">r l a p s t k n</span> · jump to recipes, library,
+      ask, plan, list, table, kitchen, add
+    </li>
+    <li class="py-1"><span class="qty text-ink">?</span> · every shortcut, on any page</li>
   </ul>
 </section>
