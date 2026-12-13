@@ -5,10 +5,9 @@ are swept by rag-ingest.timer every 6 h and embedded on the GB10 nodes.
 This client only retrieves, filtered to the Cooking source folder.
 """
 
-from typing import Any
-
 import logging
 import time
+from typing import Any
 
 import httpx
 from fastapi import HTTPException
@@ -18,8 +17,6 @@ from app.services.expand import expand_passages
 from app.services.lexical import hybrid_order
 from app.services.named_book import merge_named_first, named_book_globs
 from app.services.passages import to_passages
-
-
 
 logger = logging.getLogger("sharp-edge")
 
