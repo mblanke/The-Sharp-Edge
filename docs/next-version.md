@@ -105,8 +105,11 @@ Cut or moved, still owed:
 - "Home sorted by pantry" shipped as a list on Kitchen; home order is unchanged.
 - Pantry matching is literal: "salmon" in the pantry does not cover "salmon fillet" (seen in the
   simulator; the rule is fixture-pinned on all three surfaces).
-- Not exercised: the shared-gear warning end to end on iOS (the sample recipes carry no gear
-  needs), and web Playwright (Docker still holds :8001).
+- Web Playwright not run (Docker still holds :8001). The web half was checked by hand instead,
+  against the seeded e2e API on :8011: verdict, ceiling, shared colander, grams, baker's %, swaps
+  filtered for a celiac, and the pantry add/remove/rank on /kitchen.
+- Pantry "missing" names from the server can come out mangled ("1 3 cup fresh raspberrie"); this
+  predates slice 4.
 
 ## Slice 5 — Content: 26 → 260 recipes (roadmap-v2 Phase 3)
 

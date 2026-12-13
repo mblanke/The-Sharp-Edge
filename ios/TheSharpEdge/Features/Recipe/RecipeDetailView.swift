@@ -175,7 +175,11 @@ struct RecipeDetailView: View {
                                 Text("scaled from \(recipe.baseYield)")
                                     .font(Typography.mono(12)).foregroundStyle(Theme.faint)
                             }
-                            if let c = store.ceiling, let pot = c.limiting, store.maxYield < recipe.baseYield * 4 {
+                            if let c = store.ceiling, let pot = c.limiting, let f = c.maxFactor, f < 1 {
+                                // Even the recipe as written overflows: the stepper still allows it, the note says so.
+                                Text("too much for the \(pot) as written — use a bigger pot or two")
+                                    .font(Typography.mono(12)).foregroundStyle(Theme.accent)
+                            } else if let c = store.ceiling, let pot = c.limiting, store.maxYield < recipe.baseYield * 4 {
                                 // The server calls the ceiling advisory (routers/recipes.py); the stepper clamps and says why.
                                 Text("up to \(store.maxYield) — the \(pot) is the largest that fits")
                                     .font(Typography.mono(12)).foregroundStyle(Theme.faint)

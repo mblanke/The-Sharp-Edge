@@ -45,6 +45,7 @@ struct CookTogetherView: View {
                     DatePicker("Plate at", selection: $target, displayedComponents: .hourAndMinute)
                         .font(Typography.body(15, weight: .semibold))
                 }
+                .paperRow()
                 Section {
                     TimelineView(.periodic(from: .now, by: 15)) { ctx in
                         let current = Orchestrate.currentEntry(timeline, targetMs: ms(target), nowMs: ms(ctx.date))
@@ -68,7 +69,9 @@ struct CookTogetherView: View {
                         }
                     }
                 } header: { SectionHeaderLabel(text: "Timeline") }
+                .paperRow()
             }
+            .paperList()
             .navigationTitle("Cook together")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }

@@ -146,7 +146,8 @@ final class RecipeDetailStore: ObservableObject {
         return rows.map { row in
             var row = row
             let i = row.ingredient
-            if i.amount != 0, let g = Density.gramsDisplay(i.amount * factor, unit: i.unit, name: i.name) { row.display = g }
+            // "0 g" (two bay leaves) reads as "none": keep the written measure instead.
+            if i.amount != 0, let g = Density.gramsDisplay(i.amount * factor, unit: i.unit, name: i.name), g != "0 g" { row.display = g }
             return row
         }
     }
@@ -158,8 +159,11 @@ final class RecipeDetailStore: ObservableObject {
     }
 
     /// Swaps safe for everyone on the list (Substitutions.forConstraints), nil when the table has none.
+    /// None at all when the table could not be read: an unfiltered list could offer a celiac
+    /// the wheat flour it avoids, on the very page that says it couldn't check.
     func swaps(for name: String) -> Substitutions.Match? {
-        Substitutions.forConstraints(name, constraints: Array(Set(diners.flatMap(\.constraints))))
+        if kitchenUnknown { return nil }
+        return Substitutions.forConstraints(name, constraints: Array(Set(diners.flatMap(\.constraints))))
     }
 
     var sections: [Grouping.IngredientSection] { Grouping.sections(scaledRows) }

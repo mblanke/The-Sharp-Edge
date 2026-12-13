@@ -216,10 +216,14 @@ actor LocalStore {
     private func appendVersion(_ recipe: inout LocalRecipe, label: String?,
                                ingredients: [Ingredient], steps: [Step], notes: [String]) {
         let next = (recipe.versions.map(\.version).max() ?? 0) + 1
+        // Equipment needs carry forward, as the server's PUT does: no iPad screen edits them,
+        // and they are the only input the celiac shared-gear warning has (CLAUDE.md §1).
+        let equipment = recipe.current?.equipment
         for i in recipe.versions.indices { recipe.versions[i].isCurrent = false }
         recipe.versions.append(
             VersionOut(id: UUID(), version: next, label: label, ingredients: ingredients,
-                       steps: steps, notes: notes, isCurrent: true, createdAt: Date()))
+                       steps: steps, notes: notes, isCurrent: true, createdAt: Date(),
+                       equipment: equipment))
     }
 
     // MARK: - Shopping

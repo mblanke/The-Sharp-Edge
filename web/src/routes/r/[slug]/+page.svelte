@@ -116,7 +116,11 @@
   function rowDisplay(ing: Ingredient, i: number): string {
     if (ing.amount === 0) return '—';
     // Weights: rows the density table can't weigh keep their own measure.
-    if (weights) return gramsDisplay(ing.amount * factor, ing.unit, ing.name) ?? convertDisplay(ing.amount * factor, ing.unit, 'metric');
+    if (weights) {
+      const g = gramsDisplay(ing.amount * factor, ing.unit, ing.name);
+      // "0 g" (two bay leaves) reads as "none": keep the written measure instead.
+      if (g && g !== '0 g') return g;
+    }
     if (units === 'recipe') return serverDisplays?.[i] ?? scaledDisplay(ing.amount, ing.unit, factor);
     return convertDisplay(ing.amount * factor, ing.unit, units);
   }
@@ -429,7 +433,11 @@
     </div>
   {/if}
 
-  {#if data.ceiling?.limiting && maxYield < recipe.base_yield * 4}
+  {#if data.ceiling?.limiting && data.ceiling.max_factor != null && data.ceiling.max_factor < 1}
+    <p class="mt-1 font-mono text-[11px] text-accent" data-testid="ceiling">
+      too much for the {data.ceiling.limiting} as written — use a bigger pot or two
+    </p>
+  {:else if data.ceiling?.limiting && maxYield < recipe.base_yield * 4}
     <p class="mt-1 font-mono text-[11px] text-faint" data-testid="ceiling">
       up to {maxYield} — the {data.ceiling.limiting} is the largest that fits
     </p>
@@ -553,7 +561,7 @@
         {/if}
         <ul class="list-none p-0">
           {#each shown.ingredients as ing, i (i)}
-            {@const swap = forConstraints(ing.name, data.tableConstraints)}
+            {@const swap = data.tableConstraints ? forConstraints(ing.name, data.tableConstraints) : null}
             {#if sectionChanged(shown.ingredients, i)}
               <li class="pt-3 pb-1 font-mono text-[10.5px] text-accent uppercase tracking-widest">
                 {ing.section}

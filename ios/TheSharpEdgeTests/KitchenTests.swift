@@ -128,3 +128,72 @@ final class RecipeDensityTests: XCTestCase {
         }
     }
 }
+
+/// The slice 4 acceptance line, in local notebook mode: no server in the loop.
+final class LocalKitchenAcceptanceTests: XCTestCase {
+    private var directory: URL!
+    private var store: LocalStore!
+    private var source: LocalDataSource!
+
+    override func setUp() async throws {
+        directory = FileManager.default.temporaryDirectory.appendingPathComponent("accept-\(UUID().uuidString)")
+        store = LocalStore(directory: directory)
+        source = LocalDataSource(store: store)
+        _ = try await source.createRecipe(RecipeCreate(
+            slug: "stew", title: "Stew", category: "Soups & Stews", baseYield: 4, yieldWord: "servings",
+            status: "active",
+            ingredients: [Ingredient(amount: 2, unit: "lb", name: "beef chuck"),
+                          Ingredient(amount: 4, unit: "cup", name: "beef broth")],
+            steps: [Step(text: "Drain the beans."), Step(text: "Simmer.")], notes: []))
+        // Needs arrive by import from a server; write them the way the import does.
+        var r = try await store.recipe("stew")
+        r.versions[0].equipment = [EquipmentNeed(kind: "tool", name: "colander", stepIndex: 0)]
+        await store.save(r)
+    }
+
+    override func tearDown() async throws { try? FileManager.default.removeItem(at: directory) }
+
+    @MainActor
+    func testACeliacIsWarnedAboutASharedColanderAndNotAGFOne() async throws {
+        _ = try await source.saveDiner(id: nil, DinerIn(name: "Sam", constraints: ["celiac"]))
+        let colander = try await source.saveGear(id: nil, GearIn(kind: "tool", name: "colander"))
+        // An edit on the iPad must not erase the needs: they are the warning's only input.
+        _ = try await source.updateRecipe("stew", RecipeUpdate(
+            ingredients: [Ingredient(amount: 2, unit: "lb", name: "beef chuck")],
+            steps: [Step(text: "Drain the beans."), Step(text: "Simmer.")], notes: []))
+
+        let page = RecipeDetailStore()
+        await page.load(source, slug: "stew")
+        XCTAssertEqual(page.sharedGear.map(\.name), ["colander"])
+        XCTAssertEqual(page.sharedGear.first?.stepIndex, 0)
+
+        var dedicated = GearIn(kind: "tool", name: "colander")
+        dedicated.gfDedicated = true
+        _ = try await source.saveGear(id: colander.id, dedicated)
+        await page.load(source, slug: "stew")
+        XCTAssertTrue(page.sharedGear.isEmpty)
+    }
+
+    @MainActor
+    func testThePantryRanksItAndASmallPotClampsIt() async throws {
+        _ = try await source.pantryAdd(["beef chuck"])
+        let ranked = try await source.whatCanIMake()
+        XCTAssertEqual(ranked.first?.slug, "stew")
+        XCTAssertEqual(ranked.first?.missingNames, ["beef broth"])
+
+        _ = try await source.saveGear(id: nil, GearIn(kind: "pot", name: "Milk pan", capacityMl: 500))
+        let page = RecipeDetailStore()
+        await page.load(source, slug: "stew")
+        XCTAssertLessThan(try XCTUnwrap(page.ceiling?.maxFactor), 1, "a litre of broth does not fit 500 ml")
+        XCTAssertEqual(page.maxYield, page.base, "never below the recipe as written")
+    }
+
+    @MainActor
+    func testNoSwapsWhenTheTableCannotBeRead() async throws {
+        let page = RecipeDetailStore()
+        await page.load(source, slug: "stew")
+        XCTAssertNotNil(page.swaps(for: "bread flour"))
+        page.kitchenUnknown = true
+        XCTAssertNil(page.swaps(for: "bread flour"), "an unfiltered list could offer a celiac wheat")
+    }
+}

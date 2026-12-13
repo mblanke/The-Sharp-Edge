@@ -26,7 +26,8 @@ async function guarded<T>(op: () => Promise<T>) {
 // it is kept gluten-free, and no screen could record either — so the check that warns
 // a celiac about a shared colander had never once had a colander to warn about.
 export const load: PageServerLoad = async ({ fetch }) => {
-  const [gear, pantry] = await Promise.all([listGear(fetch), listPantry(fetch)]);
+  // The pantry is a convenience; the gear list is where GF-only is recorded, so it loads alone if need be.
+  const [gear, pantry] = await Promise.all([listGear(fetch), listPantry(fetch).catch(() => [])]);
   const canMake = pantry.length ? await rankByPantry(fetch).catch(() => []) : [];
   return { gear, pantry, canMake: canMake.slice(0, 12) };
 };
