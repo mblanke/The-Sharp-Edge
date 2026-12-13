@@ -117,3 +117,80 @@ async def test_retrieve_book_scope_matches_basename_case_insensitive():
     # never leaks outside the Cooking folder even if the name would match
     out = await rag.retrieve("ribs", books=["sans-660.pdf"])
     assert out == []
+
+
+# --- retrieval cache: a repeated question must not pay Atlas's rerank again ---
+
+
+def counting(chunks_by_call=None, fail_first=False):
+    """Handler that counts /retrieve calls; returns `chunks_by_call[i]` (default CHUNKS)."""
+    calls = {"n": 0}
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        if fail_first and calls["n"] == 1:
+            raise httpx.ConnectError("boom")
+        chunks = chunks_by_call[calls["n"] - 1] if chunks_by_call else CHUNKS
+        return httpx.Response(200, json={"chunks": chunks})
+
+    return handler, calls
+
+
+async def test_repeat_query_served_from_cache():
+    handler, calls = counting()
+    rag = AtlasRag(base_url="http://rag.test", client=make_client(handler))
+    first = await rag.retrieve("Beurre blanc?", as_passages=False)
+    second = await rag.retrieve("beurre  blanc", as_passages=False)
+    assert second == first and first
+    assert calls["n"] == 1
+
+
+async def test_different_books_not_shared():
+    handler, calls = counting()
+    rag = AtlasRag(base_url="http://rag.test", client=make_client(handler))
+    await rag.retrieve("short ribs", as_passages=False, books=["keller-under-pressure.epub"])
+    await rag.retrieve("short ribs", as_passages=False)
+    assert calls["n"] == 2
+
+
+async def test_empty_result_not_cached():
+    handler, calls = counting(chunks_by_call=[[], CHUNKS])
+    rag = AtlasRag(base_url="http://rag.test", client=make_client(handler))
+    assert await rag.retrieve("x", as_passages=False) == []
+    assert await rag.retrieve("x", as_passages=False)
+    assert calls["n"] == 2
+
+
+async def test_unreachable_not_cached():
+    handler, calls = counting(fail_first=True)
+    rag = AtlasRag(base_url="http://rag.test", client=make_client(handler))
+    with pytest.raises(HTTPException):
+        await rag.retrieve("x", as_passages=False)
+    assert await rag.retrieve("x", as_passages=False)
+    assert calls["n"] == 2
+
+
+async def test_expired_entry_refetches(monkeypatch):
+    import app.services.atlas_rag as mod
+
+    now = [1000.0]
+    monkeypatch.setattr(mod.time, "monotonic", lambda: now[0])
+    handler, calls = counting()
+    rag = AtlasRag(base_url="http://rag.test", client=make_client(handler))
+    await rag.retrieve("x", as_passages=False)
+    now[0] += mod._CACHE_TTL_S + 1
+    await rag.retrieve("x", as_passages=False)
+    assert calls["n"] == 2
+
+
+async def test_cache_is_bounded(monkeypatch):
+    import app.services.atlas_rag as mod
+
+    monkeypatch.setattr(mod, "_CACHE_MAX", 2)
+    handler, calls = counting()
+    rag = AtlasRag(base_url="http://rag.test", client=make_client(handler))
+    for q in ("a", "b", "c"):
+        await rag.retrieve(q, as_passages=False)
+    assert len(rag._cache) == 2
+    await rag.retrieve("a", as_passages=False)  # evicted, so refetched
+    assert calls["n"] == 4

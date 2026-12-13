@@ -37,24 +37,17 @@ api 1949 / 2 skipped, iOS 273 / 1 skipped.
 - [ ] Check: `/api/v1/healthz`, alembic at 0017, `POST /recipes/parse-text` answers 401 (it exists) instead of 405.
 - [ ] Measure the table again against HEAD. Every number above becomes a HEAD number.
 
-## Slice 1 — Search cache: repeat queries > 100x
+## Slice 1 — Search cache: repeat queries > 100x ✅ built 2026-12-12
 
-**Files:** create `api/app/services/retrieval_cache.py`. Modify `api/app/services/atlas_rag.py`
-(`retrieve`, around lines 64–135) and `api/app/config.py`. Test in `api/tests/test_retrieval_cache.py`.
+A dict on `AtlasRag` in `api/app/services/atlas_rag.py`. No new module, setting or dependency.
+`retrieve` checks it first; the old body is `_retrieve`, unchanged.
 
-- `RetrievalCache(ttl_s: int, max_entries: int)` with `get(key) -> list[dict] | None` and `put(key, value)`.
-  It is in-process, an LRU with a TTL. No Redis: one api container, one household.
-- Key: `(normalise(question), keep, tuple(sorted(books or ())), as_passages)`. `normalise` means
-  casefold, collapse whitespace and strip trailing `?`.
-- Config: `RETRIEVAL_CACHE_TTL_S=21600`, which matches the 6 h `rag-ingest.timer`, and
-  `RETRIEVAL_CACHE_MAX=512`. Add both to `.env.example`.
-- Do not cache a 502 or an empty result. An Atlas outage must not get pinned for 6 h.
-- Tier: a cache entry holds corpus text. It lives only in api memory and is never written to
-  disk or exposed on any route. The tier firewall in `llm.py` stays unchanged, because the cached
-  chunks go down the same path to the same local model.
-- [ ] Tests: hit returns the same list without calling the HTTP mock; expired entry refetches; a 502 is not cached; `"Beurre blanc?"` and `"beurre  blanc"` share a key; different `books` do not share a key; LRU evicts the oldest entry at `max+1`.
-- [ ] `cd api && uv run --extra dev pytest tests/test_retrieval_cache.py tests/test_atlas_rag.py tests/test_library_api.py`
-- [ ] Commit `perf(api): repeated library searches are answered from memory`.
+- Key: normalised question (casefold, whitespace collapsed, trailing `?` dropped), `top_k`, sorted `books`, `as_passages`.
+- TTL 6 h, which matches `rag-ingest.timer`. At most 512 entries; the oldest goes first.
+- Empty results and 502s are never stored, so an Atlas outage is not pinned.
+- Both `/search` and `/ask` get it. Cached chunks stay in api memory and follow the same local-only path, so the tier firewall is unchanged.
+- Known limit: one cache per process, emptied on restart. That is fine at one worker.
+- Tests in `api/tests/test_atlas_rag.py`. The live 7 s → <50 ms check waits on slice 0.
 
 ## Slice 2 — Server-Timing on every route, then decide the web target
 

@@ -41,3 +41,7 @@ Handoff notes between machines. Newest entry last. No secrets.
 - Wrote `docs/next-version.md`: measured baseline + 10x targets per metric, six slices. It reverses roadmap-v2's "10x arc abandoned" line on purpose and says so; needs owner yes.
 - Measured live (Atlas still on 2026-09-06 containers): `/search` 6.9–7.4 s (rag-api rerank-bound: 3.3 s at top_k 8, 6.1 s at 20); recipe reads ~80 ms idle; web `/` 0.2–8.5 s, unexplained (Atlas under load).
 - No code changed. Next step: owner approves, then slice 1 (in-process retrieval cache in `atlas_rag.py`).
+
+### 2026-12-12 (later) — Mac — slice 1: search cache
+- `AtlasRag.retrieve` now answers repeated questions from an in-process cache (6 h TTL, 512 entries, empties and 502s never stored). Six tests added; api suite 1966 passed / 2 skipped.
+- Not verified live: Atlas still runs the September containers. Next step: owner runs slice 0 (backup → `up -d`), then time a repeated `/search`.
