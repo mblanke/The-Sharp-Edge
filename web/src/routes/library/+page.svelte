@@ -5,6 +5,8 @@
   import Input from '$lib/components/ui/Input.svelte';
   import Select from '$lib/components/ui/Select.svelte';
   import Skeleton from '$lib/components/ui/Skeleton.svelte';
+  import { settle } from '$lib/motion';
+  import { twoStage } from '$lib/search';
 
   let { data } = $props();
 
@@ -37,20 +39,24 @@
   let results = $state<Chunk[]>([]);
   let searching = $state(false);
   let searched = $state(false);
+  // false while the fast (unreranked) stage is on screen; the full stage replaces it
+  let final = $state(false);
   let errorMsg = $state('');
 
   async function search() {
     const q = query.trim();
     if (q.length < 2 || searching) return;
     searching = true;
+    searched = false;
     errorMsg = '';
     try {
       // over-fetch so more references make the cut, then group client-side
       const bookParam = bookFilter ? `&book=${encodeURIComponent(bookFilter)}` : '';
-      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&top_k=20${bookParam}`);
-      if (!res.ok) throw new Error(`search failed (${res.status})`);
-      results = await res.json();
-      searched = true;
+      await twoStage<Chunk>(`/api/search?q=${encodeURIComponent(q)}&top_k=20${bookParam}`, (chunks, isFinal) => {
+        results = chunks;
+        final = isFinal;
+        searched = true;
+      });
     } catch (e) {
       errorMsg = e instanceof Error ? e.message : String(e);
     } finally {
@@ -176,15 +182,19 @@
     <p class="mt-3 text-[13.5px] text-accent">{errorMsg}</p>
   {/if}
 
-  {#if searching}
+  {#if searching && !searched}
     <div class="mt-5 grid gap-2">
       <Skeleton class="h-5 w-2/5" />
       <Skeleton lines={3} class="h-16" />
     </div>
   {/if}
 
-  {#if searched && !searching}
-    <h3 class="mt-6 border-b border-line pb-1 font-mono text-label text-primary uppercase">Results</h3>
+  {#if searched}
+    <h3 class="mt-6 flex justify-between border-b border-line pb-1 font-mono text-label text-primary uppercase">
+      Results
+      {#if !final}<span class="text-faint" aria-live="polite">refining…</span>{/if}
+    </h3>
+    {#key final}<div in:settle>
     {#if !results.length}
       <p class="mt-2 text-[14px] text-faint">
         Nothing from the Cooking shelf matched — the books may still be waiting for the next index sweep.
@@ -239,6 +249,7 @@
         {/each}
       </section>
     {/each}
+    </div>{/key}
   {/if}
 
   <h3 class="mt-8 border-b border-line pb-1 font-mono text-label text-primary uppercase">On the shelf</h3>

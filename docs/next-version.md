@@ -19,7 +19,7 @@ September code unless it is marked as HEAD.
 |---|---|---|---|---|
 | `GET /search` (library), cold query | **6.9–7.4 s** | ≤ 3.5 s | 2x | Needs new work. HEAD still fetches `rag_fetch_k=24`. Direct rag-api time scales with `top_k` (3.3 s at 8, 6.1 s at 20), so the reranker on Atlas is the cost. Deploying HEAD does not fix it. |
 | `GET /search`, repeated query | 6.9–7.4 s | ≤ 0.05 s | **>100x** | Needs new work: result cache (slice 1). |
-| `GET /search`, cold, first results on screen | 7 s | ≤ 0.7 s | **10x** | Needs an Atlas change: a rerank-off flag on rag-api, so results stream vector-first and reranked results replace them. Outside this repo. |
+| `GET /search`, cold, first results on screen | 7 s | ≤ 0.7 s → **0.19–0.30 s measured** | **~25x** | Needs an Atlas change: a rerank-off flag on rag-api, so results stream vector-first and reranked results replace them. Outside this repo. |
 | `/ask` time to first token | not measured | — | — | Not measured: no GPU load test from this app (CLAUDE.md §9). |
 | `GET /recipes`, `/recipes/{slug}`, `/healthz` | 77–100 ms when Atlas is idle | — | **none available** | Mostly network. There is no 10x here. |
 | `GET /library/books` | 0.28–1.17 s | ≤ 0.1 s | ~10x | Needs new work: cache the coverage facet per ingest pass. |
@@ -58,11 +58,24 @@ A dict on `AtlasRag` in `api/app/services/atlas_rag.py`. No new module, setting 
   `ssr` minus the api's `app` time (curl the api route directly) is render time; `total` minus `ssr` is network.
 - [ ] Only then set a web target. If `/recipes` itself is slow under load, that is Atlas contention, not app code; write it down and do not "optimise" it here.
 
-## Slice 3 — First results in under 0.7 s (needs Atlas)
+## Slice 3 — First results in under 0.7 s ✅ built 2026-12-13
 
-- [ ] Atlas side, in `soadmin/atlas-stack`: rag-api `/retrieve` accepts `rerank: false`. Kanzo task on that project. Atlas changes go through the `atlas-remote-exec` skill, not from here.
-- [ ] App side: `/search?stage=fast` and a web/iOS client that shows vector-order results at once, then swaps in the reranked order. The swap uses the `settle` motion verb (`shared/design/motion.json`) so results do not jump.
-- [ ] Lower `rag_fetch_k` from 24 to 12. Do this only after the eval harness (`api/evalkit`) shows no recall loss on its query set. Measured: about 2x on cold queries.
+Where the 7 s went, measured inside rag-api on Atlas: query expansion (an LLM call per
+search, at temperature 0.7) took about 1 s, and it tripled the passages to rerank, at about
+45 ms each. Embedding plus search took 0.1 s.
+
+- [x] Atlas: rag-api `/retrieve` accepts `expand` and `rerank`, both defaulting to on (built by the RAG session, Atlas commit `380ec98`).
+- [x] App: every search sends `expand: false`. The evalkit ratchet scored 25/26 with expansion on, with it off, and with off plus fetch_k 12: the same single miss each time (Kanzo the-sharp-edge#155, which predates this change).
+- [x] `rag_fetch_k` 24 → 12. **Atlas's `/opt/stacks/sharp-edge/.env` still sets `RAG_FETCH_K=24` and overrides this; change it to 12 at the slice 0 deploy.**
+- [x] `/search?fast=true`: hybrid order, no rerank, no named-book or neighbour round trips. The web library page and the iPad library both request fast and full together, show the fast results at once, and swap in the reranked ones with `settle`. `/ask` stays on the full path.
+
+Measured live with the new code (Mac → Atlas, top_k 20, three questions):
+
+| Stage | Before | Now |
+|---|---|---|
+| First results on screen | ~7 s | **0.19–0.30 s** |
+| Reranked results | ~7 s | 2.0–3.1 s |
+| Repeated question | ~7 s | ~0 ms (slice 1) |
 
 ## Slice 4 — Reach: 7/18 → 18/18 (roadmap-v2 Phase 2, unchanged)
 

@@ -46,7 +46,7 @@ final class APIClientTimeoutTests: XCTestCase {
     }
 
     func testSearchKeepsItsLongerWait() async throws {
-        _ = try await makeClient().search("beurre blanc", topK: 5, book: nil)
+        _ = try await makeClient().search("beurre blanc", topK: 5, book: nil, fast: false)
         XCTAssertEqual(Recorder.timeouts["GET /api/v1/search"], APIClient.searchTimeout)
     }
 

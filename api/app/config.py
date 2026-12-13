@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     rag_api_url: str = "http://100.110.190.10:8099"
     rag_source_folder: str = "Cooking"
     rag_top_k: int = 8
-    rag_fetch_k: int = 24  # over-fetch before the client-side folder filter
+    rag_fetch_k: int = 12  # rerank candidates (~45 ms each); 12 vs 24 lost no golden question (2026-12-13)
     # A question that names a book runs a second, deeper search that is then filtered
     # down to that book. It has to be deep because a named book can sit well below the
     # normal cut: measured, the Professional Chef's onion soup was at rank 25 for

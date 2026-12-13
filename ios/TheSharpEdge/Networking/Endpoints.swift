@@ -53,9 +53,11 @@ struct Endpoints {
     func planEntry(_ id: UUID) -> URL? { url("/plan/\(id.uuidString.lowercased())") }
     func planShopping(week: String) -> URL? { url("/plan/shopping-list", query: ["week": week]) }
 
-    func search(q: String, topK: Int, book: String? = nil) -> URL? {
+    /// `fast`: the unreranked first stage of a two-stage search (docs/next-version.md, slice 3).
+    func search(q: String, topK: Int, book: String? = nil, fast: Bool = false) -> URL? {
         var query = ["q": q, "top_k": String(topK)]
         if let book, !book.isEmpty { query["book"] = book }
+        if fast { query["fast"] = "true" }
         return url("/search", query: query)
     }
     func parsePassage() -> URL? { url("/recipes/parse-passage") }

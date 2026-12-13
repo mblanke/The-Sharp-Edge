@@ -21,7 +21,7 @@ class FakeRag:
         self.healthy = healthy
         self.calls: list[dict] = []
 
-    async def retrieve(self, question, top_k=None, books=None):
+    async def retrieve(self, question, top_k=None, books=None, fast=False):
         self.calls.append({"question": question, "top_k": top_k})
         return self.chunks
 
@@ -164,3 +164,17 @@ async def test_a_book_indexed_via_its_sidecar_is_not_reported_missing(client, mo
     book = (await client.get("/api/v1/library/books")).json()["books"][0]
     assert book["status"] == "indexed"
     assert book["chunks"] == 1177
+
+
+async def test_search_fast_flag_reaches_retrieval(client, monkeypatch):
+    from app.services import atlas_rag as rag_mod
+
+    seen = {}
+
+    async def fake(q, top_k=None, books=None, fast=False, **_):
+        seen["fast"] = fast
+        return []
+
+    monkeypatch.setattr(rag_mod.atlas_rag, "retrieve", fake)
+    res = await client.get("/api/v1/search", params={"q": "beurre blanc", "fast": "true"})
+    assert res.status_code == 200 and seen["fast"] is True

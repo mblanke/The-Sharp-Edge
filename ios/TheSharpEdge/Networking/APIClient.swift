@@ -321,8 +321,8 @@ final class APIClient: DataSource {
         }
     }
 
-    func search(_ q: String, topK: Int, book: String?) async throws -> [ChunkOut] {
-        var req = try request(endpoints.search(q: q, topK: topK, book: book))
+    func search(_ q: String, topK: Int, book: String?, fast: Bool) async throws -> [ChunkOut] {
+        var req = try request(endpoints.search(q: q, topK: topK, book: book, fast: fast))
         req.timeoutInterval = Self.searchTimeout
         return try await run(req, as: [ChunkOut].self)
     }

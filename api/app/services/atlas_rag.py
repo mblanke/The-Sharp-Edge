@@ -71,6 +71,7 @@ class AtlasRag:
         top_k: int | None = None,
         as_passages: bool = True,
         books: list[str] | None = None,
+        fast: bool = False,
     ) -> list[dict]:
         """`_retrieve`, answered from memory when the same question was asked recently.
 
@@ -82,11 +83,12 @@ class AtlasRag:
             top_k or settings.rag_top_k,
             tuple(sorted(books or ())),
             as_passages,
+            fast,
         )
         hit = self._cache.get(key)
         if hit and time.monotonic() - hit[0] < _CACHE_TTL_S:
             return hit[1]
-        out = await self._retrieve(question, top_k, as_passages, books)
+        out = await self._retrieve(question, top_k, as_passages, books, fast)
         if out:
             self._cache.pop(key, None)
             while len(self._cache) >= _CACHE_MAX:
@@ -100,6 +102,7 @@ class AtlasRag:
         top_k: int | None = None,
         as_passages: bool = True,
         books: list[str] | None = None,
+        fast: bool = False,
     ) -> list[dict]:
         """Vector + rerank retrieval, client-side filtered to the Cooking corpus.
 
@@ -108,6 +111,10 @@ class AtlasRag:
         services/passages.py). Without it, a query like "french onion soup" is topped
         by the *index entry* for that recipe rather than the recipe, because the index
         contains the phrase verbatim. Pass False to see the unprocessed ranking.
+
+        `fast` is the first stage of a two-stage search (docs/next-version.md, slice 3):
+        hybrid order with no rerank and no extra round trips, ~0.1 s at Atlas instead
+        of ~1.5 s. The client shows it at once and replaces it with the full result.
 
         `books` restricts results to the named source files (the /ask shelf selector),
         filtered here — rag-api can scope to a folder but not to a file.
@@ -133,6 +140,11 @@ class AtlasRag:
                     "question": question,
                     "top_k": fetch,
                     "source_folder": settings.rag_source_folder,
+                    # Expansion is an LLM call (~1 s) at temperature 0.7: the same
+                    # question returned different chunks run to run, and it tripled the
+                    # rerank bill. Measured by the evalkit ratchet before turning it off.
+                    "expand": False,
+                    "rerank": not fast,
                 },
             )
             res.raise_for_status()
@@ -152,6 +164,8 @@ class AtlasRag:
         passages = list(to_passages(scoped, keep=len(scoped) or keep))
         order = hybrid_order(question, passages)
         ranked = [passages[i] for i in order[:keep]]
+        if fast:
+            return ranked
 
         # Naming a book in prose is a weak signal to a vector search, and it weakens as
         # the shelf grows: "How does the CIA make french onion soup" was answered from
@@ -185,6 +199,8 @@ class AtlasRag:
                     "question": question,
                     "top_k": max(settings.rag_named_book_fetch_k, keep),
                     "source_folder": settings.rag_source_folder,
+                    "expand": False,
+                    "rerank": True,
                 },
             )
             res.raise_for_status()

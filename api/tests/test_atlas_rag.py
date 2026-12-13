@@ -194,3 +194,45 @@ async def test_cache_is_bounded(monkeypatch):
     assert len(rag._cache) == 2
     await rag.retrieve("a", as_passages=False)  # evicted, so refetched
     assert calls["n"] == 4
+
+
+# --- slice 3: no query expansion; a rerank-free fast stage ---
+
+
+def recording():
+    """Handler that records every /retrieve body and answers with CHUNKS."""
+    bodies: list[dict] = []
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        import json
+
+        if request.url.path == "/retrieve":
+            bodies.append(json.loads(request.content))
+        return httpx.Response(200, json={"chunks": CHUNKS})
+
+    return handler, bodies
+
+
+async def test_retrieve_never_asks_for_query_expansion():
+    handler, bodies = recording()
+    rag = AtlasRag(base_url="http://rag.test", client=make_client(handler))
+    await rag.retrieve("how does Keller cook short ribs", top_k=8)
+    assert bodies and all(b["expand"] is False for b in bodies)
+    assert all(b["rerank"] is True for b in bodies)
+
+
+async def test_fast_stage_skips_rerank_and_extra_round_trips():
+    handler, bodies = recording()
+    rag = AtlasRag(base_url="http://rag.test", client=make_client(handler))
+    out = await rag.retrieve("how does Keller cook short ribs", top_k=8, fast=True)
+    assert out
+    assert len(bodies) == 1  # no named-book second search
+    assert bodies[0]["rerank"] is False and bodies[0]["expand"] is False
+
+
+async def test_fast_and_full_never_share_a_cache_entry():
+    handler, bodies = recording()
+    rag = AtlasRag(base_url="http://rag.test", client=make_client(handler))
+    await rag.retrieve("short ribs", as_passages=False, fast=True)
+    await rag.retrieve("short ribs", as_passages=False)
+    assert [b["rerank"] for b in bodies] == [False, True]

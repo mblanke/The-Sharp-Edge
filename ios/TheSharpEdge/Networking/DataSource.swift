@@ -49,7 +49,8 @@ protocol DataSource: AnyObject {
     /// Push every planned recipe at its scale into the running shopping list.
     func planPushToShopping(week: String) async throws -> [ShoppingItem]
 
-    func search(_ q: String, topK: Int, book: String?) async throws -> [ChunkOut]
+    /// `fast`: hybrid order with no rerank, ~10x quicker; the full search replaces it.
+    func search(_ q: String, topK: Int, book: String?, fast: Bool) async throws -> [ChunkOut]
     /// One page of a source book as PDF bytes. Fetched rather than linked because the
     /// route needs the bearer token — it returns actual book content (CLAUDE.md §1).
     func sourcePage(path: String, page: Int) async throws -> Data

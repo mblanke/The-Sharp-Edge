@@ -50,3 +50,10 @@ Handoff notes between machines. Newest entry last. No secrets.
 - api responses carry `Server-Timing: app;dur=`; web pages carry `ssr;dur=` (new `web/src/hooks.server.ts`). api 1968 passed / 2 skipped; vitest 770; svelte-check 0 errors (17 old warnings in RecipeForm.svelte); production build checked by curl.
 - **Playwright not run:** Docker's port forward holds 127.0.0.1:8001, so the e2e API cannot bind. Free that port, then `cd web && npx playwright test`.
 - Next step: slice 0 (owner deploy), then the 50-sample measurement in `docs/next-version.md` slice 2.
+
+### 2026-12-13 — Mac — slice 3: two-stage library search
+- rag-api `/retrieve` got `expand` and `rerank` flags from the RAG session (Atlas commit 380ec98, restarted 08:30 EST).
+- App: searches send `expand: false`; `rag_fetch_k` 24 → 12; `/search?fast=true` skips rerank; web library and iPad library show fast results first, then the reranked ones. Live: first results 0.19–0.30 s (was ~7 s), reranked 2.0–3.1 s.
+- Ratchet: 25/26 in all three configurations; the one miss (GF flour substitution) predates this change → Kanzo the-sharp-edge#155.
+- Suites: api 1972 / 2 skipped, vitest 773, svelte-check 0 errors, iOS 281 / 1 skipped, fixtures/features/design checks clean. Playwright not run (Docker holds :8001).
+- **Owner, at slice 0:** set `RAG_FETCH_K=12` in `/opt/stacks/sharp-edge/.env` (it pins 24 and overrides the new default).

@@ -173,8 +173,8 @@ final class CachingDataSource: DataSource {
     func planPushToShopping(week: String) async throws -> [ShoppingItem] {
         try await upstream.planPushToShopping(week: week)
     }
-    func search(_ q: String, topK: Int, book: String?) async throws -> [ChunkOut] {
-        try await upstream.search(q, topK: topK, book: book)
+    func search(_ q: String, topK: Int, book: String?, fast: Bool) async throws -> [ChunkOut] {
+        try await upstream.search(q, topK: topK, book: book, fast: fast)
     }
     /// Not cached: a book page is only worth fetching when someone asks to read it, and
     /// caching pages of copyrighted books on the device is not something to do casually.
