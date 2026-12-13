@@ -385,6 +385,32 @@ export const updateGear = (fetchFn: typeof fetch, gear: Gear) =>
 export const deleteGear = (fetchFn: typeof fetch, id: string) =>
   authed(fetchFn, 'DELETE', `/equipment/${encodeURIComponent(id)}`);
 
+/** Can these diners eat it (services/constraints.py), and why not. */
+export interface Verdict {
+  verdict: 'ok' | 'warn' | 'swap' | 'fail';
+  issues: { constraint: string; ingredient?: string | null; reason: string; severity: string; diners: string[] }[];
+}
+
+export const getVerdict = async (fetchFn: typeof fetch, slug: string, dinerIds: string[]) =>
+  (await authed(
+    fetchFn,
+    'GET',
+    `/recipes/${encodeURIComponent(slug)}/constraints?diners=${dinerIds.map(encodeURIComponent).join(',')}`
+  )).json() as Promise<Verdict>;
+
+/** How far a recipe scales before it outgrows the largest vessel owned. */
+export interface Ceiling {
+  max_factor: number | null;
+  limiting: string | null;
+}
+
+export const getCeiling = (fetchFn: typeof fetch, slug: string) =>
+  get<Ceiling>(fetchFn, `/recipes/${encodeURIComponent(slug)}/ceiling`);
+
+/** Recipes in "what can I make" order, each naming what the pantry lacks. */
+export const rankByPantry = (fetchFn: typeof fetch) =>
+  get<(RecipeCard & { missing: number; missing_names: string[] })[]>(fetchFn, '/recipes?rank=pantry');
+
 /** What the kitchen lacks for a recipe, and — when a diner is celiac — the shared gear. */
 export const checkEquipment = async (fetchFn: typeof fetch, slug: string, dinerIds: string[]) =>
   (await authed(

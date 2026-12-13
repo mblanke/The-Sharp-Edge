@@ -223,7 +223,7 @@ struct RootView: View {
         case .glutenGuide:
             GlutenGuideView()
         case .kitchen:
-            KitchenView()
+            KitchenView(onOpenRecipe: { selection = .recipe($0) })
         case .settings:
             SettingsView()
         case .none:

@@ -358,6 +358,10 @@ final class APIClient: DataSource {
         _ = try await perform(request(endpoints.gearItem(id), method: "DELETE", authed: true))
     }
 
+    func whatCanIMake() async throws -> [PantryMatch] {
+        try await run(request(endpoints.rankedByPantry()), as: [PantryMatch].self)
+    }
+
     func libraryStatus() async throws -> LibraryStatus {
         try await run(request(endpoints.libraryBooks()), as: LibraryStatus.self)
     }

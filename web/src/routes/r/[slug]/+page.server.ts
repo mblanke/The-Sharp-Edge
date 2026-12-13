@@ -4,7 +4,9 @@ import {
   addRecipeToShopping,
   ApiError,
   checkEquipment,
+  getCeiling,
   getCookSessions,
+  getVerdict,
   getRecipe,
   getVersions,
   listDiners,
@@ -69,8 +71,21 @@ export const load: PageServerLoad = async ({ fetch, params }) => {
       .catch(() => null);
   }
 
+  // Everyone who lives here; guests are added for a meal, not assumed at every recipe.
+  // A reference card is not a meal, and nobody with a constraint means no verdict:
+  // a green "ok" that meant "nobody asked" would be a lie.
+  const household = (diners ?? []).filter((d) => d.household && d.constraints.length).map((d) => d.id);
+  const [verdict, ceiling] = await Promise.all([
+    household.length && recipe.category !== 'Reference'
+      ? getVerdict(fetch, params.slug, household).catch(() => null)
+      : null,
+    getCeiling(fetch, params.slug).catch(() => null)
+  ]);
+
   return {
     recipe,
+    verdict,
+    ceiling,
     celiacAtTable: celiac.length > 0,
     sharedGear,
     // API order is oldest-first (the iOS contract); the switcher shows newest first

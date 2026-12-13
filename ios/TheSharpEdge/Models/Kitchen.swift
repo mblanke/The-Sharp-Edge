@@ -47,6 +47,31 @@ struct PantryItem: Codable, Identifiable, Hashable {
 
 struct PantryAdd: Codable { var names: [String] }
 
+/// One row of "what can I make": a recipe and what the pantry lacks for it.
+struct PantryMatch: Codable, Identifiable, Hashable {
+    var slug: String
+    var title: String
+    var missing: Int
+    var missingNames: [String]
+    var id: String { slug }
+
+    enum CodingKeys: String, CodingKey {
+        case slug, title, missing
+        case missingNames = "missing_names"
+    }
+
+    /// The device-side ranking (Pantry.rank, fixture-pinned to the server).
+    static func rank(_ recipes: [(card: RecipeCard, ingredients: [Ingredient])], pantry: [PantryItem]) -> [PantryMatch] {
+        let titles = Dictionary(recipes.map { ($0.card.slug, $0.card.title) }, uniquingKeysWith: { a, _ in a })
+        let candidates = recipes.map {
+            Pantry.Candidate(slug: $0.card.slug, title: $0.card.title, noscale: $0.card.noscale, ingredients: $0.ingredients)
+        }
+        return Pantry.rank(candidates, pantry: pantry.map(\.name)).map {
+            PantryMatch(slug: $0.slug, title: titles[$0.slug] ?? $0.slug, missing: $0.missing, missingNames: $0.missingNames)
+        }
+    }
+}
+
 struct Gear: Codable, Identifiable, Hashable {
     var id: UUID
     var kind: String

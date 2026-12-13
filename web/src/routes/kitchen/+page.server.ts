@@ -7,6 +7,7 @@ import {
   deleteGear,
   listGear,
   listPantry,
+  rankByPantry,
   removePantry,
   updateGear
 } from '$lib/api';
@@ -26,7 +27,8 @@ async function guarded<T>(op: () => Promise<T>) {
 // a celiac about a shared colander had never once had a colander to warn about.
 export const load: PageServerLoad = async ({ fetch }) => {
   const [gear, pantry] = await Promise.all([listGear(fetch), listPantry(fetch)]);
-  return { gear, pantry };
+  const canMake = pantry.length ? await rankByPantry(fetch).catch(() => []) : [];
+  return { gear, pantry, canMake: canMake.slice(0, 12) };
 };
 
 export const actions: Actions = {

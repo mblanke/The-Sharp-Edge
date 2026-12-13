@@ -9,6 +9,8 @@ struct KitchenView: View {
     }
 
     @EnvironmentObject var env: AppEnvironment
+    /// Opens a recipe from "what can I make".
+    var onOpenRecipe: (String) -> Void = { _ in }
     @StateObject private var store = KitchenStore()
     @State private var tab: Tab = .table
     @State private var pantryText = ""
@@ -107,6 +109,24 @@ struct KitchenView: View {
             }
         } header: { SectionHeaderLabel(text: "In the house") }
         .paperRow()
+        if !store.pantry.isEmpty && !store.canMake.isEmpty {
+            Section {
+                ForEach(store.canMake.prefix(12)) { match in
+                    Button { onOpenRecipe(match.slug) } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(match.title).font(Typography.body(16, weight: .medium)).foregroundStyle(Theme.ink)
+                            Text(match.missing == 0 ? "everything's here"
+                                 : "need \(match.missingNames.joined(separator: ", "))")
+                                .font(Typography.mono(12))
+                                .foregroundStyle(match.missing == 0 ? Theme.inkAccent : Theme.faint)
+                                .lineLimit(2)
+                        }
+                        .frame(minHeight: Theme.minTouch, alignment: .leading)
+                    }
+                }
+            } header: { SectionHeaderLabel(text: "What you can make") }
+            .paperRow()
+        }
     }
 
     private func addPantry() {

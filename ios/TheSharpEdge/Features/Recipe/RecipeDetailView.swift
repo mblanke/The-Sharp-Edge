@@ -175,6 +175,11 @@ struct RecipeDetailView: View {
                                 Text("scaled from \(recipe.baseYield)")
                                     .font(Typography.mono(12)).foregroundStyle(Theme.faint)
                             }
+                            if let c = store.ceiling, let pot = c.limiting, store.maxYield < recipe.baseYield * 4 {
+                                // The server calls the ceiling advisory (routers/recipes.py); the stepper clamps and says why.
+                                Text("up to \(store.maxYield) — the \(pot) is the largest that fits")
+                                    .font(Typography.mono(12)).foregroundStyle(Theme.faint)
+                            }
                             Picker("Units", selection: Binding(
                                 get: { config.units }, set: { config.units = $0 })) {
                                 ForEach(UnitSystem.allCases) { Text($0.label).tag($0) }
@@ -238,6 +243,8 @@ struct RecipeDetailView: View {
         VStack(alignment: .leading, spacing: Theme.Space.m) {
             Text("Ingredients").font(Typography.display(22)).foregroundStyle(Theme.ink)
             GlutenRiskBanner(risks: glutenRisks)
+            TableVerdictCard(verdict: store.verdict, sharedGear: store.sharedGear,
+                             steps: store.recipe?.currentVersion.steps ?? [])
             GlutenMethodBanner(risks: glutenScanned.methodRisks)
             GlutenCheckedNote(scanned: glutenScanned)
             GlutenLabelNote(names: glutenScanned.labelChecks)

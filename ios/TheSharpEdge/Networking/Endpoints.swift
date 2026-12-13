@@ -65,6 +65,7 @@ struct Endpoints {
     func pantry() -> URL? { url("/pantry") }
     func pantryItem(_ key: String) -> URL? { url("/pantry/\(key.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? key)") }
     func gear() -> URL? { url("/equipment") }
+    func rankedByPantry() -> URL? { url("/recipes", query: ["rank": "pantry", "status": "active"]) }
     func gearItem(_ id: UUID) -> URL? { url("/equipment/\(id.uuidString.lowercased())") }
     func parsePassage() -> URL? { url("/recipes/parse-passage") }
     func parseText() -> URL? { url("/recipes/parse-text") }

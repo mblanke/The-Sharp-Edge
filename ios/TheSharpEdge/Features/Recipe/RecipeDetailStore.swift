@@ -16,10 +16,48 @@ final class RecipeDetailStore: ObservableObject {
     @Published var readEnglish = false
     @Published var translating = false
 
+    /// The kitchen (slice 4). Best-effort: a recipe page never fails because the
+    /// table or the batterie could not be read.
+    @Published var diners: [Diner] = []
+    @Published var gear: [Gear] = []
+
     private(set) var slug: String = ""
 
     var base: Int { recipe?.baseYield ?? 1 }
-    var maxYield: Int { max(base, base * 4) }
+
+    /// Everyone who lives here. Guests are added for a meal, not assumed at every recipe.
+    var household: [Diner] { diners.filter(\.household) }
+
+    /// Can the household eat this as written? nil when nobody has a constraint or the
+    /// recipe is a reference card — "ok" must never mean "nobody asked".
+    var verdict: Constraints.Result? {
+        guard let recipe, recipe.category != "Reference",
+              household.contains(where: { !$0.constraints.isEmpty }) else { return nil }
+        let v = recipe.currentVersion
+        return Constraints.evaluate(gf: recipe.gf, ingredients: v.ingredients, steps: v.steps,
+                                    diners: household.map(\.asDomain))
+    }
+
+    /// Shared gear this recipe reaches for, shown only when a celiac lives here.
+    var sharedGear: [Equipment.Contamination] {
+        guard let v = recipe?.currentVersion, household.contains(where: { $0.constraints.contains("celiac") }) else { return [] }
+        return Equipment.crossContamination((v.equipment ?? []).map(\.asDomain), inventory: gear.map(\.asDomain))
+    }
+
+    /// How far the recipe scales before it outgrows the largest vessel owned.
+    var ceiling: Equipment.Ceiling? {
+        guard let v = recipe?.currentVersion, !gear.isEmpty else { return nil }
+        let c = Equipment.scaleCeiling(v.ingredients, inventory: gear.map(\.asDomain))
+        return c.maxFactor == nil ? nil : c
+    }
+
+    /// 4× base, or less when the largest pot says so. Never below the base itself:
+    /// the recipe as written is always reachable, even in a small kitchen.
+    var maxYield: Int {
+        let cap = max(base, base * 4)
+        guard let f = ceiling?.maxFactor else { return cap }
+        return min(cap, max(base, Int((Double(base) * f).rounded(.down))))
+    }
     var factor: Double { base > 0 ? Double(target) / Double(base) : 1 }
 
     func load(_ source: DataSource, slug: String) async {
@@ -35,6 +73,8 @@ final class RecipeDetailStore: ObservableObject {
             }
             // versions are best-effort; don't fail the screen if unavailable
             versions = (try? await source.versions(slug)) ?? []
+            diners = (try? await source.diners()) ?? []
+            gear = (try? await source.gear()) ?? []
             // a translation may already be cached from an earlier read
             let cached = try? await source.translation(slug, lang: "en")
             english = (cached?.available == true) ? cached : nil

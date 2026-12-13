@@ -211,6 +211,14 @@ final class SampleDataSource: DataSource {
         try KitchenRows.remove(&Self.gearRows, where: { $0.id == id && $0.removedAt == nil }) { $0.removedAt = Date() }
     }
 
+    func whatCanIMake() async throws -> [PantryMatch] {
+        var rows: [(card: RecipeCard, ingredients: [Ingredient])] = []
+        for card in try await listRecipes() {
+            rows.append((card, try await recipe(card.slug).currentVersion.ingredients))
+        }
+        return PantryMatch.rank(rows, pantry: KitchenRows.livePantry(Self.pantryRows))
+    }
+
     func search(_ q: String, topK: Int, book: String?, fast: Bool) async throws -> [ChunkOut] {
         try? await Task.sleep(nanoseconds: 250_000_000)
         let hits = SampleData.searchHits(q)

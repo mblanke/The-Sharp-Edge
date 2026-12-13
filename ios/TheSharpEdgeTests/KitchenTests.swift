@@ -63,3 +63,40 @@ final class KitchenTests: XCTestCase {
         XCTAssertNil(gear.first?.removedAt)
     }
 }
+
+/// The recipe page reads the kitchen (slice 4).
+final class RecipeKitchenTests: XCTestCase {
+    @MainActor
+    func testASmallPotClampsTheStepperButNeverBelowTheRecipe() async throws {
+        let source = SampleDataSource()
+        let slug = try await source.listRecipes().first { !$0.noscale }!.slug
+        let store = RecipeDetailStore()
+        await store.load(source, slug: slug)
+        let unclamped = store.maxYield
+        XCTAssertEqual(unclamped, store.base * 4)
+
+        let pot = try await source.saveGear(id: nil, GearIn(kind: "pot", name: "Tiny pot", capacityMl: 50))
+        await store.load(source, slug: slug)
+        XCTAssertEqual(store.maxYield, store.base, "a 50 ml pot holds less than the recipe: stop at the recipe as written")
+        XCTAssertNotNil(store.ceiling?.limiting)
+        try await source.deleteGear(pot.id)
+    }
+
+    @MainActor
+    func testACeliacAtTheTableGetsAVerdict() async throws {
+        let source = SampleDataSource()   // seeds one celiac household diner
+        let slug = try await source.listRecipes().first { $0.category != "Reference" }!.slug
+        let store = RecipeDetailStore()
+        await store.load(source, slug: slug)
+        XCTAssertNotNil(store.verdict, "a constraint at the table must produce an answer, never silence")
+    }
+
+    func testWhatCanIMakePutsTheFewestMissingFirst() async throws {
+        let source = SampleDataSource()
+        _ = try await source.pantryAdd(["salt"])
+        let ranked = try await source.whatCanIMake()
+        XCTAssertFalse(ranked.isEmpty)
+        XCTAssertEqual(ranked.map(\.missing), ranked.map(\.missing).sorted())
+        try await source.pantryRemove(Pantry.key("salt"))
+    }
+}

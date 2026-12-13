@@ -127,3 +127,18 @@
   <Input name="names" bind:value={pantryText} placeholder="eggs, butter, flour" class="min-w-0 flex-1" />
   <Button type="submit" variant="primary" icon="plus">add</Button>
 </form>
+
+{#if data.canMake.length}
+  <h3 class="mt-8 border-b border-line pb-1 font-mono text-label text-primary uppercase">What you can make</h3>
+  <ul class="mt-2 list-none p-0" data-testid="can-make">
+    {#each data.canMake as r (r.slug)}
+      <li class="border-b border-line py-2">
+        <a href="/r/{r.slug}" class="text-body text-ink hover:text-primary">{r.title}</a>
+        <div class="font-mono text-[11px] {r.missing ? 'text-faint' : 'text-ink-accent'}">
+          {r.missing ? `need ${r.missing_names.join(', ')}` : "everything's here"}
+        </div>
+      </li>
+    {/each}
+  </ul>
+{/if}
+

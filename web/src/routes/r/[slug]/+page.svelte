@@ -173,7 +173,13 @@
   });
 
   const factor = $derived(target / recipe.base_yield);
-  const maxYield = $derived(recipe.base_yield * 4);
+  // 4× base, or less when the largest pot says so — never below the base itself.
+  const maxYield = $derived(
+    data.ceiling?.max_factor
+      ? Math.min(recipe.base_yield * 4, Math.max(recipe.base_yield, Math.floor(recipe.base_yield * data.ceiling.max_factor)))
+      : recipe.base_yield * 4
+  );
+  const VERDICT_HEAD = { ok: 'everyone here can eat this', swap: 'fine with a swap', warn: 'check before serving', fail: 'not as written' };
 
   // the ripple: an ochre flash sweeps the list top to bottom, one row every 20 ms
   let flashing = $state(false);
@@ -412,7 +418,23 @@
     </div>
   {/if}
 
+  {#if data.ceiling?.limiting && maxYield < recipe.base_yield * 4}
+    <p class="mt-1 font-mono text-[11px] text-faint" data-testid="ceiling">
+      up to {maxYield} — the {data.ceiling.limiting} is the largest that fits
+    </p>
+  {/if}
+
   <div class="recipe-body mt-6" class:two-column={shown.ingredients.length > 0} data-testid="recipe-body">
+    {#if data.verdict}
+      <Card tone={data.verdict.verdict === 'ok' ? undefined : 'warning'} size="sm" class="mb-3 text-[12.5px]" data-testid="verdict">
+        <strong>{VERDICT_HEAD[data.verdict.verdict]}</strong>
+        {#each data.verdict.issues as issue, i (i)}
+          <div>
+            {issue.diners.length ? `${issue.diners.join(', ')}: ` : ''}{issue.ingredient ? `${issue.ingredient} — ` : ''}{issue.reason}
+          </div>
+        {/each}
+      </Card>
+    {/if}
     {#if data.sharedGear === null}
       <!-- The check could not run. Saying nothing would read as "nothing shared". -->
       <Card tone="warning" size="sm" class="mb-3 text-[12.5px]" data-testid="shared-gear-unknown">

@@ -64,6 +64,8 @@ protocol DataSource: AnyObject {
     func gear() async throws -> [Gear]
     func saveGear(id: UUID?, _ body: GearIn) async throws -> Gear
     func deleteGear(_ id: UUID) async throws
+    /// Recipes in "what can I make" order: fewest missing ingredients first.
+    func whatCanIMake() async throws -> [PantryMatch]
     /// One page of a source book as PDF bytes. Fetched rather than linked because the
     /// route needs the bearer token — it returns actual book content (CLAUDE.md §1).
     func sourcePage(path: String, page: Int) async throws -> Data

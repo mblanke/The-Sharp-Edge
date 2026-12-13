@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Who the kitchen cooks for, what is in the house, and the gear it owns
-/// (docs/next-version.md, slice 4). The recipe page, home ranking and scale ceiling read
+/// (docs/next-version.md, slice 4). The recipe page, "what can I make" and the scale ceiling read
 /// these, so every editor ships before the feature that reads it — an empty list would
 /// make each of those screens look broken.
 @MainActor
@@ -9,6 +9,7 @@ final class KitchenStore: ObservableObject {
     @Published var diners: [Diner] = []
     @Published var pantry: [PantryItem] = []
     @Published var gear: [Gear] = []
+    @Published var canMake: [PantryMatch] = []
     @Published var isLoading = false
     @Published var error: String?
 
@@ -20,6 +21,7 @@ final class KitchenStore: ObservableObject {
             async let p = source.pantry()
             async let g = source.gear()
             (diners, pantry, gear) = try await (d, p, g)
+            canMake = (try? await source.whatCanIMake()) ?? []
         } catch {
             report(error)
         }
@@ -40,11 +42,15 @@ final class KitchenStore: ObservableObject {
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
         guard !names.isEmpty else { return }
-        await attempt { self.pantry = try await source.pantryAdd(names) }
+        await attempt { self.pantry = try await source.pantryAdd(names); self.canMake = try await source.whatCanIMake() }
     }
 
     func removeFromPantry(_ source: DataSource, _ key: String) async {
-        await attempt { try await source.pantryRemove(key); self.pantry = try await source.pantry() }
+        await attempt {
+            try await source.pantryRemove(key)
+            self.pantry = try await source.pantry()
+            self.canMake = try await source.whatCanIMake()
+        }
     }
 
     func saveGear(_ source: DataSource, id: UUID?, _ body: GearIn) async {

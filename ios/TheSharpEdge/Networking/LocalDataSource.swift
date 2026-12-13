@@ -238,6 +238,12 @@ final class LocalDataSource: DataSource {
         await store.saveGear(rows)
     }
 
+    func whatCanIMake() async throws -> [PantryMatch] {
+        let recipes = await store.all().filter { $0.status == "active" }
+        return PantryMatch.rank(recipes.map { ($0.card, $0.current?.ingredients ?? []) },
+                                pantry: KitchenRows.livePantry(await store.pantry()))
+    }
+
     func search(_ q: String, topK: Int, book: String?, fast: Bool) async throws -> [ChunkOut] {
         throw APIError.localOnly("Library search")
     }

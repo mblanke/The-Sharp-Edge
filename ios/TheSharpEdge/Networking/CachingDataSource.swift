@@ -182,6 +182,7 @@ final class CachingDataSource: DataSource {
     func gear() async throws -> [Gear] { try await upstream.gear() }
     func saveGear(id: UUID?, _ body: GearIn) async throws -> Gear { try await upstream.saveGear(id: id, body) }
     func deleteGear(_ id: UUID) async throws { try await upstream.deleteGear(id) }
+    func whatCanIMake() async throws -> [PantryMatch] { try await upstream.whatCanIMake() }
     func search(_ q: String, topK: Int, book: String?, fast: Bool) async throws -> [ChunkOut] {
         try await upstream.search(q, topK: topK, book: book, fast: fast)
     }
