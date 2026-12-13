@@ -244,7 +244,7 @@ struct RecipeDetailView: View {
             Text("Ingredients").font(Typography.display(22)).foregroundStyle(Theme.ink)
             GlutenRiskBanner(risks: glutenRisks)
             TableVerdictCard(verdict: store.verdict, sharedGear: store.sharedGear,
-                             steps: store.recipe?.currentVersion.steps ?? [])
+                             steps: store.recipe?.currentVersion.steps ?? [], unknown: store.kitchenUnknown)
             GlutenMethodBanner(risks: glutenScanned.methodRisks)
             GlutenCheckedNote(scanned: glutenScanned)
             GlutenLabelNote(names: glutenScanned.labelChecks)

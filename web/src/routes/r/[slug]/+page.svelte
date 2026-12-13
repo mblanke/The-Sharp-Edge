@@ -425,7 +425,11 @@
   {/if}
 
   <div class="recipe-body mt-6" class:two-column={shown.ingredients.length > 0} data-testid="recipe-body">
-    {#if data.verdict}
+    {#if data.verdict === null}
+      <Card tone="warning" size="sm" class="mb-3 text-[12.5px]" data-testid="verdict-unknown">
+        <Icon name="alert" size={16} /> couldn't check this against who's eating
+      </Card>
+    {:else if data.verdict}
       <Card tone={data.verdict.verdict === 'ok' ? undefined : 'warning'} size="sm" class="mb-3 text-[12.5px]" data-testid="verdict">
         <strong>{VERDICT_HEAD[data.verdict.verdict]}</strong>
         {#each data.verdict.issues as issue, i (i)}

@@ -7,9 +7,17 @@ struct TableVerdictCard: View {
     let verdict: Constraints.Result?
     let sharedGear: [Equipment.Contamination]
     let steps: [Step]
+    var unknown = false
 
     var body: some View {
-        if verdict != nil || !sharedGear.isEmpty {
+        if unknown {
+            Label("Couldn't check this against who's eating or the shared gear", systemImage: "exclamationmark.triangle.fill")
+                .font(Typography.body(13))
+                .foregroundStyle(Theme.ink)
+                .padding(Theme.Space.m)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Theme.accentWash, in: RoundedRectangle(cornerRadius: Theme.Radius.lg, style: .continuous))
+        } else if verdict != nil || !sharedGear.isEmpty {
             VStack(alignment: .leading, spacing: Theme.Space.s) {
                 if let verdict {
                     Label(headline(verdict.verdict), systemImage: verdict.verdict == .ok ? "checkmark.circle" : "person.2.badge.gearshape")
@@ -23,7 +31,7 @@ struct TableVerdictCard: View {
                     }
                 }
                 if !sharedGear.isEmpty {
-                    Label("Shared gear — a celiac eats here", systemImage: "exclamationmark.triangle.fill")
+                    Label("Shared gear — a celiac is eating", systemImage: "exclamationmark.triangle.fill")
                         .font(Typography.body(14, weight: .semibold))
                         .foregroundStyle(Theme.accent)
                     ForEach(Array(sharedGear.enumerated()), id: \.offset) { _, g in

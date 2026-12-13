@@ -76,10 +76,10 @@ final class RecipeKitchenTests: XCTestCase {
         XCTAssertEqual(unclamped, store.base * 4)
 
         let pot = try await source.saveGear(id: nil, GearIn(kind: "pot", name: "Tiny pot", capacityMl: 50))
+        addTeardownBlock { try? await source.deleteGear(pot.id) }   // sample rows are static: never leak the pot
         await store.load(source, slug: slug)
         XCTAssertEqual(store.maxYield, store.base, "a 50 ml pot holds less than the recipe: stop at the recipe as written")
         XCTAssertNotNil(store.ceiling?.limiting)
-        try await source.deleteGear(pot.id)
     }
 
     @MainActor
@@ -94,9 +94,9 @@ final class RecipeKitchenTests: XCTestCase {
     func testWhatCanIMakePutsTheFewestMissingFirst() async throws {
         let source = SampleDataSource()
         _ = try await source.pantryAdd(["salt"])
+        addTeardownBlock { try? await source.pantryRemove(Pantry.key("salt")) }
         let ranked = try await source.whatCanIMake()
         XCTAssertFalse(ranked.isEmpty)
         XCTAssertEqual(ranked.map(\.missing), ranked.map(\.missing).sorted())
-        try await source.pantryRemove(Pantry.key("salt"))
     }
 }

@@ -20,27 +20,27 @@ final class RecipeDetailStore: ObservableObject {
     /// table or the batterie could not be read.
     @Published var diners: [Diner] = []
     @Published var gear: [Gear] = []
+    /// The lists could not be read. Saying nothing then would read as "all clear" (CLAUDE.md §1).
+    @Published var kitchenUnknown = false
 
     private(set) var slug: String = ""
 
     var base: Int { recipe?.baseYield ?? 1 }
 
-    /// Everyone who lives here. Guests are added for a meal, not assumed at every recipe.
-    var household: [Diner] { diners.filter(\.household) }
-
-    /// Can the household eat this as written? nil when nobody has a constraint or the
+    /// Can everyone on the list eat this as written? Guests too, as the web does: a celiac
+    /// guest is the one person the check is for. nil when nobody has a constraint or the
     /// recipe is a reference card — "ok" must never mean "nobody asked".
     var verdict: Constraints.Result? {
         guard let recipe, recipe.category != "Reference",
-              household.contains(where: { !$0.constraints.isEmpty }) else { return nil }
+              diners.contains(where: { !$0.constraints.isEmpty }) else { return nil }
         let v = recipe.currentVersion
         return Constraints.evaluate(gf: recipe.gf, ingredients: v.ingredients, steps: v.steps,
-                                    diners: household.map(\.asDomain))
+                                    diners: diners.map(\.asDomain))
     }
 
-    /// Shared gear this recipe reaches for, shown only when a celiac lives here.
+    /// Shared gear this recipe reaches for, shown only when a celiac is on the list.
     var sharedGear: [Equipment.Contamination] {
-        guard let v = recipe?.currentVersion, household.contains(where: { $0.constraints.contains("celiac") }) else { return [] }
+        guard let v = recipe?.currentVersion, diners.contains(where: { $0.constraints.contains("celiac") }) else { return [] }
         return Equipment.crossContamination((v.equipment ?? []).map(\.asDomain), inventory: gear.map(\.asDomain))
     }
 
@@ -73,8 +73,12 @@ final class RecipeDetailStore: ObservableObject {
             }
             // versions are best-effort; don't fail the screen if unavailable
             versions = (try? await source.versions(slug)) ?? []
-            diners = (try? await source.diners()) ?? []
-            gear = (try? await source.gear()) ?? []
+            do {
+                (diners, gear) = (try await source.diners(), try await source.gear())
+                kitchenUnknown = false
+            } catch {
+                (diners, gear, kitchenUnknown) = ([], [], true)
+            }
             // a translation may already be cached from an earlier read
             let cached = try? await source.translation(slug, lang: "en")
             english = (cached?.available == true) ? cached : nil
