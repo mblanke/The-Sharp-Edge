@@ -16,6 +16,8 @@ import pytest
 
 from app.routers.ask import _GF_TRIGGERS, _gf_guard, _recipe_context
 
+pytestmark = pytest.mark.usefixtures("rows_past_the_gate")
+
 BASE = {
     "category": "Entrées",
     "base_yield": 4,

@@ -77,3 +77,15 @@ async def client(session_factory):
 @pytest.fixture
 def auth():
     return {"Authorization": f"Bearer {TEST_TOKEN}"}
+
+
+@pytest.fixture
+def rows_past_the_gate(monkeypatch):
+    """Live GF-tagged recipes with hidden gluten, which the API refuses to create
+    (routers/recipes.py `_gf_gate`) but which still exist: rows from before the gate,
+    the seed importer (it writes the DB directly — five seed recipes are such rows),
+    and recipes a newer audit rule flags. The tests that prove ask, the audit, the
+    menu card and the verdict handle them create them through the API with the gate off."""
+    import app.routers.recipes as recipes_module
+
+    monkeypatch.setattr(recipes_module, "_gf_gate", lambda *a, **k: None)

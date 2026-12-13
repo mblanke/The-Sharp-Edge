@@ -118,11 +118,14 @@ Cut or moved, still owed:
   Server mode only; on a local notebook the screen says why and still lists local drafts.
 - [x] Web `/drafts` gets the photo batch (the first client of that endpoint) and shows each new
   draft's hidden-gluten lines. Before this the endpoint returned them and the page dropped them.
-- [x] **The GF gate (hard).** A draft cannot go live tagged gluten-free while the audit flags a line:
-  `PUT` answers 409 naming the lines, and the editor shows it. There is no override. The way
-  through is to write the line honestly ("gluten-free tamari") or untick GF. Only draft → active is
-  gated, so editing a live recipe is never blocked. The local notebook runs the same gate
-  (`LocalStore.update`).
+- [x] **The GF gate (hard, transition).** Nothing *becomes* live and tagged gluten-free while the
+  audit flags a line. That covers being created as active, a draft or archived recipe going active,
+  and the GF tag being added to a live recipe. It runs on the server (422 naming the lines) and in
+  the local notebook alike, so no sequence of steps gets around it. There is no override: write the
+  line honestly ("gluten-free tamari") or untick GF. A recipe that is already live and tagged edits
+  freely (owner's decision, 2026-12-13). Five GF seed recipes carry flagged lines today
+  (cucumber-dressing, both flank marinades, cucumber-salad-thai, tequila-lime); their warnings still
+  show on every other surface. Restoring an old flagged version into a live GF recipe is not refused.
 - [x] Draft cards carry `gf_risks` (only on `?status=draft`), so the queue shows the count without
   opening each draft (web and iPad).
 - [ ] Cook from it for some weeks. That decides what comes after v3 (owner).

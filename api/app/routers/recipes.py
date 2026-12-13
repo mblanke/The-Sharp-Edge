@@ -396,6 +396,7 @@ async def create_recipe(payload: RecipeCreate, session: AsyncSession = Depends(g
     ).scalar_one()
     if exists:
         raise HTTPException(409, f"Slug '{payload.slug}' already exists")
+    _gf_gate(payload.status, payload.gf, payload.ingredients, payload.steps)
     recipe = Recipe(
         slug=payload.slug,
         title=payload.title,
@@ -429,7 +430,8 @@ async def create_recipe(payload: RecipeCreate, session: AsyncSession = Depends(g
 async def update_recipe(slug: str, payload: RecipeUpdate, session: AsyncSession = Depends(get_session)):
     """Append-only: every PUT creates a new version and marks it current."""
     recipe = await _resolve(session, slug, with_versions=True)
-    _gf_gate(recipe, payload)
+    _gf_gate(payload.status or recipe.status, recipe.gf if payload.gf is None else payload.gf,
+             payload.ingredients, payload.steps, was_live_gf=recipe.status == "active" and recipe.gf)
     apply_recipe_fields(recipe, payload)
     append_version(
         recipe,
@@ -454,25 +456,25 @@ async def update_recipe(slug: str, payload: RecipeUpdate, session: AsyncSession 
     return _full(recipe)
 
 
-def _gf_gate(recipe: Recipe, payload: RecipeUpdate) -> None:
-    """A draft does not go live tagged gluten-free while the audit flags a line.
+def _gf_gate(status: str, gf: bool, ingredients, steps, *, was_live_gf: bool = False) -> None:
+    """Nothing *becomes* live and tagged gluten-free while the audit flags a line.
 
-    Imports land as drafts by the dozen; a GF tag that came in with one must not reach
-    the index unchecked (CLAUDE.md §1). No override on purpose: the way through is to
-    write the line honestly ("gluten-free tamari", which the audit clears) or untick GF.
-    Only the draft → active step is gated, so editing a live recipe is never blocked.
+    Becoming means: created as active, a draft or archived recipe going active, or the
+    GF tag added to a live recipe — so no order of steps gets around it. A recipe that
+    is already live and tagged edits freely (the owner's call, 2026-12-13): five seed
+    recipes carry flagged lines today, and its warnings keep showing everywhere else.
+    No override: write the line honestly ("gluten-free tamari") or untick GF. 422 rather
+    than 409, which on a create already means the slug is taken (CLAUDE.md §1).
     """
     from app.services.gf_audit import risks_for
 
-    going_live = recipe.status == "draft" and (payload.status or recipe.status) == "active"
-    tagged = payload.gf if payload.gf is not None else recipe.gf
-    if not (going_live and tagged):
+    if status != "active" or not gf or was_live_gf:
         return
-    risks = risks_for(payload.ingredients, payload.steps)
+    risks = risks_for(ingredients, steps)
     if risks:
         lines = "; ".join(f"{r['ingredient']} ({r['why']})" for r in risks)
         raise HTTPException(
-            409,
+            422,
             f"Tagged gluten-free, but the audit flags: {lines}. Write the line as gluten-free "
             "or untick GF before this goes live.",
         )

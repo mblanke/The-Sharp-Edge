@@ -68,6 +68,6 @@ Handoff notes between machines. Newest entry last. No secrets.
 - Next step: owner runs slice 0 deploy; then slice 5 (content) or the owed items.
 
 ## 2026-12-13 — Mac — slice 5 (content intake)
-- Built: iPad Drafts screen (queue with GF counts, batch links + photos), web /drafts photo batch and GF warnings, `gf_risks` on draft cards, and the hard GF gate on draft → active (server 409; the local notebook runs the same rule).
-- Tests: api 1975 / 2 skipped, vitest 773, iOS 297 / 1 skipped. Web gate and queues checked by hand on :8011. Playwright not run (Docker holds :8001).
+- Built: iPad Drafts screen (queue with GF counts, batch links + photos), web /drafts photo batch and GF warnings, `gf_risks` on draft cards, and the hard GF gate on *becoming* live and GF-tagged (create active, going active, tagging a live recipe), on the server (422) and in the local notebook. Owner chose this over the wide gate, which would have locked 5 flagged GF seed recipes. Safety tests that need such rows use the `rows_past_the_gate` fixture.
+- Tests: api 1976 / 2 skipped, vitest 773, iOS 298 / 1 skipped. Web gate and queues checked by hand on :8011. Playwright not run (Docker holds :8001).
 - Next: owner cooks from it; Atlas deploy (slice 0) still the owner's.

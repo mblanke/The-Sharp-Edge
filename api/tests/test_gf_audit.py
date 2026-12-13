@@ -4,6 +4,8 @@ import pytest
 
 from app.services.gf_audit import scan_ingredients
 
+pytestmark = pytest.mark.usefixtures("rows_past_the_gate")
+
 
 def ing(name, note=None):
     return {"amount": 1, "unit": "", "name": name, **({"note": note} if note else {})}

@@ -98,7 +98,7 @@ async def test_draft_list_counts_hidden_gluten(client, auth, monkeypatch):
 async def test_a_gf_draft_with_hidden_gluten_cannot_go_live(client, auth, monkeypatch):
     slug = await _soy_draft(client, auth, monkeypatch)
     res = await client.put(f"/api/v1/recipes/{slug}", json=_going_live("soy sauce"), headers=auth)
-    assert res.status_code == 409
+    assert res.status_code == 422
     assert "soy sauce" in res.json()["detail"]
     assert (await client.get(f"/api/v1/recipes/{slug}")).json()["status"] == "draft", "nothing written"
 
@@ -107,10 +107,30 @@ async def test_a_gf_draft_with_hidden_gluten_cannot_go_live(client, auth, monkey
                              headers=auth)).status_code == 200
 
 
-async def test_untagged_drafts_and_live_edits_are_not_gated(client, auth, monkeypatch):
+async def test_no_route_around_the_gate(client, auth, monkeypatch):
     slug = await _soy_draft(client, auth, monkeypatch)
-    assert (await client.put(f"/api/v1/recipes/{slug}", json=_going_live("soy sauce", gf=False),
+    put = lambda body: client.put(f"/api/v1/recipes/{slug}", json=body, headers=auth)  # noqa: E731
+    # untag, go live, retag
+    assert (await put(_going_live("soy sauce", gf=False))).status_code == 200
+    assert (await put(_going_live("soy sauce"))).status_code == 422
+    # gf omitted keeps the recipe's tag, and the tag is still checked
+    assert (await put({**_going_live("soy sauce", gf=False), "gf": None, "status": "archived"})).status_code == 200
+    # gluten only in the method
+    body = _going_live("gluten-free tamari")
+    body["steps"] = [{"text": "Dredge in flour, then fry."}]
+    assert (await put(body)).status_code == 422
+    # straight to live on create
+    res = await client.post("/api/v1/recipes", headers=auth, json={
+        "slug": "soy-glaze", "title": "Soy Glaze", "category": "Sauces & Salsas", "base_yield": 4,
+        "yield_word": "servings", "gf": True, "status": "active",
+        "ingredients": [{"amount": 2, "unit": "tbsp", "name": "soy sauce"}], "steps": [], "notes": []})
+    assert res.status_code == 422
+
+
+async def test_a_live_gf_recipe_still_edits_freely(client, auth, monkeypatch):
+    slug = await _soy_draft(client, auth, monkeypatch)
+    assert (await client.put(f"/api/v1/recipes/{slug}", json=_going_live("gluten-free tamari"),
                              headers=auth)).status_code == 200
-    # now live and untagged; tagging a live recipe is an edit, not an activation
+    # already live and tagged: an edit that brings a flagged line back is not blocked
     assert (await client.put(f"/api/v1/recipes/{slug}", json=_going_live("soy sauce"),
                              headers=auth)).status_code == 200

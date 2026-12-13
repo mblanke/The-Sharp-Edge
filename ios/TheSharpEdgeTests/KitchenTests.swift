@@ -233,7 +233,7 @@ final class LocalDraftGateTests: XCTestCase {
             _ = try await source.updateRecipe("teriyaki", goingLive("soy sauce"))
             XCTFail("the gate let a flagged GF draft go live")
         } catch let APIError.server(status, detail) {
-            XCTAssertEqual(status, 409)
+            XCTAssertEqual(status, 422)
             XCTAssertTrue(detail?.contains("soy sauce") == true)
         }
         let still = try await source.recipe("teriyaki")
@@ -243,9 +243,27 @@ final class LocalDraftGateTests: XCTestCase {
         XCTAssertEqual(fixed.status, "active")
     }
 
-    func testUntaggedGoesLiveAndLiveEditsAreNotGated() async throws {
+    func testNoRouteAroundTheGate() async throws {
+        // untag, go live, retag
         _ = try await source.updateRecipe("teriyaki", goingLive("soy sauce", gf: false))
+        await assertGated { _ = try await self.source.updateRecipe("teriyaki", self.goingLive("soy sauce")) }
+        // straight to live on create
+        await assertGated {
+            _ = try await self.source.createRecipe(RecipeCreate(
+                slug: "glaze", title: "Glaze", gf: true, status: "active",
+                ingredients: [Ingredient(amount: 2, unit: "tbsp", name: "soy sauce")]))
+        }
+    }
+
+    func testALiveGFRecipeStillEditsFreely() async throws {
+        _ = try await source.updateRecipe("teriyaki", goingLive("gluten-free tamari"))
         let edited = try await source.updateRecipe("teriyaki", goingLive("soy sauce"))
         XCTAssertEqual(edited.status, "active")
+    }
+
+    private func assertGated(_ body: () async throws -> Void, line: UInt = #line) async {
+        do { try await body(); XCTFail("the GF gate let it through", line: line) }
+        catch let APIError.server(status, _) { XCTAssertEqual(status, 422, line: line) }
+        catch { XCTFail("unexpected \(error)", line: line) }
     }
 }

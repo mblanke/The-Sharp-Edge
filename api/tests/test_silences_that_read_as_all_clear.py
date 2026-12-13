@@ -19,6 +19,10 @@ from app.services.gf_audit import risks_for
 from app.services.import_url import draft_from_jsonld
 from app.services.shopping import ShoppingLine, as_text, merge_lines
 
+import pytest
+
+pytestmark = pytest.mark.usefixtures("rows_past_the_gate")
+
 BASE = {"category": "Entrées", "base_yield": 4, "yield_word": "servings"}
 
 

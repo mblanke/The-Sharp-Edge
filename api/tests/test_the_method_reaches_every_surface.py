@@ -20,6 +20,10 @@ from app.services.cards import build_cards_pdf
 from app.services.constraints import evaluate, evaluate_for_diners
 from app.services.gf_audit import audit
 
+import pytest
+
+pytestmark = pytest.mark.usefixtures("rows_past_the_gate")
+
 DREDGE = [{"text": "Dredge the beef in flour, then brown."}, {"text": "Simmer."}]
 CLEAN_ROWS = [{"amount": 900, "unit": "g", "name": "beef chuck"}]
 BASE = {"category": "Entrées", "base_yield": 4, "yield_word": "servings"}
