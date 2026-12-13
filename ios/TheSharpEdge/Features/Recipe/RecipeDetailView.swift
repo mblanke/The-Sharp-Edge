@@ -324,7 +324,7 @@ struct RecipeDetailView: View {
                     Text("No swap here suits everyone at the table")
                 }
                 ForEach(swap.options, id: \.name) { o in
-                    Text("\(o.name) — \(o.ratio)" + (o.note.isEmpty ? "" : "\n\(o.note)"))
+                    Text("\(o.name) — \(o.ratio)" + (o.note.isEmpty ? "" : " · \(o.note)"))
                 }
             } label: {
                 Text("swap").font(Typography.mono(11)).foregroundStyle(Theme.faint)

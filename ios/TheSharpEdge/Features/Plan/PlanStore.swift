@@ -24,6 +24,12 @@ final class PlanStore: ObservableObject {
         plan.entries.filter { $0.date == date }
     }
 
+    /// The day's recipes, each once, in plan order.
+    func distinctSlugs(on date: String) -> [String] {
+        var seen = Set<String>()
+        return entries(on: date).map(\.recipeSlug).filter { seen.insert($0).inserted }
+    }
+
     func load(_ source: DataSource) async {
         isLoading = true
         error = nil

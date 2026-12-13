@@ -190,9 +190,10 @@ fixtures = [
   "menu_structure.validate",
 ]
 surface_gap = """
-No screen on either client: the number of courses cannot be entered anywhere, so the
-composer it feeds cannot be started. Stage 1 of the v2 plan is exactly this backlog: the
-port is written, pinned and correct, and no screen puts it in front of a cook.
+Deliberately unreached (docs/next-version.md, slice 4, 2026-12-13). A menu composer is
+its own feature: courses, then dishes, then the grammar judging them. Building one
+screen of it would be a form nobody finishes. The port stays pinned so the composer
+starts from correct arithmetic.
 """
 
 [[feature]]
@@ -204,9 +205,8 @@ web = "web/src/lib/menu-grammar.ts"
 ios = "ios/TheSharpEdge/Domain/MenuGrammar.swift"
 fixtures = ["menu_grammar.classify", "menu_grammar.check", "menu_grammar.servings_for"]
 surface_gap = """
-No screen on either client. It judges menus that no client can compose. Stage 1 of the
-v2 plan is exactly this backlog: the port is written, pinned and correct, and no screen
-puts it in front of a cook.
+Deliberately unreached with menu-structure (docs/next-version.md, slice 4, 2026-12-13):
+it judges menus no client can compose yet, and ships with the composer.
 """
 
 [[feature]]
@@ -230,12 +230,7 @@ ios = "ios/TheSharpEdge/Domain/Orchestrate.swift"
 fixtures = ["orchestrate.plan", "orchestrate.current_entry"]
 reference = "web"
 web_route = "web/src/routes/cook-together/+page.svelte"
-surface_gap = """
-No iOS screen. The iPad cannot plan two dishes onto one plating time at all, which is
-the surface most likely to be on the counter while it happens. Stage 1 of the v2 plan is
-exactly this backlog: the port is written, pinned and correct, and no screen puts it in
-front of a cook.
-"""
+ios_view = "ios/TheSharpEdge/Features/Plan/CookTogetherView.swift"
 
 [[feature]]
 id = "knives"
@@ -246,10 +241,9 @@ web = "web/src/lib/knives.ts"
 ios = "ios/TheSharpEdge/Domain/Knives.swift"
 fixtures = ["knives.steel_family", "knives.status"]
 surface_gap = """
-No screen on either client, and no table, router or model behind it either: the
-arithmetic for 'due for the stones' is ported three times with nothing to run it on. The
-app is called The Sharp Edge. Stage 1 of the v2 plan is exactly this backlog: the port
-is written, pinned and correct, and no screen puts it in front of a cook.
+Deliberately unreached (docs/next-version.md, slice 4, 2026-12-13). There is no knife
+table, model or router to record what is on the block, so a screen would have nothing to
+show. It needs its own slice, starting at the schema.
 """
 
 [[feature]]

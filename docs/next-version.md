@@ -77,7 +77,7 @@ Measured live with the new code (Mac → Atlas, top_k 20, three questions):
 | Reranked results | ~7 s | 2.0–3.1 s |
 | Repeated question | ~7 s | ~0 ms (slice 1) |
 
-## Slice 4 — Reach: 7/18 → 18/18 (roadmap-v2 Phase 2, unchanged)
+## Slice 4 — Reach: 7/18 → 15/18 ✅ built 2026-12-13 (owner chose 15/18)
 
 Use the order roadmap-v2 already gives: the `DataSource` seam with tombstones, then diners,
 pantry and batterie, then grams / baker's % / pans / substitutions, then menu structure and
@@ -85,6 +85,28 @@ season, then the rest. Screens are designed with the `impeccable` skill against
 `docs/design-language.md`. The section is done when `features_check.py --list` prints 18/18,
 and an iPad in local notebook mode can add to the pantry, rank recipes by it, clamp a scale
 to the largest pot, and warn about shared gear.
+
+Built (commits `d17e5bd`…, local only):
+- **iPad:** a Kitchen screen (Table, Pantry, Batterie) on the same `DataSource` seam in all four
+  implementations. Local mode marks deletions instead of erasing them. The recipe page gets a
+  verdict for everyone on the list, a shared-gear warning, a scale stepper clamped to the
+  largest pot, a grams toggle, a hydration line and per-ingredient swaps. Kitchen adds "what you
+  can make" and what's in season. Plan days with two or more dishes open a cook-together timeline.
+- **Web:** `/kitchen` gains the pantry, litres on gear, "what you can make" and season. The
+  recipe page gets the verdict, the ceiling, grams, hydration and swaps, and loads in two
+  batches instead of four serial calls.
+- A table that can't be read now says so on both clients, instead of showing nothing.
+- `features_check --list`: **15/18 reached**. menu-structure, menu-grammar and knives are recorded as
+  decisions, not gaps.
+
+Cut or moved, still owed:
+- The pan sheet (density's pan scaling) has no screen. Grams and baker's % reach density without it.
+- Missing gear isn't listed before shopping.
+- "Home sorted by pantry" shipped as a list on Kitchen; home order is unchanged.
+- Pantry matching is literal: "salmon" in the pantry does not cover "salmon fillet" (seen in the
+  simulator; the rule is fixture-pinned on all three surfaces).
+- Not exercised: the shared-gear warning end to end on iOS (the sample recipes carry no gear
+  needs), and web Playwright (Docker still holds :8001).
 
 ## Slice 5 — Content: 26 → 260 recipes (roadmap-v2 Phase 3)
 

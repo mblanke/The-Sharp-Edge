@@ -57,3 +57,11 @@ Handoff notes between machines. Newest entry last. No secrets.
 - Ratchet: 25/26 in all three configurations; the one miss (GF flour substitution) predates this change → Kanzo the-sharp-edge#155.
 - Suites: api 1972 / 2 skipped, vitest 773, svelte-check 0 errors, iOS 281 / 1 skipped, fixtures/features/design checks clean. Playwright not run (Docker holds :8001).
 - **Owner, at slice 0:** set `RAG_FETCH_K=12` in `/opt/stacks/sharp-edge/.env` (it pins 24 and overrides the new default).
+
+### 2026-12-13 (later) — Mac — slice 4: reach 15/18
+- Six local commits from `d17e5bd` on: iPad Kitchen (diners, pantry, gear) on the DataSource seam; recipe page verdict, shared gear, pot-clamped stepper, grams, hydration, swaps; Kitchen "what you can make" and season; iPad cook-together from Plan. Web: pantry, litres, can-make and season on /kitchen; verdict, ceiling, grams, hydration and swaps on the recipe page.
+- `features_check --list`: 15/18. menu-structure, menu-grammar and knives are recorded as decisions.
+- Suites: api 1972 / 2 skipped, vitest 773, svelte-check 0 errors, iOS 291 / 1 skipped, fixtures/features/design clean. Simulator pass (sample data): pantry, ranking, season, 2 L pot clamp, verdict, grams, swaps and cook-together all seen working.
+- Not run: Playwright (Docker holds :8001); shared-gear warning on iOS end to end (sample recipes have no gear needs).
+- Owed (in docs/next-version.md slice 4): pan sheet, missing-gear list, pantry-ranked home, literal pantry matching.
+- Next step: owner runs slice 0 deploy; then slice 5 (content) or the owed items.
