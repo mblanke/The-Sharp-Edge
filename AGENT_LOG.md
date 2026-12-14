@@ -71,3 +71,11 @@ Handoff notes between machines. Newest entry last. No secrets.
 - Built: iPad Drafts screen (queue with GF counts, batch links + photos), web /drafts photo batch and GF warnings, `gf_risks` on draft cards, and the hard GF gate on *becoming* live and GF-tagged (create active, going active, tagging a live recipe), on the server (422) and in the local notebook. Owner chose this over the wide gate, which would have locked 5 flagged GF seed recipes. Safety tests that need such rows use the `rows_past_the_gate` fixture.
 - Tests: api 1976 / 2 skipped, vitest 773, iOS 298 / 1 skipped. Web gate and queues checked by hand on :8011. Playwright not run (Docker holds :8001).
 - Next: owner cooks from it; Atlas deploy (slice 0) still the owner's.
+
+## 2026-12-13 (evening) — Mac — merges, GitHub catch-up, CI green, archived UX port
+- Slices 1–5 merged (Forgejo PR 1). GitHub `main` was 10 commits apart from Forgejo; the owner chose to overwrite it. The old GitHub main is kept on `archive/github-main-2026-09-26` (`20fa2df`). Both remotes now track Forgejo: merge there, then fast-forward GitHub `main` to the same commit.
+- Archived commits reviewed (Kanzo #161). Ported: the CI `prepare` script (vitest failed on every clean checkout), the web `?` shortcut sheet + `g`-jumps, the shopping list in two columns from 900 px, and the iPad notebook grid (one grid in glue-in order, not per category). The rest was superseded by main.
+- CI fixed (#162, #163): the Playwright job installs WebKit (the iphone/ipad projects need it), and the iOS job ad-hoc signs instead of disabling signing, so the App Group test stays real. Parity is green on all five jobs for the first time.
+- Both mains at `48517ab`. Suites: vitest 773, svelte-check 0 errors, iOS 298 / 1 skipped, e2e 71 locally + CI green.
+- Local e2e on this Mac: start the API on :8011 with a scratchpad Playwright config (`PORT=8011`). `cook.spec.ts` and `versions.spec.ts` hardcode :8001 and fail locally only.
+- Next (owner): Atlas redeploy (slice 0) and `RAG_FETCH_K=12` in the Atlas `.env`; close Kanzo #161–#163.
